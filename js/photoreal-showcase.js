@@ -297,12 +297,35 @@ window.PhotorealShowcase = (function () {
     pmrem.compileEquirectangularShader();
     function setFallbackEnv() {
       const c = document.createElement('canvas');
-      c.width = 256; c.height = 128;
+      c.width = 512; c.height = 256;
       const g = c.getContext('2d');
-      const grad = g.createLinearGradient(0, 0, 0, 128);
-      grad.addColorStop(0, '#334155'); grad.addColorStop(0.45, '#1e293b'); grad.addColorStop(0.55, '#0f172a'); grad.addColorStop(1, '#050814');
-      g.fillStyle = grad; g.fillRect(0, 0, 256, 128);
-      g.fillStyle = 'rgba(255,255,255,0.85)'; g.fillRect(34, 14, 54, 12); g.fillRect(166, 18, 58, 10);
+      // High-contrast automotive studio dome gradient
+      const grad = g.createLinearGradient(0, 0, 0, 256);
+      grad.addColorStop(0.0, '#1e293b');
+      grad.addColorStop(0.28, '#28364f');
+      grad.addColorStop(0.48, '#0f172a');
+      grad.addColorStop(0.54, '#090d18');
+      grad.addColorStop(1.0, '#04070f');
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 512, 256);
+      // Elongated overhead linear LED studio softboxes (creates razor-sharp car & chrome reflections)
+      const drawSoftbox = (x, y, w, h, color) => {
+        g.save();
+        g.shadowColor = color;
+        g.shadowBlur = 14;
+        g.fillStyle = color;
+        g.fillRect(x, y, w, h);
+        g.restore();
+      };
+      drawSoftbox(48, 22, 165, 16, 'rgba(255,252,245,0.96)');
+      drawSoftbox(296, 26, 170, 14, 'rgba(224,242,254,0.92)');
+      // Side rim & fill studio lightbanks
+      drawSoftbox(22, 86, 82, 22, 'rgba(255,244,230,0.72)');
+      drawSoftbox(392, 82, 92, 20, 'rgba(125,211,252,0.78)');
+      // Subtle horizon reflection band
+      g.fillStyle = 'rgba(148,163,184,0.22)';
+      g.fillRect(0, 118, 512, 6);
+
       const tex = new T.CanvasTexture(c);
       tex.mapping = T.EquirectangularReflectionMapping;
       tex.encoding = T.sRGBEncoding;

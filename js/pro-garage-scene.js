@@ -677,32 +677,114 @@ window.AMKProGarage = (function () {
         armPivot.add(pad);
       });
 
-      // Right column: electro-hydraulic power pack + control box
+      // Safety-lock ladder rack notches along inner column face (12 precision-cut steel teeth)
+      for (let tIdx = 0; tIdx < 12; tIdx++) {
+        const tooth = new T.Mesh(new T.BoxGeometry(0.036, 0.042, 0.075), darkSteelMat);
+        tooth.position.set(-side * 0.06, 0.45 + tIdx * 0.24, -0.04);
+        colGroup.add(tooth);
+      }
+
+      // Column load-capacity stencil plate ("MAX 4000 KG · NUSSBAUM")
+      const capCv = document.createElement('canvas');
+      capCv.width = 256; capCv.height = 128;
+      const cCtx = capCv.getContext('2d');
+      cCtx.fillStyle = '#0f172a'; cCtx.fillRect(0, 0, 256, 128);
+      cCtx.strokeStyle = '#facc15'; cCtx.lineWidth = 6; cCtx.strokeRect(5, 5, 246, 118);
+      cCtx.fillStyle = '#facc15'; cCtx.font = 'bold 34px sans-serif'; cCtx.fillText('4000 KG', 52, 56);
+      cCtx.fillStyle = '#e2e8f0'; cCtx.font = 'bold 20px monospace'; cCtx.fillText('NUSSBAUM · 4.0 T', 28, 96);
+      const capTex = new T.CanvasTexture(capCv); capTex.encoding = T.sRGBEncoding;
+      const capPlate = new T.Mesh(new T.PlaneGeometry(0.20, 0.10), new T.MeshStandardMaterial({ map: capTex, roughness: 0.45 }));
+      capPlate.position.set(0, 2.38, 0.145);
+      colGroup.add(capPlate);
+
+      // Right column: electro-hydraulic power pack + control box + E-stop + pressure gauge
       if (side === 1) {
         const motor = new T.Mesh(new T.CylinderGeometry(0.11, 0.11, 0.38, 28), darkSteelMat);
         motor.position.set(0.28, 1.98, 0.04);
         motor.castShadow = true;
         colGroup.add(motor);
+        // Cooling fins around electric motor
+        for (let fi = 0; fi < 6; fi++) {
+          const fin = new T.Mesh(new T.CylinderGeometry(0.122, 0.122, 0.014, 24), darkSteelMat);
+          fin.position.set(0.28, 1.84 + fi * 0.052, 0.04);
+          colGroup.add(fin);
+        }
         const tank = new T.Mesh(new T.CylinderGeometry(0.105, 0.105, 0.44, 24), new T.MeshStandardMaterial({ color: srgb(T, 0x94a3b8), roughness: 0.52, metalness: 0.15 }));
         tank.position.set(0.28, 1.54, 0.04);
         colGroup.add(tank);
-        const ctrlBox = new T.Mesh(new T.BoxGeometry(0.14, 0.32, 0.22), darkSteelMat);
+        const ctrlBox = new T.Mesh(new T.BoxGeometry(0.16, 0.36, 0.22), darkSteelMat);
         ctrlBox.position.set(0.16, 1.38, 0.20);
         colGroup.add(ctrlBox);
-        [0x22c55e, 0xef4444, 0x38bdf8].forEach((cHex, bi) => {
-          const btn = new T.Mesh(new T.CylinderGeometry(0.018, 0.018, 0.02, 16), new T.MeshStandardMaterial({ color: cHex, emissive: cHex, emissiveIntensity: 0.7 }));
+        // Red mushroom Emergency Stop switch
+        const estopBase = new T.Mesh(new T.CylinderGeometry(0.028, 0.028, 0.014, 18), new T.MeshStandardMaterial({ color: srgb(T, 0xfacc15), roughness: 0.38 }));
+        estopBase.rotation.x = Math.PI / 2;
+        estopBase.position.set(0.16, 1.50, 0.315);
+        colGroup.add(estopBase);
+        const estopHead = new T.Mesh(new T.CylinderGeometry(0.022, 0.016, 0.024, 18), new T.MeshStandardMaterial({ color: srgb(T, 0xdc2626), roughness: 0.28, emissive: 0x7f1d1d, emissiveIntensity: 0.35 }));
+        estopHead.rotation.x = Math.PI / 2;
+        estopHead.position.set(0.16, 1.50, 0.332);
+        colGroup.add(estopHead);
+        // Up / Down / Lock tactile pushbuttons
+        [0x22c55e, 0x38bdf8, 0xf59e0b].forEach((cHex, bi) => {
+          const btn = new T.Mesh(new T.CylinderGeometry(0.016, 0.016, 0.018, 16), new T.MeshStandardMaterial({ color: srgb(T, cHex), emissive: cHex, emissiveIntensity: 0.55 }));
           btn.rotation.x = Math.PI / 2;
-          btn.position.set(0.16 + (bi - 1) * 0.042, 1.42, 0.315);
+          btn.position.set(0.16 + (bi - 1) * 0.044, 1.38, 0.315);
           colGroup.add(btn);
         });
+        // Analog hydraulic pressure gauge (bar)
+        const gCv = document.createElement('canvas');
+        gCv.width = 128; gCv.height = 128;
+        const gCtx = gCv.getContext('2d');
+        gCtx.fillStyle = '#f8fafc'; gCtx.beginPath(); gCtx.arc(64, 64, 58, 0, Math.PI * 2); gCtx.fill();
+        gCtx.strokeStyle = '#0f172a'; gCtx.lineWidth = 6; gCtx.stroke();
+        for (let a = 0; a <= 10; a++) {
+          const ang = Math.PI * 0.75 + (a / 10) * Math.PI * 1.5;
+          gCtx.strokeStyle = a >= 8 ? '#dc2626' : '#0f172a';
+          gCtx.lineWidth = 3;
+          gCtx.beginPath();
+          gCtx.moveTo(64 + Math.cos(ang) * 40, 64 + Math.sin(ang) * 40);
+          gCtx.lineTo(64 + Math.cos(ang) * 52, 64 + Math.sin(ang) * 52);
+          gCtx.stroke();
+        }
+        gCtx.strokeStyle = '#dc2626'; gCtx.lineWidth = 4;
+        gCtx.beginPath(); gCtx.moveTo(64, 64); gCtx.lineTo(96, 46); gCtx.stroke();
+        const gTex = new T.CanvasTexture(gCv); gTex.encoding = T.sRGBEncoding;
+        const gaugeRim = new T.Mesh(new T.CylinderGeometry(0.036, 0.036, 0.022, 24), chromeMat);
+        gaugeRim.rotation.x = Math.PI / 2;
+        gaugeRim.position.set(0.16, 1.28, 0.315);
+        colGroup.add(gaugeRim);
+        const gaugeFace = new T.Mesh(new T.CircleGeometry(0.031, 24), new T.MeshStandardMaterial({ map: gTex, roughness: 0.25 }));
+        gaugeFace.position.set(0.16, 1.28, 0.328);
+        colGroup.add(gaugeFace);
       }
     });
 
-    // Overhead clear-floor synchronization crossbeam (3.72 m high) + padded stop bar
+    // Overhead clear-floor synchronization crossbeam (3.72 m high) + padded stop bar + corner cable pulleys + braided hydraulic hose
     const beam = new T.Mesh(new T.BoxGeometry(spanX + 0.32, 0.18, 0.28), bluePowderMat);
     beam.position.set(0, colH - 0.09, -0.08);
     beam.castShadow = true;
     g.add(beam);
+
+    // Top corner steel cable pulleys
+    [-halfX, halfX].forEach((px) => {
+      const pulley = new T.Mesh(new T.CylinderGeometry(0.085, 0.085, 0.045, 24), chromeMat);
+      pulley.rotation.x = Math.PI / 2;
+      pulley.position.set(px, colH + 0.02, -0.08);
+      g.add(pulley);
+    });
+
+    // Overhead braided black hydraulic hose connecting right power pack up & across sync beam
+    const hoseCurve = new T.CatmullRomCurve3([
+      new T.Vector3(halfX + 0.24, 2.08, 0.04),
+      new T.Vector3(halfX + 0.14, 2.85, -0.04),
+      new T.Vector3(halfX + 0.04, colH - 0.02, -0.18),
+      new T.Vector3(0, colH + 0.02, -0.20),
+      new T.Vector3(-halfX - 0.04, colH - 0.02, -0.18),
+      new T.Vector3(-halfX - 0.08, 2.65, -0.12),
+    ]);
+    const hoseMesh = new T.Mesh(new T.TubeGeometry(hoseCurve, 44, 0.016, 12, false), rubberMat);
+    hoseMesh.castShadow = true;
+    g.add(hoseMesh);
 
     const stopBar = new T.Mesh(new T.CylinderGeometry(0.026, 0.026, spanX - 0.35, 16), hazardMat);
     stopBar.rotation.z = Math.PI / 2;
@@ -942,6 +1024,67 @@ window.AMKProGarage = (function () {
     const slabTrim = new T.Mesh(new T.BoxGeometry(6.46, 0.06, 6.26), borderMat);
     slabTrim.position.set(0, -0.09, 0);
     group.add(slabTrim);
+
+    // 1b. Modern Studio-Workshop Architectural Back Wall (gives authentic bay depth instead of black void)
+    const wallCv = document.createElement('canvas');
+    wallCv.width = 1024; wallCv.height = 512;
+    const wCtx = wallCv.getContext('2d');
+    const wg = wCtx.createLinearGradient(0, 0, 0, 512);
+    wg.addColorStop(0, '#0c1322'); wg.addColorStop(0.55, '#111a2c'); wg.addColorStop(1, '#090e1a');
+    wCtx.fillStyle = wg; wCtx.fillRect(0, 0, 1024, 512);
+    // Subtle architectural concrete wall panel joints
+    wCtx.strokeStyle = 'rgba(148,163,184,0.12)'; wCtx.lineWidth = 2;
+    for (let x = 128; x < 1024; x += 128) { wCtx.beginPath(); wCtx.moveTo(x, 0); wCtx.lineTo(x, 512); wCtx.stroke(); }
+    wCtx.beginPath(); wCtx.moveTo(0, 320); wCtx.lineTo(1024, 320); wCtx.stroke();
+    // Accent horizontal stripe + BAY 01 stencil
+    wCtx.fillStyle = '#1d4ed8'; wCtx.fillRect(0, 314, 1024, 10);
+    wCtx.fillStyle = '#facc15'; wCtx.fillRect(42, 46, 12, 62);
+    wCtx.fillStyle = '#e2e8f0'; wCtx.font = 'bold 44px sans-serif'; wCtx.fillText('BAY 01', 68, 84);
+    wCtx.fillStyle = '#64748b'; wCtx.font = 'bold 20px monospace'; wCtx.fillText('AMK SKILLHUB · DIAGNOSTIC & LIFT STUDIO', 68, 112);
+    const wallTex = new T.CanvasTexture(wallCv); wallTex.encoding = T.sRGBEncoding;
+    const backWall = new T.Mesh(
+      new T.BoxGeometry(6.40, 3.85, 0.14),
+      new T.MeshStandardMaterial({ map: wallTex, roughness: 0.78, metalness: 0.12, envMapIntensity: 0.4 })
+    );
+    backWall.position.set(0, 1.925, -3.05);
+    backWall.receiveShadow = true;
+    group.add(backWall);
+
+    // Recessed architectural linear LED lightbars mounted high on the workshop back wall
+    const ledStripMat = new T.MeshStandardMaterial({ color: 0xe0f2fe, emissive: 0xbae6fd, emissiveIntensity: 1.65, roughness: 0.2 });
+    [-1.75, 1.75].forEach((lx) => {
+      const ledHousing = new T.Mesh(new T.BoxGeometry(2.15, 0.065, 0.06), darkSteelMat);
+      ledHousing.position.set(lx, 3.45, -2.96);
+      group.add(ledHousing);
+      const ledDiffuser = new T.Mesh(new T.BoxGeometry(2.08, 0.032, 0.025), ledStripMat);
+      ledDiffuser.position.set(lx, 3.45, -2.925);
+      group.add(ledDiffuser);
+    });
+
+    // Soft grounded contact-AO shadow decals under heavy equipment
+    const aoCv = document.createElement('canvas');
+    aoCv.width = 128; aoCv.height = 128;
+    const aCtx = aoCv.getContext('2d');
+    const aGrad = aCtx.createRadialGradient(64, 64, 8, 64, 64, 60);
+    aGrad.addColorStop(0, 'rgba(0,0,0,0.58)');
+    aGrad.addColorStop(0.6, 'rgba(0,0,0,0.22)');
+    aGrad.addColorStop(1, 'rgba(0,0,0,0)');
+    aCtx.fillStyle = aGrad; aCtx.fillRect(0, 0, 128, 128);
+    const aoTex = new T.CanvasTexture(aoCv);
+    const aoMat = new T.MeshBasicMaterial({ map: aoTex, transparent: true, depthWrite: false });
+    [
+      [0, 0, 2.2, 4.4],          // Under lifted Ferrari
+      [-1.47, -0.08, 0.95, 0.95], // Left lift post
+      [1.47, -0.08, 0.95, 0.95],  // Right lift post
+      [2.25, 1.25, 1.05, 0.85],   // Beta tool trolley
+      [-1.95, 2.38, 0.95, 0.85],  // Hoffman alignment stand
+      [-2.45, 1.38, 0.65, 0.65],  // Demo brake stand
+    ].forEach(([ax, az, aw, ad]) => {
+      const aoPlane = new T.Mesh(new T.PlaneGeometry(aw, ad), aoMat);
+      aoPlane.rotation.x = -Math.PI / 2;
+      aoPlane.position.set(ax, 0.004, az);
+      group.add(aoPlane);
+    });
 
     // 2. Ferrari 458 GT scaled to EXACT real-world length = 4.53 meters!
     const LIFT_Y = 0.72; // Lifted 72 cm above bay floor for full underbody & brake inspection

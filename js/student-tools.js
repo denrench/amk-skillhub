@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  const COURSES = {
+  const COURSES_RU = {
     all: 'Все',
     it: 'IT',
     graphic_design: 'Графдизайн',
@@ -10,7 +10,17 @@
     hvac: 'HVAC',
     automechanic: 'Автомеханика',
   };
-  const TYPES = { cheat: 'Шпаргалка', guide: 'Гайд', checklist: 'Чек-лист', norm: 'Норматив' };
+  const COURSES_KK = {
+    all: 'Барлығы',
+    it: 'IT',
+    graphic_design: 'Графдизайн',
+    autoelectric: 'Автоэлектрика',
+    hvac: 'HVAC',
+    automechanic: 'Автомеханика',
+  };
+  const TYPES_RU = { cheat: 'Памятка', guide: 'Гайд', checklist: 'Чек-лист', norm: 'Норматив' };
+  const TYPES_KK = { cheat: 'Жадынама', guide: 'Нұсқаулық', checklist: 'Чек-лист', norm: 'Норматив' };
+  const isKkLocale = () => window.I18n && typeof window.I18n.getLocale === 'function' && window.I18n.getLocale() === 'kk';
 
   const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   const store = {
@@ -35,10 +45,16 @@
     let course = 'all';
     let type = 'all';
 
-    chips.innerHTML = Object.entries(COURSES).map(([k, v]) =>
-      `<button type="button" class="tool-chip" data-kb-course="${k}" aria-pressed="${k === 'all'}">${v}</button>`).join('');
-    types.innerHTML = [['all', 'Все типы']].concat(Object.entries(TYPES)).map(([k, v]) =>
-      `<button type="button" class="tool-chip tool-chip--ghost" data-kb-type="${k}" aria-pressed="${k === 'all'}">${v}</button>`).join('');
+    function renderChips() {
+      const kk = isKkLocale();
+      const COURSES = kk ? COURSES_KK : COURSES_RU;
+      const TYPES = kk ? TYPES_KK : TYPES_RU;
+      chips.innerHTML = Object.entries(COURSES).map(([k, v]) =>
+        `<button type="button" class="tool-chip" data-kb-course="${k}" aria-pressed="${k === course}">${v}</button>`).join('');
+      types.innerHTML = [['all', kk ? 'Барлық түрі' : 'Все типы']].concat(Object.entries(TYPES)).map(([k, v]) =>
+        `<button type="button" class="tool-chip tool-chip--ghost" data-kb-type="${k}" aria-pressed="${k === type}">${v}</button>`).join('');
+    }
+    renderChips();
 
     const norm = (s) => s.toLowerCase().replace(/ё/g, 'е');
     function highlight(text, terms) {
@@ -52,27 +68,35 @@
     }
 
     function render() {
+      const kk = isKkLocale();
+      const COURSES = kk ? COURSES_KK : COURSES_RU;
+      const TYPES = kk ? TYPES_KK : TYPES_RU;
+      renderChips();
       const q = norm(input.value.trim());
       const terms = q.split(/\s+/).filter(Boolean);
       const res = kb.filter((it) => {
         if (course !== 'all' && it.c !== course) return false;
         if (type !== 'all' && it.t !== type) return false;
         if (!terms.length) return true;
-        const hay = norm(it.title + ' ' + it.text + ' ' + it.tags + ' ' + COURSES[it.c] + ' ' + TYPES[it.t]);
+        const hay = norm(
+          it.title + ' ' + (it.title_kk || '') + ' ' +
+          it.text + ' ' + (it.text_kk || '') + ' ' +
+          it.tags + ' ' + COURSES[it.c] + ' ' + TYPES[it.t]
+        );
         return terms.every((t) => hay.includes(t));
       });
-      const isKk = () => window.I18n && typeof window.I18n.getLocale === 'function' && window.I18n.getLocale() === 'kk';
-      count.textContent = isKk() ? `Табылды: ${res.length} / ${kb.length}` : `Найдено: ${res.length} из ${kb.length}`;
-      list.innerHTML = res.length ? res.map((it) => `
+      count.textContent = kk ? `Табылды: ${res.length} / ${kb.length}` : `Найдено: ${res.length} из ${kb.length}`;
+      list.innerHTML = res.length ? res.map((it) => {
+        const cardTitle = kk && it.title_kk ? it.title_kk : it.title;
+        const cardText = kk && it.text_kk ? it.text_kk : it.text;
+        return `
         <a class="kb-card" href="${esc(it.href)}" data-kb-item data-kb-c="${it.c}">
           <span class="kb-card-meta"><span class="kb-badge kb-badge--${it.c}">${COURSES[it.c]}</span><span>${TYPES[it.t]}</span></span>
-          <strong class="kb-card-title">${highlight(it.title, terms)}</strong>
-          <span class="kb-card-text">${highlight(it.text, terms)}</span>
-        </a>`).join('')
-        : (isKk() ? '<p class="kb-empty">Ештеңе табылмады. Басқа сұрау енгізіңіз немесе сүзгіні өшіріңіз.</p>' : '<p class="kb-empty">Ничего не найдено. Попробуйте другой запрос или снимите фильтр.</p>');
-      if (window.I18n && typeof window.I18n.applyTranslations === 'function') {
-        window.I18n.applyTranslations(root);
-      }
+          <strong class="kb-card-title">${highlight(cardTitle, terms)}</strong>
+          <span class="kb-card-text">${highlight(cardText, terms)}</span>
+        </a>`;
+      }).join('')
+        : (kk ? '<p class="kb-empty">Ештеңе табылмады. Басқа сұрау енгізіңіз немесе сүзгіні өшіріңіз.</p>' : '<p class="kb-empty">Ничего не найдено. Попробуйте другой запрос или снимите фильтр.</p>');
     }
 
     let timer = 0;
@@ -347,7 +371,7 @@
         return `
         <li class="task-item${t.done ? ' is-done' : ''}" data-task-id="${t.id}">
           <label class="task-check">
-            <input type="checkbox" ${t.done ? 'checked' : ''} data-task-toggle aria-label="Готово: ${esc(t.title)}">
+            <input type="checkbox" ${t.done ? 'checked' : ''} data-task-toggle aria-label="${isKk ? 'Дайын: ' : 'Готово: '}${esc(t.title)}">
             <span class="task-title">${esc(t.title)}</span>
           </label>
           <span class="task-meta">

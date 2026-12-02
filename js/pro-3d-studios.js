@@ -6,6 +6,83 @@
 window.AMKProStudios = (function () {
   'use strict';
 
+  function srgb(T, hex) {
+    const c = new T.Color(hex);
+    if (typeof c.convertSRGBToLinear === 'function') c.convertSRGBToLinear();
+    return c;
+  }
+
+  function makeWoodMaps(T, baseHex, grainHex) {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 512;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = baseHex;
+    ctx.fillRect(0, 0, 512, 512);
+    for (let y = 0; y < 512; y += 3) {
+      ctx.fillStyle = y % 9 === 0 ? grainHex : 'rgba(0,0,0,0.06)';
+      ctx.fillRect(0, y, 512, 1.5);
+    }
+    const b = document.createElement('canvas');
+    b.width = 256; b.height = 256;
+    const bCtx = b.getContext('2d');
+    bCtx.fillStyle = '#808080'; bCtx.fillRect(0, 0, 256, 256);
+    for (let y = 0; y < 256; y += 3) {
+      bCtx.fillStyle = y % 6 === 0 ? '#686868' : '#949494';
+      bCtx.fillRect(0, y, 256, 1.5);
+    }
+    const map = new T.CanvasTexture(c); map.encoding = T.sRGBEncoding;
+    map.wrapS = map.wrapT = T.RepeatWrapping; map.repeat.set(2, 2);
+    const bumpMap = new T.CanvasTexture(b);
+    bumpMap.wrapS = bumpMap.wrapT = T.RepeatWrapping; bumpMap.repeat.set(2, 2);
+    return { map, bumpMap };
+  }
+
+  function makeCarbonMaps(T) {
+    const c = document.createElement('canvas');
+    c.width = 128; c.height = 128;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#0c111d'; ctx.fillRect(0, 0, 128, 128);
+    for (let y = 0; y < 128; y += 8) {
+      for (let x = 0; x < 128; x += 8) {
+        ctx.fillStyle = ((x + y) / 8) % 2 === 0 ? '#1b2436' : '#0b0f19';
+        ctx.fillRect(x, y, 7, 7);
+      }
+    }
+    const map = new T.CanvasTexture(c); map.encoding = T.sRGBEncoding;
+    map.wrapS = map.wrapT = T.RepeatWrapping; map.repeat.set(14, 14);
+    return { map };
+  }
+
+  function makeGaugeDialTex(T, accentHex, titleText, needleAngle) {
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 256;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#f8fafc';
+    ctx.beginPath(); ctx.arc(128, 128, 120, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = accentHex; ctx.lineWidth = 14; ctx.stroke();
+    for (let i = 0; i <= 14; i++) {
+      const ang = Math.PI * 0.72 + (i / 14) * Math.PI * 1.56;
+      ctx.strokeStyle = i >= 11 ? '#dc2626' : '#0f172a';
+      ctx.lineWidth = i % 2 === 0 ? 5 : 2.5;
+      ctx.beginPath();
+      ctx.moveTo(128 + Math.cos(ang) * 82, 128 + Math.sin(ang) * 82);
+      ctx.lineTo(128 + Math.cos(ang) * 106, 128 + Math.sin(ang) * 106);
+      ctx.stroke();
+    }
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 28px monospace'; ctx.textAlign = 'center';
+    ctx.fillText(titleText, 128, 188);
+    ctx.fillStyle = accentHex; ctx.font = 'bold 20px sans-serif';
+    ctx.fillText('R410A bar', 128, 214);
+    ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(128, 128);
+    ctx.lineTo(128 + Math.cos(needleAngle) * 84, 128 + Math.sin(needleAngle) * 84);
+    ctx.stroke();
+    ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.arc(128, 128, 14, 0, Math.PI * 2); ctx.fill();
+    const tex = new T.CanvasTexture(c); tex.encoding = T.sRGBEncoding;
+    return tex;
+  }
+
   function roundedRectShape(w, h, r) {
     const s = new window.THREE.Shape();
     const x = -w / 2, y = -h / 2;
@@ -177,21 +254,24 @@ window.AMKProStudios = (function () {
   function buildGamingIT(T) {
     const group = new T.Group();
     const animators = [];
+    const carbonMaps = makeCarbonMaps(T);
+    const oakMaps = makeWoodMaps(T, '#593a24', 'rgba(30,16,8,0.28)');
 
-    const darkCarbon = new T.MeshStandardMaterial({ color: 0x0b101b, roughness: 0.52, metalness: 0.25 });
-    const matteBlack = new T.MeshStandardMaterial({ color: 0x060911, roughness: 0.62, metalness: 0.15 });
-    const brushedAlu = new T.MeshStandardMaterial({ color: 0x64748b, roughness: 0.34, metalness: 0.72 });
-    const oakSlats = new T.MeshStandardMaterial({ color: 0x5c3d28, roughness: 0.68, metalness: 0.05 });
+    const darkCarbon = new T.MeshStandardMaterial({ map: carbonMaps.map, roughness: 0.44, metalness: 0.30, envMapIntensity: 0.85 });
+    const matteBlack = new T.MeshStandardMaterial({ color: srgb(T, 0x0b1120), roughness: 0.58, metalness: 0.18 });
+    const brushedAlu = new T.MeshStandardMaterial({ color: srgb(T, 0x7b8a9e), roughness: 0.28, metalness: 0.84, envMapIntensity: 0.95 });
+    const oakSlats = new T.MeshStandardMaterial({ map: oakMaps.map, bumpMap: oakMaps.bumpMap, bumpScale: 0.005, roughness: 0.64, metalness: 0.04 });
     const glassMat = new T.MeshPhysicalMaterial({
-      color: 0x93c5fd,
+      color: srgb(T, 0x93c5fd),
       transparent: true,
-      opacity: 0.24,
-      roughness: 0.08,
-      metalness: 0.05,
-      transmission: 0.5,
+      opacity: 0.22,
+      roughness: 0.06,
+      metalness: 0.08,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.04,
     });
-    const rgbCyan = new T.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x22d3ee, emissiveIntensity: 2.2 });
-    const rgbViolet = new T.MeshStandardMaterial({ color: 0xa855f7, emissive: 0xa855f7, emissiveIntensity: 2.2 });
+    const rgbCyan = new T.MeshStandardMaterial({ color: srgb(T, 0x22d3ee), emissive: 0x06b6d4, emissiveIntensity: 1.85 });
+    const rgbViolet = new T.MeshStandardMaterial({ color: srgb(T, 0xa855f7), emissive: 0x7c3aed, emissiveIntensity: 1.85 });
 
     // 0. Acoustic Wood-Slat Backdrop Wall + Hex RGB Panels (gives instant studio depth)
     const backWall = makeRoundedBox(T, 2.38, 1.35, 0.06, 0.02, matteBlack);
@@ -287,6 +367,24 @@ window.AMKProStudios = (function () {
     const gpuStrip = new T.Mesh(new T.BoxGeometry(0.055, 0.016, 0.26), rgbViolet);
     gpuStrip.position.set(-0.02, 0.01, 0.02);
     pcGroup.add(gpuStrip);
+    // 4 RGB RAM DIMM sticks + AIO CPU waterblock & braided cooler tubes
+    for (let rm = 0; rm < 4; rm++) {
+      const ram = new T.Mesh(new T.BoxGeometry(0.01, 0.11, 0.012), rm % 2 === 0 ? rgbCyan : rgbViolet);
+      ram.position.set(0.03, 0.10, -0.05 + rm * 0.022);
+      pcGroup.add(ram);
+    }
+    const aioBlock = new T.Mesh(new T.CylinderGeometry(0.038, 0.038, 0.032, 24), rgbCyan);
+    aioBlock.rotation.z = Math.PI / 2;
+    aioBlock.position.set(0.01, 0.10, -0.11);
+    pcGroup.add(aioBlock);
+    [-0.015, 0.015].forEach((tz) => {
+      const aioCurve = new T.CatmullRomCurve3([
+        new T.Vector3(0.0, 0.10, -0.11 + tz),
+        new T.Vector3(-0.05, 0.18, -0.02 + tz),
+        new T.Vector3(-0.02, 0.21, 0.15 + tz),
+      ]);
+      pcGroup.add(new T.Mesh(new T.TubeGeometry(aioCurve, 24, 0.009, 10, false), matteBlack));
+    });
 
     const fans = [];
     for (let f = 0; f < 3; f++) {
@@ -311,17 +409,38 @@ window.AMKProStudios = (function () {
     glassSide.position.set(-0.125, 0, 0);
     pcGroup.add(glassSide);
 
-    // 5. Mechanical RGB Keyboard + Mouse + Speakers + Boom Mic + Headphones
-    const kb = makeRoundedBox(T, 0.44, 0.022, 0.15, 0.015, matteBlack);
+    // 5. Mechanical RGB Keyboard (sculpted keycap rows + coiled USB aviator cable) + Mouse + Speakers + Boom Mic + Headphones
+    const kb = makeRoundedBox(T, 0.44, 0.024, 0.155, 0.015, matteBlack);
     kb.position.set(-0.22, 0.80, 0.18);
     group.add(kb);
-    const kbGlow = new T.Mesh(new T.BoxGeometry(0.40, 0.008, 0.12), rgbViolet);
-    kbGlow.position.set(-0.22, 0.822, 0.18);
+    const kbGlow = new T.Mesh(new T.BoxGeometry(0.41, 0.008, 0.125), rgbViolet);
+    kbGlow.position.set(-0.22, 0.816, 0.18);
     group.add(kbGlow);
+    for (let r = 0; r < 4; r++) {
+      for (let c = 0; c < 11; c++) {
+        const cap = new T.Mesh(new T.BoxGeometry(0.026, 0.011, 0.022), matteBlack);
+        cap.position.set(-0.39 + c * 0.034, 0.822, 0.13 + r * 0.032);
+        group.add(cap);
+      }
+    }
+    const kbCable = new T.Mesh(
+      new T.TubeGeometry(new T.CatmullRomCurve3([
+        new T.Vector3(-0.22, 0.80, 0.10),
+        new T.Vector3(-0.22, 0.79, 0.02),
+        new T.Vector3(-0.10, 0.79, -0.06),
+        new T.Vector3(0.02, 0.79, -0.24),
+      ]), 24, 0.006, 8, false),
+      rgbCyan
+    );
+    group.add(kbCable);
 
     const mouse = makeRoundedBox(T, 0.068, 0.032, 0.11, 0.025, darkCarbon);
     mouse.position.set(0.15, 0.805, 0.18);
     group.add(mouse);
+    const scrollWheel = new T.Mesh(new T.CylinderGeometry(0.009, 0.009, 0.008, 14), rgbCyan);
+    scrollWheel.rotation.z = Math.PI / 2;
+    scrollWheel.position.set(0.15, 0.822, 0.15);
+    group.add(scrollWheel);
 
     [-0.60, 0.30].forEach((sx) => {
       const spk = makeRoundedBox(T, 0.13, 0.21, 0.15, 0.02, matteBlack);
@@ -330,6 +449,9 @@ window.AMKProStudios = (function () {
       const cone = new T.Mesh(new T.TorusGeometry(0.042, 0.007, 10, 24), rgbCyan);
       cone.position.set(sx, 0.86, -0.132);
       group.add(cone);
+      const tweeter = new T.Mesh(new T.SphereGeometry(0.018, 14, 10), brushedAlu);
+      tweeter.position.set(sx, 0.94, -0.138);
+      group.add(tweeter);
     });
 
     const micArm = new T.Mesh(new T.CylinderGeometry(0.01, 0.01, 0.34, 10), brushedAlu);
@@ -407,13 +529,15 @@ window.AMKProStudios = (function () {
     const group = new T.Group();
     const animators = [];
 
-    const benchMat = new T.MeshStandardMaterial({ color: 0x0b1220, roughness: 0.62, metalness: 0.18 });
-    const esdMat = new T.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.72, metalness: 0.08 });
-    const flukeYellow = new T.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.36, metalness: 0.08 });
-    const darkRubber = new T.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.68, metalness: 0.12 });
-    const aluMat = new T.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.32, metalness: 0.82 });
-    const copperMat = new T.MeshStandardMaterial({ color: 0xd97706, roughness: 0.28, metalness: 0.88 });
-    const cyanGlow = new T.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x38bdf8, emissiveIntensity: 2.0 });
+    const benchMat = new T.MeshStandardMaterial({ color: srgb(T, 0x111827), roughness: 0.58, metalness: 0.22 });
+    const esdMat = new T.MeshStandardMaterial({ color: srgb(T, 0x0e2a3a), roughness: 0.72, metalness: 0.08 });
+    const flukeYellow = new T.MeshStandardMaterial({ color: srgb(T, 0xeab308), roughness: 0.32, metalness: 0.08, envMapIntensity: 0.7 });
+    const darkRubber = new T.MeshStandardMaterial({ color: srgb(T, 0x161e2e), roughness: 0.76, metalness: 0.10 });
+    const aluMat = new T.MeshStandardMaterial({ color: srgb(T, 0x9aa6b5), roughness: 0.26, metalness: 0.88, envMapIntensity: 0.95 });
+    const copperMat = new T.MeshStandardMaterial({ color: srgb(T, 0xc2651a), roughness: 0.24, metalness: 0.92, envMapIntensity: 1.0 });
+    const redWireMat = new T.MeshStandardMaterial({ color: srgb(T, 0xdc2626), roughness: 0.48, metalness: 0.06 });
+    const blackWireMat = new T.MeshStandardMaterial({ color: srgb(T, 0x0f172a), roughness: 0.55, metalness: 0.08 });
+    const cyanGlow = new T.MeshStandardMaterial({ color: srgb(T, 0x38bdf8), emissive: 0x38bdf8, emissiveIntensity: 1.8 });
 
     // ESD Workbench Slab + Cyan Edge Trim
     const bench = makeRoundedBox(T, 2.25, 0.07, 1.28, 0.03, benchMat);
@@ -517,7 +641,7 @@ window.AMKProStudios = (function () {
       group.add(fuse);
     });
 
-    // CAN-Bus Harness Tube + Signal Pulse
+    // CAN-Bus Harness Tube + Red/Black Fluke Multimeter Probe Leads + Battery Alligator Clamps + Signal Pulse
     const curve = new T.CatmullRomCurve3([
       new T.Vector3(-0.60, 0.50, -0.12),
       new T.Vector3(-0.56, 0.15, 0.28),
@@ -527,7 +651,37 @@ window.AMKProStudios = (function () {
     ]);
     const harness = new T.Mesh(new T.TubeGeometry(curve, 48, 0.022, 12, false), darkRubber);
     group.add(harness);
-    const pulse = new T.Mesh(new T.SphereGeometry(0.034, 12, 12), cyanGlow);
+    // Red +12V probe lead from multimeter to fuse box & black GND probe lead to battery negative
+    const redLead = new T.Mesh(
+      new T.TubeGeometry(new T.CatmullRomCurve3([
+        new T.Vector3(0.76, 0.12, 0.28),
+        new T.Vector3(0.62, 0.11, 0.44),
+        new T.Vector3(0.42, 0.21, 0.34),
+      ]), 28, 0.008, 10, false),
+      redWireMat
+    );
+    group.add(redLead);
+    const blkLead = new T.Mesh(
+      new T.TubeGeometry(new T.CatmullRomCurve3([
+        new T.Vector3(0.84, 0.12, 0.28),
+        new T.Vector3(0.54, 0.10, 0.50),
+        new T.Vector3(-0.18, 0.12, 0.52),
+        new T.Vector3(-0.90, 0.52, -0.12),
+      ]), 36, 0.008, 10, false),
+      blackWireMat
+    );
+    group.add(blkLead);
+    // Coaxial BNC oscilloscope probe cable
+    const bncLead = new T.Mesh(
+      new T.TubeGeometry(new T.CatmullRomCurve3([
+        new T.Vector3(0.45, 0.20, -0.15),
+        new T.Vector3(0.32, 0.14, 0.06),
+        new T.Vector3(-0.08, 0.16, 0.24),
+      ]), 26, 0.007, 10, false),
+      blackWireMat
+    );
+    group.add(bncLead);
+    const pulse = new T.Mesh(new T.SphereGeometry(0.030, 14, 14), cyanGlow);
     group.add(pulse);
 
     animators.push((t) => {
@@ -543,12 +697,13 @@ window.AMKProStudios = (function () {
     const group = new T.Group();
     const animators = [];
 
-    const whiteGloss = new T.MeshPhysicalMaterial({ color: 0xf1f5f9, roughness: 0.22, metalness: 0.05, clearcoat: 0.75 });
-    const wallMat = new T.MeshStandardMaterial({ color: 0x334155, roughness: 0.85, metalness: 0.05 });
-    const copperMat = new T.MeshStandardMaterial({ color: 0xd97706, roughness: 0.25, metalness: 0.88 });
-    const insulMat = new T.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.78, metalness: 0.08 });
-    const pinkTank = new T.MeshPhysicalMaterial({ color: 0xec4899, roughness: 0.28, metalness: 0.25, clearcoat: 0.5 });
-    const darkMetal = new T.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.42, metalness: 0.65 });
+    const whiteGloss = new T.MeshPhysicalMaterial({ color: srgb(T, 0xe2e8f0), roughness: 0.24, metalness: 0.06, clearcoat: 0.72, clearcoatRoughness: 0.08 });
+    const wallMat = new T.MeshStandardMaterial({ color: srgb(T, 0x2a3446), roughness: 0.86, metalness: 0.06 });
+    const copperMat = new T.MeshStandardMaterial({ color: srgb(T, 0xc2651a), roughness: 0.22, metalness: 0.92, envMapIntensity: 1.0 });
+    const insulMat = new T.MeshStandardMaterial({ color: srgb(T, 0x111827), roughness: 0.84, metalness: 0.05 });
+    const pinkTank = new T.MeshPhysicalMaterial({ color: srgb(T, 0xdb2777), roughness: 0.24, metalness: 0.28, clearcoat: 0.65 });
+    const darkMetal = new T.MeshStandardMaterial({ color: srgb(T, 0x1b2434), roughness: 0.42, metalness: 0.68 });
+    const brassMat = new T.MeshStandardMaterial({ color: srgb(T, 0xd4a024), roughness: 0.25, metalness: 0.90 });
 
     // Cutaway Floor & Architectural Partition Wall (both sides clearly visible from +Z!)
     const floor = makeRoundedBox(T, 2.38, 0.07, 1.18, 0.03, darkMetal);
@@ -637,18 +792,55 @@ window.AMKProStudios = (function () {
     valve.position.set(0.95, 0.62, 0.30);
     group.add(valve);
 
-    // Manifold Gauges (LP Blue + HP Red) with Brass Body
-    const manifoldBar = new T.Mesh(new T.BoxGeometry(0.24, 0.05, 0.04), copperMat);
+    // Manifold Gauges (LP Blue + HP Red) with Brass Body, Real Dial Faces & 3 Color-Coded Charging Hoses!
+    const manifoldBar = new T.Mesh(new T.BoxGeometry(0.26, 0.055, 0.045), brassMat);
     manifoldBar.position.set(0.88, 0.88, 0.14);
     group.add(manifoldBar);
-    const lpGauge = new T.Mesh(new T.CylinderGeometry(0.065, 0.065, 0.032, 20), new T.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.3 }));
+    const lpDialTex = makeGaugeDialTex(T, '#0284c7', 'LP · 8.5', -Math.PI * 0.42);
+    const hpDialTex = makeGaugeDialTex(T, '#dc2626', 'HP · 24', -Math.PI * 0.12);
+    const lpGauge = new T.Mesh(new T.CylinderGeometry(0.068, 0.068, 0.032, 24), new T.MeshStandardMaterial({ color: srgb(T, 0x0284c7), roughness: 0.3 }));
     lpGauge.rotation.x = Math.PI / 2;
-    lpGauge.position.set(0.80, 0.96, 0.15);
+    lpGauge.position.set(0.79, 0.96, 0.15);
     group.add(lpGauge);
-    const hpGauge = new T.Mesh(new T.CylinderGeometry(0.065, 0.065, 0.032, 20), new T.MeshStandardMaterial({ color: 0xef4444, roughness: 0.3 }));
+    const lpFace = new T.Mesh(new T.CircleGeometry(0.058, 24), new T.MeshStandardMaterial({ map: lpDialTex, roughness: 0.2 }));
+    lpFace.position.set(0.79, 0.96, 0.168);
+    group.add(lpFace);
+    const hpGauge = new T.Mesh(new T.CylinderGeometry(0.068, 0.068, 0.032, 24), new T.MeshStandardMaterial({ color: srgb(T, 0xdc2626), roughness: 0.3 }));
     hpGauge.rotation.x = Math.PI / 2;
-    hpGauge.position.set(0.96, 0.96, 0.15);
+    hpGauge.position.set(0.97, 0.96, 0.15);
     group.add(hpGauge);
+    const hpFace = new T.Mesh(new T.CircleGeometry(0.058, 24), new T.MeshStandardMaterial({ map: hpDialTex, roughness: 0.2 }));
+    hpFace.position.set(0.97, 0.96, 0.168);
+    group.add(hpFace);
+    // Blue LP charging hose (manifold -> outdoor service valve) + Yellow charging hose (manifold -> R410A cylinder)
+    const blueHose = new T.Mesh(
+      new T.TubeGeometry(new T.CatmullRomCurve3([
+        new T.Vector3(0.79, 0.85, 0.14),
+        new T.Vector3(0.72, 0.62, 0.24),
+        new T.Vector3(0.84, 0.36, 0.18),
+        new T.Vector3(0.96, 0.28, 0.04),
+      ]), 32, 0.011, 10, false),
+      new T.MeshStandardMaterial({ color: srgb(T, 0x0284c7), roughness: 0.55 })
+    );
+    group.add(blueHose);
+    const yellowHose = new T.Mesh(
+      new T.TubeGeometry(new T.CatmullRomCurve3([
+        new T.Vector3(0.88, 0.85, 0.14),
+        new T.Vector3(0.86, 0.72, 0.28),
+        new T.Vector3(0.95, 0.64, 0.30),
+      ]), 24, 0.011, 10, false),
+      new T.MeshStandardMaterial({ color: srgb(T, 0xeab308), roughness: 0.55 })
+    );
+    group.add(yellowHose);
+    const redHose = new T.Mesh(
+      new T.TubeGeometry(new T.CatmullRomCurve3([
+        new T.Vector3(0.97, 0.85, 0.14),
+        new T.Vector3(1.06, 0.58, 0.20),
+        new T.Vector3(0.98, 0.36, 0.06),
+      ]), 28, 0.011, 10, false),
+      new T.MeshStandardMaterial({ color: srgb(T, 0xdc2626), roughness: 0.55 })
+    );
+    group.add(redHose);
 
     animators.push((t) => {
       fanHub.rotation.z = -t * 7.5;
@@ -660,11 +852,12 @@ window.AMKProStudios = (function () {
   function buildDesignStudio(T) {
     const group = new T.Group();
     const animators = [];
+    const oakMaps = makeWoodMaps(T, '#8c5e35', 'rgba(42,24,10,0.28)');
 
-    const oakMat = new T.MeshStandardMaterial({ color: 0x9c6b3f, roughness: 0.58, metalness: 0.04 });
-    const matteBlack = new T.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.52, metalness: 0.22 });
-    const aluMat = new T.MeshStandardMaterial({ color: 0x64748b, roughness: 0.32, metalness: 0.78 });
-    const wallMat = new T.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.82, metalness: 0.05 });
+    const oakMat = new T.MeshStandardMaterial({ map: oakMaps.map, bumpMap: oakMaps.bumpMap, bumpScale: 0.004, roughness: 0.54, metalness: 0.04 });
+    const matteBlack = new T.MeshStandardMaterial({ color: srgb(T, 0x101726), roughness: 0.48, metalness: 0.24 });
+    const aluMat = new T.MeshStandardMaterial({ color: srgb(T, 0x7b8a9e), roughness: 0.26, metalness: 0.86, envMapIntensity: 0.95 });
+    const wallMat = new T.MeshStandardMaterial({ color: srgb(T, 0x162032), roughness: 0.84, metalness: 0.06 });
 
     // 0. Loft Gallery Wall with Framed Bauhaus Posters
     const backWall = makeRoundedBox(T, 2.15, 1.32, 0.06, 0.02, wallMat);
@@ -714,34 +907,58 @@ window.AMKProStudios = (function () {
     );
     cintiqScreen.position.z = 0.026;
     cintiqGroup.add(cintiqScreen);
+    // ExpressKeys buttons along left Cintiq bezel + ergonomic Wacom Pro Pen stylus resting on tray
+    for (let ek = 0; ek < 6; ek++) {
+      const key = new T.Mesh(new T.BoxGeometry(0.018, 0.032, 0.008), aluMat);
+      key.position.set(-0.33, 0.12 - ek * 0.046, 0.024);
+      cintiqGroup.add(key);
+    }
+    const stylus = new T.Mesh(new T.CylinderGeometry(0.007, 0.004, 0.17, 14), matteBlack);
+    stylus.rotation.z = Math.PI / 2 - 0.12;
+    stylus.position.set(0.18, 0.76, 0.24);
+    group.add(stylus);
+    const stylusRing = new T.Mesh(new T.CylinderGeometry(0.0075, 0.0075, 0.016, 14), new T.MeshStandardMaterial({ color: srgb(T, 0x38bdf8), roughness: 0.25, metalness: 0.7 }));
+    stylusRing.rotation.z = Math.PI / 2 - 0.12;
+    stylusRing.position.set(0.14, 0.76, 0.24);
+    group.add(stylusRing);
 
-    // 3. Fanned Pantone Swatch Book + 3D Packaging Box + Cup
-    const pantoneCols = [0x06b6d4, 0x3b82f6, 0x8b5cf6, 0xec4899, 0xf43f5e, 0xf59e0b, 0x10b981];
+    // 3. Fanned Pantone Swatch Book + 3D Packaging Box + Cup with Lid
+    const pantoneCols = [0x06b6d4, 0x2563eb, 0x7c3aed, 0xdb2777, 0xe11d48, 0xd97706, 0x059669];
     pantoneCols.forEach((col, i) => {
       const card = new T.Mesh(
         new T.BoxGeometry(0.06, 0.008, 0.18),
-        new T.MeshStandardMaterial({ color: col, roughness: 0.28 })
+        new T.MeshStandardMaterial({ color: srgb(T, col), roughness: 0.28 })
       );
       card.position.set(-0.74, 0.76 + i * 0.003, 0.24);
       card.rotation.y = -0.6 + i * 0.22;
       group.add(card);
     });
 
-    const pkgBox = makeRoundedBox(T, 0.18, 0.26, 0.18, 0.015, new T.MeshStandardMaterial({ color: 0x3730a3, roughness: 0.38, metalness: 0.2 }));
+    const pkgBox = makeRoundedBox(T, 0.18, 0.26, 0.18, 0.015, new T.MeshStandardMaterial({ color: srgb(T, 0x3730a3), roughness: 0.36, metalness: 0.22 }));
     pkgBox.position.set(-0.74, 0.88, -0.14);
     pkgBox.rotation.y = 0.32;
     group.add(pkgBox);
-    const cup = new T.Mesh(new T.CylinderGeometry(0.055, 0.042, 0.16, 20), new T.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35 }));
+    const cup = new T.Mesh(new T.CylinderGeometry(0.055, 0.042, 0.16, 24), new T.MeshStandardMaterial({ color: srgb(T, 0xe2e8f0), roughness: 0.32 }));
     cup.position.set(-0.52, 0.83, -0.08);
     group.add(cup);
+    const cupLid = new T.Mesh(new T.CylinderGeometry(0.058, 0.058, 0.018, 24), matteBlack);
+    cupLid.position.set(-0.52, 0.916, -0.08);
+    group.add(cupLid);
 
-    // 4. Wide-Format CMYK Print Plotter (Right) with Live Rolling Poster
+    // 4. Wide-Format CMYK Print Plotter (Right) with CMYK Ink Status LEDs & Live Rolling Poster
     const plotter = makeRoundedBox(T, 0.86, 0.24, 0.36, 0.03, matteBlack);
     plotter.position.set(0.96, 0.96, -0.10);
     plotter.rotation.y = -0.35;
     group.add(plotter);
+    // 4 CMYK ink indicator badges on right end of plotter
+    [0x06b6d4, 0xec4899, 0xfacc15, 0x334155].forEach((cmyk, ci) => {
+      const inkLed = new T.Mesh(new T.BoxGeometry(0.022, 0.05, 0.012), new T.MeshStandardMaterial({ color: srgb(T, cmyk), emissive: cmyk, emissiveIntensity: 0.55 }));
+      inkLed.position.set(1.22 + ci * 0.026, 0.98, 0.02 - ci * 0.009);
+      inkLed.rotation.y = -0.35;
+      group.add(inkLed);
+    });
     [0.62, 1.24].forEach((px) => {
-      const leg = new T.Mesh(new T.CylinderGeometry(0.024, 0.024, 0.90, 12), aluMat);
+      const leg = new T.Mesh(new T.CylinderGeometry(0.024, 0.024, 0.90, 14), aluMat);
       leg.position.set(px, 0.45, -0.10);
       group.add(leg);
     });
@@ -759,10 +976,18 @@ window.AMKProStudios = (function () {
     posterSheet.rotation.set(0.28, -0.35, 0);
     group.add(posterSheet);
 
-    // 5. Studio Softbox Light on Tripod (Left)
-    const tripod = new T.Mesh(new T.CylinderGeometry(0.016, 0.02, 1.25, 12), aluMat);
-    tripod.position.set(-1.12, 0.62, 0.26);
+    // 5. Studio Softbox Light on 3-Leg Splayed Tripod (Left)
+    const tripod = new T.Mesh(new T.CylinderGeometry(0.016, 0.02, 1.25, 14), aluMat);
+    tripod.position.set(-1.12, 0.68, 0.26);
     group.add(tripod);
+    for (let tl = 0; tl < 3; tl++) {
+      const a = (tl / 3) * Math.PI * 2 + 0.4;
+      const leg = new T.Mesh(new T.CylinderGeometry(0.011, 0.011, 0.42, 10), matteBlack);
+      leg.position.set(-1.12 + Math.cos(a) * 0.14, 0.16, 0.26 + Math.sin(a) * 0.14);
+      leg.rotation.z = Math.cos(a) * 0.65;
+      leg.rotation.x = -Math.sin(a) * 0.65;
+      group.add(leg);
+    }
     const softGroup = new T.Group();
     softGroup.position.set(-1.10, 1.32, 0.26);
     softGroup.rotation.y = 0.72;
