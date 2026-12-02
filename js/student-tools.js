@@ -61,14 +61,18 @@
         const hay = norm(it.title + ' ' + it.text + ' ' + it.tags + ' ' + COURSES[it.c] + ' ' + TYPES[it.t]);
         return terms.every((t) => hay.includes(t));
       });
-      count.textContent = `Найдено: ${res.length} из ${kb.length}`;
+      const isKk = () => window.I18n && typeof window.I18n.getLocale === 'function' && window.I18n.getLocale() === 'kk';
+      count.textContent = isKk() ? `Табылды: ${res.length} / ${kb.length}` : `Найдено: ${res.length} из ${kb.length}`;
       list.innerHTML = res.length ? res.map((it) => `
         <a class="kb-card" href="${esc(it.href)}" data-kb-item data-kb-c="${it.c}">
           <span class="kb-card-meta"><span class="kb-badge kb-badge--${it.c}">${COURSES[it.c]}</span><span>${TYPES[it.t]}</span></span>
           <strong class="kb-card-title">${highlight(it.title, terms)}</strong>
           <span class="kb-card-text">${highlight(it.text, terms)}</span>
         </a>`).join('')
-        : '<p class="kb-empty">Ничего не найдено. Попробуйте другой запрос или снимите фильтр.</p>';
+        : (isKk() ? '<p class="kb-empty">Ештеңе табылмады. Басқа сұрау енгізіңіз немесе сүзгіні өшіріңіз.</p>' : '<p class="kb-empty">Ничего не найдено. Попробуйте другой запрос или снимите фильтр.</p>');
+      if (window.I18n && typeof window.I18n.applyTranslations === 'function') {
+        window.I18n.applyTranslations(root);
+      }
     }
 
     let timer = 0;
@@ -89,6 +93,7 @@
       render();
     });
     render();
+    window.addEventListener('eduspace:localeChanged', render);
   }
 
   // =====================================================================
@@ -182,12 +187,17 @@
     }
 
     function draw() {
+      const isKk = window.I18n && typeof window.I18n.getLocale === 'function' && window.I18n.getLocale() === 'kk';
       if (!rows.length) {
-        rowsEl.innerHTML = `
-          <div style="padding:14px;border-radius:12px;background:var(--bg);border:1px dashed var(--line);font-size:0.84rem;color:var(--muted);line-height:1.5;">
-            Вы ещё не сдали уроки в практикуме. Как только пройдёте тест или проверку ИИ в любом уроке, оценки появятся здесь автоматически в формате <strong>«Урок 1 · Тема — Оценка 5»</strong>.<br>
-            <a href="tasks.html" style="color:var(--accent);font-weight:700;text-decoration:underline;display:inline-block;margin-top:6px;">Открыть практикум →</a>
-          </div>`;
+        rowsEl.innerHTML = isKk
+          ? `<div style="padding:14px;border-radius:12px;background:var(--bg);border:1px dashed var(--line);font-size:0.84rem;color:var(--muted);line-height:1.5;">
+              Сіз практикумда әлі сабақ тапсырған жоқсыз. Кез келген сабақта тесттен немесе ЖИ-тексеруден өткен соң, бағалар мұнда <strong>«1-сабақ · Тақырып — Баға 5»</strong> форматында автоматты түрде шығады.<br>
+              <a href="tasks.html" style="color:var(--accent);font-weight:700;text-decoration:underline;display:inline-block;margin-top:6px;">Практикумды ашу →</a>
+            </div>`
+          : `<div style="padding:14px;border-radius:12px;background:var(--bg);border:1px dashed var(--line);font-size:0.84rem;color:var(--muted);line-height:1.5;">
+              Вы ещё не сдали уроки в практикуме. Как только пройдёте тест или проверку ИИ в любом уроке, оценки появятся здесь автоматически в формате <strong>«Урок 1 · Тема — Оценка 5»</strong>.<br>
+              <a href="tasks.html" style="color:var(--accent);font-weight:700;text-decoration:underline;display:inline-block;margin-top:6px;">Открыть практикум →</a>
+            </div>`;
         calc();
         return;
       }
@@ -195,18 +205,19 @@
       rowsEl.innerHTML = rows.map((r, i) => `
         <div class="gpa-row" data-gpa-row="${i}" style="grid-template-columns:minmax(0,1fr) auto 64px 32px;">
           <div style="min-width:0;display:flex;flex-direction:column;gap:2px;">
-            <input class="tool-input" type="text" value="${esc(r.name)}" data-gpa-field="name" aria-label="Урок ${i + 1}" placeholder="Урок и тема" style="padding:7px 10px;font-size:0.84rem;font-weight:600;">
+            <input class="tool-input" type="text" value="${esc(r.name)}" data-gpa-field="name" aria-label="${isKk ? (i + 1) + '-сабақ' : 'Урок ' + (i + 1)}" placeholder="${isKk ? 'Сабақ және тақырып' : 'Урок и тема'}" style="padding:7px 10px;font-size:0.84rem;font-weight:600;">
           </div>
-          <span style="font-size:10px;font-weight:800;padding:3px 7px;border-radius:999px;background:var(--bg-elev);color:${r.source === 'real' ? '#34d399' : 'var(--muted)'};white-space:nowrap;">${r.source === 'real' ? '✓ Практикум' : 'Прогноз'}</span>
-          <select class="tool-input tool-input--num" data-gpa-field="grade" aria-label="Оценка за урок ${i + 1}" style="font-weight:900;color:${gradeColor(Number(r.grade))};">
+          <span style="font-size:10px;font-weight:800;padding:3px 7px;border-radius:999px;background:var(--bg-elev);color:${r.source === 'real' ? '#34d399' : 'var(--muted)'};white-space:nowrap;">${r.source === 'real' ? '✓ Практикум' : (isKk ? 'Болжам' : 'Прогноз')}</span>
+          <select class="tool-input tool-input--num" data-gpa-field="grade" aria-label="${isKk ? (i + 1) + '-сабақ бағасы' : 'Оценка за урок ' + (i + 1)}" style="font-weight:900;color:${gradeColor(Number(r.grade))};">
             ${[5, 4, 3, 2].map((g) => `<option value="${g}"${g === Number(r.grade) ? ' selected' : ''}>${g}</option>`).join('')}
           </select>
-          <button type="button" class="tool-icon-btn" data-gpa-del="${i}" aria-label="Удалить строку ${i + 1}">✕</button>
+          <button type="button" class="tool-icon-btn" data-gpa-del="${i}" aria-label="${isKk ? (i + 1) + '-жолды өшіру' : 'Удалить строку ' + (i + 1)}">✕</button>
         </div>`).join('');
       calc();
     }
 
     function calc() {
+      const isKk = window.I18n && typeof window.I18n.getLocale === 'function' && window.I18n.getLocale() === 'kk';
       let count = rows.length;
       let sum5 = 0, sum4 = 0;
       rows.forEach((r) => {
@@ -220,12 +231,19 @@
       out4.textContent = count ? g4.toFixed(2) : '—';
       outCredits.textContent = String(count);
       meter.style.width = count ? Math.min(100, (g5 / 5) * 100).toFixed(1) + '%' : '0%';
-      const level = !count
-        ? 'Сдайте первый урок в практикуме — средний балл рассчитается автоматически'
-        : g5 >= 4.6 ? 'Отлично — красный уровень, повышенная стипендия'
-        : g5 >= 3.8 ? 'Хорошо — уверенное освоение практикума'
-        : g5 >= 3.0 ? 'Удовлетворительно — подтяните оценки по сложным темам'
-        : 'Нужно пересдать практические тесты для зачёта';
+      const level = isKk
+        ? (!count
+          ? 'Практикумдағы алғашқы сабақты тапсырыңыз — орташа балл автоматты есептеледі'
+          : g5 >= 4.6 ? 'Өте жақсы — үздік деңгей, жоғары шәкіртақы'
+          : g5 >= 3.8 ? 'Жақсы — бағдарламаны сенімді меңгеру'
+          : g5 >= 3.0 ? 'Қанағаттанарлық — әлсіз тақырыптарды қайталаңыз'
+          : 'Ескерту — тест пен практиканы қайта тапсыру ұсынылады')
+        : (!count
+          ? 'Сдайте первый урок в практикуме — средний балл рассчитается автоматически'
+          : g5 >= 4.6 ? 'Отлично — красный уровень, повышенная стипендия'
+          : g5 >= 3.8 ? 'Хорошо — уверенное освоение программы'
+          : g5 >= 3.0 ? 'Удовлетворительно — подтяните слабые темы'
+          : 'Внимание — стоит пересдать тесты и практику');
       verdict.textContent = level;
       root.dataset.gpaLevel = !count ? 'none' : g5 >= 4.6 ? 'high' : g5 >= 3.8 ? 'good' : g5 >= 3.0 ? 'mid' : 'low';
       if (rows.every(r => r.source !== 'real')) {
@@ -266,6 +284,7 @@
       draw();
     });
     draw();
+    window.addEventListener('eduspace:localeChanged', draw);
   }
 
   // =====================================================================
@@ -316,11 +335,15 @@
       const percent = total ? Math.round((done / total) * 100) : 0;
       bar.style.width = percent + '%';
       bar.parentElement.setAttribute('aria-valuenow', String(percent));
-      pct.textContent = `${percent}% · ${done} из ${total}`;
+      const isKk = window.I18n && typeof window.I18n.getLocale === 'function' && window.I18n.getLocale() === 'kk';
+      pct.textContent = isKk ? `${percent}% · ${done} / ${total}` : `${percent}% · ${done} из ${total}`;
       const today = new Date().toISOString().slice(0, 10);
       const shown = p.tasks.filter((t) => filter === 'all' || (filter === 'open' ? !t.done : t.done));
       listEl.innerHTML = shown.length ? shown.map((t) => {
         const overdue = t.due && !t.done && t.due < today;
+        const prioLbl = isKk
+          ? (t.prio === 'high' ? 'Жоғары' : t.prio === 'low' ? 'Төмен' : 'Орташа')
+          : (t.prio === 'high' ? 'Высокий' : t.prio === 'low' ? 'Низкий' : 'Средний');
         return `
         <li class="task-item${t.done ? ' is-done' : ''}" data-task-id="${t.id}">
           <label class="task-check">
@@ -328,13 +351,16 @@
             <span class="task-title">${esc(t.title)}</span>
           </label>
           <span class="task-meta">
-            <span class="task-prio task-prio--${t.prio}">${t.prio === 'high' ? 'Высокий' : t.prio === 'low' ? 'Низкий' : 'Средний'}</span>
-            ${t.due ? `<span class="task-due${overdue ? ' is-overdue' : ''}">${overdue ? 'Просрочено · ' : 'до '}${t.due.split('-').reverse().join('.')}</span>` : ''}
+            <span class="task-prio task-prio--${t.prio}">${prioLbl}</span>
+            ${t.due ? `<span class="task-due${overdue ? ' is-overdue' : ''}">${overdue ? (isKk ? 'Мерзімі өтті · ' : 'Просрочено · ') : (isKk ? 'дейін ' : 'до ')}${t.due.split('-').reverse().join('.')}</span>` : ''}
           </span>
-          <button type="button" class="tool-icon-btn" data-task-del aria-label="Удалить задачу">✕</button>
+          <button type="button" class="tool-icon-btn" data-task-del aria-label="${isKk ? 'Тапсырманы өшіру' : 'Удалить задачу'}">✕</button>
         </li>`;
-      }).join('') : `<li class="task-empty">${filter === 'done' ? 'Пока нет выполненных задач.' : 'Задач нет — добавьте первую.'}</li>`;
+      }).join('') : `<li class="task-empty">${filter === 'done' ? (isKk ? 'Әзірше орындалған тапсырма жоқ.' : 'Пока нет выполненных задач.') : (isKk ? 'Тапсырма жоқ — алғашқысын қосыңыз.' : 'Задач нет — добавьте первую.')}</li>`;
       save();
+      if (window.I18n && typeof window.I18n.applyTranslations === 'function') {
+        window.I18n.applyTranslations(root);
+      }
     }
 
     projSel.addEventListener('change', () => { data.active = projSel.value; draw(); });
@@ -398,6 +424,7 @@
       importIn.value = '';
     });
     draw();
+    window.addEventListener('eduspace:localeChanged', draw);
   }
 
   function boot() {

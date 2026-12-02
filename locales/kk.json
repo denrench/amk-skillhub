@@ -5,19 +5,19 @@
     "shortCode": "ҚАЗ",
     "script": "Cyrl",
     "pageTitle": "Курс бағдарламасы мен модульдер — AMK SkillHub",
-    "pageDescription": "Курс бағдарламасы мен модульдер — AMK SkillHub цифрлық білім беру платформасы"
+    "pageDescription": "AMK SkillHub курс бағдарламасы мен модульдері — АМК цифрлық білім беру платформасы"
   },
   "a11y": {
     "skipToContent": "Негізгі мазмұнға өту",
     "sidebarNav": "Бүйірлік навигация",
     "sidebarSections": "Кабинет бөлімдері",
-    "collapseSidebar": "Мәзірді жинау немесе жазу",
+    "collapseSidebar": "Мәзірді жинау немесе ашу",
     "collapseSidebarTitle": "Мәзірді жинау",
     "breadcrumbs": "Навигация тізбегі",
     "langSwitcher": "Интерфейс тілін таңдау",
-    "nextActionRegion": "Келесі әрекет",
-    "courseHeaderRegion": "Курс туралы ақпарат және оқу үлгерімі",
-    "courseProgressLabel": "Курсты меңгеру",
+    "nextActionRegion": "Келесі қадам",
+    "courseHeaderRegion": "Курс және оқу үлгерімі",
+    "courseProgressLabel": "Курсты меңгеру барысы",
     "controlsRegion": "Сабақтарды сүзу және іздеу",
     "statusFilterGroup": "Сабақ мәртебесі бойынша сүзгі",
     "searchLabel": "Тақырып немесе құралдар бойынша іздеу",
@@ -26,8 +26,8 @@
     "closeModal": "Терезені жабу"
   },
   "brand": {
-    "homeTitle": "AMK SkillHub басты бетіне өту",
-    "cabinetSubtitle": "АМК кабинеті"
+    "homeTitle": "AMK SkillHub басты бетіне",
+    "cabinetSubtitle": "Колледж платформасы"
   },
   "lang": {
     "switcherLabel": "Интерфейс тілі",
@@ -36,13 +36,27 @@
     "ruShort": "РУС",
     "kkShort": "ҚАЗ",
     "fallbackBadge": "Орысша",
-    "fallbackTooltip": "Бұл материал әзірше орыс тілінде берілген"
+    "fallbackTooltip": "Бұл материал әзірше орыс тілінде қолжетімді"
+  },
+  "theme": {
+    "groupLabel": "Түс режимі",
+    "neon": "Неон",
+    "neonHint": "Неон реңкті контрастты қараңғы режим",
+    "graphite": "Графит",
+    "graphiteHint": "Байсалды қараңғы студиялық режим",
+    "light": "Ашық",
+    "lightHint": "Оқуға ыңғайлы ашық режим",
+    "sfxTitle": "Интерфейстің дыбыс әсерлері",
+    "sfxAria": "Интерфейс дыбысы",
+    "mobileMenuAria": "Навигация мәзірі",
+    "splashSkip": "Өткізіп жіберу →"
   },
   "nav": {
     "group": {
       "learning": "Оқу",
       "progress": "Үлгерім",
       "communication": "Байланыс",
+      "aiTutor": "ЖИ-тәлімгер",
       "profile": "Профиль"
     },
     "myLearning": "Менің оқуым",
@@ -54,11 +68,11 @@
     "roadmapTooltip": "Курстың жол картасы",
     "grades": "Бағалар",
     "gradesTooltip": "Бағалар мен сынақ кітапшасы",
-    "deadlines": "Тапсыру мерзімі",
-    "deadlinesTooltip": "Мерзімдер күнтізбесі",
-    "curatorChat": "AI Тьютор",
-    "curatorChatTooltip": "AI Тьютор",
-    "curatorOnlineTitle": "AI Тьютор желіде",
+    "deadlines": "Мерзімдер",
+    "deadlinesTooltip": "Тапсыру мерзімдерінің күнтізбесі",
+    "curatorChat": "ЖИ-тьютор",
+    "curatorChatTooltip": "ЖИ-тьютор (Gemini AI)",
+    "curatorOnlineTitle": "ЖИ-тьютор желіде",
     "notifications": "Хабарландырулар",
     "notificationsTooltip": "Хабарландырулар",
     "profileAndCert": "Профиль және сертификат",
@@ -66,9 +80,9 @@
     "career": "Мансап",
     "careerTooltip": "Мансап және түйіндеме",
     "tools": "Құралдар",
-    "toolsTooltip": "Оқу құралдары",
+    "toolsTooltip": "Оқу құралдары мен жадынамалар",
     "resetDemo": "Демо-үлгерімді нөлдеу",
-    "resetDemoTitle": "Демо-үлгерімді 0% деңгейіне қайтару",
+    "resetDemoTitle": "Демо-үлгерімді 0% күйіне қайтару",
     "settings": "Параметрлер",
     "settingsTooltip": "Параметрлер",
     "logout": "Шығу",
@@ -85,7 +99,7 @@
     "breadcrumbCabinet": "Кабинет",
     "breadcrumbModules": "Модульдер",
     "studyDayBadge": "{day}-күн / {total}",
-    "studyDayTooltip": "Оқу кестесі бойынша әр жаңа оқу күні келесі модуль ашылады",
+    "studyDayTooltip": "Оқу кестесі бойынша әр оқу күні жаңа модуль ашылады",
     "studentDefaultName": "Студент",
     "studentDefaultInitials": "СТ"
   },
@@ -100,40 +114,40 @@
     "curatorLine": "{code} · Куратор: {curator}",
     "switchCourseBtn": "Курсты ауыстыру",
     "switchCourseAria": "Оқу курсын ауыстыру",
-    "primaryCtaStart": "Сабақты бастау · {num}-сабақ",
-    "primaryCtaContinue": "Оқуды жалғастыру · {num}-сабақ",
-    "textbookBtn": "Оқулық және талданған мысалдар",
+    "primaryCtaStart": "{num}-сабақты бастау",
+    "primaryCtaContinue": "Жалғастыру · {num}-сабақ",
+    "textbookBtn": "Оқулық және мысалдарды талдау",
     "progress": {
       "label": "Курсты меңгеру",
-      "summary": "{total} модульдің {done} тапсырылды · Келесі: {next}-сабақ",
+      "summary": "Тапсырылды: {done} / {total} · Келесі: {next}-сабақ",
       "setPrimary": "Негізгі курс ету",
       "isPrimary": "Негізгі курс ✓"
     },
     "catalog": {
       "it": {
         "title": "Бағдарламалық қамтамасыз ету (Web Design)",
-        "shortTitle": "Web Design",
-        "description": "Веб-дизайн бойынша практикалық курс: Photoshop пен Illustrator бағдарламаларында графика дайындау, Figma-да интерфейс, Auto Layout пен компоненттер құрастыру, HTML/CSS беттеу."
+        "shortTitle": "Веб-дизайн",
+        "description": "Веб-дизайн бойынша практикалық курс: Photoshop пен Illustrator-да графика дайындау, Figma-да интерфейс, Auto Layout пен компоненттер құру, HTML/CSS беттеу және JS интерактивы."
       },
       "graphic_design": {
         "title": "Графикалық дизайн және брендинг",
         "shortTitle": "Графикалық дизайн",
-        "description": "Illustrator, Photoshop және Figma көмегімен айдентика, векторлық графика, жарнама постерлері мен көпбетті макеттер жасау."
+        "description": "Illustrator, Photoshop, InDesign және Figma-да айдентика, векторлық графика, постерлер, қаптама және баспаға дейінгі дайындық."
       },
       "autoelectric": {
         "title": "Автоэлектрика және компьютерлік диагностика",
         "shortTitle": "Автоэлектрика",
-        "description": "Электр тізбектерін мультиметрмен және осциллографпен тексеру, іске қосу жүйесі, ЭБЖ датчиктері, CAN/LIN шиналары мен OBD-II кодтарын диагностикалау."
+        "description": "Электр тізбектерін мультиметрмен және осциллографпен тексеру, іске қосу және қуаттау жүйесі, ЭБЖ датчиктері, CAN/LIN шиналары мен OBD-II диагностикасы."
       },
       "hvac": {
         "title": "Тоңазытқыш жабдықтары және ауа баптау",
         "shortTitle": "Тоңазытқыш жабдықтары",
-        "description": "Термодинамикалық цикл, саңылаусыздықты тексеру, вакуумдау, хладагент құю және автоматиканы баптау."
+        "description": "Термодинамикалық цикл, саңылаусыздықты тексеру, азот ортасында дәнекерлеу, вакуумдау, салқындатқыш агент (хладагент) құю және автоматиканы баптау."
       },
       "automechanic": {
         "title": "Автомеханика және техникалық қызмет көрсету",
         "shortTitle": "Автомеханика",
-        "description": "ІЖҚ тораптарын ақаулау, ГТМ фазаларын реттеу, тежегіш жүйесіне, аспа мен трансмиссияға регламенттік ТҚК жүргізу."
+        "description": "ІЖҚ тораптарында ақау іздеу, ГТМ фазаларын реттеу, тежегіш жүйесі, аспа, трансмиссия, дөңгелектердің орналасу бұрыштары және регламенттік ТҚК."
       }
     }
   },
@@ -148,7 +162,7 @@
     "showAllBtn": "Барлық {total} модульді көрсету"
   },
   "search": {
-    "placeholder": "Тақырып немесе құрал бойынша іздеу (Figma, SVG, 72 ppi)..."
+    "placeholder": "Тақырып, тег немесе құрал бойынша іздеу (Figma, SVG, 72 ppi)..."
   },
   "lesson": {
     "prefix": "{num}-сабақ. ",
@@ -158,39 +172,39 @@
       "inProgress": "Орындалуда",
       "inProgressQuiz": "Орындалуда · Тест {score}/3",
       "submitted": "Тексеруде",
-      "graded": "Тексерілді · {score}/100",
+      "graded": "Есептелді · {score}/100",
       "locked": "Жабық"
     },
     "action": {
       "start": "Сабақты бастау",
-      "continue": "Оқуды жалғастыру",
+      "continue": "Жалғастыру",
       "simulator": "Тренажер",
       "open": "Ашу"
     },
     "dates": {
       "opensOn": "Ашылады: {date}",
       "opensTomorrow": "Ертең ашылады",
-      "opensInDays_one": "Ашылуына {count} күн қалды",
-      "opensInDays_few": "Ашылуына {count} күн қалды",
-      "opensInDays_many": "Ашылуына {count} күн қалды",
-      "opensInDays_other": "Ашылуына {count} күн қалды",
+      "opensInDays_one": "{count} күннен кейін ашылады",
+      "opensInDays_few": "{count} күннен кейін ашылады",
+      "opensInDays_many": "{count} күннен кейін ашылады",
+      "opensInDays_other": "{count} күннен кейін ашылады",
       "deadlineTomorrow": "Тапсыру мерзімі: ертең",
       "deadlineInDays_one": "Тапсыру мерзімі: {count} күннен кейін",
       "deadlineInDays_few": "Тапсыру мерзімі: {count} күннен кейін",
       "deadlineInDays_many": "Тапсыру мерзімі: {count} күннен кейін",
       "deadlineInDays_other": "Тапсыру мерзімі: {count} күннен кейін",
       "exactDateTooltip": "Нақты уақыты: {date}",
-      "lockedTooltip": "Модуль ашылатын уақыт: {date}"
+      "lockedTooltip": "Ашылатын уақыты: {date}"
     }
   },
   "modal": {
     "close": "Жабу",
     "cancel": "Болдырмау",
-    "save": "Өзгерістерді сақтау",
+    "save": "Сақтау",
     "roadmap": {
       "title": "🚀 Жол картасы: {course}",
-      "subtitle": "Базалық теориядан бастап 3D-модельдер мен практикалық тренажерларды қамтитын дипломдық жобаға дейінгі оқу траекториясы.",
-      "moduleCompleted": "✓ Модуль тапсырылды",
+      "subtitle": "Базалық теориядан дипломдық жобаға дейінгі жол: интерактивті сабақтар, 3D-модельдер және тренажерлар.",
+      "moduleCompleted": "✓ Модуль есептелді",
       "modulePro": "Кәсіби модуль · Сертификат",
       "moduleBase": "Базалық модуль"
     },
@@ -198,65 +212,65 @@
       "title": "📊 Бағалар мен сынақ кітапшасы — {name}",
       "passedLabel": "Курс бойынша тапсырылды",
       "gpaLabel": "Орташа балл / GPA",
-      "xpLabel": "Оқу тәжірибесі",
+      "xpLabel": "Тәжірибе (XP)",
       "colLesson": "Сабақ / Модуль",
       "colCourse": "Курс",
       "colScore": "Балл",
       "colStatus": "Мәртебесі",
-      "colComment": "Куратор пікірі",
-      "emptyRow": "Сізде әзірше тапсырылған жұмыс жоқ. 1-сабақты ашып, автотексеруден өтіп, алғашқы тапсырманы жіберіңіз!",
-      "downloadCsv": "CSV үзіндісін жүктеп алу"
+      "colComment": "ЖИ пікірі",
+      "emptyRow": "Тапсырылған жұмыстар әзірше жоқ. 1-сабақты ашып, автотексеруден өтіп, алғашқы шешімді жіберіңіз.",
+      "downloadCsv": "Үзіндіні жүктеу (CSV)"
     },
     "deadlines": {
-      "title": "🗓️ Мерзімдер күнтізбесі (Ағымдағы оқу күні: {day}-күн)",
-      "banner": "Тапсырмалар курс кестесіне сәйкес кезең-кезеңімен ашылады. Келесі сабақтар тиісті оқу күні келгенде қолжетімді болады.",
+      "title": "🗓️ Мерзімдер күнтізбесі · {day}-күн",
+      "banner": "Сабақтар кестеге сай кезең-кезеңімен — әр оқу күні бір модульден ашылады.",
       "dayLabel": "{day}-күн",
-      "doneBadge": "Орындалды ({score}/100)",
+      "doneBadge": "Есептелді ({score}/100)",
       "lockedBadge": "Ашылады: {date}",
-      "todayBadge": "Бүгінгі тапсырма",
+      "todayBadge": "Бүгінгі сабақ",
       "availableBadge": "Қолжетімді",
-      "scheduleLine": "Ашылуы: {openDate} · Тапсыру мерзімі: {deadlineDate}",
+      "scheduleLine": "Ашылуы: {openDate} · Мерзімі: {deadlineDate}",
       "openLessonBtn": "Сабақты ашу"
     },
     "chat": {
-      "title": "💬 AI Тьютор",
+      "title": "💬 Курстың ЖИ-тьюторы",
       "loading": "Хабарламалар жүктелуде…",
-      "guestStatus": "AI Тьютор (Танысу режимі)",
+      "guestStatus": "ЖИ-тьютор (танысу режимі)",
       "curatorRole": "Курс кураторы · {curator}",
-      "welcomeMessage": "Сәлеметсіз бе! «{course}» курсына қош келдіңіз. Осы чатта ағымдағы сабақ, қатемен жұмыс немесе тапсыру мерзімі бойынша сұрақ қоя аласыз.",
-      "inputPlaceholder": "Кураторға хабарлама жазыңыз...",
+      "welcomeMessage": "Сәлеметсіз бе! «{course}» курсындасыз. Сабақ, қателерді талдау немесе тапсыру мерзімі бойынша сұрақ қойыңыз.",
+      "inputPlaceholder": "Сабақ бойынша сұрақ жазыңыз...",
       "sendBtn": "Жіберу",
-      "youLabel": "Сіз (Студент)",
-      "sentStatus": "Хабарлама кураторға жеткізілді."
+      "youLabel": "Сіз",
+      "sentStatus": "Хабарлама жіберілді."
     },
     "notifications": {
       "title": "🔔 Хабарландырулар",
       "empty": "Жаңа хабарландырулар жоқ.",
       "welcomeTitle": "«{course}» курсы бойынша 1-сабақ ашылды",
-      "welcomeBody": "Сізге бейнеталдауы бар интерактивті конспект, 3D-сызба және автотексеруі бар практикалық тренажер қолжетімді.",
+      "welcomeBody": "Дыбысталған интерактивті конспект, 3D-модель және автотексеруі бар тренажер қолжетімді.",
       "curatorTitle": "Курс кураторы: {curator}",
-      "curatorBody": "Бірінші практикалық тапсырманы тапсыру мерзімі — 2 күннен кейін. Сұрақтарыңызды чатта қоя аласыз."
+      "curatorBody": "Бірінші тапсырманы тапсыру мерзімі — 2 күннен кейін. Сұрақтар туындаса, чатқа жазыңыз."
     },
     "settings": {
       "title": "⚙️ Профиль және интерфейс параметрлері",
       "lastName": "Тегі *",
       "firstName": "Аты *",
       "middleName": "Әкесінің аты",
-      "middleNamePlaceholder": "Болған жағдайда",
+      "middleNamePlaceholder": "Бар болса",
       "email": "Расталған Email",
       "group": "Оқу тобы",
-      "activeCourse": "Белсенді оқу курсы",
+      "activeCourse": "Белсенді курс",
       "interfaceLanguage": "Интерфейс тілі",
       "newPassword": "Жаңа құпиясөз (өзгертпесеңіз, бос қалдырыңыз)",
-      "newPasswordPlaceholder": "Кемінде 6 таңба, әріптер мен сандар"
+      "newPasswordPlaceholder": "Кемінде 8 таңба, әріптер мен сандар"
     }
   },
   "toast": {
-    "langSwitched": "Интерфейс тілі ауыстырылды: Қазақша",
-    "courseSwitched": "Оқу курсы сәтті ауыстырылды!",
-    "settingsSaved": "Параметрлер сәтті сақталды!",
-    "demoResetConfirm": "Демо-үлгерімді бастапқы күйге (0%, 1-күн) қайтару керек пе?",
-    "demoResetSuccess": "Демо-үлгерім бастапқы күйге қайтарылды!",
-    "csvExported": "Үлгерім ведомосі CSV форматында жүктелді!"
+    "langSwitched": "Интерфейс тілі: Қазақша",
+    "courseSwitched": "Курс ауыстырылды",
+    "settingsSaved": "Параметрлер сақталды",
+    "demoResetConfirm": "Демо-үлгерімді 0% күйіне (1-күн) қайтарамыз ба?",
+    "demoResetSuccess": "Демо-үлгерім нөлденді",
+    "csvExported": "Ведомость CSV форматында жүктелді"
   }
 }

@@ -7,20 +7,21 @@
   <meta name="theme-color" content="#F2EFE9">
   <title>AMK SkillHub · Цифровая платформа АМК</title>
   <link rel="icon" type="image/svg+xml" href="assets/eduspace-logo.svg">
-  <script src="js/theme.js"></script>
-  <script src="js/i18n.js"></script>
+  <script src="js/theme.js?v=6"></script>
+  <script src="js/i18n.js?v=7"></script>
   <link rel="stylesheet" href="css/academy.css">
-  <link rel="stylesheet" href="css/photoreal-tools.css">
+  <link rel="stylesheet" href="css/photoreal-tools.css?v=6">
   <script src="js/vendor/three.min.js" defer></script>
   <script src="js/vendor/OrbitControls.js" defer></script>
   <script src="js/vendor/RGBELoader.js" defer></script>
   <script src="js/vendor/DRACOLoader.js" defer></script>
   <script src="js/vendor/GLTFLoader.js" defer></script>
-  <script src="js/pro-3d-studios.js" defer></script>
-  <script src="js/photoreal-showcase.js" defer></script>
-  <script src="js/express-challenge.js" defer></script>
-  <script src="js/knowledge-base.js" defer></script>
-  <script src="js/student-tools.js" defer></script>
+  <script src="js/pro-3d-studios.js?v=6" defer></script>
+  <script src="js/pro-garage-scene.js?v=6" defer></script>
+  <script src="js/photoreal-showcase.js?v=6" defer></script>
+  <script src="js/express-challenge.js?v=6" defer></script>
+  <script src="js/knowledge-base.js?v=6" defer></script>
+  <script src="js/student-tools.js?v=7" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Перейти к содержанию</a>
@@ -36,9 +37,11 @@
         <a href="tasks.html">Практикум</a>
         <a href="features.html">Возможности</a>
         <a href="about.html">О колледже</a>
-        <a href="auth.html">Войти</a>
-        <a href="auth.html?mode=register">Регистрация</a>
       </nav>
+      <div class="topbar-auth" aria-label="Аккаунт">
+        <a class="topbar-auth-btn topbar-auth-login" href="auth.html">Войти</a>
+        <a class="topbar-auth-btn topbar-auth-register" href="auth.html?mode=register">Регистрация</a>
+      </div>
     </div>
   </header>
 
@@ -51,7 +54,7 @@
             <span>Алматинский многопрофильный колледж · 5 специальностей ТиПО</span>
           </div>
           <h1>Знания, которые <span class="amk-grad-text">можно применить</span> на практике</h1>
-          <p class="amk-hero-lead">100 интерактивных уроков с озвучкой, живые 3D-стенды с настраиваемой студией, обученный ИИ-экзаменатор Gemini и защита от списывания.</p>
+          <p class="amk-hero-lead">100 интерактивных уроков с озвучкой, 3D-стенды в браузере, ИИ-наставник Gemini и контроль самостоятельности.</p>
           <div class="amk-hero-actions">
             <a class="amk-btn-glow" href="tasks.html">Начать обучение →</a>
             <a class="amk-btn-glass" href="learn.html">Открыть учебник</a>
@@ -61,15 +64,15 @@
         <div class="amk-hero-bento" aria-label="Ключевые возможности платформы">
           <div class="amk-kpi-tile" data-tone="cyan">
             <span class="amk-kpi-num">100</span>
-            <span class="amk-kpi-label">Интерактивных уроков с озвучкой и тренажёрами</span>
+            <span class="amk-kpi-label">Уроков с озвучкой и тренажёрами</span>
           </div>
           <div class="amk-kpi-tile" data-tone="violet">
             <span class="amk-kpi-num">3D PBR</span>
-            <span class="amk-kpi-label">5 живых 3D-сцен со студийным светом и фонами</span>
+            <span class="amk-kpi-label">5 интерактивных 3D-сцен со студийным светом</span>
           </div>
           <div class="amk-kpi-tile" data-tone="emerald">
             <span class="amk-kpi-num">Gemini AI</span>
-            <span class="amk-kpi-label">Обученный ИИ-наставник и экзаменатор по ГОСТ/DIN</span>
+            <span class="amk-kpi-label">ИИ-наставник и проверка по стандартам ГОСТ/DIN</span>
           </div>
           <div class="amk-kpi-tile" data-tone="amber">
             <span class="amk-kpi-num">Anti-Cheat</span>
@@ -84,7 +87,7 @@
         <div class="stack">
           <p class="eyebrow">НАСТОЯЩИЕ 3D-МОДЕЛИ · WEBGL · PBR · HDRI 360°</p>
           <h2 id="photoreal-title" class="pr-section-title">Интерактивные 3D-модели по направлениям АМК</h2>
-          <p class="muted" style="max-width:72ch;">Вращайте реальные 3D-модели и сборки на <strong>360°</strong>, приближайте детали колесом мыши и переключайте студийное освещение (<strong>Реал HDR / Закат / Кибер-свет / Дневной</strong>).</p>
+          <p class="muted" style="max-width:72ch;">Вращайте 3D-модели на <strong>360°</strong>, приближайте детали колесом мыши и меняйте освещение: <strong>HDR, Закат, Кибер-свет или Дневной</strong>.</p>
         </div>
       </div>
       <div id="photoreal-showcase-mount"></div>
@@ -148,7 +151,7 @@
         <div class="stack">
           <p class="eyebrow">Рабочие инструменты студента</p>
           <h2 id="tools-title" class="tools-heading">Поиск по базе знаний, калькулятор GPA и трекер задач</h2>
-          <p class="muted" style="max-width:62ch;">Мгновенная фильтрация шпаргалок, расчёт среднего балла за семестр и планировщик курсовых проектов с сохранением в браузере.</p>
+          <p class="muted" style="max-width:62ch;">Быстрый поиск по памяткам, расчёт среднего балла и трекер курсовых задач — всё сохраняется в браузере.</p>
         </div>
       </div>
 
@@ -226,7 +229,7 @@
         <div class="stack">
           <p class="eyebrow">Быстрый старт</p>
           <h2>Откройте первый урок прямо сейчас</h2>
-          <p>Выберите специальность и приступайте к практике в браузере без ожидания.</p>
+          <p>Выберите специальность и начните практику прямо в браузере.</p>
         </div>
         <div class="actions">
           <a class="button primary" href="learn.html">Открыть учебник</a>
@@ -313,17 +316,18 @@
             facts: [
               'Полный обзор узлов под днищем, выхлопа и ходовой части на подъёмнике',
               'Момент затяжки колёсных болтов 110–120 Н·м и 3D-углы установки колёс',
-              'Реальная фотограмметрия колеса и диска доступна в режиме «3D-скан 360°»',
+              'Детальный 3D-осмотр кузова, тормозного узла и поста СТО на 360°',
             ],
             source: 'AMK SkillHub Studio · Автомастерская',
             sourceUrl: 'tasks.html?specialty=automechanic',
-            cta: 'Открыть курс Автомеханики',
+            cta: 'Открыть курс автомеханики',
             href: 'tasks.html?specialty=automechanic',
             scanSize: 2.55,
-            envIntensity: 1.35,
+            envIntensity: 0.95,
             sceneType: 'sport_wheel_garage',
+            useProGarage: true,
             parts: [
-              { url: 'assets/photoreal/ferrari_gt/ferrari.glb', size: 2.45, offset: [0, 0, 0] },
+              { url: 'assets/photoreal/ferrari_gt/ferrari.glb', size: 4.53, offset: [0, 0, 0] },
             ],
           },
           {
@@ -366,7 +370,7 @@
             facts: [
               'Полная гарнитура: 2 монитора, ноутбук, микрофон, наушники, колонки и ПК',
               'Адаптивная вёрстка по сетке 8px, Figma Auto Layout и современный JS',
-              'Реальный 3D-скан ноутбука доступен в режиме «3D-скан 360°»',
+              'Полная 3D-сцена рабочего места фронтенд-разработчика на 360°',
             ],
             source: 'AMK SkillHub Studio · Кибер-комната IT',
             sourceUrl: 'tasks.html?specialty=it',
@@ -417,11 +421,11 @@
             facts: [
               'Реальная трасса проводки +12V, блока реле DIN 72552 и шины CAN-Bus 60 Ом',
               'Контроль напряжения 12.64 В в покое и 14.2 В от генератора под нагрузкой',
-              'Реальный 3D-скан мультиметра доступен в режиме «3D-скан 360°»',
+              '3D-стенд бортовой сети 12V, ЭБУ и осциллографа с обзором 360°',
             ],
             source: 'AMK SkillHub Studio · Пост автоэлектрика',
             sourceUrl: 'tasks.html?specialty=autoelectric',
-            cta: 'Открыть курс Автоэлектрики',
+            cta: 'Открыть курс автоэлектрики',
             href: 'tasks.html?specialty=autoelectric',
             scanSize: 2.45,
             envIntensity: 1.25,
@@ -468,7 +472,7 @@
             facts: [
               'Полная реальная трасса: внутренний блок ↔ медные трубы ↔ наружный блок',
               'Расчёт перегрева Superheat 5–8 K и заправка R410A строго по весам',
-              'Реальный 3D-скан наружного блока доступен в режиме «3D-скан 360°»',
+              '3D-разрез монтажа сплит-системы и поста заправки R410A на 360°',
             ],
             source: 'AMK SkillHub Studio · Монтаж сплит-системы',
             sourceUrl: 'tasks.html?specialty=hvac',
@@ -519,11 +523,11 @@
             facts: [
               'Полный цикл: от эскиза на перьевом мониторе и веера Pantone до печати на плоттере',
               'Допечатная подготовка PDF/X-1a, вылеты Bleed 3 мм и CMYK 300 dpi',
-              'Реальный 3D-скан красок студии доступен в режиме «3D-скан 360°»',
+              '3D-студия полиграфии, упаковки и цветопроб с обзором 360°',
             ],
             source: 'AMK SkillHub Studio · Арт-студия дизайна',
             sourceUrl: 'tasks.html?specialty=graphic_design',
-            cta: 'Открыть курс Графдизайна',
+            cta: 'Открыть курс графдизайна',
             href: 'tasks.html?specialty=graphic_design',
             scanSize: 2.45,
             envIntensity: 1.25,

@@ -1,22 +1,18 @@
 /**
  * AMK SkillHub i18n Engine (ru <-> kk, ready for kk-Latn)
- * Lightweight, zero-dependency internationalization & Kazakh localization module.
+ * Audited, bilingual-humanized, zero-dependency localization module.
  */
 (function () {
   'use strict';
 
-  // 1. Extensible Locale Registry (Adding a language = 1 JSON file + 1 line here)
   const LOCALES_CONFIG = {
     ru: { code: 'ru', bcp47: 'ru-RU', name: 'Русский', short: 'РУС', script: 'Cyrl', url: 'locales/ru.json' },
     kk: { code: 'kk', bcp47: 'kk-KZ', name: 'Қазақша', short: 'ҚАЗ', script: 'Cyrl', url: 'locales/kk.json' }
-    // Future Latin support:
-    // 'kk-Latn': { code: 'kk-Latn', bcp47: 'kk-Latn-KZ', name: 'Qazaqşa', short: 'QAZ', script: 'Latn', url: 'locales/kk-Latn.json' }
   };
 
   const STORAGE_KEY = 'eduspace_locale';
   const DEFAULT_LOCALE = 'ru';
 
-  // Built-in synchronous dictionaries (also refreshed via fetch from locales/*.json)
   const DICTIONARIES = {
     ru: {
   "meta": {
@@ -25,7 +21,7 @@
     "shortCode": "РУС",
     "script": "Cyrl",
     "pageTitle": "Программа курса и модули — AMK SkillHub",
-    "pageDescription": "Программа курса и модули — AMK SkillHub — Цифровая образовательная платформа"
+    "pageDescription": "Программа курса и модули AMK SkillHub — цифровая образовательная платформа АМК"
   },
   "a11y": {
     "skipToContent": "К содержимому",
@@ -33,11 +29,11 @@
     "sidebarSections": "Разделы кабинета",
     "collapseSidebar": "Свернуть или развернуть меню",
     "collapseSidebarTitle": "Свернуть меню",
-    "breadcrumbs": "Хлебные крошки",
+    "breadcrumbs": "Навигационная цепочка",
     "langSwitcher": "Выбор языка интерфейса",
-    "nextActionRegion": "Ближайшее действие",
+    "nextActionRegion": "Следующее действие",
     "courseHeaderRegion": "О курсе и ваш прогресс",
-    "courseProgressLabel": "Освоение курса",
+    "courseProgressLabel": "Прогресс по курсу",
     "controlsRegion": "Фильтры и поиск уроков",
     "statusFilterGroup": "Фильтр по статусу уроков",
     "searchLabel": "Поиск по теме или инструментам",
@@ -58,11 +54,25 @@
     "fallbackBadge": "На русском",
     "fallbackTooltip": "Материал временно доступен на русском языке"
   },
+  "theme": {
+    "groupLabel": "Цветовая тема",
+    "neon": "Неон",
+    "neonHint": "Контрастный тёмный режим с неоновыми акцентами",
+    "graphite": "Графит",
+    "graphiteHint": "Спокойный тёмный студийный режим",
+    "light": "Светлая",
+    "lightHint": "Светлая тема для комфортного чтения",
+    "sfxTitle": "Звуковые эффекты интерфейса",
+    "sfxAria": "Звук интерфейса",
+    "mobileMenuAria": "Меню навигации",
+    "splashSkip": "Пропустить →"
+  },
   "nav": {
     "group": {
       "learning": "Обучение",
       "progress": "Прогресс",
       "communication": "Общение",
+      "aiTutor": "ИИ-наставник",
       "profile": "Профиль"
     },
     "myLearning": "Моё обучение",
@@ -76,9 +86,9 @@
     "gradesTooltip": "Оценки и зачётка",
     "deadlines": "Дедлайны",
     "deadlinesTooltip": "Календарь дедлайнов",
-    "curatorChat": "AI Тьютор",
-    "curatorChatTooltip": "AI Тьютор",
-    "curatorOnlineTitle": "AI Тьютор онлайн",
+    "curatorChat": "ИИ-тьютор",
+    "curatorChatTooltip": "ИИ-тьютор (Gemini AI)",
+    "curatorOnlineTitle": "ИИ-тьютор онлайн",
     "notifications": "Уведомления",
     "notificationsTooltip": "Уведомления",
     "profileAndCert": "Профиль и сертификат",
@@ -86,13 +96,13 @@
     "career": "Карьера",
     "careerTooltip": "Карьера и резюме",
     "tools": "Инструменты",
-    "toolsTooltip": "Учебные инструменты",
+    "toolsTooltip": "Учебные инструменты и памятки",
     "resetDemo": "Сбросить демо-прогресс",
-    "resetDemoTitle": "Сбросить демо-прогресс к 0%",
+    "resetDemoTitle": "Сбросить демо-прогресс до 0%",
     "settings": "Настройки",
     "settingsTooltip": "Настройки",
     "logout": "Выйти",
-    "logoutTooltip": "Выйти",
+    "logoutTooltip": "Выйти из аккаунта",
     "mobile": {
       "cabinet": "Кабинет",
       "modules": "Модули",
@@ -105,7 +115,7 @@
     "breadcrumbCabinet": "Кабинет",
     "breadcrumbModules": "Модули",
     "studyDayBadge": "День {day} из {total}",
-    "studyDayTooltip": "По учебному расписанию каждый новый день открывает следующий модуль",
+    "studyDayTooltip": "Каждый учебный день открывается новый модуль",
     "studentDefaultName": "Студент",
     "studentDefaultInitials": "СТ"
   },
@@ -120,40 +130,40 @@
     "curatorLine": "{code} · Куратор: {curator}",
     "switchCourseBtn": "Сменить курс",
     "switchCourseAria": "Сменить курс обучения",
-    "primaryCtaStart": "Открыть плеер модуля №{num}",
-    "primaryCtaContinue": "Продолжить обучение · Урок {num}",
-    "textbookBtn": "Учебник и разобранные примеры",
+    "primaryCtaStart": "Начать урок {num}",
+    "primaryCtaContinue": "Продолжить · Урок {num}",
+    "textbookBtn": "Учебник и разбор примеров",
     "progress": {
-      "label": "Освоение курса",
-      "summary": "{done} из {total} зачтено · Следующий шаг: Урок {next}",
+      "label": "Прогресс по курсу",
+      "summary": "Зачтено {done} из {total} · Следующий: Урок {next}",
       "setPrimary": "Сделать основным",
       "isPrimary": "Основной курс ✓"
     },
     "catalog": {
       "it": {
         "title": "Программное обеспечение (Web Design)",
-        "shortTitle": "Web Design",
-        "description": "Практический курс веб-дизайна: подготовка графики в Photoshop и Illustrator, проектирование интерфейсов, Auto Layout и компонентов в Figma, вёрстка HTML/CSS и интерактив."
+        "shortTitle": "Веб-дизайн",
+        "description": "Практический курс веб-дизайна: графика в Photoshop и Illustrator, интерфейсы, Auto Layout и компоненты в Figma, вёрстка на HTML/CSS и интерактив на JS."
       },
       "graphic_design": {
         "title": "Графический дизайн и брендинг",
         "shortTitle": "Графический дизайн",
-        "description": "Создание айдентики, векторной графики, рекламных постеров и многостраничных макетов в Illustrator, Photoshop и Figma."
+        "description": "Айдентика, векторная графика, постеры, упаковка и допечатная подготовка в Illustrator, Photoshop, InDesign и Figma."
       },
       "autoelectric": {
         "title": "Автоэлектрика и компьютерная диагностика",
         "shortTitle": "Автоэлектрика",
-        "description": "Диагностика цепей мультиметром и осциллографом, проверка системы пуска, датчиков ЭСУД, шин CAN/LIN и чтение кодов OBD-II."
+        "description": "Проверка цепей мультиметром и осциллографом, система пуска и зарядки, датчики ЭСУД, шины CAN/LIN и диагностика OBD-II."
       },
       "hvac": {
         "title": "Холодильное оборудование и кондиционирование",
         "shortTitle": "Холодильное оборудование",
-        "description": "Термодинамический цикл, диагностика герметичности, вакуумирование, заправка хладагентов и настройка автоматики."
+        "description": "Термодинамический цикл, проверка герметичности, пайка в азоте, вакуумирование, заправка хладагентом и настройка автоматики."
       },
       "automechanic": {
         "title": "Автомеханика и техническое обслуживание",
         "shortTitle": "Автомеханика",
-        "description": "Дефектовка узлов ДВС, фазы ГРМ, обслуживание тормозной системы, подвески, трансмиссии и регламентное ТО."
+        "description": "Дефектовка узлов ДВС, фазы ГРМ, тормозная система, подвеска, трансмиссия, сход-развал и регламентное ТО."
       }
     }
   },
@@ -162,7 +172,7 @@
     "inProgress": "В процессе",
     "submitted": "На проверке",
     "graded": "Проверено",
-    "locked": "Заблокировано",
+    "locked": "Закрытые",
     "all": "Все",
     "emptyTitle": "В этой категории пока нет уроков",
     "showAllBtn": "Показать все {total} модулей"
@@ -176,19 +186,19 @@
     "status": {
       "available": "Доступно",
       "inProgress": "В процессе",
-      "inProgressQuiz": "В процессе · Квиз {score}/3",
+      "inProgressQuiz": "В процессе · Тест {score}/3",
       "submitted": "На проверке",
       "graded": "Зачтено · {score}/100",
-      "locked": "Заблокировано"
+      "locked": "Закрыто"
     },
     "action": {
       "start": "Начать урок",
-      "continue": "Продолжить урок",
+      "continue": "Продолжить",
       "simulator": "Тренажёр",
       "open": "Открыть"
     },
     "dates": {
-      "opensOn": "Откроется: {date}",
+      "opensOn": "Откроется {date}",
       "opensTomorrow": "Откроется завтра",
       "opensInDays_one": "Откроется через {count} день",
       "opensInDays_few": "Откроется через {count} дня",
@@ -200,16 +210,16 @@
       "deadlineInDays_many": "Дедлайн через {count} дней",
       "deadlineInDays_other": "Дедлайн через {count} дн.",
       "exactDateTooltip": "Точная дата: {date}",
-      "lockedTooltip": "Модуль откроется: {date}"
+      "lockedTooltip": "Откроется: {date}"
     }
   },
   "modal": {
     "close": "Закрыть",
     "cancel": "Отмена",
-    "save": "Сохранить изменения",
+    "save": "Сохранить",
     "roadmap": {
-      "title": "🚀 Дорожная карта курса: {course}",
-      "subtitle": "Персональная траектория освоения профессии от базовой теории до дипломного проекта с поддержкой 3D-моделей и тренажёров.",
+      "title": "🚀 Дорожная карта: {course}",
+      "subtitle": "Путь от базовой теории до дипломного проекта: интерактивные уроки, 3D-модели и тренажёры.",
       "moduleCompleted": "✓ Модуль зачтён",
       "modulePro": "Профильный модуль · Сертификат",
       "moduleBase": "Базовый модуль"
@@ -218,66 +228,66 @@
       "title": "📊 Оценки и зачётка — {name}",
       "passedLabel": "Зачтено по курсу",
       "gpaLabel": "Средний балл / GPA",
-      "xpLabel": "Опыт обучения",
+      "xpLabel": "Опыт (XP)",
       "colLesson": "Урок / Модуль",
       "colCourse": "Курс",
       "colScore": "Балл",
       "colStatus": "Статус",
-      "colComment": "Рецензия AI",
-      "emptyRow": "У вас пока нет сданных работ. Откройте Урок №1, пройдите автопроверку и отправьте первое решение!",
-      "downloadCsv": "Скачать выписку CSV"
+      "colComment": "Отзыв ИИ",
+      "emptyRow": "Сданных работ пока нет. Откройте Урок №1, пройдите автопроверку и отправьте первое решение.",
+      "downloadCsv": "Скачать выписку (CSV)"
     },
     "deadlines": {
-      "title": "🗓️ Календарь дедлайнов (Текущий день: День {day})",
-      "banner": "Задания открываются поэтапно согласно расписанию курса. Будущие уроки станут доступны в соответствующий учебный день.",
+      "title": "🗓️ Календарь дедлайнов · День {day}",
+      "banner": "Уроки открываются поэтапно — по одному в учебный день согласно расписанию.",
       "dayLabel": "День {day}",
-      "doneBadge": "Выполнено ({score}/100)",
+      "doneBadge": "Зачтено ({score}/100)",
       "lockedBadge": "Откроется: {date}",
-      "todayBadge": "Задание на сегодня",
+      "todayBadge": "Урок на сегодня",
       "availableBadge": "Доступно",
       "scheduleLine": "Открытие: {openDate} · Дедлайн: {deadlineDate}",
       "openLessonBtn": "Открыть урок"
     },
     "chat": {
-      "title": "💬 AI Тьютор курса",
+      "title": "💬 ИИ-тьютор курса",
       "loading": "Загружаем сообщения…",
-      "guestStatus": "AI Тьютор курса (Ознакомительный режим)",
+      "guestStatus": "ИИ-тьютор (ознакомительный режим)",
       "curatorRole": "Куратор курса · {curator}",
-      "welcomeMessage": "Здравствуйте! Добро пожаловать на курс «{course}». Здесь вы можете задать вопрос по текущему уроку, разбору ошибок или срокам сдачи.",
-      "inputPlaceholder": "Напишите сообщение куратору...",
+      "welcomeMessage": "Здравствуйте! Вы на курсе «{course}». Задайте вопрос по уроку, разбору ошибок или срокам сдачи.",
+      "inputPlaceholder": "Задайте вопрос по уроку...",
       "sendBtn": "Отправить",
-      "youLabel": "Вы (Студент)",
-      "sentStatus": "Сообщение доставлено куратору."
+      "youLabel": "Вы",
+      "sentStatus": "Сообщение отправлено."
     },
     "notifications": {
       "title": "🔔 Уведомления",
-      "empty": "Новых уведомлений пока нет.",
+      "empty": "Новых уведомлений нет.",
       "welcomeTitle": "Открыт Урок №1 по курсу «{course}»",
-      "welcomeBody": "Вам доступны интерактивный конспект с видеоразбором, 3D-схема и практический тренажёр с автопроверкой.",
+      "welcomeBody": "Вам доступны интерактивный конспект с озвучкой, 3D-модель и тренажёр с автопроверкой.",
       "curatorTitle": "Куратор курса: {curator}",
-      "curatorBody": "Ближайший дедлайн отправки первого практического задания — через 2 дня. Вопросы можно задать в чате."
+      "curatorBody": "Дедлайн первого задания — через 2 дня. Если возникнут вопросы, напишите в чат."
     },
     "settings": {
       "title": "⚙️ Настройки профиля и интерфейса",
       "lastName": "Фамилия *",
       "firstName": "Имя *",
       "middleName": "Отчество",
-      "middleNamePlaceholder": "При наличии",
+      "middleNamePlaceholder": "Если есть",
       "email": "Подтверждённый Email",
       "group": "Учебная группа",
-      "activeCourse": "Активный курс обучения",
+      "activeCourse": "Активный курс",
       "interfaceLanguage": "Язык интерфейса",
       "newPassword": "Новый пароль (оставьте пустым, если не меняете)",
-      "newPasswordPlaceholder": "Минимум 6 символов, буквы и цифры"
+      "newPasswordPlaceholder": "От 8 символов, буквы и цифры"
     }
   },
   "toast": {
-    "langSwitched": "Язык интерфейса переключён: Русский",
-    "courseSwitched": "Курс успешно переключён!",
-    "settingsSaved": "Настройки успешно сохранены!",
-    "demoResetConfirm": "Сбросить демо-прогресс к началу (0%, День 1)?",
-    "demoResetSuccess": "Демо-прогресс сброшен к началу!",
-    "csvExported": "Ведомость успеваемости выгружена в формате CSV!"
+    "langSwitched": "Язык интерфейса: Русский",
+    "courseSwitched": "Курс переключён",
+    "settingsSaved": "Настройки сохранены",
+    "demoResetConfirm": "Сбросить демо-прогресс до 0% (День 1)?",
+    "demoResetSuccess": "Демо-прогресс сброшен",
+    "csvExported": "Ведомость выгружена в CSV"
   }
 },
     kk: {
@@ -287,19 +297,19 @@
     "shortCode": "ҚАЗ",
     "script": "Cyrl",
     "pageTitle": "Курс бағдарламасы мен модульдер — AMK SkillHub",
-    "pageDescription": "Курс бағдарламасы мен модульдер — AMK SkillHub цифрлық білім беру платформасы"
+    "pageDescription": "AMK SkillHub курс бағдарламасы мен модульдері — АМК цифрлық білім беру платформасы"
   },
   "a11y": {
     "skipToContent": "Негізгі мазмұнға өту",
     "sidebarNav": "Бүйірлік навигация",
     "sidebarSections": "Кабинет бөлімдері",
-    "collapseSidebar": "Мәзірді жинау немесе жазу",
+    "collapseSidebar": "Мәзірді жинау немесе ашу",
     "collapseSidebarTitle": "Мәзірді жинау",
     "breadcrumbs": "Навигация тізбегі",
     "langSwitcher": "Интерфейс тілін таңдау",
-    "nextActionRegion": "Келесі әрекет",
-    "courseHeaderRegion": "Курс туралы ақпарат және оқу үлгерімі",
-    "courseProgressLabel": "Курсты меңгеру",
+    "nextActionRegion": "Келесі қадам",
+    "courseHeaderRegion": "Курс және оқу үлгерімі",
+    "courseProgressLabel": "Курсты меңгеру барысы",
     "controlsRegion": "Сабақтарды сүзу және іздеу",
     "statusFilterGroup": "Сабақ мәртебесі бойынша сүзгі",
     "searchLabel": "Тақырып немесе құралдар бойынша іздеу",
@@ -308,8 +318,8 @@
     "closeModal": "Терезені жабу"
   },
   "brand": {
-    "homeTitle": "AMK SkillHub басты бетіне өту",
-    "cabinetSubtitle": "АМК кабинеті"
+    "homeTitle": "AMK SkillHub басты бетіне",
+    "cabinetSubtitle": "Колледж платформасы"
   },
   "lang": {
     "switcherLabel": "Интерфейс тілі",
@@ -318,13 +328,27 @@
     "ruShort": "РУС",
     "kkShort": "ҚАЗ",
     "fallbackBadge": "Орысша",
-    "fallbackTooltip": "Бұл материал әзірше орыс тілінде берілген"
+    "fallbackTooltip": "Бұл материал әзірше орыс тілінде қолжетімді"
+  },
+  "theme": {
+    "groupLabel": "Түс режимі",
+    "neon": "Неон",
+    "neonHint": "Неон реңкті контрастты қараңғы режим",
+    "graphite": "Графит",
+    "graphiteHint": "Байсалды қараңғы студиялық режим",
+    "light": "Ашық",
+    "lightHint": "Оқуға ыңғайлы ашық режим",
+    "sfxTitle": "Интерфейстің дыбыс әсерлері",
+    "sfxAria": "Интерфейс дыбысы",
+    "mobileMenuAria": "Навигация мәзірі",
+    "splashSkip": "Өткізіп жіберу →"
   },
   "nav": {
     "group": {
       "learning": "Оқу",
       "progress": "Үлгерім",
       "communication": "Байланыс",
+      "aiTutor": "ЖИ-тәлімгер",
       "profile": "Профиль"
     },
     "myLearning": "Менің оқуым",
@@ -336,11 +360,11 @@
     "roadmapTooltip": "Курстың жол картасы",
     "grades": "Бағалар",
     "gradesTooltip": "Бағалар мен сынақ кітапшасы",
-    "deadlines": "Тапсыру мерзімі",
-    "deadlinesTooltip": "Мерзімдер күнтізбесі",
-    "curatorChat": "AI Тьютор",
-    "curatorChatTooltip": "AI Тьютор",
-    "curatorOnlineTitle": "AI Тьютор желіде",
+    "deadlines": "Мерзімдер",
+    "deadlinesTooltip": "Тапсыру мерзімдерінің күнтізбесі",
+    "curatorChat": "ЖИ-тьютор",
+    "curatorChatTooltip": "ЖИ-тьютор (Gemini AI)",
+    "curatorOnlineTitle": "ЖИ-тьютор желіде",
     "notifications": "Хабарландырулар",
     "notificationsTooltip": "Хабарландырулар",
     "profileAndCert": "Профиль және сертификат",
@@ -348,9 +372,9 @@
     "career": "Мансап",
     "careerTooltip": "Мансап және түйіндеме",
     "tools": "Құралдар",
-    "toolsTooltip": "Оқу құралдары",
+    "toolsTooltip": "Оқу құралдары мен жадынамалар",
     "resetDemo": "Демо-үлгерімді нөлдеу",
-    "resetDemoTitle": "Демо-үлгерімді 0% деңгейіне қайтару",
+    "resetDemoTitle": "Демо-үлгерімді 0% күйіне қайтару",
     "settings": "Параметрлер",
     "settingsTooltip": "Параметрлер",
     "logout": "Шығу",
@@ -367,7 +391,7 @@
     "breadcrumbCabinet": "Кабинет",
     "breadcrumbModules": "Модульдер",
     "studyDayBadge": "{day}-күн / {total}",
-    "studyDayTooltip": "Оқу кестесі бойынша әр жаңа оқу күні келесі модуль ашылады",
+    "studyDayTooltip": "Оқу кестесі бойынша әр оқу күні жаңа модуль ашылады",
     "studentDefaultName": "Студент",
     "studentDefaultInitials": "СТ"
   },
@@ -382,40 +406,40 @@
     "curatorLine": "{code} · Куратор: {curator}",
     "switchCourseBtn": "Курсты ауыстыру",
     "switchCourseAria": "Оқу курсын ауыстыру",
-    "primaryCtaStart": "Сабақты бастау · {num}-сабақ",
-    "primaryCtaContinue": "Оқуды жалғастыру · {num}-сабақ",
-    "textbookBtn": "Оқулық және талданған мысалдар",
+    "primaryCtaStart": "{num}-сабақты бастау",
+    "primaryCtaContinue": "Жалғастыру · {num}-сабақ",
+    "textbookBtn": "Оқулық және мысалдарды талдау",
     "progress": {
       "label": "Курсты меңгеру",
-      "summary": "{total} модульдің {done} тапсырылды · Келесі: {next}-сабақ",
+      "summary": "Тапсырылды: {done} / {total} · Келесі: {next}-сабақ",
       "setPrimary": "Негізгі курс ету",
       "isPrimary": "Негізгі курс ✓"
     },
     "catalog": {
       "it": {
         "title": "Бағдарламалық қамтамасыз ету (Web Design)",
-        "shortTitle": "Web Design",
-        "description": "Веб-дизайн бойынша практикалық курс: Photoshop пен Illustrator бағдарламаларында графика дайындау, Figma-да интерфейс, Auto Layout пен компоненттер құрастыру, HTML/CSS беттеу."
+        "shortTitle": "Веб-дизайн",
+        "description": "Веб-дизайн бойынша практикалық курс: Photoshop пен Illustrator-да графика дайындау, Figma-да интерфейс, Auto Layout пен компоненттер құру, HTML/CSS беттеу және JS интерактивы."
       },
       "graphic_design": {
         "title": "Графикалық дизайн және брендинг",
         "shortTitle": "Графикалық дизайн",
-        "description": "Illustrator, Photoshop және Figma көмегімен айдентика, векторлық графика, жарнама постерлері мен көпбетті макеттер жасау."
+        "description": "Illustrator, Photoshop, InDesign және Figma-да айдентика, векторлық графика, постерлер, қаптама және баспаға дейінгі дайындық."
       },
       "autoelectric": {
         "title": "Автоэлектрика және компьютерлік диагностика",
         "shortTitle": "Автоэлектрика",
-        "description": "Электр тізбектерін мультиметрмен және осциллографпен тексеру, іске қосу жүйесі, ЭБЖ датчиктері, CAN/LIN шиналары мен OBD-II кодтарын диагностикалау."
+        "description": "Электр тізбектерін мультиметрмен және осциллографпен тексеру, іске қосу және қуаттау жүйесі, ЭБЖ датчиктері, CAN/LIN шиналары мен OBD-II диагностикасы."
       },
       "hvac": {
         "title": "Тоңазытқыш жабдықтары және ауа баптау",
         "shortTitle": "Тоңазытқыш жабдықтары",
-        "description": "Термодинамикалық цикл, саңылаусыздықты тексеру, вакуумдау, хладагент құю және автоматиканы баптау."
+        "description": "Термодинамикалық цикл, саңылаусыздықты тексеру, азот ортасында дәнекерлеу, вакуумдау, салқындатқыш агент (хладагент) құю және автоматиканы баптау."
       },
       "automechanic": {
         "title": "Автомеханика және техникалық қызмет көрсету",
         "shortTitle": "Автомеханика",
-        "description": "ІЖҚ тораптарын ақаулау, ГТМ фазаларын реттеу, тежегіш жүйесіне, аспа мен трансмиссияға регламенттік ТҚК жүргізу."
+        "description": "ІЖҚ тораптарында ақау іздеу, ГТМ фазаларын реттеу, тежегіш жүйесі, аспа, трансмиссия, дөңгелектердің орналасу бұрыштары және регламенттік ТҚК."
       }
     }
   },
@@ -430,7 +454,7 @@
     "showAllBtn": "Барлық {total} модульді көрсету"
   },
   "search": {
-    "placeholder": "Тақырып немесе құрал бойынша іздеу (Figma, SVG, 72 ppi)..."
+    "placeholder": "Тақырып, тег немесе құрал бойынша іздеу (Figma, SVG, 72 ppi)..."
   },
   "lesson": {
     "prefix": "{num}-сабақ. ",
@@ -440,39 +464,39 @@
       "inProgress": "Орындалуда",
       "inProgressQuiz": "Орындалуда · Тест {score}/3",
       "submitted": "Тексеруде",
-      "graded": "Тексерілді · {score}/100",
+      "graded": "Есептелді · {score}/100",
       "locked": "Жабық"
     },
     "action": {
       "start": "Сабақты бастау",
-      "continue": "Оқуды жалғастыру",
+      "continue": "Жалғастыру",
       "simulator": "Тренажер",
       "open": "Ашу"
     },
     "dates": {
       "opensOn": "Ашылады: {date}",
       "opensTomorrow": "Ертең ашылады",
-      "opensInDays_one": "Ашылуына {count} күн қалды",
-      "opensInDays_few": "Ашылуына {count} күн қалды",
-      "opensInDays_many": "Ашылуына {count} күн қалды",
-      "opensInDays_other": "Ашылуына {count} күн қалды",
+      "opensInDays_one": "{count} күннен кейін ашылады",
+      "opensInDays_few": "{count} күннен кейін ашылады",
+      "opensInDays_many": "{count} күннен кейін ашылады",
+      "opensInDays_other": "{count} күннен кейін ашылады",
       "deadlineTomorrow": "Тапсыру мерзімі: ертең",
       "deadlineInDays_one": "Тапсыру мерзімі: {count} күннен кейін",
       "deadlineInDays_few": "Тапсыру мерзімі: {count} күннен кейін",
       "deadlineInDays_many": "Тапсыру мерзімі: {count} күннен кейін",
       "deadlineInDays_other": "Тапсыру мерзімі: {count} күннен кейін",
       "exactDateTooltip": "Нақты уақыты: {date}",
-      "lockedTooltip": "Модуль ашылатын уақыт: {date}"
+      "lockedTooltip": "Ашылатын уақыты: {date}"
     }
   },
   "modal": {
     "close": "Жабу",
     "cancel": "Болдырмау",
-    "save": "Өзгерістерді сақтау",
+    "save": "Сақтау",
     "roadmap": {
       "title": "🚀 Жол картасы: {course}",
-      "subtitle": "Базалық теориядан бастап 3D-модельдер мен практикалық тренажерларды қамтитын дипломдық жобаға дейінгі оқу траекториясы.",
-      "moduleCompleted": "✓ Модуль тапсырылды",
+      "subtitle": "Базалық теориядан дипломдық жобаға дейінгі жол: интерактивті сабақтар, 3D-модельдер және тренажерлар.",
+      "moduleCompleted": "✓ Модуль есептелді",
       "modulePro": "Кәсіби модуль · Сертификат",
       "moduleBase": "Базалық модуль"
     },
@@ -480,71 +504,70 @@
       "title": "📊 Бағалар мен сынақ кітапшасы — {name}",
       "passedLabel": "Курс бойынша тапсырылды",
       "gpaLabel": "Орташа балл / GPA",
-      "xpLabel": "Оқу тәжірибесі",
+      "xpLabel": "Тәжірибе (XP)",
       "colLesson": "Сабақ / Модуль",
       "colCourse": "Курс",
       "colScore": "Балл",
       "colStatus": "Мәртебесі",
-      "colComment": "Куратор пікірі",
-      "emptyRow": "Сізде әзірше тапсырылған жұмыс жоқ. 1-сабақты ашып, автотексеруден өтіп, алғашқы тапсырманы жіберіңіз!",
-      "downloadCsv": "CSV үзіндісін жүктеп алу"
+      "colComment": "ЖИ пікірі",
+      "emptyRow": "Тапсырылған жұмыстар әзірше жоқ. 1-сабақты ашып, автотексеруден өтіп, алғашқы шешімді жіберіңіз.",
+      "downloadCsv": "Үзіндіні жүктеу (CSV)"
     },
     "deadlines": {
-      "title": "🗓️ Мерзімдер күнтізбесі (Ағымдағы оқу күні: {day}-күн)",
-      "banner": "Тапсырмалар курс кестесіне сәйкес кезең-кезеңімен ашылады. Келесі сабақтар тиісті оқу күні келгенде қолжетімді болады.",
+      "title": "🗓️ Мерзімдер күнтізбесі · {day}-күн",
+      "banner": "Сабақтар кестеге сай кезең-кезеңімен — әр оқу күні бір модульден ашылады.",
       "dayLabel": "{day}-күн",
-      "doneBadge": "Орындалды ({score}/100)",
+      "doneBadge": "Есептелді ({score}/100)",
       "lockedBadge": "Ашылады: {date}",
-      "todayBadge": "Бүгінгі тапсырма",
+      "todayBadge": "Бүгінгі сабақ",
       "availableBadge": "Қолжетімді",
-      "scheduleLine": "Ашылуы: {openDate} · Тапсыру мерзімі: {deadlineDate}",
+      "scheduleLine": "Ашылуы: {openDate} · Мерзімі: {deadlineDate}",
       "openLessonBtn": "Сабақты ашу"
     },
     "chat": {
-      "title": "💬 AI Тьютор",
+      "title": "💬 Курстың ЖИ-тьюторы",
       "loading": "Хабарламалар жүктелуде…",
-      "guestStatus": "AI Тьютор (Танысу режимі)",
+      "guestStatus": "ЖИ-тьютор (танысу режимі)",
       "curatorRole": "Курс кураторы · {curator}",
-      "welcomeMessage": "Сәлеметсіз бе! «{course}» курсына қош келдіңіз. Осы чатта ағымдағы сабақ, қатемен жұмыс немесе тапсыру мерзімі бойынша сұрақ қоя аласыз.",
-      "inputPlaceholder": "Кураторға хабарлама жазыңыз...",
+      "welcomeMessage": "Сәлеметсіз бе! «{course}» курсындасыз. Сабақ, қателерді талдау немесе тапсыру мерзімі бойынша сұрақ қойыңыз.",
+      "inputPlaceholder": "Сабақ бойынша сұрақ жазыңыз...",
       "sendBtn": "Жіберу",
-      "youLabel": "Сіз (Студент)",
-      "sentStatus": "Хабарлама кураторға жеткізілді."
+      "youLabel": "Сіз",
+      "sentStatus": "Хабарлама жіберілді."
     },
     "notifications": {
       "title": "🔔 Хабарландырулар",
       "empty": "Жаңа хабарландырулар жоқ.",
       "welcomeTitle": "«{course}» курсы бойынша 1-сабақ ашылды",
-      "welcomeBody": "Сізге бейнеталдауы бар интерактивті конспект, 3D-сызба және автотексеруі бар практикалық тренажер қолжетімді.",
+      "welcomeBody": "Дыбысталған интерактивті конспект, 3D-модель және автотексеруі бар тренажер қолжетімді.",
       "curatorTitle": "Курс кураторы: {curator}",
-      "curatorBody": "Бірінші практикалық тапсырманы тапсыру мерзімі — 2 күннен кейін. Сұрақтарыңызды чатта қоя аласыз."
+      "curatorBody": "Бірінші тапсырманы тапсыру мерзімі — 2 күннен кейін. Сұрақтар туындаса, чатқа жазыңыз."
     },
     "settings": {
       "title": "⚙️ Профиль және интерфейс параметрлері",
       "lastName": "Тегі *",
       "firstName": "Аты *",
       "middleName": "Әкесінің аты",
-      "middleNamePlaceholder": "Болған жағдайда",
+      "middleNamePlaceholder": "Бар болса",
       "email": "Расталған Email",
       "group": "Оқу тобы",
-      "activeCourse": "Белсенді оқу курсы",
+      "activeCourse": "Белсенді курс",
       "interfaceLanguage": "Интерфейс тілі",
       "newPassword": "Жаңа құпиясөз (өзгертпесеңіз, бос қалдырыңыз)",
-      "newPasswordPlaceholder": "Кемінде 6 таңба, әріптер мен сандар"
+      "newPasswordPlaceholder": "Кемінде 8 таңба, әріптер мен сандар"
     }
   },
   "toast": {
-    "langSwitched": "Интерфейс тілі ауыстырылды: Қазақша",
-    "courseSwitched": "Оқу курсы сәтті ауыстырылды!",
-    "settingsSaved": "Параметрлер сәтті сақталды!",
-    "demoResetConfirm": "Демо-үлгерімді бастапқы күйге (0%, 1-күн) қайтару керек пе?",
-    "demoResetSuccess": "Демо-үлгерім бастапқы күйге қайтарылды!",
-    "csvExported": "Үлгерім ведомосі CSV форматында жүктелді!"
+    "langSwitched": "Интерфейс тілі: Қазақша",
+    "courseSwitched": "Курс ауыстырылды",
+    "settingsSaved": "Параметрлер сақталды",
+    "demoResetConfirm": "Демо-үлгерімді 0% күйіне (1-күн) қайтарамыз ба?",
+    "demoResetSuccess": "Демо-үлгерім нөлденді",
+    "csvExported": "Ведомость CSV форматында жүктелді"
   }
 }
   };
 
-  // Kazakh & Russian Month and Weekday dictionaries (fallback if browser ICU lacks kk-KZ)
   const MONTHS_KK = [
     'қаңтар', 'ақпан', 'наурыз', 'сәуір', 'мамыр', 'маусым',
     'шілде', 'тамыз', 'қыркүйек', 'қазан', 'қараша', 'желтоқсан'
@@ -553,74 +576,721 @@
     'января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
     'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'
   ];
-  const WEEKDAYS_KK = [
-    'жексенбі', 'дүйсенбі', 'сейсенбі', 'сәрсенбі', 'бейсенбі', 'жұма', 'сенбі'
-  ];
 
-  // Content translation table (DB simulation: title_kk / description_kk for course lessons)
-  // Technical terms (Photoshop, Illustrator, Figma, HTML, CSS, WebP, PNG, SVG, Auto Layout, px, ppi) stay in Latin.
   const CONTENT_TRANSLATIONS_KK = {
-    'it:1': {
-      shortTitle: 'Photoshop: сайтқа арналған баннер',
-      title: '1-сабақ. Web Design үшін Photoshop: сайт баннерін дайындау және экспорттау (72 ppi, WebP/PNG)',
-      description: 'Photoshop бағдарламасында сайтқа арналған жарнама баннерін дайындау ретін сипаттаңыз: өлшемі (1200×600 px), экран рұқсаты 72 ppi, формат таңдау (WebP немесе PNG) және мөлдірлікті сақтау.',
-      tools: 'Adobe Photoshop, Экран рұқсаты 72 ppi, WebP / PNG / JPG форматтары'
-    },
-    'it:2': {
-      shortTitle: 'Illustrator: векторлық белгіше және SVG',
-      title: '2-сабақ. Web Design үшін Illustrator: векторлық белгіше салу және SVG форматына экспорттау',
-      description: 'Illustrator бағдарламасында сайтқа арналған себет немесе профиль белгішесін жасау қадамдарын жазыңыз: артборд өлшемі 24×24 px, қарапайым фигуралармен салу, мөлдір фон және SVG форматында сақтау.',
-      tools: 'Adobe Illustrator, Қаламұш (Pen Tool), Векторлық SVG форматы'
-    },
-    'it:3': {
-      shortTitle: 'Figma: фреймдер және 12 бағанды тор',
-      title: '3-сабақ. Figma негіздері: жұмыс аймағы, фреймдер және 12 бағанды Layout Grid торы',
-      description: 'Figma-да Desktop фреймін (1440×900 px) баптауды сипаттаңыз: 12 бағанды тор қосу (margin 120 px, gutter 24 px) және бірінші экран блоктарын орналастыру.',
-      tools: 'Figma, Frames (Фреймдер), Layout Grid (Модульдік тор)'
-    },
-    'it:4': {
-      shortTitle: 'Figma: типографика және түстер жүйесі',
-      title: '4-сабақ. Figma-дағы типографика және түстер: тақырып стильдері мен палитра (Text & Color Styles)',
-      description: 'Figma-да лендингке арналған мәтін стильдерін (H1, H2, Body) және түстер палитрасын (Primary, Background, Text) жасау алгоритмін құрастырыңыз.',
-      tools: 'Figma Text Styles, Color Styles, WCAG контраст нормасы'
-    },
-    'it:5': {
-      shortTitle: 'Figma Auto Layout: бейімделгіш батырмалар',
-      title: '5-сабақ. Figma Auto Layout: бейімделгіш батырмалар, карточкалар және навигациялық мәзір',
-      description: 'Figma-да Auto Layout көмегімен мәтін ұзындығы өзгергенде ішкі шегіністерін (padding 12×24 px, gap 8 px) автоматты сақтайтын батырма мен карточка жасауды сипаттаңыз.',
-      tools: 'Figma Auto Layout, Padding & Gap, Hug Contents / Fill Container'
-    },
-    'it:6': {
-      shortTitle: 'Figma Components: UI-кит және күйлер',
-      title: '6-сабақ. Figma-дағы компоненттер мен варианттар (Components & Variants): UI-кит жинау',
-      description: 'Үш күйі бар (Default, Hover, Disabled) негізгі Button компонентінVariants арқылы жасау және оны макетте қолдану тәртібін жазыңыз.',
-      tools: 'Figma Components, Variants, UI-Kit жүйесі'
-    },
-    'it:7': {
-      shortTitle: 'Figma Prototyping: интерактивті өтулер',
-      title: '7-сабақ. Figma-да интерактивті прототиптеу: экрандар байланысы және Smart Animate',
-      description: 'Figma-да интерактивті прототипті қалай баптау керектігін сипаттаңыз: батырмадан модальді терезеге өту (On Click → Open Overlay) және Smart Animate анимациясы.',
-      tools: 'Figma Prototype, Smart Animate, Interactive Overlays'
-    },
-    'it:8': {
-      shortTitle: 'HTML5: Figma макеті бойынша семантика',
-      title: '8-сабақ. HTML5 негіздері: Figma макеті бойынша беттің семантикалық құрылымы',
-      description: 'Дайын Figma макетіне сүйеніп, header, nav, main, section және footer семантикалық тегтері арқылы лендингтің HTML5 қаңқасын жазыңыз.',
-      tools: 'HTML5, Семантикалық тегтер, DOM құрылымы'
-    },
-    'it:9': {
-      shortTitle: 'CSS3 және Flexbox: карточкаларды беттеу',
-      title: '9-сабақ. CSS3 және Flexbox негіздері: Figma-дан стильдерді көшіру және блоктарды тегістеу',
-      description: 'Figma Dev Mode / Inspect панелінен түстерді, қаріптерді және шегіністерді CSS-ке көшіріп, Flexbox (display: flex, gap) арқылы карточкалар қатарын беттеуді сипаттаңыз.',
-      tools: 'CSS3, Flexbox, Figma Inspect'
-    },
-    'it:10': {
-      shortTitle: 'Responsive Design: Desktop пен Mobile',
-      title: '10-сабақ. Бейімделгіш веб-дизайн (Responsive): Figma-дағы Desktop пен Mobile макеттер және @media',
-      description: '1440 px макетін 375 px мобильді экранға бейімдеу ережелерін жазыңыз: торды қайта құру, қаріп өлшемдерін өзгерту және CSS @media (max-width: 768px) қолдану.',
-      tools: 'Responsive Design, Мобильді макет 375 px, CSS Media Queries'
-    }
-  };
+  "it:1": {
+    "shortTitle": "Photoshop: сайтқа арналған баннер",
+    "title": "1-сабақ. Web Design үшін Photoshop: сайт баннерін дайындау және экспорттау (72 ppi, WebP/PNG)",
+    "description": "Photoshop-та сайтқа арналған жарнама баннерін дайындау чек-листін жазыңыз: өлшемі (1200×600 px), экран тығыздығы 72 ppi, формат таңдау (WebP немесе PNG) және мөлдірлікті сақтау.",
+    "tools": "Adobe Photoshop, Экран тығыздығы 72 ppi, WebP / PNG / JPG форматтары"
+  },
+  "it:2": {
+    "shortTitle": "Illustrator: векторлық белгіше және SVG",
+    "title": "2-сабақ. Web Design үшін Illustrator: векторлық белгіше салу және SVG форматына экспорттау",
+    "description": "Illustrator-да сайтқа арналған себет немесе профиль белгішесін жасау қадамдарын сипаттаңыз: 24×24 px артборд, қарапайым фигуралар, мөлдір фон және SVG экспорты.",
+    "tools": "Adobe Illustrator, Қаламұш (Pen Tool), Векторлық SVG форматы"
+  },
+  "it:3": {
+    "shortTitle": "Figma: алғашқы фрейм және 8px торы",
+    "title": "3-сабақ. Figma негіздері: алғашқы фрейм (Frame) және 8px шегініс торы",
+    "description": "Figma-да бірінші экранды баптауды сипаттаңыз: Desktop 1440 px фреймін құру, 12 бағанды Layout Grid торын қосу (gutter 24 px) және 8px шегініс қадамын қолдану.",
+    "tools": "Figma, Frame (F), Layout Grid бағанды торы, 8px қадамы"
+  },
+  "it:4": {
+    "shortTitle": "Figma Auto Layout: батырмалар мен карточкалар",
+    "title": "4-сабақ. Figma Auto Layout: ыңғайлы батырмалар мен карточкалар жасау (Shift + A)",
+    "description": "Figma-да Auto Layout арқылы батырма жасау қадамдарын жазыңыз: мәтін енгізу, Shift + A басу, ішкі шегіністер (padding 12px және 24px), бояу түсі (Fill) және бұрыштарды дөңгелектеу (12px).",
+    "tools": "Figma, Auto Layout (Shift + A), Padding шегіністері, Бұрыштарды дөңгелектеу"
+  },
+  "it:5": {
+    "shortTitle": "Figma Components: компоненттер мен күйлер",
+    "title": "5-сабақ. Figma Components: негізгі компоненттер және күй нұсқалары (Default пен Hover)",
+    "description": "Figma-да батырма компонентін құру тәртібін сипаттаңыз: Create Component арқылы негізгі компонент жасау, Variants панелінде State қасиетін қосу және Default пен Hover күйлерін баптау.",
+    "tools": "Figma, Негізгі компонент (Ctrl + Alt + K), Variants, Hover күйі"
+  },
+  "it:6": {
+    "shortTitle": "HTML5: беттің базалық белгіленуі",
+    "title": "6-сабақ. Кодпен танысу: беттің базалық HTML-белгіленуі (h1, p, img және button)",
+    "description": "Курс карточкасының таза HTML-белгіленуін жазыңыз: card класы бар <div> контейнері, ішінде <img> суреті, <h1> немесе <h2> тақырыбы, <p> абзацы және <button> батырмасы.",
+    "tools": "HTML5, <h1>, <p>, <img>, <button>, <a> тегтері"
+  },
+  "it:7": {
+    "shortTitle": "CSS3: түстер, шегіністер және дөңгелектеу",
+    "title": "7-сабақ. Базалық CSS стильдері: мәтін түсі, фон, шегіністер (padding, margin) және border-radius",
+    "description": "Карточканы стильдеуге арналған CSS-код жазыңыз: .card класына ақ фон (background: #ffffff), ішкі шегініс (padding: 24px), дөңгелек бұрыш (border-radius: 16px) және мәтін түсін (color) беріңіз.",
+    "tools": "CSS3, color, background, padding, margin, border-radius"
+  },
+  "it:8": {
+    "shortTitle": "CSS Flexbox: сайт тақырыбын тегістеу",
+    "title": "8-сабақ. Flexbox орналасуы: сайттың жоғарғы жолағында (Header) логотип пен мәзірді тегістеу",
+    "description": ".header блогы үшін CSS стильдерін жазыңыз: display: flex қосу, логотип пен навигацияны justify-content: space-between арқылы шеттерге бөлу және align-items: center арқылы тігінен тегістеу.",
+    "tools": "CSS Flexbox, display: flex, justify-content: space-between, align-items: center"
+  },
+  "it:9": {
+    "shortTitle": "JavaScript: батырманы басу оқиғасы",
+    "title": "9-сабақ. Қарапайым интерактив: JavaScript-те батырманы басу оқиғасы (addEventListener)",
+    "description": "Беттегі батырманы document.querySelector арқылы табатын, addEventListener('click') тыңдаушысын қосатын және басқанда alert('Сабақ өтілді!') терезесін шығаратын JavaScript скриптін жазыңыз.",
+    "tools": "JavaScript, document.querySelector, addEventListener, alert"
+  },
+  "it:10": {
+    "shortTitle": "Қорытынды жоба: Figma макеті бойынша карточка",
+    "title": "10-сабақ. Web Design қорытынды жобасы: Figma макеті бойынша өнім карточкасын беттеу (HTML + CSS)",
+    "description": "Figma макеті негізінде курс карточкасын жинаңыз: 16px дөңгелектелген және box-shadow көлеңкесі бар .product-card контейнері, сурет, тақырып, сипаттама және .btn:hover әсері бар батырма.",
+    "tools": "HTML5 + CSS3, Figma макеті, Hover әсері"
+  },
+  "it:11": {
+    "shortTitle": "Бейімделгіш беттеу: @media және Mobile-First",
+    "title": "11-сабақ. Бейімделгіш беттеу (Media Queries @media) және мобильді навигация (Mobile-First)",
+    "description": "Смартфон экрандары үшін көлденең карточкалар торы мен сайт тақырыбын тік бағанға (flex-direction: column) ауыстыратын @media (max-width: 768px) CSS ережелерін жазыңыз.",
+    "tools": "VS Code, Chrome DevTools, CSS3 @media, Flexbox"
+  },
+  "it:12": {
+    "shortTitle": "Дипломдық қорғау: лендинг және GitHub Pages",
+    "title": "12-сабақ. Web Design дипломдық қорғауы: көпбөлімді лендинг жинау және GitHub Pages-ке жариялау",
+    "description": "Көпбөлімді бейімделгіш лендинг кодын жинаңыз: семантикалық <header>, негізгі экран мен артықшылықтар бөлімі (<main>), интерактивті жазылу батырмасы (addEventListener) және <footer>.",
+    "tools": "VS Code, Figma, HTML5 + CSS3 + JS, Git / GitHub Pages, Lighthouse"
+  },
+  "it:13": {
+    "shortTitle": "CSS Grid Layout: екіөлшемді торлар",
+    "title": "13-сабақ. CSS Grid Layout: екіөлшемді торлар, grid-template-areas және бейімделгіш карточкалар",
+    "description": "CSS Grid, fr өлшем бірліктері және minmax() арқылы дашбордтар мен каталогтардың екіөлшемді макеттерін жобалау.",
+    "tools": "CSS Grid, DevTools Grid Inspector, VS Code"
+  },
+  "it:14": {
+    "shortTitle": "CSS анимациялар: @keyframes және transition",
+    "title": "14-сабақ. CSS анимациялар, өтулер (@keyframes, transition) және GPU аппараттық үдетуі",
+    "description": "60fps бірқалыпты микроанимациялар, @keyframes кадрларын жасау және prefers-reduced-motion параметрін ескеру.",
+    "tools": "CSS3 Transitions, @keyframes, Chrome Performance"
+  },
+  "it:15": {
+    "shortTitle": "JavaScript ES6+: массивтер мен объектілер",
+    "title": "15-сабақ. JavaScript ES6+: массивтер, объектілер және шаблондар (map, filter, destructuring)",
+    "description": "Бастапқы массивтерді өзгертпей, каталог пен студенттер тізімінің деректерін функционалды өңдеу.",
+    "tools": "JavaScript ES6+, Node.js / Браузер консолі"
+  },
+  "it:16": {
+    "shortTitle": "Асинхронды JS: Fetch API және async/await",
+    "title": "16-сабақ. Асинхронды JavaScript: Fetch API, JSON, async/await және қателерді өңдеу",
+    "description": "Flask серверінен fetch() арқылы нақты деректерді жүктеу, JSON талдау және желілік қателерді try/catch арқылы өңдеу.",
+    "tools": "Fetch API, REST JSON, Chrome Network"
+  },
+  "it:17": {
+    "shortTitle": "Веб-қауіпсіздік: XSS және CSRF қорғанысы",
+    "title": "17-сабақ. Веб-қауіпсіздік: XSS (escapeHtml), CSRF қорғанысы және DOM-мен қауіпсіз жұмыс",
+    "description": "LMS интерфейстерінде пайдаланушы деректерін шығару кезінде Stored/Reflected XSS шабуылдарының алдын алу.",
+    "tools": "OWASP Top 10, textContent vs innerHTML, CSP"
+  },
+  "it:18": {
+    "shortTitle": "WebGL және Three.js: браузердегі 3D",
+    "title": "18-сабақ. Браузердегі WebGL және 3D негіздері: Three.js (Scene, Camera, Mesh, Light)",
+    "description": "Браузерде интерактивті 3D-сахна құру: геометрия, PBR-материалдар, жарықтандыру және requestAnimationFrame циклі.",
+    "tools": "Three.js, WebGLRenderer, PerspectiveCamera"
+  },
+  "it:19": {
+    "shortTitle": "Backend: Flask REST API және SQL",
+    "title": "19-сабақ. Backend интеграциясы: Flask REST API, SQLite/PostgreSQL және деректерді тексеру",
+    "description": "Қорғалған сервер бағыттарын, параметрленген SQL-сұраныстарды жобалау және дұрыс HTTP-кодтарды қайтару.",
+    "tools": "Python 3.12, Flask, SQLite Parameterized Queries"
+  },
+  "it:20": {
+    "shortTitle": "Қорытынды қорғау: Full-Stack 3D веб-сервис",
+    "title": "20-сабақ. Бітіру біліктілік қорғауы: 3D-көрсетілімі мен API-і бар Full-Stack веб-сервис",
+    "description": "Қорытынды аттестаттау: бейімделгіш фронтендті, анимацияларды, 3D-витринаны және қорғалған REST API-ді біртұтас өнімге біріктіру.",
+    "tools": "HTML5, CSS Grid, ES6+ Fetch, Three.js, Flask API"
+  }
+};
+
+  // Unified, deduplicated, web-verified & humanized RU -> KK phrase dictionary
+  const PHRASE_MAP_RU_KK = {
+  "Главная": "Басты бет",
+  "Специальности": "Мамандықтар",
+  "Программы": "Бағдарламалар",
+  "Учебник": "Оқулық",
+  "Практикум": "Практикум",
+  "Возможности": "Мүмкіндіктер",
+  "О колледже": "Колледж туралы",
+  "Войти": "Кіру",
+  "Вход": "Кіру",
+  "Регистрация": "Тіркелу",
+  "Моё обучение": "Менің оқуым",
+  "Выйти": "Шығу",
+  "Инструменты": "Құралдар",
+  "Карьера": "Мансап",
+  "Тарифы": "Тарифтер",
+  "Отзывы": "Пікірлер",
+  "Тренажёр": "Тренажер",
+  "3D-тренажёр": "3D-тренажер",
+  "3D-тренажёры": "3D-тренажерлар",
+  "3D-тренажёры и физика": "3D-тренажерлар және физика",
+  "Светлая": "Ашық",
+  "Графит": "Графит",
+  "Неон": "Неон",
+  "Пропустить →": "Өткізіп жіберу →",
+  "Кабинет": "Кабинет",
+  "В кабинет": "Кабинетке",
+  "Мой кабинет": "Менің кабинетім",
+  "Личный кабинет": "Жеке кабинет",
+  "Личный кабинет студента": "Студенттің жеке кабинеті",
+  "Профиль": "Профиль",
+  "Профиль и сертификат": "Профиль және сертификат",
+  "На главную": "Басты бетке",
+  "Перейти к содержанию": "Негізгі мазмұнға өту",
+  "К содержимому": "Негізгі мазмұнға өту",
+  "К списку миссий": "Миссиялар тізіміне",
+  "AI Тьютор": "ЖИ-тьютор",
+  "ИИ-тьютор": "ЖИ-тьютор",
+  "ИИ-наставник": "ЖИ-тәлімгер",
+  "Синхронизировано с PostgreSQL": "PostgreSQL-мен синхрондалған",
+  "Каталог": "Каталог",
+  "Каталог курсов": "Курстар каталогы",
+  "Начать обучение": "Оқуды бастау",
+  "Начать обучение →": "Оқуды бастау →",
+  "Открыть учебник": "Оқулықты ашу",
+  "Открыть учебник без аккаунта": "Оқулықты аккаунтсыз ашу",
+  "Открыть практикум →": "Практикумды ашу →",
+  "Алматинский многопрофильный колледж": "Алматы көпсалалы колледжі",
+  "Алматинский многопрофильный колледж · 5 специальностей ТиПО": "Алматы көпсалалы колледжі · ТжКБ 5 мамандығы",
+  "ГККП «Алматинский многопрофильный колледж»": "«Алматы көпсалалы колледжі» КМҚК",
+  "КГКП «Алматинский многопрофильный колледж»": "«Алматы көпсалалы колледжі» КМҚК",
+  "КГКП «АМК» • БИН: 990440001809 • г. Алматы, ул. Жандосова, 63": "«АМК» КМҚК • БСН: 990440001809 • Алматы қ., Жандосов көш., 63",
+  "Министерство просвещения РК • ТиПО": "ҚР Оқу-ағарту министрлігі • ТжКБ",
+  "Знания, которые можно применить на практике": "Тәжірибеде қолданатын нақты білім",
+  "Знания, которые": "Тәжірибеде",
+  "можно применить": "қолдануға болатын",
+  "на практике": "білім",
+  "100 интерактивных уроков с озвучкой, живые 3D-стенды с настраиваемой студией, обученный ИИ-экзаменатор Gemini и защита от списывания.": "Дыбысталған 100 интерактивті сабақ, браузердегі 3D-стендтер, Gemini AI тәлімгері және академиялық адалдық бақылауы.",
+  "100 интерактивных уроков с озвучкой, 3D-стенды в браузере, ИИ-наставник Gemini и контроль самостоятельности.": "Дыбысталған 100 интерактивті сабақ, браузердегі 3D-стендтер, Gemini AI тәлімгері және дербес орындау бақылауы.",
+  "Интерактивных уроков с озвучкой и тренажёрами": "Дыбысталған сабақ пен тренажер",
+  "Интерактивные уроки с озвучкой и тренажёрами": "Дыбысталған сабақтар мен тренажерлар",
+  "Уроков с озвучкой и тренажёрами": "Дыбысталған сабақ пен тренажер",
+  "5 живых 3D-сцен со студийным светом и фонами": "Студиялық жарығы бар 5 интерактивті 3D-сахна",
+  "5 интерактивных 3D-сцен со студийным светом": "Студиялық жарығы бар 5 интерактивті 3D-сахна",
+  "Обученный ИИ-наставник и экзаменатор по ГОСТ/DIN": "МЕМСТ/DIN стандарттары бойынша ЖИ-тәлімгер және тексеру",
+  "ИИ-наставник и проверка по стандартам ГОСТ/DIN": "МЕМСТ/DIN стандарттары бойынша ЖИ-тәлімгер және тексеру",
+  "Контроль самостоятельности и цифровой ID студента": "Дербес орындау бақылауы және студенттің цифрлық ID-і",
+  "НАСТОЯЩИЕ 3D-МОДЕЛИ · WEBGL · PBR · HDRI 360°": "НАҚТЫ 3D-МОДЕЛЬДЕР · WEBGL · PBR · HDRI 360°",
+  "РЕАЛЬНЫЕ МАСТЕРСКИЕ АМК · WEBGL 3D · DEPTH-ANYTHING 3D · 3D-СКАНЫ 360°": "АМК НАҚТЫ ШЕБЕРХАНАЛАРЫ · WEBGL 3D · 360° 3D-МОДЕЛЬДЕР",
+  "Интерактивные 3D-модели по направлениям АМК": "АМК бағыттары бойынша интерактивті 3D-модельдер",
+  "Интерактивные фотореалистичные 3D-стенды АМК": "АМК интерактивті фотореалистік 3D-стендтері",
+  "Вращайте реальные 3D-модели и сборки на 360°, приближайте детали колесом мыши и переключайте студийное освещение (Реал HDR / Закат / Кибер-свет / Дневной).": "3D-модельдерді 360°-қа айналдырып, тінтуір дөңгелегімен жақындатыңыз және студиялық жарықты (HDR / Күн батуы / Кибер-жарық / Күндізгі) ауыстырыңыз.",
+  "Вращайте 3D-модели на 360°, приближайте детали колесом мыши и меняйте освещение: HDR, Закат, Кибер-свет или Дневной.": "3D-модельдерді 360°-қа айналдырып, бөлшектерді жақындатыңыз және жарықты ауыстырыңыз: HDR, Күн батуы, Кибер-жарық немесе Күндізгі.",
+  "Вращайте реальные 3D-модели и сборки на": "3D-модельдер мен құрамаларды",
+  ", приближайте детали колесом мыши и переключайте студийное освещение (": "айналдырып, бөлшектерді жақындатыңыз және студиялық жарықты ауыстырыңыз (",
+  "Реал HDR / Закат / Кибер-свет / Дневной": "Нақты HDR / Күн батуы / Кибер-жарық / Күндізгі",
+  "5 специальностей ТиПО": "ТжКБ 5 мамандығы",
+  "Выберите направление": "Бағытты таңдаңыз",
+  "Все модули и 25 стендов →": "Барлық модульдер мен 25 стенд →",
+  "01 · 20 уроков": "01 · 20 сабақ",
+  "02 · 20 уроков": "02 · 20 сабақ",
+  "03 · 20 уроков": "03 · 20 сабақ",
+  "04 · 20 уроков": "04 · 20 сабақ",
+  "05 · 20 уроков": "05 · 20 сабақ",
+  "Веб-дизайн": "Веб-дизайн",
+  "Веб-дизайн (IT)": "Веб-дизайн (IT)",
+  "Веб-дизайн и IT": "Веб-дизайн және IT",
+  "Графический дизайн": "Графикалық дизайн",
+  "Графический Дизайн": "Графикалық дизайн",
+  "Графдизайн": "Графдизайн",
+  "Автоэлектрика": "Автоэлектрика",
+  "Автоэлектрики": "Автоэлектриктер",
+  "Автоэлектрика и диагностика": "Автоэлектрика және диагностика",
+  "Холодильное (HVAC)": "Тоңазытқыш (HVAC)",
+  "Холодильные (HVAC)": "Тоңазытқыш (HVAC)",
+  "Холодильные системы (HVAC)": "Тоңазытқыш жүйелері (HVAC)",
+  "Холодильное оборудование": "Тоңазытқыш жабдықтары",
+  "Ремонт Холодильного Оборудования": "Тоңазытқыш жабдықтарын жөндеу",
+  "Автомеханика": "Автомеханика",
+  "Автомеханики": "Автомеханиктер",
+  "Сетка 8px, макеты в Figma, адаптивный Flexbox/Grid и события JS.": "8px торы, Figma макеттері, бейімделгіш Flexbox/Grid және JS оқиғалары.",
+  "Типографика, RGB/CMYK, айдентика и допечатная подготовка.": "Типографика, RGB/CMYK, айдентика және баспаға дейінгі дайындық.",
+  "Мультиметр 12V/24V, шина CAN-Bus, осциллограф и диагностика OBD-II.": "12V/24V мультиметрі, CAN-Bus шинасы, осциллограф және OBD-II диагностикасы.",
+  "Холодильный цикл, пайка в азоте, вакуумирование и расчёт Superheat.": "Тоңазыту циклі, азот ортасында дәнекерлеу, вакуумдау және Superheat есебі.",
+  "Дефектовка ДВС, фазы ГРМ, тормозные стенды и углы установки колёс.": "ІЖҚ ақауларын іздеу, ГТМ фазалары, тежегіш стендтері және дөңгелектердің орналасу бұрыштары.",
+  "Двигатель, тормоза Brembo, сход-развал 3D и диагностика узлов.": "Қозғалтқыш, Brembo тежегіштері, 3D дөңгелек реттеу және тораптар диагностикасы.",
+  "ИНТЕРАКТИВНАЯ ПРОВЕРКА ЗНАНИЙ · 30 СЕКУНД": "БІЛІМДІ ИНТЕРАКТИВТІ ТЕКСЕРУ · 30 СЕКУНД",
+  "Экспресс-челлендж по специальностям АМК": "АМК мамандықтары бойынша экспресс-челлендж",
+  "Выберите направление, ответьте на 3 практических вопроса по стандартам ГОСТ/DIN и откройте соответствующий 3D-симулятор.": "Бағытты таңдап, МЕМСТ/DIN стандарттары бойынша 3 практикалық сұраққа жауап беріңіз де, 3D-симуляторды ашыңыз.",
+  "Открыть 3D-симулятор →": "3D-симуляторды ашу →",
+  "Пройти ещё раз": "Қайта өту",
+  "Следующий вопрос →": "Келесі сұрақ →",
+  "Показать результат →": "Нәтижені көру →",
+  "ВОПРОС 1 ИЗ 3": "СҰРАҚ 1 / 3",
+  "ВОПРОС 2 ИЗ 3": "СҰРАҚ 2 / 3",
+  "ВОПРОС 3 ИЗ 3": "СҰРАҚ 3 / 3",
+  "Какое разрешение экрана оптимально для веб-баннера 1200×600 px?": "1200×600 px веб-баннері үшін экран тығыздығы қандай болуы тиіс?",
+  "Для экранов используется 72 ppi и сжатие WebP/PNG — файл загружается в десятки раз быстрее.": "Экран үшін 72 ppi және WebP/PNG сығымдауы қолданылады — файл ондаған есе жылдам жүктеледі.",
+  "Какой шаг модульной сетки используют в современном UI (Figma / CSS)?": "Заманауи UI-да (Figma / CSS) модульдік тордың негізгі қадамы қандай?",
+  "Базовый шаг 8 px кратен большинству экранов и обеспечивает ровные отступы.": "8 px базалық қадамы көп экрандарға еселік болып, тегіс шегініс береді.",
+  "Какое свойство CSS выравнивает flex-элементы по главной оси?": "CSS-те flex-элементтерді негізгі ось бойынша қай қасиет тегістейді?",
+  "justify-content управляет распределением по главной оси flex-контейнера.": "justify-content flex-контейнердің негізгі осі бойынша орналасуын басқарады.",
+  "Какая цветовая модель обязательна для офсетной печати?": "Офсеттік баспа үшін қай түстік модель міндетті?",
+  "Печатные машины работают по субтрактивной модели CMYK (Cyan, Magenta, Yellow, Key).": "Баспа машиналары субтрактивті CMYK (Cyan, Magenta, Yellow, Key) моделімен жұмыс істейді.",
+  "Какой стандартный вылет (Bleed) закладывают под обрез для полиграфии?": "Полиграфияда кесуге арналған стандартты шығым (Bleed) қанша?",
+  "Вылет 3–5 мм за линию реза исключает белые полосы на краях готового изделия.": "Кесу сызығынан 3–5 мм шығым дайын өнім шетінде ақ жолақ қалмауын қамтамасыз етеді.",
+  "Какое минимальное разрешение растра требуется для качественной печати?": "Сапалы баспа үшін растрдың ең төменгі ажыратымдылығы қандай?",
+  "Стандарт допечатной подготовки PDF/X-1a — 300 dpi.": "PDF/X-1a баспаға дейінгі дайындық стандарты — 300 dpi.",
+  "Какое суммарное сопротивление исправной шины CAN-Bus (2 терминатора по 120 Ом)?": "Ақаусыз CAN-Bus шинасының жалпы кедергісі қандай (120 Ом-нан 2 терминатор)?",
+  "Два резистора 120 Ом соединены параллельно: R = 120 / 2 = 60 Ом.": "120 Ом екі резистор параллель жалғанған: R = 120 / 2 = 60 Ом.",
+  "Нормальное напряжение заряженного 12V AGM-аккумулятора в покое:": "Қуатталған 12V AGM аккумуляторының тыныш күйдегі қалыпты кернеуі:",
+  "12.64 В в покое соответствует 100% заряду исправного 12V AGM АКБ.": "Тыныш күйдегі 12.64 В ақаусыз 12V AGM АКБ-ның 100% зарядына сәйкес.",
+  "Какое напряжение выдаёт исправный генератор под нагрузкой на работающем ДВС?": "Жұмыс істеп тұрған ІЖҚ кезінде ақаусыз генератор жүктемемен қандай кернеу береді?",
+  "Регулятор напряжения поддерживает 13.8–14.4 В для заряда АКБ и питания бортсети.": "Кернеу реттегіші АКБ-ны қуаттау және борт желісін қоректендіру үшін 13.8–14.4 В ұстайды.",
+  "Какой оптимальный перегрев (Superheat) хладагента на всасывании?": "Сору желісіндегі салқындатқыш агенттің оңтайлы қызуы (Superheat) қандай?",
+  "Superheat 5–8 K защищает компрессор от гидроудара и сохраняет холодопроизводительность.": "5–8 K Superheat компрессорды гидросоққыдан қорғайды әрі суыту қуатын сақтайды.",
+  "Зачем при пайке медных труб HVAC внутрь подают сухой азот?": "HVAC мыс құбырларын дәнекерлеу кезінде ішіне құрғақ азот не үшін беріледі?",
+  "Для охлаждения": "Салқындату үшін",
+  "Чтобы не образовалась окалина внутри трубы": "Құбыр ішінде қақ түзілмеуі үшін",
+  "Для повышения давления": "Қысымды арттыру үшін",
+  "Азот вытесняет кислород и предотвращает образование оксидной окалины, забивающей ТРВ и компрессор.": "Азот оттегіні ығыстырып, ТРВ мен компрессорды бітейтін оксид қағының түзілуін болдырмайды.",
+  "Как заправляют двухкомпонентный хладагент R410A?": "Екі компонентті R410A салқындатқыш агентін қалай құяды?",
+  "Только газом": "Тек газ күйінде",
+  "Только в жидкой фазе по весам": "Тек сұйық фазада таразымен",
+  "На глаз без весов": "Таразысыз, шамамен",
+  "R410A заправляют строго в жидкой фазе (перевернув баллон) по электронным весам.": "R410A тек сұйық фазада (баллонды төңкеріп) электронды таразымен құйылады.",
+  "Типовой момент затяжки колёсных болтов легкового автомобиля:": "Жеңіл автокөліктің дөңгелек болттарын тартудың стандартты моменті:",
+  "Колёсные болты затягивают динамометрическим ключом крест-накрест моментом 110–120 Н·м.": "Дөңгелек болттарын динамометрлік кілтпен айқастыра 110–120 Н·м моментпен тартады.",
+  "Что обязательно делают после установки автомобиля на 2-стоечный подъёмник?": "Автокөлікті 2 тіректі көтергішке көтерген соң міндетті түрде не істейді?",
+  "Сразу откручивают колёса": "Дөңгелектерді бірден шешеді",
+  "Ставят каретки на механический стопор": "Кареткаларды механикалық бекіткішке қояды",
+  "Выключают свет": "Жарықты өшіреді",
+  "Постановка на механический стопор безопасности исключает падение при отказе гидравлики.": "Механикалық қауіпсіздік бекіткіші гидравлика істен шықса да көліктің құлауына жол бермейді.",
+  "Какие три угла регулируют на стенде 3D сход-развала?": "3D дөңгелек реттеу стендінде қандай үш бұрыш реттеледі?",
+  "Развал, Кастер, Схождение": "Құлау (Развал), Кастер, Түйісу (Схождение)",
+  "Массу, Крен, Тангаж": "Масса, Қисаю, Тангаж",
+  "Давление, Температуру, Уровень": "Қысым, Температура, Деңгей",
+  "Геометрия УУК включает развал (Camber), продольный наклон оси (Caster) и схождение (Toe).": "Дөңгелек геометриясы құлау (Camber), осьтің бойлық еңкеюі (Caster) және түйісу (Toe) бұрыштарынан тұрады.",
+  "Фотореал 3D": "Фотореал 3D",
+  "Глина 3D": "Саз 3D",
+  "Сетка 3D": "Тор 3D",
+  "Скан 360°": "Скан 360°",
+  "Реал HDR": "Нақты HDR",
+  "Закат": "Күн батуы",
+  "Кибер-свет": "Кибер-жарық",
+  "Дневной": "Күндізгі",
+  "360° · Зум · 2× клик — сброс": "360° · Зум · 2× басу — бастапқы күй",
+  "Загрузка 3D-модели 360°…": "360° 3D-модель жүктелуде…",
+  "Построение 3D-рельефа…": "3D-бедер құрылуда…",
+  "WebGL недоступен — откройте страницу в современном браузере.": "WebGL қолжетімсіз — бетті заманауи браузерде ашыңыз.",
+  "Не удалось загрузить 3D-сцену. Проверьте соединение.": "3D-сахна жүктелмеді. Желі қосылымын тексеріңіз.",
+  "3D-модель:": "3D-модель:",
+  "Спорткар на подъёмнике": "Көтергіштегі спорткар",
+  "Спорткар GT на 2-стоечном подъёмнике в автомастерской": "Автошеберханадағы 2 тіректі көтергіште тұрған GT спорткары",
+  "Реальный бокс современной СТО: спортивное купе на гидравлическом подъёмнике Nussbaum, перфорированные тормозные диски с суппортами, четырёхствольный выхлоп, тележка Beta с диагностическим ноутбуком и 3D-стенд сход-развала Hoffman.": "Заманауи ТҚС боксы: Nussbaum гидравликалық көтергішіндегі спорттық купе, суппортты тежегіш дискілер, төрт түтікті шығару жүйесі, диагностикалық ноутбугі бар Beta арбасы және Hoffman 3D дөңгелек реттеу стенді.",
+  "Полный обзор узлов под днищем, выхлопа и ходовой части на подъёмнике": "Көтергіштегі түпкі бөлік, шығару жүйесі мен жүріс бөлігін толық шолу",
+  "Момент затяжки колёсных болтов 110–120 Н·м и 3D-углы установки колёс": "Дөңгелек болттарын тарту моменті 110–120 Н·м және дөңгелектердің 3D орналасу бұрыштары",
+  "Реальная фотограмметрия колеса и диска доступна в режиме «3D-скан 360°»": "Дөңгелек пен дискінің нақты 3D-моделін 360° айналдырып қарауға болады",
+  "Детальный 3D-осмотр кузова, тормозного узла и поста СТО на 360°": "Шанақты, тежегіш торабын және ТҚС бекетін 360°-та егжей-тегжейлі қарау",
+  "AMK SkillHub Studio · Автомастерская": "AMK SkillHub Studio · Автошеберхана",
+  "Открыть курс Автомеханики": "Автомеханика курсын ашу",
+  "Открыть курс автомеханики": "Автомеханика курсын ашу",
+  "Кибер-комната и кресло": "IT-студия және кресло",
+  "Студия разработчика: фулл-гарнитура, RGB-подсветка и кресло": "Әзірлеуші студиясы: қос монитор, RGB-жарық және кресло",
+  "Реальная рабочая комната веб-разработчика: акустические деревянные рейки, RGB-панели на стене, ультраширокий монитор с кодом + вертикальный дисплей, ноутбук, студийные мониторы, микрофон на пантографе, наушники, ПК с СЖО и эргономичное игровое кресло.": "Веб-әзірлеушінің жұмыс бөлмесі: акустикалық ағаш рейкалар, RGB-панельдер, коды бар кең экран және тік монитор, ноутбук, студиялық колонкалар, пантографтағы микрофон, суытқышты ДК және эргономикалық кресло.",
+  "Полная гарнитура: 2 монитора, ноутбук, микрофон, наушники, колонки и ПК": "Толық жинақ: 2 монитор, ноутбук, микрофон, құлаққап, колонкалар және ДК",
+  "Адаптивная вёрстка по сетке 8px, Figma Auto Layout и современный JS": "8px торы бойынша бейімделгіш беттеу, Figma Auto Layout және заманауи JS",
+  "Реальный 3D-скан ноутбука доступен в режиме «3D-скан 360°»": "Жұмыс станциясының 3D-моделін 360° айналдырып зерттеуге болады",
+  "Полная 3D-сцена рабочего места фронтенд-разработчика на 360°": "Фронтенд-әзірлеуші жұмыс орнының 360° толық 3D-сахнасы",
+  "AMK SkillHub Studio · Кибер-комната IT": "AMK SkillHub Studio · IT-студия",
+  "Открыть курс IT / Веб-дизайна": "IT / Веб-дизайн курсын ашу",
+  "Открыть курс веб-дизайна": "Веб-дизайн курсын ашу",
+  "Пост диагностики и ЭБУ": "Диагностика бекеті және ЭБЖ",
+  "Диагностический пост: АКБ 12V, генератор, ЭБУ и мультиметр": "Диагностика бекеті: 12V АКБ, генератор, ЭБЖ және мультиметр",
+  "Реальный антистатический ESD-верстак автоэлектрика: аккумулятор 12V AGM с крокодилами, 3-фазный генератор с медной обмоткой, блок ЭБУ с цветным жгутом и блоком реле, цифровой осциллограф с сигналами CAN-Bus и мультиметр 12.64 В.": "Автоэлектриктің антистатикалық ESD-үстелі: қысқышты 12V AGM аккумуляторы, мыс орамды 3 фазалы генератор, сым бумасы мен реле блогы бар ЭБЖ, CAN-Bus сигналды цифрлық осциллограф және 12.64 В мультиметр.",
+  "Реальная трасса проводки +12V, блока реле DIN 72552 и шины CAN-Bus 60 Ом": "+12V сым трассасы, DIN 72552 реле блогы және 60 Ом CAN-Bus шинасы",
+  "Контроль напряжения 12.64 В в покое и 14.2 В от генератора под нагрузкой": "Тыныш күйде 12.64 В және жүктемедегі генератордан 14.2 В кернеуін бақылау",
+  "Реальный 3D-скан мультиметра доступен в режиме «3D-скан 360°»": "Мультиметр мен диагностика стендін 360° айналдырып қарауға болады",
+  "3D-стенд бортовой сети 12V, ЭБУ и осциллографа с обзором 360°": "12V борт желісі, ЭБЖ және осциллографтың 360° 3D-стенді",
+  "AMK SkillHub Studio · Пост автоэлектрика": "AMK SkillHub Studio · Автоэлектрик бекеті",
+  "Открыть курс Автоэлектрики": "Автоэлектрика курсын ашу",
+  "Открыть курс автоэлектрики": "Автоэлектрика курсын ашу",
+  "Сплит-система в разрезе": "Қимадағы сплит-жүйе",
+  "Полная сплит-система: внутренний, наружный блок и медная трасса": "Толық сплит-жүйе: ішкі, сыртқы блок және мыс трасса",
+  "Архитектурный разрез реального монтажа: внутренний инверторный блок (18°C) в комнате, теплоизолированная медная трасса с латунной вальцовкой сквозь бетонную стену, наружный конденсатор, манометрический коллектор LP/HP и баллон R410A на весах (6.85 кг).": "Нақты монтаждың қимасы: бөлмедегі ішкі инверторлы блок (18°C), бетон қабырға арқылы өтетін жылу оқшауланған мыс трасса, сыртқы конденсатор, LP/HP манометрлік коллектор және таразыдағы R410A баллоны (6.85 кг).",
+  "Полная реальная трасса: внутренний блок ↔ медные трубы ↔ наружный блок": "Толық трасса: ішкі блок ↔ мыс құбырлар ↔ сыртқы блок",
+  "Расчёт перегрева Superheat 5–8 K и заправка R410A строго по весам": "5–8 K Superheat қызу есебі және R410A салқындатқыш агентін таразымен дәл құю",
+  "Реальный 3D-скан наружного блока доступен в режиме «3D-скан 360°»": "Сплит-жүйе мен сыртқы блокты 360° айналдырып зерттеуге болады",
+  "3D-разрез монтажа сплит-системы и поста заправки R410A на 360°": "Сплит-жүйе монтажы мен R410A құю бекетінің 360° 3D-қимасы",
+  "AMK SkillHub Studio · Монтаж сплит-системы": "AMK SkillHub Studio · Сплит-жүйе монтажы",
+  "Открыть курс HVAC": "HVAC курсын ашу",
+  "Арт-студия и плоттер": "Арт-студия және плоттер",
+  "Дизайн-студия: перьевой монитор, мокапы упаковки и плоттер": "Дизайн-студия: қаламды монитор, қаптама мокаптары және плоттер",
+  "Реальная лофт-студия графического дизайна и полиграфии: галерея постеров Swiss / Bauhaus, студийный софтбокс Godox, дубовый стол с перьевым дисплеем Cintiq, веером Pantone, 3D-мокапами упаковки и широкоформатным CMYK-плоттером.": "Графикалық дизайн және полиграфия студиясы: Swiss / Bauhaus постерлері, Godox софтбоксы, Cintiq қаламды дисплейі, Pantone желпуіші, қаптама мокаптары және кең форматты CMYK-плоттер.",
+  "Полный цикл: от эскиза на перьевом мониторе и веера Pantone до печати на плоттере": "Толық цикл: қаламды монитордағы эскиз бен Pantone таңдаудан плоттерде басуға дейін",
+  "Допечатная подготовка PDF/X-1a, вылеты Bleed 3 мм и CMYK 300 dpi": "PDF/X-1a баспаға дейінгі дайындық, 3 мм Bleed шығымы және CMYK 300 dpi",
+  "Реальный 3D-скан красок студии доступен в режиме «3D-скан 360°»": "Дизайн-студия мен полиграфия жабдықтарын 360° айналдырып қарауға болады",
+  "3D-студия полиграфии, упаковки и цветопроб с обзором 360°": "Полиграфия, қаптама және түс сынамасының 360° 3D-студиясы",
+  "AMK SkillHub Studio · Арт-студия дизайна": "AMK SkillHub Studio · Дизайн арт-студиясы",
+  "Открыть курс Графдизайна": "Графикалық дизайн курсын ашу",
+  "Открыть курс графдизайна": "Графикалық дизайн курсын ашу",
+  "Рабочие инструменты студента": "Студенттің жұмыс құралдары",
+  "Поиск по базе знаний, калькулятор GPA и трекер задач": "Білім қорынан іздеу, GPA калькуляторы және тапсырмалар трекері",
+  "Мгновенная фильтрация шпаргалок, расчёт среднего балла за семестр и планировщик курсовых проектов с сохранением в браузере.": "Жадынамаларды лезде сүзу, орташа балды есептеу және курстық жобалар жоспарлағышы — бәрі браузерде сақталады.",
+  "Быстрый поиск по памяткам, расчёт среднего балла и трекер курсовых задач — всё сохраняется в браузере.": "Жадынамалардан жылдам іздеу, орташа балды есептеу және курстық тапсырмалар трекері — бәрі браузерде сақталады.",
+  "1. Живой поиск по базе знаний": "1. Білім қорынан жылдам іздеу",
+  "2. Калькулятор оценок практикума": "2. Практикум бағаларының калькуляторы",
+  "3. Трекер задач · Task Hub": "3. Тапсырмалар трекері · Task Hub",
+  "Авторасчёт по пройденным урокам": "Өтілген сабақтар бойынша автоесеп",
+  "Найдено: 40 из 40": "Табылды: 40 / 40",
+  "Например: superheat, din 72552, bleed, flexbox, компрессия…": "Мысалы: superheat, din 72552, bleed, flexbox, компрессия…",
+  "Все типы": "Барлық түрі",
+  "Шпаргалка": "Жадынама",
+  "Гайд": "Нұсқаулық",
+  "Чек-лист": "Чек-лист",
+  "Норматив": "Норматив",
+  "Ничего не найдено. Попробуйте другой запрос или снимите фильтр.": "Ештеңе табылмады. Басқа сөз енгізіңіз немесе сүзгіні алып тастаңыз.",
+  "Средний балл (5.0)": "Орташа балл (5.0)",
+  "GPA (4.0)": "GPA (4.0)",
+  "GPA (4.0) / Цель": "GPA (4.0) / Мақсат",
+  "Уроков сдано": "Тапсырылған сабақ",
+  "Пройдено уроков": "Өтілген сабақтар",
+  "+ Прогноз урока": "+ Сабақ болжамы",
+  "+ Прогноз": "+ Болжам",
+  "Прогноз": "Болжам",
+  "✓ Практикум": "✓ Практикум",
+  "✓ Зачтено ИИ": "✓ ЖИ есептеді",
+  "Синхронизировать": "Синхрондау",
+  "Сдайте первый урок в практикуме — средний балл рассчитается автоматически": "Практикумда алғашқы сабақты тапсырыңыз — орташа балл автоматты есептеледі",
+  "Отлично — красный уровень, повышенная стипендия": "Өте жақсы — үздік деңгей, жоғары шәкіртақы",
+  "Хорошо — уверенное освоение практикума": "Жақсы — практикумды сенімді меңгеру",
+  "Удовлетворительно — подтяните оценки по сложным темам": "Қанағаттанарлық — күрделі тақырыптарды пысықтаңыз",
+  "Нужно пересдать практические тесты для зачёта": "Сынақ үшін практикалық тесттерді қайта тапсыру қажет",
+  "+ Проект": "+ Жоба",
+  "Новая задача (например: Оформить чертёж)": "Жаңа тапсырма (мысалы: Сызбаны рәсімдеу)",
+  "Средний": "Орташа",
+  "Высокий": "Жоғары",
+  "Низкий": "Төмен",
+  "Добавить": "Қосу",
+  "Все": "Барлығы",
+  "Активные": "Белсенді",
+  "Готовые": "Дайын",
+  "Экспорт JSON": "JSON экспорты",
+  "Импорт JSON": "JSON импорты",
+  "Пока нет выполненных задач.": "Әзірше орындалған тапсырма жоқ.",
+  "Задач нет — добавьте первую.": "Тапсырма жоқ — алғашқысын қосыңыз.",
+  "Согласовать тему с руководителем": "Тақырыпты жетекшімен келісу",
+  "Собрать источники и нормативы": "Дереккөздер мен нормативтерді жинау",
+  "Практическая часть: расчёты и схемы": "Практикалық бөлім: есептеулер мен сызбалар",
+  "Курсовой проект": "Курстық жоба",
+  "Дипломный проект": "Дипломдық жоба",
+  "Быстрый старт": "Жылдам бастау",
+  "Откройте первый урок прямо сейчас": "Алғашқы сабақты дәл қазір ашыңыз",
+  "Выберите специальность и приступайте к практике в браузере без ожидания.": "Мамандықты таңдап, браузерде бірден тәжірибеге кірісіңіз.",
+  "Выберите специальность и начните практику прямо в браузере.": "Мамандықты таңдап, тәжірибені тікелей браузерде бастаңыз.",
+  "Обучение": "Оқу",
+  "Платформа": "Платформа",
+  "Колледж": "Колледж",
+  "Автор (NyVor)": "Автор (NyVor)",
+  "Учебник (100 уроков)": "Оқулық (100 сабақ)",
+  "Практикум (20 модулей)": "Практикум (20 модуль)",
+  "Инструменты и шпаргалки": "Құралдар мен жадынамалар",
+  "Инструменты и памятки": "Құралдар мен жадынамалар",
+  "Реестр сертификатов": "Сертификаттар тізілімі",
+  "О проекте и колледже": "Жоба және колледж туралы",
+  "Будущее начинается с навыков": "Болашақ дағдылардан басталады",
+  "Будущее начинается с навыков · THE FUTURE BEGINS WITH SKILLS": "Болашақ дағдылардан басталады · THE FUTURE BEGINS WITH SKILLS",
+  "Будущее начинается с навыков · THE FUTURE BEGINS WITH SKILLS. Цифровая образовательная экосистема нового поколения (Данилов Данил · ПО25-2Б · Алматы, Казахстан · 2026).": "Болашақ дағдылардан басталады · THE FUTURE BEGINS WITH SKILLS. Жаңа буын цифрлық білім беру экожүйесі (Данилов Данил · ПО25-2Б · Алматы, Қазақстан · 2026).",
+  "5 специальностей / 100 уроков / 25 3D-моделей": "5 мамандық / 100 сабақ / 25 3D-модель",
+  "5 СПЕЦИАЛЬНОСТЕЙ / 100 УРОКОВ / 25 3D-МОДЕЛЕЙ": "5 МАМАНДЫҚ / 100 САБАҚ / 25 3D-МОДЕЛЬ",
+  "Программа курса": "Курс бағдарламасы",
+  "ПРОГРАММА КУРСА": "КУРС БАҒДАРЛАМАСЫ",
+  "Прогресс по направлению": "Бағыт бойынша үлгерім",
+  "Начать с урока 1 →": "1-сабақтан бастау →",
+  "Макет, вёрстка и интерактивность": "Макет, беттеу және интерактивтілік",
+  "Композиция, айдентика и печать": "Композиция, айдентика және баспа",
+  "Цепи, измерения и сигналы": "Тізбектер, өлшеулер және сигналдар",
+  "Контуры, диагностика и сервис": "Контурлар, диагностика және сервис",
+  "Двигатель, ходовая часть и ТО": "Қозғалтқыш, жүріс бөлігі және ТҚК",
+  "3D + Игра + Практика": "3D + Ойын + Тәжірибе",
+  "Пройдено": "Өтілді",
+  "Откроется завтра": "Ертең ашылады",
+  "← Все главы учебника курса": "← Курс оқулығының барлық тараулары",
+  "← Все уроки курса": "← Курстың барлық сабақтары",
+  "01 · Суть и теория": "01 · Мәні мен теориясы",
+  "02 · Разбор на практике": "02 · Тәжірибелік талдау",
+  "03 · Готовность к практикуму": "03 · Практикумға дайындық",
+  "🔊 Прослушать главу": "🔊 Тарауды тыңдау",
+  "⏹ Остановить озвучку": "⏹ Дыбыстауды тоқтату",
+  "☆ В закладки": "☆ Бетбелгіге қосу",
+  "★ В закладках": "★ Бетбелгіде",
+  "1. Теоретическая основа": "1. Теориялық негіз",
+  "2. Применение в работе": "2. Жұмыста қолдану",
+  "3. Технологические нюансы": "3. Технологиялық қырлары",
+  "4. Переход в практикум": "4. Практикумға өту",
+  "01 / Теоретическая основа": "01 / Теориялық негіз",
+  "Как это устроено": "Бұл қалай жұмыс істейді",
+  "02 / Применение в реальной работе": "02 / Нақты жұмыста қолдану",
+  "Инженерный контекст и разбор ситуации": "Инженерлік мәнмәтін және жағдайды талдау",
+  "03 / Углублённая теория": "03 / Тереңдетілген теория",
+  "На что обращает внимание специалист": "Маман не нәрсеге мән береді",
+  "04 / Закрепление и оценка ИИ": "04 / Бекіту және ЖИ бағалауы",
+  "Готовы применить знания на живом стенде?": "Білімді нақты стендте қолдануға дайынсыз ба?",
+  "Откройте интерактивный урок с живым симулятором, напишите самостоятельное решение и получите оценку с подробным разбором от Gemini AI.": "Симуляторы бар интерактивті сабақты ашып, шешімді өз бетіңізше жазыңыз және Gemini AI талдауымен баға алыңыз.",
+  "Открыть интерактивный урок и практикум →": "Интерактивті сабақ пен практикумды ашу →",
+  "Отметить главу изученной": "Тарауды оқылды деп белгілеу",
+  "✓ Глава изучена": "✓ Тарау оқылды",
+  "Следующая глава →": "Келесі тарау →",
+  "К оглавлению курса": "Курс мазмұнына",
+  "Справочный материал по направлению": "Бағыт бойынша анықтамалық материал",
+  "Прогресс чтения учебника сохранён.": "Оқулықты оқу барысы сақталды.",
+  "Прогресс сохранён в аккаунте.": "Үлгерім аккаунтта сақталды.",
+  "Вернуться к программе курса": "Курс бағдарламасына оралу",
+  "Выберите направление. Для каждого курса автоматически загружается профильный 3D-стенд и интерактивный тренажёр профессии, а каждый урок включает игру на 3 раунда, 3D-модель, разбор и практику.": "Бағытты таңдаңыз. Әр курсқа бейінді 3D-стенд пен кәсіби тренажер жүктеледі, ал әр сабақта 3 раундты ойын, 3D-модель, талдау және тәжірибе бар.",
+  "Ваше обучение в одном месте": "Оқуыңыз бір жерде",
+  "Войдите или зарегистрируйтесь, чтобы сохранять прогресс, отправлять задания и видеть оценки.": "Үлгерімді сақтау, тапсырма жіберу және бағаларды көру үшін кіріңіз немесе тіркеліңіз.",
+  "Учебник можно читать без аккаунта.": "Оқулықты аккаунтсыз да оқуға болады.",
+  "Сбросить пароль": "Құпиясөзді қалпына келтіру",
+  "Почта": "Электрондық пошта",
+  "Электронная почта": "Электрондық пошта",
+  "Пароль": "Құпиясөз",
+  "Войти в аккаунт": "Аккаунтқа кіру",
+  "Создание аккаунта": "Аккаунт құру",
+  "Создать аккаунт": "Аккаунт құру",
+  "Имя": "Аты",
+  "Фамилия": "Тегі",
+  "Отчество": "Әкесінің аты",
+  "необязательно": "міндетті емес",
+  "Направление": "Бағыт",
+  "Роль": "Рөл",
+  "Студент": "Студент",
+  "Преподаватель": "Оқытушы",
+  "Учебная группа": "Оқу тобы",
+  "Например, ИС-21": "Мысалы, ПО25-2Б",
+  "Служебный код": "Қызметтік код",
+  "Кафедра": "Кафедра",
+  "Не менее 8 символов, включая букву и цифру.": "Кемінде 8 таңба, әріп пен сан болуы тиіс.",
+  "Отправить код на почту": "Поштаға код жіберу",
+  "Код из письма": "Хаттағы код",
+  "Зарегистрироваться": "Тіркелу",
+  "Восстановление доступа": "Қолжетімділікті қалпына келтіру",
+  "Получить код восстановления": "Қалпына келтіру кодын алу",
+  "Новый пароль": "Жаңа құпиясөз",
+  "Сохранить новый пароль": "Жаңа құпиясөзді сақтау",
+  "Для входа и регистрации включите JavaScript.": "Кіру және тіркелу үшін JavaScript-ті қосыңыз.",
+  "Отправляем запрос…": "Сұраныс жіберілуде…",
+  "Сервер авторизации недоступен. Локальный вход отключён.": "Авторизация сервері қолжетімсіз. Жергілікті кіру өшірілген.",
+  "Почтовый сервис на этом сервере не настроен — отправка кода восстановления недоступна.": "Пошта қызметі бапталмаған — қалпына келтіру кодын жіберу қолжетімсіз.",
+  "Пароль должен содержать минимум 8 символов.": "Құпиясөз кемінде 8 таңбадан тұруы тиіс.",
+  "Пароль должен содержать хотя бы одну букву и одну цифру.": "Құпиясөзде кемінде бір әріп және бір сан болуы тиіс.",
+  "Запрос не выполнен. Попробуйте ещё раз.": "Сұраныс орындалмады. Қайта көріңіз.",
+  "Сервер аккаунтов недоступен. Попробуйте ещё раз.": "Аккаунт сервері қолжетімсіз. Қайта көріңіз.",
+  "Сервер не подтвердил вход.": "Сервер кіруді растамады.",
+  "Портал студента АМК": "АМК студент порталы",
+  "Проверяем сессию…": "Сессия тексерілуде…",
+  "Повторить загрузку": "Қайта жүктеу",
+  "60 уникальных интерактивных игр по темам, разобранные примеры и квизы с обратной связью.": "Тақырыптар бойынша 60 интерактивті ойын, талданған мысалдар және кері байланысты тесттер.",
+  "Виртуальные стенды ДВС, автоэлектрики, холодильного контура и веб-вёрстки.": "ІЖҚ, автоэлектрика, тоңазыту контуры және веб-беттеудің виртуалды стендтері.",
+  "🚀 Прогресс и рейтинг": "🚀 Үлгерім және рейтинг",
+  "📚 Учебник (100 уроков)": "📚 Оқулық (100 сабақ)",
+  "🔧 3D-тренажёры": "🔧 3D-тренажерлар",
+  "Создайте аккаунт студента АМК за 1 минуту — открывайте модули по расписанию и копите XP.": "АМК студенті аккаунтын 1 минутта ашыңыз — модульдерді кесте бойынша өтіп, XP жинаңыз.",
+  "Продолжить обучение": "Оқуды жалғастыру",
+  "Загружаем прогресс…": "Үлгерім жүктелуде…",
+  "уроков в текущем курсе": "ағымдағы курстағы сабақ",
+  "Загружаем задания…": "Тапсырмалар жүктелуде…",
+  "Все задания": "Барлық тапсырмалар",
+  "Объявления": "Хабарландырулар",
+  "Загружаем объявления…": "Хабарландырулар жүктелуде…",
+  "Отметить прочитанными": "Оқылды деп белгілеу",
+  "Учебные инструменты": "Оқу құралдары",
+  "Инструменты, зачётка и шпаргалки": "Құралдар, сынақ кітапшасы және жадынамалар",
+  "Уроки и практикум": "Сабақтар мен практикум",
+  "Войдите, чтобы увидеть свой прогресс и задания.": "Үлгеріміңіз бен тапсырмаларды көру үшін жүйеге кіріңіз.",
+  "Кабинет доступен на сервере аккаунтов. Учебник и 3D-стенды ниже можно использовать без входа.": "Кабинет аккаунт серверінде қолжетімді. Төмендегі оқулық пен 3D-стендтерді кірусіз пайдалануға болады.",
+  "Сервер аккаунтов временно недоступен.": "Аккаунт сервері уақытша қолжетімсіз.",
+  "Функционал AMK SkillHub LMS": "AMK SkillHub LMS мүмкіндіктері",
+  "Возможности AMK SkillHub": "AMK SkillHub мүмкіндіктері",
+  "Инструменты для эффективного обучения": "Тиімді оқуға арналған құралдар",
+  "Инструменты для": "Тиімді оқуға арналған",
+  "эффективного обучения": "құралдар",
+  "Современный технологический стек для практического освоения рабочих профессий: от интерактивных симуляторов кода и схем до сквозного электронного журнала и именных цифровых сертификатов.": "Жұмысшы мамандықтарды тәжірибеде меңгеруге арналған заманауи платформа: код пен сызба симуляторларынан электрондық журнал мен цифрлық сертификаттарға дейін.",
+  "Интерактивный тренажёр": "Интерактивті тренажер",
+  "Встроенный браузерный редактор и исполнитель кода с мгновенными автотестами. Студент решает реальные задачи и сразу видит результат проверки без установки сложного софта.": "Жылдам автотесті бар кіріктірілген браузерлік редактор. Студент нақты есептерді шешіп, қосымша бағдарлама орнатпай-ақ нәтижені бірден көреді.",
+  "Двойная проверка работ": "Жұмыстарды қос тексеру",
+  "Каждое решение проходит как автоматические тесты по тест-кейсам, так и экспертное рецензирование преподавателем кафедры с детальным разбором ошибок.": "Әр шешім автотесттен де, кафедра оқытушысының қателерді талдайтын сараптамалық тексеруінен де өтеді.",
+  "Поэтапный график (Drip-Feed)": "Кезеңдік кесте (Drip-Feed)",
+  "Модули курса открываются последовательно день за днём. Нельзя списать весь курс за один вечер — система гарантирует методическую глубину усвоения материала.": "Курс модульдері күн сайын біртіндеп ашылады. Бүкіл курсты бір кеште көшіріп өту мүмкін емес — материал жүйелі меңгеріледі.",
+  "Электронный журнал и GPA": "Электрондық журнал және GPA",
+  "Прозрачная матрица успеваемости для преподавателя и студента. Автоматический подсчёт академического среднего балла (0–4.00) и 100-балльной шкалы.": "Оқытушы мен студентке арналған ашық үлгерім журналы. GPA (0–4.00) және 100 балдық жүйе бойынша автоматты есептеу.",
+  "Цифровой сертификат с QR": "QR-коды бар цифрлық сертификат",
+  "По завершении 80% программы генерируется официальный именной сертификат с уникальным номером и защитой от подделки для портфолио работодателю.": "Бағдарламаның 80%-ын аяқтағанда жұмыс берушіге көрсетуге арналған бірегей нөмірлі және қорғалған атаулы сертификат беріледі.",
+  "Прямой чат с куратором": "Куратормен тікелей чат",
+  "Встроенный мессенджер для оперативных консультаций по коду, видеокомната для онлайн-разборов типовых ошибок и объявления кафедры.": "Код бойынша жедел кеңес алуға арналған кіріктірілген чат, қателерді онлайн талдау және кафедра хабарландырулары.",
+  "Готовы приступить к практическому обучению?": "Практикалық оқуды бастауға дайынсыз ба?",
+  "Создайте бесплатный аккаунт студента или протестируйте функционал в 1 клик через демо-режим.": "Тегін студент аккаунтын ашыңыз немесе демо-режим арқылы 1 батырмамен байқап көріңіз.",
+  "Зарегистрироваться бесплатно": "Тегін тіркелу",
+  "Смотреть все 100 модулей": "Барлық 100 модульді көру",
+  "О колледже и LMS": "Колледж және LMS туралы",
+  "Соединяем многолетние академические традиции технического и профессионального образования с передовыми цифровыми симуляторами и проектным обучением.": "Техникалық және кәсіптік білім берудің озық дәстүрін цифрлық 3D-симуляторлармен және жобалық оқытумен ұштастырамыз.",
+  "Наша миссия и стандарты": "Миссиямыз бен стандарттарымыз",
+  "Алматинский многопрофильный колледж (АМК) — ведущее учебное заведение системы ТиПО, готовящее специалистов прикладных и цифровых квалификаций. Мы создали платформу AMK SkillHub, чтобы каждый студент мог отрабатывать профессиональные навыки на интерактивных кейсах, а не просто читать лекции.": "Алматы көпсалалы колледжі (АМК) — қолданбалы және цифрлық біліктіліктер бойынша маман даярлайтын ТжКБ жетекші оқу орны. AMK SkillHub платформасы әр студентке тек дәріс оқымай, кәсіби дағдыны интерактивті кейстерде шыңдауға мүмкіндік береді.",
+  "Образовательные программы стандартизированы согласно государственным общеобязательным стандартам образования (ГОСО) Республики Казахстан и включают углублённую производственную практику.": "Білім беру бағдарламалары Қазақстан Республикасының мемлекеттік жалпыға міндетті білім беру стандарттарына (МЖМБС) сәйкес жасалып, өндірістік тәжірибені қамтиды.",
+  "Аккредитованных специальностей": "Аккредиттелген мамандық",
+  "Интерактивных уроков (по 20 модулей)": "Интерактивті сабақ (20 модульден)",
+  "3D-моделей и виртуальных стендов": "3D-модель мен виртуалды стенд",
+  "5 регламентированных направлений подготовки:": "Даярлаудың 5 бағыты:",
+  "5 направлений подготовки:": "Даярлаудың 5 бағыты:",
+  "06130100 — Программное обеспечение (Web Design)": "06130100 — Бағдарламалық қамтамасыз ету (Web Design)",
+  "Адаптивная вёрстка, базовые интерфейсы Figma, основы JavaScript и веб-разработки.": "Бейімделгіш беттеу, Figma интерфейстері, JavaScript және веб-әзірлеу негіздері.",
+  "02130100 — Графический Дизайн": "02130100 — Графикалық дизайн",
+  "02130100 — Графический дизайн": "02130100 — Графикалық дизайн",
+  "Векторная графика Illustrator, композиция, растровые коллажи и айдентика бренда.": "Illustrator-да векторлық графика, композиция, растрлық коллаждар және бренд айдентикасы.",
+  "07161301 — Автоэлектрики": "07161301 — Автоэлектриктер",
+  "Диагностика электроцепей, CAN-шина, электронные датчики и осциллография.": "Электр тізбектерін диагностикалау, CAN-шина, электронды датчиктер және осциллография.",
+  "07130700 — Ремонт Холодильного Оборудования": "07130700 — Тоңазытқыш жабдықтарын жөндеу",
+  "07130700 — Ремонт холодильного оборудования": "07130700 — Тоңазытқыш жабдықтарын жөндеу",
+  "Термодинамика хладагентов, вакуумирование, заправка фреоном и монтаж компрессоров.": "Салқындатқыш агенттер термодинамикасы, вакуумдау, фреон құю және компрессор монтажы.",
+  "07161300 — Автомеханики": "07161300 — Автомеханиктер",
+  "Техническое обслуживание ДВС, трансмиссии, ходовой части и тормозных систем.": "ІЖҚ, трансмиссия, жүріс бөлігі және тежегіш жүйелеріне техникалық қызмет көрсету.",
+  "Авторская архитектура и дизайн · Individual Project": "Авторлық сәулет және дизайн · Жеке жоба",
+  "«Будущее начинается с навыков» · THE FUTURE BEGINS WITH SKILLS.": "«Болашақ дағдылардан басталады» · THE FUTURE BEGINS WITH SKILLS.",
+  "Автор проекта": "Жоба авторы",
+  "Учебное заведение и группа": "Оқу орны және топ",
+  "Группа ПО25-2Б · Алматы, Казахстан": "ПО25-2Б тобы · Алматы, Қазақстан",
+  "Формат разработки": "Әзірлеу форматы",
+  "Individual Project (1 участник)": "Жеке жоба (1 қатысушы)",
+  "Год создания: 2026": "Құрылған жылы: 2026",
+  "Концепция и стиль": "Тұжырымдама және стиль",
+  "Цифровая образовательная экосистема нового поколения для практического освоения специальностей ТиПО. Автор проекта: Данилов Данил (NyVor), группа ПО25-2Б, г. Алматы, Казахстан (2026).": "ТжКБ мамандықтарын тәжірибеде меңгеруге арналған жаңа буын цифрлық білім беру экожүйесі. Жоба авторы: Данилов Данил (NyVor), ПО25-2Б тобы, Алматы қ., Қазақстан (2026).",
+  "5 специальностей · 100 интерактивных уроков · 25 3D-моделей · AI-наставник": "5 мамандық · 100 интерактивті сабақ · 25 3D-модель · ЖИ-тәлімгер",
+  "06130100 — Web Design (ПО)": "06130100 — Web Design (БҚ)",
+  "07130700 — Холодильные системы": "07130700 — Тоңазытқыш жүйелері",
+  "Навигация": "Навигация",
+  "Возможности платформы": "Платформа мүмкіндіктері",
+  "Каталог 100 модулей": "100 модуль каталогы",
+  "Тарифы и доступ": "Тарифтер мен қолжетімділік",
+  "Инструменты студента": "Студент құралдары",
+  "Отзывы студентов": "Студенттер пікірі",
+  "Автор и связь (NyVor)": "Автор және байланыс (NyVor)",
+  "Республика Казахстан, г. Алматы · Алматинский многопрофильный колледж (ПО25-2Б)": "Қазақстан Республикасы, Алматы қ. · Алматы көпсалалы колледжі (ПО25-2Б)",
+  "© 2026 AMK SkillHub × NyVor (Данилов Данил · ПО25-2Б). Все права защищены.": "© 2026 AMK SkillHub × NyVor (Данилов Данил · ПО25-2Б). Барлық құқықтар қорғалған.",
+  "AMK SkillHub · Зачётка практикума и шпаргалки 5 курсов": "AMK SkillHub · Практикум сынақ кітапшасы және 5 курс жадынамасы",
+  "Калькулятор оценок практикума и шпаргалки по курсам": "Практикум бағаларының калькуляторы және курс жадынамалары",
+  "Калькулятор оценок практикума и памятки по курсам": "Практикум бағаларының калькуляторы және курс жадынамалары",
+  "Здесь автоматически собираются ваши реальные оценки за пройденные уроки и тесты с расчётом среднего балла, а ниже собраны лёгкие наводящие шпаргалки по всем 5 направлениям (без готовых ответов).": "Мұнда өтілген сабақтар мен тесттердің бағалары жиналып, орташа балл автоматты есептеледі, ал төменде 5 бағыт бойынша қысқаша бағыттаушы жадынамалар берілген (дайын жауапсыз).",
+  "Калькулятор среднего балла по практикуму": "Практикум бойынша орташа балл калькуляторы",
+  "КАЛЬКУЛЯТОР СРЕДНЕГО БАЛЛА ПО ПРАКТИКУМУ": "ПРАКТИКУМ БОЙЫНША ОРТАША БАЛЛ КАЛЬКУЛЯТОРЫ",
+  "Автоматически отображает оценки за каждый пройденный урок и пересчитывает общий средний балл.": "Әр өтілген сабақтың бағасын автоматты көрсетіп, жалпы орташа балды қайта есептейді.",
+  "Все курсы": "Барлық курстар",
+  "Личный трекер задач": "Жеке тапсырмалар трекері",
+  "ЛИЧНЫЙ ТРЕКЕР ЗАДАЧ": "ЖЕКЕ ТАПСЫРМАЛАР ТРЕКЕРІ",
+  "Новая учебная задача...": "Жаңа оқу тапсырмасы...",
+  "Добавьте первую учебную задачу...": "Алғашқы оқу тапсырмасын қосыңыз...",
+  "Таймер фокуса и конспект": "Фокус таймері және конспект",
+  "ТАЙМЕР ФОКУСА И КОНСПЕКТ": "ФОКУС ТАЙМЕРІ ЖӘНЕ КОНСПЕКТ",
+  "Быстрые заметки по текущему уроку...": "Ағымдағы сабақ бойынша қысқаша жазбалар...",
+  "Старт": "Бастау",
+  "Пауза": "Кідірту",
+  "Сохранить": "Сақтау",
+  "✓ Сохранено": "✓ Сақталды",
+  "Поиск по шпаргалкам и лёгкие подсказки по курсам": "Жадынамалардан іздеу және курстар бойынша бағдарлар",
+  "Выберите специальность — внутри короткие ориентиры и памятки, которые направляют ход мысли, не сливая готовых ответов.": "Мамандықты таңдаңыз — ішінде дайын жауапты ашпай, дұрыс шешімге бағыттайтын қысқаша жадынамалар бар.",
+  "Поиск по базе подсказок (HVAC, CAN)...": "Жадынамалар қорынан іздеу (HVAC, CAN)...",
+  "По запросу ничего не найдено. Попробуйте другое ключевое слово.": "Сұраныс бойынша ештеңе табылмады. Басқа кілт сөз енгізіп көріңіз.",
+  "Ориентир для самостоятельного решения": "Өз бетінше шешуге арналған бағдар",
+  "К урокам →": "Сабақтарға →",
+  "Перейти к урокам практикума →": "Практикум сабақтарына өту →",
+  "Проверка сертификата": "Сертификатты тексеру",
+  "Введите номер сертификата (например, KZ-AMK-2026-98421 или ID студента)...": "Сертификат нөмірін енгізіңіз (мысалы, KZ-AMK-2026-98421 немесе студент ID)...",
+  "Проверить в реестре": "Тізілімнен тексеру",
+  "Запрос в Единый реестр аккредитованных сертификатов АМК...": "АМК аккредиттелген сертификаттарының бірыңғай тізіліміне сұраныс жіберілуде...",
+  "Сертификат не найден": "Сертификат табылмады",
+  "Посмотреть образец верифицированного сертификата (KZ-AMK-2026-98421)": "Расталған сертификат үлгісін көру (KZ-AMK-2026-98421)",
+  "Электронный сертификат квалификации": "Біліктілік туралы электрондық сертификат",
+  "ВЕРИФИЦИРОВАНО": "РАСТАЛҒАН",
+  "В ПРОЦЕССЕ ОБУЧЕНИЯ": "ОҚУ БАРЫСЫНДА",
+  "Настоящим подтверждается, что": "Осы арқылы расталады:",
+  "Успешно освоил(а) образовательную программу курса:": "Мына курстың білім беру бағдарламасын табысты меңгерді:",
+  "Модули": "Модульдер",
+  "Средний балл": "Орташа балл",
+  "из 100 баллов": "100 балдан",
+  "Итоговый GPA": "Қорытынды GPA",
+  "Дата выдачи": "Берілген күні",
+  "Бессрочно": "Мерзімсіз",
+  "Быстрая проверка подлинности": "Түпнұсқалығын жылдам тексеру",
+  "QR-код ведёт в официальную цифровую систему колледжа для подтверждения подлинности диплома работодателем.": "QR-код жұмыс берушіге сертификаттың түпнұсқалығын растау үшін колледждің ресми цифрлық жүйесіне бағыттайды.",
+  "Цифровая подпись сертификата (HMAC-SHA256)": "Сертификаттың цифрлық қолтаңбасы (HMAC-SHA256)",
+  "Скопировать ссылку": "Сілтемені көшіру",
+  "Печать / Сохранить в PDF": "Басып шығару / PDF сақтау",
+  "Единый реестр верификации цифровых образовательных сертификатов (HMAC-SHA256)": "Цифрлық білім беру сертификаттарын тексерудің бірыңғай тізілімі (HMAC-SHA256)",
+  "О проекте": "Жоба туралы",
+  "Контакты": "Байланыс",
+  "Политика конфиденциальности": "Құпиялылық саясаты",
+  "Пользовательское соглашение": "Пайдаланушы келісімі",
+  "Авторские права": "Авторлық құқық",
+  "Лицензии": "Лицензиялар",
+  "Нажимайте точки узлов · Колесо — зум · Перетаскивайте сцену": "Торап нүктелерін басыңыз · Дөңгелек — зум · Сахнаны бұрыңыз",
+  "Вращайте 3D-сцену мышью · Колесо — зум · Кликайте точки узлов": "3D-сахнаны тінтуірмен бұрыңыз · Дөңгелек — зум · Торап нүктелерін басыңыз",
+  "CSS Box Model": "CSS Box Model",
+  "Flexbox: главные свойства": "Flexbox: негізгі қасиеттер",
+  "CSS Grid за 30 секунд": "CSS Grid 30 секундта",
+  "Сетка 8px": "8px торы",
+  "Контраст WCAG 2.1": "WCAG 2.1 контрасты",
+  "HTTP-коды ответа": "HTTP жауап кодтары",
+  "Чек-лист перед сдачей сайта": "Сайтты тапсыру алдындағы чек-лист",
+  "Git: базовый цикл": "Git: базалық цикл",
+  "Вылеты под обрез (Bleed)": "Кесуге арналған шығым (Bleed)",
+  "RGB vs CMYK": "RGB және CMYK",
+  "Разрешение для печати": "Баспа ажыратымдылығы",
+  "Суммарная краска (TAC/TIL)": "Жалпы бояу мөлшері (TAC/TIL)",
+  "Правило 60–30–10": "60–30–10 ережесі",
+  "Кернинг, трекинг, интерлиньяж": "Кернинг, трекинг, интерлиньяж",
+  "Сдача макета в печать": "Макетті баспаға тапсыру",
+  "Охранное поле логотипа": "Логотиптің қорғау аймағы",
+  "Напряжение АКБ 12 В": "12 В АКБ кернеуі",
+  "Клеммы реле DIN 72552": "DIN 72552 реле клеммалары",
+  "Падение напряжения (Voltage Drop)": "Кернеудің түсуі (Voltage Drop)",
+  "Шина CAN": "CAN шинасы",
+  "Коды OBD-II": "OBD-II кодтары",
+  "Датчики ДПКВ и ДПРВ": "ДПКВ және ДПРВ датчиктері",
+  "Безопасность с HV-системами": "HV-жүйелермен қауіпсіздік",
+  "Мультиметр: режимы": "Мультиметр режимдері",
+  "Перегрев (Superheat)": "Қызу (Superheat)",
+  "Переохлаждение (Subcooling)": "Аса суыту (Subcooling)",
+  "Глубина вакуума": "Вакуум тереңдігі",
+  "Пайка с азотом": "Азот ортасында дәнекерлеу",
+  "Холодильный цикл": "Тоңазыту циклі",
+  "Фреоны и масла": "Фреондар мен майлар",
+  "Запуск сплит-системы": "Сплит-жүйені іске қосу",
+  "Инверторный компрессор": "Инверторлы компрессор",
+  "Такты ДВС": "ІЖҚ тактілері",
+  "Компрессия бензинового ДВС": "Бензинді ІЖҚ компрессиясы",
+  "Метки ГРМ": "ГТМ белгілері",
+  "Затяжка колёс": "Дөңгелек болттарын тарту",
+  "Тормозной диск": "Тежегіш дискі",
+  "Углы установки колёс": "Дөңгелектердің орналасу бұрыштары",
+  "ТО-1: базовый чек-лист": "ТҚК-1: базалық чек-лист",
+  "Маркировка масла SAE": "SAE май таңбалауы",
+  "Аккаунт": "Аккаунт",
+  "Вращайте 3D-модели на": "3D-модельдерді бұрыңыз:",
+  ", приближайте детали колесом мыши и меняйте освещение:": ", тінтуір дөңгелегімен жақындатыңыз және жарықты ауыстырыңыз:",
+  "приближайте детали колесом мыши и меняйте освещение:": "тінтуір дөңгелегімен жақындатыңыз және жарықты ауыстырыңыз:",
+  "Курсовой проект": "Курстық жоба",
+  "Дипломный проект": "Дипломдық жоба",
+  "Согласовать тему с руководителем": "Тақырыпты жетекшімен келісу",
+  "Собрать источники и нормативы": "Дереккөздер мен нормативтерді жинау",
+  "Практическая часть: расчёты и схемы": "Практикалық бөлім: есептеулер мен сұлбалар",
+  "HDR, Закат, Кибер-свет или Дневной": "HDR, Күн батуы, Кибер-жарық немесе Күндізгі",
+  "Открыть курс автомеханики →": "Автомеханика курсын ашу →",
+  "Открыть курс IT / Веб-дизайна →": "IT / Веб-дизайн курсын ашу →",
+  "Открыть курс автоэлектрики →": "Автоэлектрика курсын ашу →",
+  "Открыть курс HVAC →": "HVAC курсын ашу →",
+  "Открыть курс графдизайна →": "Графдизайн курсын ашу →",
+  "Загрузка 3D-сцены…": "3D-сахна жүктелуде…",
+  "Загрузка 3D-сцены...": "3D-сахна жүктелуде...",
+  "AMK SkillHub · Цифровая платформа АМК": "AMK SkillHub · АМК цифрлық платформасы",
+  "Учебник · AMK SkillHub": "Оқулық · AMK SkillHub",
+  "Аккаунт · AMK SkillHub": "Аккаунт · AMK SkillHub",
+  "Личный кабинет студента · AMK SkillHub": "Студенттің жеке кабинеті · AMK SkillHub",
+  "Основное меню": "Негізгі мәзір",
+  "Меню навигации": "Навигация мәзірі"
+};
+
+  // Precompute normalized lowercase lookup for uppercase headings & whitespace variations
+  const PHRASE_MAP_LOWER = Object.create(null);
+  Object.keys(PHRASE_MAP_RU_KK).forEach(k => {
+    const norm = k.replace(/\s+/g, ' ').trim().toLowerCase();
+    if (!PHRASE_MAP_LOWER[norm]) PHRASE_MAP_LOWER[norm] = PHRASE_MAP_RU_KK[k];
+  });
 
   let currentLocale = DEFAULT_LOCALE;
   let pseudoMode = false;
@@ -636,7 +1306,6 @@
       const saved = localStorage.getItem('amk.lang') || localStorage.getItem(STORAGE_KEY);
       if (saved && LOCALES_CONFIG[saved]) return saved;
     } catch (e) {}
-
     if (typeof navigator !== 'undefined' && navigator.language) {
       const navLang = navigator.language.toLowerCase();
       if (navLang.startsWith('kk')) return 'kk';
@@ -650,26 +1319,14 @@
     return pathStr.split('.').reduce((acc, part) => (acc && acc[part] !== undefined ? acc[part] : undefined), obj);
   }
 
-  // Pseudo-localization transformer (+30% length with Kazakh specific Cyrillic glyphs)
   function toPseudoString(str) {
-    const map = {
-      'а': 'ә', 'А': 'Ә',
-      'г': 'ғ', 'Г': 'Ғ',
-      'к': 'қ', 'К': 'Қ',
-      'н': 'ң', 'Н': 'Ң',
-      'о': 'ө', 'О': 'Ө',
-      'у': 'ұ', 'У': 'Ұ',
-      'ы': 'і', 'Ы': 'І',
-      'х': 'һ', 'Х': 'Һ'
-    };
-    let out = '';
-    let inPlaceholder = false;
+    const map = { 'а': 'ә', 'А': 'Ә', 'г': 'ғ', 'Г': 'Ғ', 'к': 'қ', 'К': 'Қ', 'н': 'ң', 'Н': 'Ң', 'о': 'ө', 'О': 'Ө', 'у': 'ұ', 'У': 'Ұ', 'ы': 'і', 'Ы': 'І', 'х': 'һ', 'Х': 'Һ' };
+    let out = '', inPh = false;
     for (let i = 0; i < str.length; i++) {
       const ch = str[i];
-      if (ch === '{') inPlaceholder = true;
-      if (!inPlaceholder && map[ch]) out += map[ch];
-      else out += ch;
-      if (ch === '}') inPlaceholder = false;
+      if (ch === '{') inPh = true;
+      out += (!inPh && map[ch]) ? map[ch] : ch;
+      if (ch === '}') inPh = false;
     }
     const padLen = Math.max(3, Math.ceil(str.length * 0.3));
     const pad = '·әғқңөұүһі'.repeat(Math.ceil(padLen / 10)).slice(0, padLen);
@@ -678,19 +1335,15 @@
 
   function interpolate(template, params) {
     if (!params || typeof template !== 'string') return template;
-    return template.replace(/\{([a-zA-Z0-9_]+)\}/g, (match, key) => {
-      return params[key] !== undefined && params[key] !== null ? String(params[key]) : match;
-    });
+    return template.replace(/\{([a-zA-Z0-9_]+)\}/g, (match, key) =>
+      params[key] !== undefined && params[key] !== null ? String(params[key]) : match
+    );
   }
 
-  /**
-   * Translate key with parameters and automatic Russian fallback + console warning.
-   */
   function t(key, params = null, localeOverride = null) {
     const loc = localeOverride || currentLocale;
     const dict = DICTIONARIES[loc] || DICTIONARIES[DEFAULT_LOCALE];
     let val = resolvePath(dict, key);
-
     if (val === undefined || val === '') {
       if (loc !== DEFAULT_LOCALE) {
         const warnId = `${loc}:${key}`;
@@ -701,38 +1354,26 @@
         val = resolvePath(DICTIONARIES[DEFAULT_LOCALE], key);
       }
     }
-
     if (val === undefined || typeof val !== 'string') {
-      console.warn(`[i18n] Unknown translation key: "${key}"`);
       return key;
     }
-
     const interpolated = interpolate(val, params);
     return pseudoMode ? toPseudoString(interpolated) : interpolated;
   }
 
-  /**
-   * Pluralization via Intl.PluralRules ('kk' uses one/other; 'ru' uses one/few/many/other).
-   * In Kazakh, nouns after numerals remain singular ("5 сабақ", not "5 сабақтар").
-   */
   function plural(baseKey, count, params = {}) {
     const num = Number(count) || 0;
     let category = 'other';
     try {
       const bcp = (LOCALES_CONFIG[currentLocale] && LOCALES_CONFIG[currentLocale].bcp47) || currentLocale;
-      const pr = new Intl.PluralRules(bcp);
-      category = pr.select(num);
+      category = new Intl.PluralRules(bcp).select(num);
     } catch (e) {
       category = num === 1 ? 'one' : 'other';
     }
-
     const mergedParams = Object.assign({}, params, { count: formatNumber(num) });
     const exactKey = `${baseKey}_${category}`;
     const dict = DICTIONARIES[currentLocale] || DICTIONARIES[DEFAULT_LOCALE];
-
-    if (resolvePath(dict, exactKey) !== undefined) {
-      return t(exactKey, mergedParams);
-    }
+    if (resolvePath(dict, exactKey) !== undefined) return t(exactKey, mergedParams);
     return t(`${baseKey}_other`, mergedParams);
   }
 
@@ -747,21 +1388,13 @@
     }
   }
 
-  /**
-   * Converts Russian date strings from backend (e.g. "12 ноября, 09:00") to Kazakh ("12 қараша, 09:00")
-   * or formats Date objects using Intl.DateTimeFormat('kk-KZ') with built-in month dictionary fallback.
-   */
   function localizeDateString(rawDateStr) {
     if (!rawDateStr) return '';
     const str = String(rawDateStr);
     if (currentLocale === 'ru') return str;
-
     let result = str;
     for (let i = 0; i < MONTHS_RU_GENITIVE.length; i++) {
-      const ruMonth = MONTHS_RU_GENITIVE[i];
-      const kkMonth = MONTHS_KK[i];
-      const regex = new RegExp(ruMonth, 'gi');
-      result = result.replace(regex, kkMonth);
+      result = result.replace(new RegExp(MONTHS_RU_GENITIVE[i], 'gi'), MONTHS_KK[i]);
     }
     return result;
   }
@@ -769,21 +1402,11 @@
   function formatDate(dateObj, includeTime = false) {
     const d = dateObj instanceof Date ? dateObj : new Date(dateObj);
     if (Number.isNaN(d.getTime())) return localizeDateString(dateObj);
-
-    const day = d.getDate();
-    const monthIdx = d.getMonth();
-    const monthName = currentLocale === 'kk' ? MONTHS_KK[monthIdx] : MONTHS_RU_GENITIVE[monthIdx];
-    const base = `${day} ${monthName}`;
-
+    const base = `${d.getDate()} ${currentLocale === 'kk' ? MONTHS_KK[d.getMonth()] : MONTHS_RU_GENITIVE[d.getMonth()]}`;
     if (!includeTime) return base;
-    const hh = String(d.getHours()).padStart(2, '0');
-    const mm = String(d.getMinutes()).padStart(2, '0');
-    return `${base}, ${hh}:${mm}`;
+    return `${base}, ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
   }
 
-  /**
-   * Locale-aware case conversion (critical for Kazakh і <-> І and ы <-> Ы).
-   */
   function toUpper(str) {
     return String(str || '').toLocaleUpperCase(currentLocale === 'kk' ? 'kk-KZ' : 'ru-RU');
   }
@@ -792,9 +1415,6 @@
     return String(str || '').toLocaleLowerCase(currentLocale === 'kk' ? 'kk-KZ' : 'ru-RU');
   }
 
-  /**
-   * Localizes database/catalog lesson content with fallback badge ('Орысша') when kk translation is absent.
-   */
   function localizeLessonContent(specSlug, taskNumber, rawTask) {
     if (currentLocale === 'ru') {
       return {
@@ -805,8 +1425,6 @@
         isFallback: false
       };
     }
-
-    // Check explicit DB fields first (title_kk, description_kk)
     if (rawTask.title_kk && rawTask.description_kk) {
       return {
         title: rawTask.title_kk,
@@ -816,10 +1434,7 @@
         isFallback: false
       };
     }
-
-    // Check translation table
-    const key = `${specSlug}:${taskNumber}`;
-    const entry = CONTENT_TRANSLATIONS_KK[key];
+    const entry = CONTENT_TRANSLATIONS_KK[`${specSlug}:${taskNumber}`];
     if (entry) {
       return {
         title: entry.title,
@@ -829,8 +1444,6 @@
         isFallback: false
       };
     }
-
-    // Fallback to Russian content with explicit 'Орысша' badge (no empty strings!)
     return {
       title: rawTask.title,
       description: rawTask.description,
@@ -840,139 +1453,18 @@
     };
   }
 
-  const SHARED_UI_PHRASES_RU_KK = {
-    'Главная': 'Басты бет',
-    'Специальности': 'Мамандықтар',
-    'Программы': 'Бағдарламалар',
-    'Учебник': 'Оқулық',
-    'Практикум': 'Практикум',
-    'Возможности': 'Мүмкіндіктер',
-    'О колледже': 'Колледж туралы',
-    'Войти': 'Кіру',
-    'Вход': 'Кіру',
-    'Регистрация': 'Тіркелу',
-    'Моё обучение': 'Менің оқуым',
-    'Выйти': 'Шығу',
-    'Инструменты': 'Құралдар',
-    'Карьера': 'Мансап',
-    'Тарифы': 'Тарифтер',
-    'Отзывы': 'Пікірлер',
-    'Тренажёр': 'Жаттықтырғыш',
-    'Светлая': 'Ашық',
-    'Графит': 'Графит',
-    'Неон': 'Неон',
-    'Кабинет': 'Кабинет',
-    'В кабинет': 'Кабинетке',
-    'Профиль': 'Профиль',
-    'Начать обучение': 'Оқуды бастау',
-    'Начать обучение →': 'Оқуды бастау →',
-    'Открыть учебник': 'Оқулықты ашу',
-    'Личный кабинет': 'Жеке кабинет',
-    'К списку миссий': 'Миссиялар тізіміне',
-    'AI Тьютор': 'AI Тьютор',
-    'Синхронизировано с PostgreSQL': 'PostgreSQL-мен синхрондалған',
-    'Каталог курсов': 'Курстар каталогы',
-    'Проверка сертификата': 'Сертификатты тексеру',
-    'Алматинский многопрофильный колледж': 'Алматы көпсалалы колледжі',
-    'Алматинский многопрофильный колледж · 5 специальностей ТиПО': 'Алматы көпсалалы колледжі · ТжКБ 5 мамандығы',
-    'Интерактивные уроки с озвучкой и тренажёрами': 'Дыбысталған интерактивті сабақтар мен тренажерлар',
-    'Интерактивных уроков с озвучкой и тренажёрами': 'Дыбысталған интерактивті сабақтар мен тренажерлар',
-    '5 живых 3D-сцен со студийным светом и фонами': 'Студиялық жарығы мен фоны бар 5 тірі 3D-сахна',
-    'Обученный ИИ-наставник и экзаменатор по ГОСТ/DIN': 'МЕМСТ/DIN бойынша оқытылған ЖИ-тәлімгер және емтихан алушы',
-    'Контроль самостоятельности и цифровой ID студента': 'Дербестікті бақылау және студенттің цифрлық ID-і',
-    'Интерактивные фотореалистичные 3D-стенды АМК': 'АМК интерактивті фотореалистік 3D-стендтері',
-    '5 специальностей ТиПО': 'ТжКБ 5 мамандығы',
-    'Выберите направление': 'Бағытты таңдаңыз',
-    'Все модули и 25 стендов →': 'Барлық модульдер мен 25 стенд →',
-    '01 · 20 уроков': '01 · 20 сабақ',
-    '02 · 20 уроков': '02 · 20 сабақ',
-    '03 · 20 уроков': '03 · 20 сабақ',
-    '04 · 20 уроков': '04 · 20 сабақ',
-    '05 · 20 уроков': '05 · 20 сабақ',
-    'Веб-дизайн': 'Веб-дизайн',
-    'Графический дизайн': 'Графикалық дизайн',
-    'Автоэлектрика': 'Автоэлектрика',
-    'Холодильное (HVAC)': 'Тоңазытқыш жабдықтары (HVAC)',
-    'Холодильное оборудование': 'Тоңазытқыш жабдықтары',
-    'Автомеханика': 'Автомеханика',
-    'Рабочие инструменты студента': 'Студенттің жұмыс құралдары',
-    'Поиск по базе знаний, калькулятор GPA и трекер задач': 'Білім қорынан іздеу, GPA калькуляторы және тапсырмалар трекері',
-    '1. Живой поиск по базе знаний': '1. Білім қорынан тірі іздеу',
-    '2. Калькулятор оценок практикума': '2. Практикум бағаларының калькуляторы',
-    '3. Трекер задач · Task Hub': '3. Тапсырмалар трекері · Task Hub',
-    'Средний балл (5.0)': 'Орташа балл (5.0)',
-    'Уроков сдано': 'Тапсырылған сабақ',
-    'Пройдено уроков': 'Өтілген сабақтар',
-    '+ Прогноз урока': '+ Сабақ болжамы',
-    '+ Прогноз': '+ Болжам',
-    'Синхронизировать': 'Синхрондау',
-    '+ Проект': '+ Жоба',
-    'Добавить': 'Қосу',
-    'Все': 'Барлығы',
-    'Активные': 'Белсенді',
-    'Готовые': 'Дайын',
-    'Быстрый старт': 'Жылдам бастау',
-    'Откройте первый урок прямо сейчас': 'Бірінші сабақты дәл қазір ашыңыз',
-    'Выберите специальность и приступайте к практике в браузере без ожидания.': 'Мамандықты таңдап, браузерде күтусіз практикаға кірісіңіз.',
-    'Обучение': 'Оқу',
-    'Платформа': 'Платформа',
-    'Колледж': 'Колледж',
-    'Мой кабинет': 'Менің кабинетім',
-    'Инструменты и шпаргалки': 'Құралдар мен жадынамалар',
-    'Профиль и сертификат': 'Профиль және сертификат',
-    '5 специальностей / 100 уроков / 25 3D-моделей': '5 мамандық / 100 сабақ / 25 3D-модель',
-    'Программа курса': 'Курс бағдарламасы',
-    'Прогресс по направлению': 'Бағыт бойынша үлгерім',
-    'Начать с урока 1 →': '1-сабақтан бастау →',
-    'Калькулятор оценок практикума и шпаргалки по курсам': 'Практикум бағаларының калькуляторы және курс жадынамалары',
-    'Калькулятор среднего балла по практикуму': 'Практикум бойынша орташа балл калькуляторы',
-    'Личный трекер задач': 'Жеке тапсырмалар трекері',
-    'Таймер фокуса и конспект': 'Фокус таймері және конспект',
-    'Все курсы': 'Барлық курстар',
-    'Интерактивный тренажёр': 'Интерактивті жаттықтырғыш',
-    'Двойная проверка работ': 'Жұмыстарды қос тексеру',
-    'Поэтапный график (Drip-Feed)': 'Кезеңдік кесте (Drip-Feed)',
-    'Электронный журнал и GPA': 'Электрондық журнал және GPA',
-    'Цифровой сертификат с QR': 'QR-коды бар цифрлық сертификат',
-    'Прямой чат с куратором': 'Куратормен тікелей чат',
-    'Готовы приступить к практическому обучению?': 'Практикалық оқуға кірісуге дайынсыз ба?',
-    'Зарегистрироваться бесплатно': 'Тегін тіркелу',
-    'Смотреть все 100 модулей': 'Барлық 100 модульді көру',
-    'О колледже и LMS': 'Колледж және LMS туралы',
-    'Наша миссия и стандарты': 'Біздің миссиямыз бен стандарттарымыз',
-    'Аккредитованных специальностей': 'Аккредиттелген мамандықтар',
-    'Интерактивных уроков (по 20 модулей)': 'Интерактивті сабақтар (20 модульден)',
-    '3D-моделей и виртуальных стендов': '3D-модельдер мен виртуалды стендтер',
-    '5 регламентированных направлений подготовки:': 'Дайындықтың 5 регламенттелген бағыты:',
-    'Автор проекта': 'Жоба авторы',
-    'Учебное заведение и группа': 'Оқу орны және топ',
-    'Формат разработки': 'Әзірлеу форматы',
-    'Концепция и стиль': 'Тұжырымдама және стиль',
-    'Навигация': 'Навигация',
-    'Автор и связь (NyVor)': 'Автор және байланыс (NyVor)',
-    'Ваше обучение в одном месте': 'Сіздің оқуыңыз бір жерде',
-    'Создание аккаунта': 'Аккаунт құру',
-    'Сбросить пароль': 'Құпиясөзді қалпына келтіру',
-    'Войти в аккаунт': 'Аккаунтқа кіру',
-    'Зарегистрироваться': 'Тіркелу'
-  };
-
-  function translateSharedHeaderNodes() {
-    const candidates = document.querySelectorAll('header a, header button, header span, header h1, header p, main h1, main h2, main h3, main p, main span, main a, main button, main strong, main small, main div, main option, footer h3, footer a, footer span, footer div');
-    candidates.forEach(el => {
-      if (el.hasAttribute('data-i18n') || el.hasAttribute('data-lang') || el.children.length > 0) return;
-      const raw = (el.getAttribute('data-orig-ru') || el.textContent || '').trim();
-      if (!raw) return;
-      if (SHARED_UI_PHRASES_RU_KK[raw]) {
-        if (!el.hasAttribute('data-orig-ru')) {
-          el.setAttribute('data-orig-ru', raw);
-        }
-        el.textContent = currentLocale === 'kk' ? SHARED_UI_PHRASES_RU_KK[raw] : raw;
-      } else if (el.hasAttribute('data-orig-ru')) {
-        const orig = el.getAttribute('data-orig-ru');
-        el.textContent = currentLocale === 'kk' ? (SHARED_UI_PHRASES_RU_KK[orig] || orig) : orig;
-      }
-    });
+  function findAuthCorner(host) {
+    if (!host) return null;
+    const authCorner = host.querySelector('.topbar-auth');
+    if (authCorner && authCorner.parentNode === host) return authCorner;
+    const children = host.children || [];
+    for (let i = children.length - 1; i >= 0; i--) {
+      const c = children[i];
+      if (!c || !c.tagName) continue;
+      if (c.classList && (c.classList.contains('lang-switch') || c.classList.contains('theme-switch'))) continue;
+      if (c.tagName === 'DIV' && c.querySelector('a[href*="auth.html"]')) return c;
+    }
+    return null;
   }
 
   function buildHeaderLangSwitcher() {
@@ -1004,7 +1496,7 @@
     const wrap = document.createElement('div');
     wrap.className = 'lang-switch';
     wrap.setAttribute('role', 'group');
-    wrap.setAttribute('aria-label', 'Язык интерфейса');
+    wrap.setAttribute('aria-label', currentLocale === 'kk' ? 'Интерфейс тілі' : 'Язык интерфейса');
 
     ['ru', 'kk'].forEach(code => {
       const b = document.createElement('button');
@@ -1021,202 +1513,93 @@
     });
 
     const themeSwitch = host.querySelector('.theme-switch');
+    const authCorner = findAuthCorner(host);
     if (themeSwitch && themeSwitch.parentNode === host) {
       host.insertBefore(wrap, themeSwitch);
+    } else if (authCorner && authCorner.parentNode === host) {
+      host.insertBefore(wrap, authCorner);
     } else {
       host.appendChild(wrap);
     }
   }
 
-  const KK_PHRASE_MAP = {
-    'Главная': 'Басты бет',
-    'Учебник': 'Оқулық',
-    'Практикум': 'Практикум',
-    'Возможности': 'Мүмкіндіктер',
-    'О колледже': 'Колледж туралы',
-    'Специальности': 'Мамандықтар',
-    'Программы': 'Бағдарламалар',
-    'Отзывы': 'Пікірлер',
-    'Войти': 'Кіру',
-    'Регистрация': 'Тіркелу',
-    'Выйти': 'Шығу',
-    'Профиль': 'Профиль',
-    'Инструменты': 'Құралдар',
-    'Инструменты и шпаргалки': 'Құралдар мен шпаргалкалар',
-    'Личный кабинет': 'Жеке кабинет',
-    'В кабинет': 'Кабинетке',
-    'Каталог': 'Каталог',
-    'Каталог курсов': 'Курстар каталогы',
-    'Тарифы': 'Тарифтер',
-    'Начать обучение': 'Оқуды бастау',
-    'Начать обучение →': 'Оқуды бастау →',
-    'Открыть учебник': 'Оқулықты ашу',
-    'Перейти к содержанию': 'Мазмұнға өту',
-    'К содержимому': 'Мазмұнға өту',
-    'Алматинский многопрофильный колледж · 5 специальностей ТиПО': 'Алматы көпсалалы колледжі · ТжКБ 5 мамандығы',
-    'Алматинский многопрофильный колледж': 'Алматы көпсалалы колледжі',
-    'Знания, которые можно применить на практике': 'Тәжірибеде қолдануға болатын білім',
-    'Знания, которые': 'Тәжірибеде',
-    'можно применить': 'қолдануға болатын',
-    'на практике': 'білім',
-    '100 интерактивных уроков с озвучкой, живые 3D-стенды с настраиваемой студией, обученный ИИ-экзаменатор Gemini и защита от списывания.': 'Дыбысталған 100 интерактивті сабақ, бапталатын студиясы бар тірі 3D-стендтер, оқытылған Gemini AI-емтихан алушы және көшіруден қорғау.',
-    'Интерактивных уроков с озвучкой и тренажёрами': 'Дыбысталған және тренажерлі интерактивті сабақтар',
-    '5 живых 3D-сцен со студийным светом и фонами': 'Студиялық жарығы мен фоны бар 5 тірі 3D-сахна',
-    'Обученный ИИ-наставник и экзаменатор по ГОСТ/DIN': 'МЕМСТ/DIN бойынша оқытылған AI-тәлімгер және емтихан алушы',
-    'Контроль самостоятельности и цифровой ID студента': 'Дербестікті бақылау және студенттің цифрлық ID-і',
-    'РЕАЛЬНЫЕ МАСТЕРСКИЕ АМК · WEBGL 3D · DEPTH-ANYTHING 3D · 3D-СКАНЫ 360°': 'АМК НАҚТЫ ШЕБЕРХАНАЛАРЫ · WEBGL 3D · DEPTH-ANYTHING 3D · 360° 3D-СКАНДАР',
-    'Интерактивные фотореалистичные 3D-стенды АМК': 'АМК интерактивті фотореалистік 3D-стендтері',
-    '5 специальностей ТиПО': 'ТжКБ 5 мамандығы',
-    'Выберите направление': 'Бағытты таңдаңыз',
-    'Все модули и 25 стендов →': 'Барлық модульдер мен 25 стенд →',
-    'Веб-дизайн': 'Веб-дизайн',
-    'Веб-дизайн (IT)': 'Веб-дизайн (IT)',
-    'Графический дизайн': 'Графикалық дизайн',
-    'Автоэлектрика': 'Автоэлектрика',
-    'Холодильное (HVAC)': 'Тоңазытқыш (HVAC)',
-    'Холодильное оборудование': 'Тоңазытқыш жабдықтары',
-    'Автомеханика': 'Автомеханика',
-    'Быстрый старт': 'Жылдам бастау',
-    'Откройте первый урок прямо сейчас': 'Алғашқы сабақты дәл қазір ашыңыз',
-    'Выберите специальность и приступайте к практике в браузере без ожидания.': 'Мамандықты таңдап, браузерде күтпестен тәжірибеге кірісіңіз.',
-    'Обучение': 'Оқыту',
-    'Платформа': 'Платформа',
-    'Колледж': 'Колледж',
-    'Проверка сертификата': 'Сертификатты тексеру',
-    'Проверить в реестре': 'Тізілімнен тексеру',
-    'Профиль и сертификат': 'Профиль және сертификат',
-    '5 СПЕЦИАЛЬНОСТЕЙ / 100 УРОКОВ / 25 3D-МОДЕЛЕЙ': '5 МАМАНДЫҚ / 100 САБАҚ / 25 3D-МОДЕЛЬ',
-    'ПРОГРАММА КУРСА': 'КУРС БАҒДАРДАМАСЫ',
-    'Прогресс по направлению': 'Бағыт бойынша үлгерім',
-    'Начать с урока 1 →': '1-сабақтан бастау →',
-    'Инструменты для эффективного обучения': 'Тиімді оқытуға арналған құралдар',
-    'Функционал AMK SkillHub LMS': 'AMK SkillHub LMS функционалы',
-    'Интерактивный тренажёр': 'Интерактивті тренажер',
-    'Двойная проверка работ': 'Жұмыстарды қос тексеру',
-    'Поэтапный график (Drip-Feed)': 'Кезеңдік кесте (Drip-Feed)',
-    'Электронный журнал и GPA': 'Электрондық журнал және GPA',
-    'Цифровой сертификат с QR': 'QR-кодты цифрлық сертификат',
-    'Прямой чат с куратором': 'Куратормен тікелей чат',
-    'Наша миссия и стандарты': 'Біздің миссия мен стандарттар',
-    '5 регламентированных направлений подготовки:': '5 реттелген даярлау бағыты:',
-    'Аккредитованных специальностей': 'Аккредиттелген мамандықтар',
-    'Интерактивных уроков (по 20 модулей)': 'Интерактивті сабақ (әрқайсысы 20 модуль)',
-    'Калькулятор оценок практикума и шпаргалки по курсам': 'Практикум бағаларының калькуляторы және курстар шпаргалкасы',
-    'КАЛЬКУЛЯТОР СРЕДНЕГО БАЛЛА ПО ПРАКТИКУМУ': 'ПРАКТИКУМ БОЙЫНША ОРТАША БАЛЛ КАЛЬКУЛЯТОРЫ',
-    'Все курсы': 'Барлық курстар',
-    'Средний балл (5.0)': 'Орташа балл (5.0)',
-    'Пройдено уроков': 'Өтілген сабақтар',
-    'Перейти к урокам практикума →': 'Практикум сабақтарына өту →',
-    'ЛИЧНЫЙ ТРЕКЕР ЗАДАЧ': 'ЖЕКЕ ТАПСЫРМАЛАР ТРЕКЕРІ',
-    'ТАЙМЕР ФОКУСА И КОНСПЕКТ': 'ФОКУС ТАЙМЕРІ ЖӘНЕ КОНСПЕКТ',
-    'Старт': 'Бастау',
-    'Сохранить': 'Сақтау',
-    'Вход': 'Кіру',
-    'Почта': 'Электрондық пошта',
-    'Пароль': 'Құпия сөз',
-    'Войти в аккаунт': 'Аккаунтқа кіру',
-    'Создать аккаунт': 'Аккаунт жасау',
-    'Сбросить пароль': 'Құпия сөзді қалпына келтіру',
-    'Ваше обучение в одном месте': 'Сіздің оқуыңыз бір жерде',
-    'Открыть учебник без аккаунта': 'Оқулықты аккаунтсыз ашу',
-    'Фотореал 3D': 'Фотореал 3D',
-    'Глина 3D': 'Саз 3D',
-    'Сетка 3D': 'Тор 3D',
-    'Скан 360°': 'Скан 360°',
-    'Реал HDR': 'Нақты HDR',
-    'Закат': 'Күн батуы',
-    'Кибер-свет': 'Кибер-жарық',
-    'Дневной': 'Күндізгі',
-    'Спорткар на подъёмнике': 'Көтергіштегі спорткар',
-    'Кибер-комната и кресло': 'Кибер-бөлме және кресло',
-    'Пост диагностики и ЭБУ': 'Диагностика бекеті және ЭБЖ',
-    'Сплит-система в разрезе': 'Қимадағы сплит-жүйе',
-    'Арт-студия и плоттер': 'Арт-студия және плоттер',
-    'Открыть курс Автомеханики': 'Автомеханика курсын ашу',
-    'Открыть курс IT / Веб-дизайна': 'IT / Веб-дизайн курсын ашу',
-    'Открыть курс Автоэлектрики': 'Автоэлектрика курсын ашу',
-    'Открыть курс HVAC': 'HVAC курсын ашу',
-    'Открыть курс Графдизайна': 'Графдизайн курсын ашу',
-    'Будущее начинается с навыков': 'Болашақ дағдылардан басталады',
-    'Сетка 8px, макеты в Figma, адаптивный Flexbox/Grid и события JS.': '8px торы, Figma макеттері, бейімделгіш Flexbox/Grid және JS оқиғалары.',
-    'Типографика, RGB/CMYK, айдентика и допечатная подготовка.': 'Типографика, RGB/CMYK, айдентика және баспа алдындағы дайындық.',
-    'Мультиметр 12V/24V, шина CAN-Bus, осциллограф и диагностика OBD-II.': '12V/24V мультиметрі, CAN-Bus шинасы, осциллограф және OBD-II диагностикасы.',
-    'Холодильный цикл, пайка в азоте, вакуумирование и расчёт Superheat.': 'Тоңазыту циклі, азот ортасында дәнекерлеу, вакуумдау және Superheat есебі.',
-    'Двигатель, тормоза Brembo, сход-развал 3D и диагностика узлов.': 'Қозғалтқыш, Brembo тежегіштері, 3D дөңгелек реттеу және тораптар диагностикасы.',
-    '01 · 20 уроков': '01 · 20 сабақ',
-    '02 · 20 уроков': '02 · 20 сабақ',
-    '03 · 20 уроков': '03 · 20 сабақ',
-    '04 · 20 уроков': '04 · 20 сабақ',
-    '05 · 20 уроков': '05 · 20 сабақ',
-    'Все 5 специальностей в браузере без ожидания и установки программ.': 'Барлық 5 мамандық браузерде, бағдарлама орнатусыз және күтусіз.',
-    'Выберите направление. Для каждого курса автоматически загружается профильный 3D-стенд и интерактивный тренажёр профессии, а каждый урок включает игру на 3 раунда, 3D-модель, разбор и практику.': 'Бағытты таңдаңыз. Әр курс үшін бейінді 3D-стенд пен кәсіби интерактивті тренажер автоматты түрде жүктеледі, ал әр сабақта 3 раундты ойын, 3D-модель, талдау және тәжірибе бар.',
-    'Современный технологический стек для практического освоения рабочих профессий: от интерактивных симуляторов кода и схем до сквозного электронного журнала и именных цифровых сертификатов.': 'Жұмысшы мамандықтарды тәжірибеде меңгеруге арналған заманауи технологиялық стек: код пен сұлбалардың интерактивті симуляторларынан бастап электрондық журнал мен атаулы цифрлық сертификаттарға дейін.',
-    'Соединяем многолетние академические традиции технического и профессионального образования с передовыми цифровыми симуляторами и проектным обучением.': 'Техникалық және кәсіптік білім берудің көпжылдық академиялық дәстүрлерін озық цифрлық симуляторлармен және жобалық оқытумен ұштастырамыз.',
-    'О проекте': 'Жоба туралы',
-    'Автор проекта': 'Жоба авторы',
-    'Контакты': 'Байланыс',
-    'Политика конфиденциальности': 'Құпиялылық саясаты',
-    'Пользовательское соглашение': 'Пайдаланушы келісімі',
-    'Авторские права': 'Авторлық құқық',
-    'Лицензии': 'Лицензиялар',
-    '3D + Игра + Практика': '3D + Ойын + Тәжірибе',
-    'Нажимайте точки узлов · Колесо — зум · Перетаскивайте сцену': 'Торап нүктелерін басыңыз · Дөңгелек — зум · Сахнаны сүйреңіз',
-    'Вращайте 3D-сцену мышью · Колесо — зум · Кликайте точки узлов': '3D-сахнаны тінтуірмен бұрыңыз · Дөңгелек — зум · Торап нүктелерін басыңыз',
-  };
-
-  const KK_WORD_PAIRS = [
-    ['Алматинский многопрофильный колледж', 'Алматы көпсалалы колледжі'],
-    ['Цифровая образовательная среда', 'Цифрлық білім беру ортасы'],
-    ['Цифровая образовательная платформа', 'Цифрлық білім беру платформасы'],
-    ['интерактивных уроков', 'интерактивті сабақ'],
-    ['Интерактивный', 'Интерактивті'],
-    ['специальностей', 'мамандық'],
-    ['специальность', 'мамандық'],
-    ['практического освоения', 'практикалық меңгеру'],
-    ['Урок ', 'Сабақ '],
-    ['уроков', 'сабақ'],
-    ['урока', 'сабақ'],
-    ['урок', 'сабақ'],
-    ['Модули', 'Модульдер'],
-    ['модулей', 'модуль'],
-    ['Практика', 'Тәжірибе'],
-    ['Игра', 'Ойын'],
-    ['Тренажёр', 'Тренажер'],
-    ['Оценка', 'Баға'],
-    ['Курс ', 'Курс '],
-    ['Студент', 'Студент'],
-    ['Преподаватель', 'Оқытушы'],
-    ['Сертификат', 'Сертификат'],
-    ['Портфолио', 'Портфолио'],
-    ['Настройки', 'Параметрлер'],
-    ['Подробнее', 'Толығырақ'],
-  ];
-
-  const _ruTextStore = typeof WeakMap === 'function' ? new WeakMap() : null;
-
+  // Safe exact & structured-pattern translator (zero partial-word surzhyk corruption!)
   function translateTextToKk(ruStr) {
+    if (!ruStr) return ruStr;
     const trimmed = ruStr.trim();
     if (!trimmed) return ruStr;
-    if (KK_PHRASE_MAP[trimmed]) {
-      return ruStr.replace(trimmed, KK_PHRASE_MAP[trimmed]);
+
+    const lead = ruStr.slice(0, ruStr.indexOf(trimmed));
+    const trail = ruStr.slice(ruStr.indexOf(trimmed) + trimmed.length);
+
+    // 1. Exact phrase match
+    if (PHRASE_MAP_RU_KK[trimmed]) {
+      return lead + PHRASE_MAP_RU_KK[trimmed] + trail;
     }
-    let out = ruStr;
-    for (let i = 0; i < KK_WORD_PAIRS.length; i++) {
-      const [src, dst] = KK_WORD_PAIRS[i];
-      if (out.indexOf(src) !== -1) {
-        out = out.split(src).join(dst);
-      }
+
+    // 2. Normalized whitespace / case-insensitive match (preserves ALL CAPS for headings)
+    const norm = trimmed.replace(/\s+/g, ' ');
+    if (PHRASE_MAP_RU_KK[norm]) {
+      return lead + PHRASE_MAP_RU_KK[norm] + trail;
     }
-    return out;
+    const lower = norm.toLowerCase();
+    if (PHRASE_MAP_LOWER[lower]) {
+      const mapped = PHRASE_MAP_LOWER[lower];
+      const isAllUpper = norm.length > 3 && norm === norm.toLocaleUpperCase('ru-RU') && norm !== norm.toLocaleLowerCase('ru-RU');
+      return lead + (isAllUpper ? mapped.toLocaleUpperCase('kk-KZ') : mapped) + trail;
+    }
+
+    // 3. Clean structured dynamic patterns (numbers, arrows, quiz counters)
+    let m;
+    if ((m = norm.match(/^ВОПРОС\s+(\d+)\s+ИЗ\s+(\d+)$/i))) {
+      return lead + `${m[1]}-СҰРАҚ / ${m[2]}` + trail;
+    }
+    if ((m = norm.match(/^Результат:\s*(\d+)\s+из\s+(\d+)\s*·\s*\+(\d+)\s*XP$/i))) {
+      return lead + `Нәтиже: ${m[2]} ішінен ${m[1]} · +${m[3]} XP` + trail;
+    }
+    if ((m = norm.match(/^Отлично!\s*Закрепите практику на настоящих 3D-стендах по специальности «(.+)»\.$/i))) {
+      const specKk = PHRASE_MAP_RU_KK[m[1]] || m[1];
+      return lead + `Тамаша! «${specKk}» мамандығы бойынша біліміңізді 3D-стендтерде бекітіңіз.` + trail;
+    }
+    if ((m = norm.match(/^Найдено:\s*(\d+)\s+из\s+(\d+)$/i))) {
+      return lead + `Табылды: ${m[1]} / ${m[2]}` + trail;
+    }
+    if ((m = norm.match(/^(\d+)%\s*·\s*(\d+)\s+из\s+(\d+)$/i))) {
+      return lead + `${m[1]}% · ${m[2]} / ${m[3]}` + trail;
+    }
+    if ((m = norm.match(/^(\d{2})\s*·\s*(\d+)\s+уроков$/i))) {
+      return lead + `${m[1]} · ${m[2]} сабақ` + trail;
+    }
+    if ((m = norm.match(/^Урок\s+(\d+)\.\s*Прогноз по теме$/i))) {
+      return lead + `${m[1]}-сабақ. Тақырып бойынша болжам` + trail;
+    }
+    if ((m = norm.match(/^(Курсовой проект|Дипломный проект)\s*\((\d+\/\d+)\)$/i))) {
+      const pName = PHRASE_MAP_LOWER[m[1].toLowerCase()] || m[1];
+      return lead + `${pName} (${m[2]})` + trail;
+    }
+    if ((m = norm.match(/^3D-модель:\s*$/i))) {
+      return lead + '3D-модель: ' + trail;
+    }
+    if (norm.endsWith(' →')) {
+      const base = norm.slice(0, -2).trim();
+      const baseKk = PHRASE_MAP_RU_KK[base] || PHRASE_MAP_LOWER[base.toLowerCase()];
+      if (baseKk) return lead + baseKk + ' →' + trail;
+    }
+
+    return ruStr;
   }
 
+  const _ruTextStore = typeof WeakMap === 'function' ? new WeakMap() : null;
+  let _origDocTitleRu = null;
   let _isApplyingUiLang = false;
+
   function applyGlobalUiDomTranslations(root) {
     if (!_ruTextStore || !root || _isApplyingUiLang) return;
     _isApplyingUiLang = true;
     try {
       const targetRoot = root === document ? (document.body || document.documentElement) : root;
       if (!targetRoot) return;
+
       const walker = document.createTreeWalker(targetRoot, NodeFilter.SHOW_TEXT, {
         acceptNode(node) {
           const p = node.parentElement;
@@ -1225,16 +1608,17 @@
           if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT' || tag === 'CODE' || tag === 'PRE' || tag === 'TEXTAREA') {
             return NodeFilter.FILTER_REJECT;
           }
-          if (p.closest('.lang-switch, .theme-switch, #practical-code-input, .material-symbols-outlined')) {
+          if (p.hasAttribute('data-i18n') || p.closest('[data-i18n], .lang-switch, .theme-switch, #practical-code-input, .material-symbols-outlined')) {
             return NodeFilter.FILTER_REJECT;
           }
+          if (_ruTextStore.has(node)) return NodeFilter.FILTER_ACCEPT;
           if (!node.nodeValue || !/[А-Яа-яЁё]/.test(node.nodeValue)) {
-            if (_ruTextStore.has(node)) return NodeFilter.FILTER_ACCEPT;
             return NodeFilter.FILTER_REJECT;
           }
           return NodeFilter.FILTER_ACCEPT;
         }
       });
+
       const nodes = [];
       let cur;
       while ((cur = walker.nextNode())) nodes.push(cur);
@@ -1254,34 +1638,49 @@
       }
 
       targetRoot.querySelectorAll('input[placeholder], textarea[placeholder]').forEach(el => {
+        if (el.hasAttribute('data-i18n-attr')) return;
         if (!el.hasAttribute('data-amk-ru-ph')) {
           el.setAttribute('data-amk-ru-ph', el.getAttribute('placeholder') || '');
         }
         const origPh = el.getAttribute('data-amk-ru-ph') || '';
-        el.setAttribute('placeholder', currentLocale === 'kk' ? translateTextToKk(origPh) : origPh);
+        const nextPh = currentLocale === 'kk' ? translateTextToKk(origPh) : origPh;
+        if (el.getAttribute('placeholder') !== nextPh) el.setAttribute('placeholder', nextPh);
+      });
+
+      targetRoot.querySelectorAll('[aria-label]:not([data-i18n-attr]):not(.lang-switch):not(.theme-switch)').forEach(el => {
+        if (el.closest('.theme-switch, .lang-switch')) return;
+        if (!el.hasAttribute('data-amk-ru-aria')) {
+          const curAria = el.getAttribute('aria-label') || '';
+          if (!/[А-Яа-яЁё]/.test(curAria)) return;
+          el.setAttribute('data-amk-ru-aria', curAria);
+        }
+        const origAria = el.getAttribute('data-amk-ru-aria') || '';
+        const nextAria = currentLocale === 'kk' ? translateTextToKk(origAria) : origAria;
+        if (el.getAttribute('aria-label') !== nextAria) el.setAttribute('aria-label', nextAria);
       });
     } finally {
       _isApplyingUiLang = false;
     }
   }
 
-  /**
-   * Applies translations to DOM elements with [data-i18n] and [data-i18n-attr].
-   */
   function applyTranslations(root = document) {
     if (!root) return;
 
-    // Update <html lang="...">
     if (root === document && document.documentElement) {
       document.documentElement.setAttribute('lang', currentLocale);
-      if (document.querySelector('[data-i18n]')) {
+      if (_origDocTitleRu === null && document.title) {
+        _origDocTitleRu = document.title;
+      }
+      const isTasksCatalogPage = Boolean(document.querySelector('[data-i18n="header.breadcrumbModules"]'));
+      if (isTasksCatalogPage) {
         document.title = t('meta.pageTitle');
         const metaDesc = document.querySelector('meta[name="description"]');
         if (metaDesc) metaDesc.setAttribute('content', t('meta.pageDescription'));
+      } else if (_origDocTitleRu) {
+        document.title = currentLocale === 'kk' ? translateTextToKk(_origDocTitleRu) : _origDocTitleRu;
       }
     }
 
-    // 1. Text content: [data-i18n="key"]
     const textNodes = root.querySelectorAll('[data-i18n]');
     textNodes.forEach(el => {
       const key = el.getAttribute('data-i18n');
@@ -1294,23 +1693,22 @@
       el.textContent = t(key, params);
     });
 
-    // 2. Attributes: [data-i18n-attr="placeholder:search.placeholder;aria-label:a11y.searchLabel"]
     const attrNodes = root.querySelectorAll('[data-i18n-attr]');
     attrNodes.forEach(el => {
       const spec = el.getAttribute('data-i18n-attr');
       if (!spec) return;
       spec.split(';').forEach(pair => {
         const [attrName, key] = pair.split(':').map(s => s && s.trim());
-        if (attrName && key) {
-          el.setAttribute(attrName, t(key));
-        }
+        if (attrName && key) el.setAttribute(attrName, t(key));
       });
     });
 
-    translateSharedHeaderNodes();
     applyGlobalUiDomTranslations(root);
 
-    // 3. Sync Language Switcher active states (aria-pressed, is-active)
+    document.querySelectorAll('.lang-switch').forEach(sw => {
+      sw.setAttribute('aria-label', currentLocale === 'kk' ? 'Интерфейс тілі' : 'Язык интерфейса');
+    });
+
     document.querySelectorAll('[data-lang-switch], [data-lang], [data-i18n-lang]').forEach(btn => {
       const btnLoc = btn.getAttribute('data-lang-switch') || btn.getAttribute('data-lang') || btn.getAttribute('data-i18n-lang');
       const isActive = btnLoc === currentLocale;
@@ -1319,9 +1717,6 @@
     });
   }
 
-  /**
-   * Switches active locale without page reload.
-   */
   function setLocale(nextLocale, options = { silent: false, animate: true }) {
     if (!LOCALES_CONFIG[nextLocale]) {
       console.warn(`[i18n] Unsupported locale "${nextLocale}". Supported:`, Object.keys(LOCALES_CONFIG));
@@ -1362,22 +1757,38 @@
     window.dispatchEvent(new CustomEvent('eduspace:localeChanged', { detail: { locale: currentLocale, pseudo: pseudoMode } }));
   }
 
-  // Asynchronously refresh dictionaries from locales/*.json when served over HTTP(S)
   async function loadExternalDictionaries() {
     if (typeof fetch !== 'function' || window.location.protocol === 'file:') return;
+    let updated = false;
     await Promise.all(Object.values(LOCALES_CONFIG).map(async cfg => {
       try {
         const res = await fetch(cfg.url, { cache: 'no-cache' });
         if (res.ok) {
           DICTIONARIES[cfg.code] = await res.json();
+          updated = true;
         }
-      } catch (e) {
-        // Built-in dictionary remains active offline
-      }
+      } catch (e) {}
     }));
+    if (updated && document.body) {
+      applyTranslations(document);
+    }
   }
 
-  // Initialize locale immediately
+  let _moTimer = 0;
+  function startDynamicObserver() {
+    if (typeof MutationObserver !== 'function' || !document.body) return;
+    const obs = new MutationObserver(() => {
+      if (_isApplyingUiLang || currentLocale !== 'kk') return;
+      clearTimeout(_moTimer);
+      _moTimer = setTimeout(() => {
+        if (!_isApplyingUiLang && currentLocale === 'kk') {
+          applyGlobalUiDomTranslations(document);
+        }
+      }, 45);
+    });
+    obs.observe(document.body, { childList: true, subtree: true });
+  }
+
   currentLocale = detectDefaultLocale();
   try {
     localStorage.setItem(STORAGE_KEY, currentLocale);
@@ -1390,6 +1801,7 @@
   function onReady() {
     buildHeaderLangSwitcher();
     applyTranslations(document);
+    startDynamicObserver();
     loadExternalDictionaries();
   }
 
@@ -1398,6 +1810,9 @@
   } else {
     onReady();
   }
+  window.addEventListener('load', () => {
+    if (currentLocale === 'kk') applyTranslations(document);
+  });
 
   window.I18n = {
     t,
@@ -1416,4 +1831,3 @@
   };
   window.t = t;
 })();
-

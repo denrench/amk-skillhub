@@ -14,21 +14,23 @@ window.PhotorealShowcase = (function () {
     atmosphere: {
       label: 'Реал HDR',
       bgHex: 0x070b14,
-      hemiSky: 0xffffff, hemiGround: 0xdbeafe, hemiInt: 0.78,
-      keyColor: 0xffffff, keyInt: 0.36,
-      rimColor: 0x7dd3fc, rimInt: 0.26,
-      cursorColor: 0x38bdf8, cursorInt: 0.32,
+      hemiSky: 0xdbeafe, hemiGround: 0x080d18, hemiInt: 0.34,
+      keyColor: 0xfff8ee, keyInt: 1.15,
+      rimColor: 0x60a5fa, rimInt: 0.82,
+      fillColor: 0xcbd5e1, fillInt: 0.28,
+      cursorColor: 0x38bdf8, cursorInt: 0.16,
       emissiveInt: 0.22,
-      exposure: 1.0,
+      exposure: 0.94,
       particleColor: 0x7dd3fc,
     },
     sunset: {
       label: 'Закат',
-      bgHex: 0x160a1c,
-      hemiSky: 0xffedd5, hemiGround: 0x6b21a8, hemiInt: 0.72,
-      keyColor: 0xfb923c, keyInt: 0.72,
-      rimColor: 0xc084fc, rimInt: 0.58,
-      cursorColor: 0xf97316, cursorInt: 0.55,
+      bgHex: 0x140919,
+      hemiSky: 0xffedd5, hemiGround: 0x160a1e, hemiInt: 0.38,
+      keyColor: 0xfb923c, keyInt: 1.55,
+      rimColor: 0xa855f7, rimInt: 0.95,
+      fillColor: 0xfde68a, fillInt: 0.32,
+      cursorColor: 0xf97316, cursorInt: 0.28,
       emissiveInt: 0.14,
       exposure: 1.02,
       particleColor: 0xfdba74,
@@ -36,23 +38,25 @@ window.PhotorealShowcase = (function () {
     cyber: {
       label: 'Кибер-свет',
       bgHex: 0x040714,
-      hemiSky: 0xbae6fd, hemiGround: 0x312e81, hemiInt: 0.66,
-      keyColor: 0x38bdf8, keyInt: 0.65,
-      rimColor: 0xe879f9, rimInt: 0.68,
-      cursorColor: 0x22d3ee, cursorInt: 0.62,
+      hemiSky: 0xbae6fd, hemiGround: 0x060919, hemiInt: 0.36,
+      keyColor: 0x38bdf8, keyInt: 1.40,
+      rimColor: 0xe879f9, rimInt: 1.05,
+      fillColor: 0x818cf8, fillInt: 0.34,
+      cursorColor: 0x22d3ee, cursorInt: 0.30,
       emissiveInt: 0.13,
       exposure: 1.0,
       particleColor: 0x22d3ee,
     },
     studio: {
       label: 'Дневной',
-      bgHex: 0x1e293b,
-      hemiSky: 0xffffff, hemiGround: 0xf1f5f9, hemiInt: 0.96,
-      keyColor: 0xfffbeb, keyInt: 0.45,
-      rimColor: 0x93c5fd, rimInt: 0.28,
-      cursorColor: 0xffffff, cursorInt: 0.3,
+      bgHex: 0x151e2e,
+      hemiSky: 0xf8fafc, hemiGround: 0x1e293b, hemiInt: 0.62,
+      keyColor: 0xffffff, keyInt: 1.50,
+      rimColor: 0x93c5fd, rimInt: 0.72,
+      fillColor: 0xe2e8f0, fillInt: 0.48,
+      cursorColor: 0xffffff, cursorInt: 0.18,
       emissiveInt: 0.28,
-      exposure: 1.06,
+      exposure: 1.04,
       particleColor: 0xe2e8f0,
     },
   };
@@ -143,7 +147,7 @@ window.PhotorealShowcase = (function () {
       Object.entries(BG_PRESETS).map(([key, cfg], i) => `<button type="button" class="pr-bg-btn" data-pr-bg="${key}" aria-pressed="${i === 0}">${escapeHtml(cfg.label)}</button>`).join(''));
 
     const loader = el('div', { class: 'pr-loader', role: 'status' }, '<span class="pr-spinner"></span><span class="pr-loader-text">Загрузка 3D-модели 360°…</span>');
-    const hint = el('div', { class: 'pr-hint' }, 'Вращайте 3D-модель на 360° · Колесо — зум · Двойной клик — сброс');
+    const hint = el('div', { class: 'pr-hint' }, '360° · Зум · 2× клик — сброс');
 
     stage.append(canvasHost, label, zoomBar, bgSwitcher, loader, hint);
 
@@ -182,8 +186,17 @@ window.PhotorealShowcase = (function () {
           <a class="pr-info-cta" style="flex:1;min-width:170px;" href="${safeHref(it.href)}">${escapeHtml(it.cta)} →</a>
           <a class="button" style="display:inline-flex;align-items:center;justify-content:center;padding:0.75rem 1rem;border-radius:12px;" href="simulator.html?specialty=${escapeHtml(specSlug)}&task=1">3D-тренажёр</a>
         </div>`;
+      if (window.I18n && typeof window.I18n.applyTranslations === 'function') {
+        window.I18n.applyTranslations(label);
+        window.I18n.applyTranslations(info);
+      }
     }
     renderInfo(0);
+    window.addEventListener('eduspace:localeChanged', () => {
+      if (window.I18n && typeof window.I18n.applyTranslations === 'function') {
+        window.I18n.applyTranslations(container);
+      }
+    });
 
     if (!T || !hasWebGL()) {
       loader.innerHTML = 'WebGL недоступен — откройте страницу в современном браузере.';
@@ -217,20 +230,34 @@ window.PhotorealShowcase = (function () {
     const camera = new T.PerspectiveCamera(CAM_FOV, 1.72, 0.08, 60);
     camera.position.set(0, 0, CAM_Z_HOME);
 
-    // Studio 3D lighting rig
-    const hemiLight = new T.HemisphereLight(0xffffff, 0xdbeafe, 1.55);
+    // Physically balanced 3-point studio 3D lighting rig + real PCFSoft shadows
+    const hemiLight = new T.HemisphereLight(0xdbeafe, 0x0b1220, 0.44);
     scene.add(hemiLight);
 
-    const keyLight = new T.DirectionalLight(0xffffff, 0.72);
-    keyLight.position.set(2.8, 3.6, 4.2);
+    const keyLight = new T.DirectionalLight(0xfff8ee, 1.45);
+    keyLight.position.set(4.8, 7.6, 5.4);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(2048, 2048);
+    keyLight.shadow.camera.near = 0.5;
+    keyLight.shadow.camera.far = 24;
+    keyLight.shadow.camera.left = -4.8;
+    keyLight.shadow.camera.right = 4.8;
+    keyLight.shadow.camera.top = 4.8;
+    keyLight.shadow.camera.bottom = -4.8;
+    keyLight.shadow.bias = -0.0004;
+    keyLight.shadow.normalBias = 0.025;
     scene.add(keyLight);
 
-    const rimLight = new T.DirectionalLight(0x7dd3fc, 0.65);
-    rimLight.position.set(-3.4, 2.2, 2.6);
+    const rimLight = new T.DirectionalLight(0x60a5fa, 0.92);
+    rimLight.position.set(-5.4, 4.4, -4.8);
     scene.add(rimLight);
 
-    const cursorLight = new T.PointLight(0x38bdf8, 0.55, 7.5);
-    cursorLight.position.set(0, 0.4, 2.3);
+    const fillLight = new T.DirectionalLight(0xcbd5e1, 0.38);
+    fillLight.position.set(-4.5, 2.4, 3.8);
+    scene.add(fillLight);
+
+    const cursorLight = new T.PointLight(0x38bdf8, 0.22, 7.5);
+    cursorLight.position.set(0, 1.2, 3.2);
     scene.add(cursorLight);
 
     // Clay-mode dramatic 3-point sculpt lights (raking angles carve crisp ZBrush-style 3D relief!)
@@ -273,9 +300,9 @@ window.PhotorealShowcase = (function () {
       c.width = 256; c.height = 128;
       const g = c.getContext('2d');
       const grad = g.createLinearGradient(0, 0, 0, 128);
-      grad.addColorStop(0, '#9aa3ad'); grad.addColorStop(0.5, '#e7e9ec'); grad.addColorStop(1, '#3a3d42');
+      grad.addColorStop(0, '#334155'); grad.addColorStop(0.45, '#1e293b'); grad.addColorStop(0.55, '#0f172a'); grad.addColorStop(1, '#050814');
       g.fillStyle = grad; g.fillRect(0, 0, 256, 128);
-      g.fillStyle = '#ffffff'; g.fillRect(30, 20, 60, 25); g.fillRect(160, 25, 70, 20);
+      g.fillStyle = 'rgba(255,255,255,0.85)'; g.fillRect(34, 14, 54, 12); g.fillRect(166, 18, 58, 10);
       const tex = new T.CanvasTexture(c);
       tex.mapping = T.EquirectangularReflectionMapping;
       tex.encoding = T.sRGBEncoding;
@@ -311,9 +338,10 @@ window.PhotorealShowcase = (function () {
 
     const scanPodium = new T.Mesh(
       new T.CylinderGeometry(1.72, 1.86, 0.08, 64),
-      new T.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.28, metalness: 0.72 })
+      new T.MeshStandardMaterial({ color: 0x0d1424, roughness: 0.74, metalness: 0.22, envMapIntensity: 0.42 })
     );
     scanPodium.position.y = -0.04;
+    scanPodium.receiveShadow = true;
     scanRoot.add(scanPodium);
 
     const scanRingMat = new T.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45 });
@@ -597,7 +625,23 @@ window.PhotorealShowcase = (function () {
         const it = items[i];
         const wrap = new T.Group();
         let animators = [];
-        if (it.useProStudio && window.AMKProStudios && typeof window.AMKProStudios.build === 'function') {
+        let customMeta = null;
+        if (it.useProGarage && window.AMKProGarage && typeof window.AMKProGarage.build === 'function') {
+          let carScene = null;
+          if (it.parts && it.parts[0]) {
+            try { carScene = await loadPart(it.parts[0]); } catch (e) { carScene = null; }
+          }
+          const built = window.AMKProGarage.build(T, carScene);
+          wrap.add(built.group);
+          animators = built.animators || [];
+          customMeta = {
+            homePos: built.homePos,
+            homeTarget: built.homeTarget,
+            minDistance: built.minDistance,
+            maxDistance: built.maxDistance,
+            hidePodium: !!built.hidePodium,
+          };
+        } else if (it.useProStudio && window.AMKProStudios && typeof window.AMKProStudios.build === 'function') {
           const built = window.AMKProStudios.build(T, it.sceneType);
           wrap.add(built.group);
           animators = built.animators || [];
@@ -616,10 +660,18 @@ window.PhotorealShowcase = (function () {
           normalizeObj(wrap, it.scanSize || 2.15);
         }
         const meshes = [];
+        let triCount = 0;
         wrap.traverse((o) => {
           if (!o.isMesh) return;
-          if (o.material) {
-            o.material.envMapIntensity = it.useProStudio ? 0.65 : (it.envIntensity || 1.25);
+          o.castShadow = true;
+          o.receiveShadow = true;
+          if (o.geometry) {
+            triCount += o.geometry.index
+              ? Math.floor(o.geometry.index.count / 3)
+              : (o.geometry.attributes && o.geometry.attributes.position ? Math.floor(o.geometry.attributes.position.count / 3) : 0);
+          }
+          if (o.material && !it.useProGarage) {
+            o.material.envMapIntensity = it.useProStudio ? 0.58 : (it.envIntensity || 0.95);
             if (o.material.aoMap && o.geometry && !o.geometry.attributes.uv2 && o.geometry.attributes.uv) {
               o.geometry.setAttribute('uv2', o.geometry.attributes.uv);
             }
@@ -627,7 +679,7 @@ window.PhotorealShowcase = (function () {
           }
           meshes.push(o);
         });
-        const entry = { object: wrap, meshes, animators };
+        const entry = { object: wrap, meshes, animators, customMeta, triangles: triCount };
         state.scanLoaded[i] = entry;
         delete state.scanPending[i];
         return entry;
@@ -656,6 +708,8 @@ window.PhotorealShowcase = (function () {
       keyLight.intensity = isClay ? 0.15 : p.keyInt;
       rimLight.color.setHex(p.rimColor);
       rimLight.intensity = isClay ? 0.22 : p.rimInt;
+      fillLight.color.setHex(p.fillColor || 0xcbd5e1);
+      fillLight.intensity = isClay ? 0.12 : (p.fillInt || 0.35);
       cursorLight.color.setHex(p.cursorColor);
       cursorLight.intensity = isClay ? 0.55 : p.cursorInt;
 
@@ -678,7 +732,7 @@ window.PhotorealShowcase = (function () {
       hotspotsLayer.hidden = true;
       const resetBtn = zoomBar.querySelector('[data-pr-zoom="reset"]');
       if (resetBtn) resetBtn.textContent = '360°';
-      hint.textContent = 'Вращайте 3D-модель на 360° · Колесо — зум · Двойной клик — сброс';
+      hint.textContent = '360° · Зум · 2× клик — сброс';
       applyLighting();
       configureControlsForMode();
     }
@@ -812,16 +866,35 @@ window.PhotorealShowcase = (function () {
       while (scanModelHolder.children.length) scanModelHolder.remove(scanModelHolder.children[0]);
       scanModelHolder.add(entry.object);
       activeScanAnimators = entry.animators || [];
-      const box = new T.Box3().setFromObject(entry.object);
-      const size = box.getSize(new T.Vector3());
-      const center = box.getCenter(new T.Vector3());
-      const dist = Math.max(size.x, size.y * 1.2, size.z) * 1.55 + 0.55;
-      state.scanHome = {
-        target: center.clone(),
-        pos: new T.Vector3(center.x + dist * 0.55, center.y + dist * 0.34, center.z + dist * 0.8),
-      };
+      const cm = entry.customMeta || null;
+      scanPodium.visible = !(cm && cm.hidePodium);
+      scanRing.visible = !(cm && cm.hidePodium);
+      if (cm && cm.homePos && cm.homeTarget) {
+        state.scanHome = {
+          target: cm.homeTarget.clone(),
+          pos: cm.homePos.clone(),
+          minDistance: cm.minDistance || 1.8,
+          maxDistance: cm.maxDistance || 12.0,
+        };
+      } else {
+        const box = new T.Box3().setFromObject(entry.object);
+        const size = box.getSize(new T.Vector3());
+        const center = box.getCenter(new T.Vector3());
+        const dist = Math.max(size.x, size.y * 1.2, size.z) * 1.55 + 0.55;
+        state.scanHome = {
+          target: center.clone(),
+          pos: new T.Vector3(center.x + dist * 0.55, center.y + dist * 0.34, center.z + dist * 0.8),
+          minDistance: 1.45,
+          maxDistance: 6.2,
+        };
+      }
       state.activeMeshes = entry.meshes.length;
+      state.activeTriangles = entry.triangles || 0;
       applyRenderMode();
+      if (controls && state.scanHome) {
+        controls.minDistance = state.scanHome.minDistance || 1.45;
+        controls.maxDistance = state.scanHome.maxDistance || 6.2;
+      }
       resetView(true);
       state.ready = true;
       loader.hidden = true;

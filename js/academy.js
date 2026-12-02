@@ -249,20 +249,23 @@
     if (voiceBtn) {
       voiceBtn.addEventListener('click', () => {
         if (!window.speechSynthesis) return;
+        const isKk = window.I18n && typeof window.I18n.getLocale === 'function' && window.I18n.getLocale() === 'kk';
+        const listenLbl = isKk ? '🔊 Тарауды тыңдау' : '🔊 Прослушать главу';
+        const stopLbl = isKk ? '⏹ Дыбыстауды тоқтату' : '⏹ Остановить озвучку';
         if (speaking) {
           window.speechSynthesis.cancel();
           speaking = false;
-          voiceBtn.textContent = '🔊 Прослушать главу';
+          voiceBtn.textContent = listenLbl;
           return;
         }
         window.speechSynthesis.cancel();
         const textToRead = `${title}. ${concept} ${example} ${theoryPlain.slice(0, 500)}`;
         const utt = new SpeechSynthesisUtterance(textToRead);
-        utt.lang = 'ru-RU';
+        utt.lang = isKk ? 'kk-KZ' : 'ru-RU';
         utt.rate = 1.02;
-        utt.onend = () => { speaking = false; voiceBtn.textContent = '🔊 Прослушать главу'; };
+        utt.onend = () => { speaking = false; voiceBtn.textContent = listenLbl; };
         speaking = true;
-        voiceBtn.textContent = '⏹ Остановить озвучку';
+        voiceBtn.textContent = stopLbl;
         window.speechSynthesis.speak(utt);
       });
     }

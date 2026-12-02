@@ -6,9 +6,9 @@
   var KEY = 'amk.theme.v2';
   var SOUND_KEY = 'amk.sfx.enabled';
   var THEMES = [
-    { id: 'neon', label: 'Неон', hint: 'Высококонтрастный кибер-режим с неоновыми акцентами' },
-    { id: 'graphite', label: 'Графит', hint: 'Строгий тёмный студийный режим' },
-    { id: 'light', label: 'Светлая', hint: 'Светлый режим для чтения документации' },
+    { id: 'neon', label: 'Неон', labelKk: 'Неон', hint: 'Тёмная тема с неоновыми акцентами', hintKk: 'Неон акцентті қараңғы режим' },
+    { id: 'graphite', label: 'Графит', labelKk: 'Графит', hint: 'Строгий тёмный студийный режим', hintKk: 'Қанық қараңғы студия режимі' },
+    { id: 'light', label: 'Светлая', labelKk: 'Ашық', hint: 'Светлый режим для чтения', hintKk: 'Оқуға ыңғайлы ашық режим' },
   ];
   var META = { light: '#F2EFE9', graphite: '#1C1E26', neon: '#070B14' };
 
@@ -120,6 +120,41 @@
     return header;
   }
 
+  function findAuthCorner(host) {
+    if (!host) return null;
+    var authCorner = host.querySelector('.topbar-auth');
+    if (authCorner && authCorner.parentNode === host) return authCorner;
+    var children = host.children || [];
+    for (var i = children.length - 1; i >= 0; i--) {
+      var c = children[i];
+      if (!c || !c.tagName) continue;
+      if (c.classList && (c.classList.contains('lang-switch') || c.classList.contains('theme-switch'))) continue;
+      if (c.tagName === 'DIV' && c.querySelector('a[href*="auth.html"]')) return c;
+    }
+    return null;
+  }
+
+  function syncThemeLocale(wrap) {
+    if (!wrap) return;
+    var isKk = (document.documentElement.getAttribute('lang') || '').toLowerCase().indexOf('kk') === 0;
+    wrap.setAttribute('aria-label', isKk ? 'Көрсету режимі' : 'Тема оформления');
+    THEMES.forEach(function (t) {
+      var btn = wrap.querySelector('[data-theme="' + t.id + '"]');
+      if (!btn) return;
+      var lbl = isKk ? t.labelKk : t.label;
+      var hint = isKk ? t.hintKk : t.hint;
+      btn.setAttribute('title', hint);
+      btn.setAttribute('aria-label', lbl);
+      var span = btn.querySelector('.theme-dot-label');
+      if (span) span.textContent = lbl;
+    });
+    var sfx = wrap.querySelector('.theme-sfx-btn');
+    if (sfx) {
+      sfx.setAttribute('title', isKk ? 'Интерфейс дыбыстары' : 'Звуки интерфейса');
+      sfx.setAttribute('aria-label', isKk ? 'Интерфейс дыбысы' : 'Звук интерфейса');
+    }
+  }
+
   function buildSwitcher() {
     var existing = document.querySelector('.theme-switch');
     if (existing) {
@@ -133,6 +168,7 @@
         }
       }
       apply(read(), false);
+      syncThemeLocale(existing);
       return;
     }
     var host = findHeaderHost();
@@ -140,7 +176,7 @@
     var wrap = document.createElement('div');
     wrap.className = 'theme-switch';
     wrap.setAttribute('role', 'group');
-    wrap.setAttribute('aria-label', 'Визуальный режим');
+    wrap.setAttribute('aria-label', 'Тема оформления');
     var cur = read();
     THEMES.forEach(function (t) {
       var b = document.createElement('button');
@@ -163,7 +199,7 @@
     var sfxBtn = document.createElement('button');
     sfxBtn.type = 'button';
     sfxBtn.className = 'theme-sfx-btn';
-    sfxBtn.setAttribute('title', 'Звуковые эффекты интерфейса');
+    sfxBtn.setAttribute('title', 'Звуки интерфейса');
     sfxBtn.setAttribute('aria-label', 'Звук интерфейса');
     function syncSfxIcon() {
       var on = isSoundEnabled();
@@ -179,7 +215,14 @@
     });
     wrap.appendChild(sfxBtn);
 
-    host.appendChild(wrap);
+    var authCorner = findAuthCorner(host);
+    if (authCorner) {
+      host.insertBefore(wrap, authCorner);
+    } else {
+      host.appendChild(wrap);
+    }
+    syncThemeLocale(wrap);
+    window.addEventListener('eduspace:localeChanged', function () { syncThemeLocale(wrap); });
     buildMobileNavToggle(host);
   }
 
@@ -190,6 +233,7 @@
     var nav = header.querySelector('nav');
     if (!nav || header.classList.contains('top-header') || header.classList.contains('lp-top-header')) return;
     var links = nav.querySelectorAll('a');
+    var authLinks = header.querySelectorAll('.topbar-auth a');
     if (!links || links.length < 2) return;
 
     var btn = document.createElement('button');
@@ -209,6 +253,13 @@
       a.href = links[i].getAttribute('href') || '#';
       a.textContent = (links[i].textContent || '').trim();
       sheet.appendChild(a);
+    }
+    for (var k = 0; k < authLinks.length; k++) {
+      var aa = document.createElement('a');
+      aa.href = authLinks[k].getAttribute('href') || '#';
+      aa.className = authLinks[k].classList.contains('topbar-auth-register') ? 'amk-mobile-auth-register' : 'amk-mobile-auth-login';
+      aa.textContent = (authLinks[k].textContent || '').trim();
+      sheet.appendChild(aa);
     }
 
     btn.addEventListener('click', function (e) {

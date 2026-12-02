@@ -5,7 +5,7 @@
     "shortCode": "РУС",
     "script": "Cyrl",
     "pageTitle": "Программа курса и модули — AMK SkillHub",
-    "pageDescription": "Программа курса и модули — AMK SkillHub — Цифровая образовательная платформа"
+    "pageDescription": "Программа курса и модули AMK SkillHub — цифровая образовательная платформа АМК"
   },
   "a11y": {
     "skipToContent": "К содержимому",
@@ -13,11 +13,11 @@
     "sidebarSections": "Разделы кабинета",
     "collapseSidebar": "Свернуть или развернуть меню",
     "collapseSidebarTitle": "Свернуть меню",
-    "breadcrumbs": "Хлебные крошки",
+    "breadcrumbs": "Навигационная цепочка",
     "langSwitcher": "Выбор языка интерфейса",
-    "nextActionRegion": "Ближайшее действие",
+    "nextActionRegion": "Следующее действие",
     "courseHeaderRegion": "О курсе и ваш прогресс",
-    "courseProgressLabel": "Освоение курса",
+    "courseProgressLabel": "Прогресс по курсу",
     "controlsRegion": "Фильтры и поиск уроков",
     "statusFilterGroup": "Фильтр по статусу уроков",
     "searchLabel": "Поиск по теме или инструментам",
@@ -38,11 +38,25 @@
     "fallbackBadge": "На русском",
     "fallbackTooltip": "Материал временно доступен на русском языке"
   },
+  "theme": {
+    "groupLabel": "Цветовая тема",
+    "neon": "Неон",
+    "neonHint": "Контрастный тёмный режим с неоновыми акцентами",
+    "graphite": "Графит",
+    "graphiteHint": "Спокойный тёмный студийный режим",
+    "light": "Светлая",
+    "lightHint": "Светлая тема для комфортного чтения",
+    "sfxTitle": "Звуковые эффекты интерфейса",
+    "sfxAria": "Звук интерфейса",
+    "mobileMenuAria": "Меню навигации",
+    "splashSkip": "Пропустить →"
+  },
   "nav": {
     "group": {
       "learning": "Обучение",
       "progress": "Прогресс",
       "communication": "Общение",
+      "aiTutor": "ИИ-наставник",
       "profile": "Профиль"
     },
     "myLearning": "Моё обучение",
@@ -56,9 +70,9 @@
     "gradesTooltip": "Оценки и зачётка",
     "deadlines": "Дедлайны",
     "deadlinesTooltip": "Календарь дедлайнов",
-    "curatorChat": "AI Тьютор",
-    "curatorChatTooltip": "AI Тьютор",
-    "curatorOnlineTitle": "AI Тьютор онлайн",
+    "curatorChat": "ИИ-тьютор",
+    "curatorChatTooltip": "ИИ-тьютор (Gemini AI)",
+    "curatorOnlineTitle": "ИИ-тьютор онлайн",
     "notifications": "Уведомления",
     "notificationsTooltip": "Уведомления",
     "profileAndCert": "Профиль и сертификат",
@@ -66,13 +80,13 @@
     "career": "Карьера",
     "careerTooltip": "Карьера и резюме",
     "tools": "Инструменты",
-    "toolsTooltip": "Учебные инструменты",
+    "toolsTooltip": "Учебные инструменты и памятки",
     "resetDemo": "Сбросить демо-прогресс",
-    "resetDemoTitle": "Сбросить демо-прогресс к 0%",
+    "resetDemoTitle": "Сбросить демо-прогресс до 0%",
     "settings": "Настройки",
     "settingsTooltip": "Настройки",
     "logout": "Выйти",
-    "logoutTooltip": "Выйти",
+    "logoutTooltip": "Выйти из аккаунта",
     "mobile": {
       "cabinet": "Кабинет",
       "modules": "Модули",
@@ -85,7 +99,7 @@
     "breadcrumbCabinet": "Кабинет",
     "breadcrumbModules": "Модули",
     "studyDayBadge": "День {day} из {total}",
-    "studyDayTooltip": "По учебному расписанию каждый новый день открывает следующий модуль",
+    "studyDayTooltip": "Каждый учебный день открывается новый модуль",
     "studentDefaultName": "Студент",
     "studentDefaultInitials": "СТ"
   },
@@ -100,40 +114,40 @@
     "curatorLine": "{code} · Куратор: {curator}",
     "switchCourseBtn": "Сменить курс",
     "switchCourseAria": "Сменить курс обучения",
-    "primaryCtaStart": "Открыть плеер модуля №{num}",
-    "primaryCtaContinue": "Продолжить обучение · Урок {num}",
-    "textbookBtn": "Учебник и разобранные примеры",
+    "primaryCtaStart": "Начать урок {num}",
+    "primaryCtaContinue": "Продолжить · Урок {num}",
+    "textbookBtn": "Учебник и разбор примеров",
     "progress": {
-      "label": "Освоение курса",
-      "summary": "{done} из {total} зачтено · Следующий шаг: Урок {next}",
+      "label": "Прогресс по курсу",
+      "summary": "Зачтено {done} из {total} · Следующий: Урок {next}",
       "setPrimary": "Сделать основным",
       "isPrimary": "Основной курс ✓"
     },
     "catalog": {
       "it": {
         "title": "Программное обеспечение (Web Design)",
-        "shortTitle": "Web Design",
-        "description": "Практический курс веб-дизайна: подготовка графики в Photoshop и Illustrator, проектирование интерфейсов, Auto Layout и компонентов в Figma, вёрстка HTML/CSS и интерактив."
+        "shortTitle": "Веб-дизайн",
+        "description": "Практический курс веб-дизайна: графика в Photoshop и Illustrator, интерфейсы, Auto Layout и компоненты в Figma, вёрстка на HTML/CSS и интерактив на JS."
       },
       "graphic_design": {
         "title": "Графический дизайн и брендинг",
         "shortTitle": "Графический дизайн",
-        "description": "Создание айдентики, векторной графики, рекламных постеров и многостраничных макетов в Illustrator, Photoshop и Figma."
+        "description": "Айдентика, векторная графика, постеры, упаковка и допечатная подготовка в Illustrator, Photoshop, InDesign и Figma."
       },
       "autoelectric": {
         "title": "Автоэлектрика и компьютерная диагностика",
         "shortTitle": "Автоэлектрика",
-        "description": "Диагностика цепей мультиметром и осциллографом, проверка системы пуска, датчиков ЭСУД, шин CAN/LIN и чтение кодов OBD-II."
+        "description": "Проверка цепей мультиметром и осциллографом, система пуска и зарядки, датчики ЭСУД, шины CAN/LIN и диагностика OBD-II."
       },
       "hvac": {
         "title": "Холодильное оборудование и кондиционирование",
         "shortTitle": "Холодильное оборудование",
-        "description": "Термодинамический цикл, диагностика герметичности, вакуумирование, заправка хладагентов и настройка автоматики."
+        "description": "Термодинамический цикл, проверка герметичности, пайка в азоте, вакуумирование, заправка хладагентом и настройка автоматики."
       },
       "automechanic": {
         "title": "Автомеханика и техническое обслуживание",
         "shortTitle": "Автомеханика",
-        "description": "Дефектовка узлов ДВС, фазы ГРМ, обслуживание тормозной системы, подвески, трансмиссии и регламентное ТО."
+        "description": "Дефектовка узлов ДВС, фазы ГРМ, тормозная система, подвеска, трансмиссия, сход-развал и регламентное ТО."
       }
     }
   },
@@ -142,7 +156,7 @@
     "inProgress": "В процессе",
     "submitted": "На проверке",
     "graded": "Проверено",
-    "locked": "Заблокировано",
+    "locked": "Закрытые",
     "all": "Все",
     "emptyTitle": "В этой категории пока нет уроков",
     "showAllBtn": "Показать все {total} модулей"
@@ -156,19 +170,19 @@
     "status": {
       "available": "Доступно",
       "inProgress": "В процессе",
-      "inProgressQuiz": "В процессе · Квиз {score}/3",
+      "inProgressQuiz": "В процессе · Тест {score}/3",
       "submitted": "На проверке",
       "graded": "Зачтено · {score}/100",
-      "locked": "Заблокировано"
+      "locked": "Закрыто"
     },
     "action": {
       "start": "Начать урок",
-      "continue": "Продолжить урок",
+      "continue": "Продолжить",
       "simulator": "Тренажёр",
       "open": "Открыть"
     },
     "dates": {
-      "opensOn": "Откроется: {date}",
+      "opensOn": "Откроется {date}",
       "opensTomorrow": "Откроется завтра",
       "opensInDays_one": "Откроется через {count} день",
       "opensInDays_few": "Откроется через {count} дня",
@@ -180,16 +194,16 @@
       "deadlineInDays_many": "Дедлайн через {count} дней",
       "deadlineInDays_other": "Дедлайн через {count} дн.",
       "exactDateTooltip": "Точная дата: {date}",
-      "lockedTooltip": "Модуль откроется: {date}"
+      "lockedTooltip": "Откроется: {date}"
     }
   },
   "modal": {
     "close": "Закрыть",
     "cancel": "Отмена",
-    "save": "Сохранить изменения",
+    "save": "Сохранить",
     "roadmap": {
-      "title": "🚀 Дорожная карта курса: {course}",
-      "subtitle": "Персональная траектория освоения профессии от базовой теории до дипломного проекта с поддержкой 3D-моделей и тренажёров.",
+      "title": "🚀 Дорожная карта: {course}",
+      "subtitle": "Путь от базовой теории до дипломного проекта: интерактивные уроки, 3D-модели и тренажёры.",
       "moduleCompleted": "✓ Модуль зачтён",
       "modulePro": "Профильный модуль · Сертификат",
       "moduleBase": "Базовый модуль"
@@ -198,65 +212,65 @@
       "title": "📊 Оценки и зачётка — {name}",
       "passedLabel": "Зачтено по курсу",
       "gpaLabel": "Средний балл / GPA",
-      "xpLabel": "Опыт обучения",
+      "xpLabel": "Опыт (XP)",
       "colLesson": "Урок / Модуль",
       "colCourse": "Курс",
       "colScore": "Балл",
       "colStatus": "Статус",
-      "colComment": "Рецензия AI",
-      "emptyRow": "У вас пока нет сданных работ. Откройте Урок №1, пройдите автопроверку и отправьте первое решение!",
-      "downloadCsv": "Скачать выписку CSV"
+      "colComment": "Отзыв ИИ",
+      "emptyRow": "Сданных работ пока нет. Откройте Урок №1, пройдите автопроверку и отправьте первое решение.",
+      "downloadCsv": "Скачать выписку (CSV)"
     },
     "deadlines": {
-      "title": "🗓️ Календарь дедлайнов (Текущий день: День {day})",
-      "banner": "Задания открываются поэтапно согласно расписанию курса. Будущие уроки станут доступны в соответствующий учебный день.",
+      "title": "🗓️ Календарь дедлайнов · День {day}",
+      "banner": "Уроки открываются поэтапно — по одному в учебный день согласно расписанию.",
       "dayLabel": "День {day}",
-      "doneBadge": "Выполнено ({score}/100)",
+      "doneBadge": "Зачтено ({score}/100)",
       "lockedBadge": "Откроется: {date}",
-      "todayBadge": "Задание на сегодня",
+      "todayBadge": "Урок на сегодня",
       "availableBadge": "Доступно",
       "scheduleLine": "Открытие: {openDate} · Дедлайн: {deadlineDate}",
       "openLessonBtn": "Открыть урок"
     },
     "chat": {
-      "title": "💬 AI Тьютор курса",
+      "title": "💬 ИИ-тьютор курса",
       "loading": "Загружаем сообщения…",
-      "guestStatus": "AI Тьютор курса (Ознакомительный режим)",
+      "guestStatus": "ИИ-тьютор (ознакомительный режим)",
       "curatorRole": "Куратор курса · {curator}",
-      "welcomeMessage": "Здравствуйте! Добро пожаловать на курс «{course}». Здесь вы можете задать вопрос по текущему уроку, разбору ошибок или срокам сдачи.",
-      "inputPlaceholder": "Напишите сообщение куратору...",
+      "welcomeMessage": "Здравствуйте! Вы на курсе «{course}». Задайте вопрос по уроку, разбору ошибок или срокам сдачи.",
+      "inputPlaceholder": "Задайте вопрос по уроку...",
       "sendBtn": "Отправить",
-      "youLabel": "Вы (Студент)",
-      "sentStatus": "Сообщение доставлено куратору."
+      "youLabel": "Вы",
+      "sentStatus": "Сообщение отправлено."
     },
     "notifications": {
       "title": "🔔 Уведомления",
-      "empty": "Новых уведомлений пока нет.",
+      "empty": "Новых уведомлений нет.",
       "welcomeTitle": "Открыт Урок №1 по курсу «{course}»",
-      "welcomeBody": "Вам доступны интерактивный конспект с видеоразбором, 3D-схема и практический тренажёр с автопроверкой.",
+      "welcomeBody": "Вам доступны интерактивный конспект с озвучкой, 3D-модель и тренажёр с автопроверкой.",
       "curatorTitle": "Куратор курса: {curator}",
-      "curatorBody": "Ближайший дедлайн отправки первого практического задания — через 2 дня. Вопросы можно задать в чате."
+      "curatorBody": "Дедлайн первого задания — через 2 дня. Если возникнут вопросы, напишите в чат."
     },
     "settings": {
       "title": "⚙️ Настройки профиля и интерфейса",
       "lastName": "Фамилия *",
       "firstName": "Имя *",
       "middleName": "Отчество",
-      "middleNamePlaceholder": "При наличии",
+      "middleNamePlaceholder": "Если есть",
       "email": "Подтверждённый Email",
       "group": "Учебная группа",
-      "activeCourse": "Активный курс обучения",
+      "activeCourse": "Активный курс",
       "interfaceLanguage": "Язык интерфейса",
       "newPassword": "Новый пароль (оставьте пустым, если не меняете)",
-      "newPasswordPlaceholder": "Минимум 6 символов, буквы и цифры"
+      "newPasswordPlaceholder": "От 8 символов, буквы и цифры"
     }
   },
   "toast": {
-    "langSwitched": "Язык интерфейса переключён: Русский",
-    "courseSwitched": "Курс успешно переключён!",
-    "settingsSaved": "Настройки успешно сохранены!",
-    "demoResetConfirm": "Сбросить демо-прогресс к началу (0%, День 1)?",
-    "demoResetSuccess": "Демо-прогресс сброшен к началу!",
-    "csvExported": "Ведомость успеваемости выгружена в формате CSV!"
+    "langSwitched": "Язык интерфейса: Русский",
+    "courseSwitched": "Курс переключён",
+    "settingsSaved": "Настройки сохранены",
+    "demoResetConfirm": "Сбросить демо-прогресс до 0% (День 1)?",
+    "demoResetSuccess": "Демо-прогресс сброшен",
+    "csvExported": "Ведомость выгружена в CSV"
   }
 }

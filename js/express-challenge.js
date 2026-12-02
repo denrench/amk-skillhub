@@ -120,9 +120,13 @@
       if (nextBtn) nextBtn.onclick = () => { qIdx += 1; picked = null; render(); };
       const retryBtn = mount.querySelector('#ec-retry');
       if (retryBtn) retryBtn.onclick = () => { qIdx = 0; score = 0; picked = null; render(); };
+      if (window.I18n && typeof window.I18n.applyTranslations === 'function') {
+        window.I18n.applyTranslations(mount);
+      }
     }
 
     render();
+    window.addEventListener('eduspace:localeChanged', render);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
