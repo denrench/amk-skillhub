@@ -101,8 +101,8 @@
       }
 
       mount.innerHTML = `
-        <div style="padding:20px;border-radius:20px;background:rgba(11,17,32,0.88);border:1px solid rgba(56,189,248,0.22);display:flex;flex-direction:column;gap:16px;">
-          <div style="display:flex;flex-wrap:wrap;gap:8px;">${tabs}</div>
+        <div class="amk-ec-card" style="padding:20px;border-radius:20px;background:rgba(11,17,32,0.88);border:1px solid rgba(56,189,248,0.22);display:flex;flex-direction:column;gap:16px;">
+          <div class="amk-ec-tabs" style="display:flex;flex-wrap:wrap;gap:8px;">${tabs}</div>
           ${body}
         </div>`;
 

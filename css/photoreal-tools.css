@@ -1692,45 +1692,165 @@ body.amk-proctor-active textarea {
   display: none;
   align-items: center;
   justify-content: center;
-  min-width: 30px;
-  min-height: 28px;
-  padding: 2px 7px;
-  margin-left: 3px;
-  border-radius: 10px;
+  min-width: 42px;
+  min-height: 42px;
+  padding: 0;
+  margin-left: 6px;
+  border-radius: 12px;
   border: 1px solid var(--line);
   background: var(--bg-elev);
   color: var(--ink);
-  font-size: 14px;
+  font-size: 18px;
   font-weight: 800;
+  line-height: 1;
   cursor: pointer;
   flex-shrink: 0;
+  touch-action: manipulation;
+  transition: background 160ms ease, border-color 160ms ease, transform 140ms ease;
+}
+.amk-mobile-burger-btn:active {
+  transform: scale(0.95);
+}
+.amk-mobile-burger-btn[aria-expanded="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: rgba(56, 189, 248, 0.12);
+}
+.amk-mobile-nav-backdrop {
+  position: fixed;
+  top: 60px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 90;
+  background: rgba(2, 6, 23, 0.62);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.amk-mobile-nav-backdrop[hidden] {
+  display: none !important;
 }
 .amk-mobile-nav-sheet {
   position: fixed;
-  top: 62px;
-  left: 10px;
-  right: 10px;
+  top: 66px;
+  left: 12px;
+  right: 12px;
+  max-height: calc(100dvh - 82px);
+  overflow-y: auto;
   z-index: 95;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 12px;
-  border-radius: 16px;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 20px;
   background: var(--surface-solid, #0F172A);
   border: 1px solid var(--line-strong, rgba(56, 189, 248, 0.45));
-  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 24px 54px rgba(0, 0, 0, 0.62);
 }
 .amk-mobile-nav-sheet[hidden] {
   display: none !important;
 }
-.amk-mobile-nav-sheet a {
-  padding: 9px 12px;
-  border-radius: 10px;
+.amk-mobile-nav-links {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.amk-mobile-nav-sheet .amk-mobile-nav-links a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: 13px;
   color: var(--ink) !important;
   text-decoration: none;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 700;
   background: var(--bg-elev);
+  border: 1px solid var(--line);
+  touch-action: manipulation;
+}
+.amk-mobile-nav-sheet .amk-mobile-nav-links a[aria-current="page"] {
+  border-color: var(--accent);
+  color: var(--accent) !important;
+  background: rgba(56, 189, 248, 0.12);
+}
+.amk-mobile-chev {
+  opacity: 0.55;
+  font-size: 19px;
+  line-height: 1;
+}
+.amk-mobile-theme-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) 44px;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.amk-mobile-theme-btn,
+.amk-mobile-sfx-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 0 8px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--bg-elev);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.amk-mobile-theme-btn[aria-pressed="true"],
+.amk-mobile-theme-btn.is-active {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+  box-shadow: var(--glow);
+}
+.amk-mobile-auth-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.amk-mobile-auth-row a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 12px;
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 800;
+  text-decoration: none;
+  touch-action: manipulation;
+}
+.amk-mobile-nav-sheet a.amk-mobile-auth-login {
+  color: var(--ink) !important;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1.5px solid rgba(56, 189, 248, 0.52);
+}
+.amk-mobile-nav-sheet a.amk-mobile-auth-register {
+  background: linear-gradient(135deg, #06B6D4 0%, #2563EB 54%, #6366F1 100%) !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 0 8px 20px -6px rgba(37, 99, 235, 0.65);
+}
+:root[data-theme="light"] .amk-mobile-nav-sheet {
+  background: #FFFFFF;
+  border-color: rgba(15, 23, 42, 0.14);
+  box-shadow: 0 24px 54px rgba(15, 23, 42, 0.22);
+}
+:root[data-theme="light"] .amk-mobile-nav-sheet a.amk-mobile-auth-login {
+  color: #1D4ED8 !important;
+  background: rgba(37, 99, 235, 0.08);
+  border-color: rgba(37, 99, 235, 0.45);
 }
 @media (max-width: 768px) {
   .amk-mobile-burger-btn {
@@ -2871,3 +2991,402 @@ header > .max-w-7xl > div.flex.items-center > a {
 :root[data-theme="light"] body.workshop :is(header, nav, aside, main) .bg-emerald-500\/20 { background-color: rgba(5, 150, 105, 0.12) !important; }
 :root[data-theme="light"] body.workshop :is(header, nav, aside, main) .bg-amber-500\/20 { background-color: rgba(217, 119, 6, 0.12) !important; }
 :root[data-theme="light"] body.workshop :is(header, nav, aside, main) .bg-cyan-500\/20 { background-color: rgba(8, 145, 178, 0.12) !important; }
+
+/* ==================== MOBILE ERGONOMICS & TOUCH STANDARDS (Apple HIG / Material 3 / WCAG 2.2) ==================== */
+@media (max-width: 768px) {
+  /* Keep topbar crisp and interactive above dimmed drawer backdrop */
+  header, .topbar {
+    z-index: 96 !important;
+  }
+  /* 1. Uncluttered 60px Mobile Header: Brand + Comfortable Language Switch + 42x42 Burger (Theme lives in drawer!) */
+  .topbar .theme-switch,
+  header > .max-w-7xl > .theme-switch {
+    display: none !important;
+  }
+  .topbar .container,
+  header > .max-w-7xl {
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+    gap: 8px !important;
+  }
+  .topbar .brand {
+    font-size: 1rem !important;
+    gap: 8px !important;
+  }
+  .topbar .lang-switch,
+  header > .max-w-7xl > .lang-switch {
+    padding: 3px 4px !important;
+    gap: 3px !important;
+    margin-left: auto !important;
+    height: 38px !important;
+  }
+  .topbar .lang-dot,
+  header > .max-w-7xl > .lang-switch .lang-dot {
+    min-width: 40px !important;
+    min-height: 30px !important;
+    padding: 4px 10px !important;
+    font-size: 12px !important;
+    touch-action: manipulation;
+  }
+  /* Hide inline auth CTA inside Tailwind headers on mobile since drawer provides full 48px auth buttons */
+  header > .max-w-7xl > div:last-of-type:not(.lang-switch):not(.theme-switch) {
+    display: none !important;
+  }
+
+  /* 2. Global Mobile Spacing, Touch Targets & Anti-Zoom Inputs */
+  .container {
+    width: calc(100% - 28px) !important;
+  }
+  .section {
+    padding-block: 1.75rem !important;
+  }
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  select,
+  textarea,
+  .tool-input {
+    font-size: 16px !important;
+    min-height: 44px !important;
+    padding: 10px 12px !important;
+  }
+  .button,
+  .amk-btn-glow,
+  .amk-btn-glass,
+  .amk-btn-ghost,
+  .pr-info-cta,
+  .tool-btn {
+    min-height: 46px;
+    touch-action: manipulation;
+  }
+
+  /* 3. Hero Section: Readable Scale + Clean 2-Row Thumb-Friendly CTA Grid */
+  .amk-hero-v3 {
+    padding: 1.25rem 0 0.85rem !important;
+  }
+  .amk-live-pill {
+    font-size: 11.5px !important;
+    padding: 6px 12px !important;
+    margin-bottom: 0.85rem !important;
+    line-height: 1.35;
+  }
+  .amk-hero-v3 h1 {
+    font-size: clamp(1.75rem, 7.2vw, 2.3rem) !important;
+    line-height: 1.12 !important;
+    margin-bottom: 0.75rem !important;
+  }
+  .amk-hero-lead {
+    font-size: 0.94rem !important;
+    line-height: 1.55 !important;
+    margin-bottom: 1.15rem !important;
+  }
+  .amk-hero-actions {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 10px !important;
+    width: 100% !important;
+  }
+  .amk-hero-actions .amk-btn-glow {
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+    min-height: 50px !important;
+    font-size: 15px !important;
+    border-radius: 15px !important;
+  }
+  .amk-hero-actions .amk-btn-glass,
+  .amk-hero-actions .amk-btn-ghost {
+    width: 100% !important;
+    min-height: 46px !important;
+    padding: 10px 12px !important;
+    justify-content: center !important;
+    text-align: center !important;
+    font-size: 13.5px !important;
+    border-radius: 14px !important;
+    border: 1px solid var(--line) !important;
+    background: var(--surface) !important;
+    color: var(--ink) !important;
+  }
+  .amk-hero-bento {
+    gap: 10px !important;
+  }
+  .amk-kpi-tile {
+    padding: 14px 13px !important;
+    border-radius: 16px !important;
+  }
+  .amk-kpi-num {
+    font-size: 1.28rem !important;
+  }
+  .amk-kpi-label {
+    font-size: 11.5px !important;
+    line-height: 1.38 !important;
+  }
+
+  /* 4. 3D Showcase: Swipeable Specialty Tab Bar + Clean Stage Controls + Stacked 48px CTAs */
+  .pr-showcase {
+    gap: 12px !important;
+    margin-top: 0.9rem !important;
+  }
+  .pr-tabs {
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+    gap: 8px !important;
+    padding: 2px 2px 6px !important;
+    margin-inline: -2px;
+    scrollbar-width: none;
+  }
+  .pr-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .pr-tab {
+    flex: 0 0 auto !important;
+    min-width: 156px !important;
+    min-height: 54px !important;
+    padding: 10px 14px !important;
+    scroll-snap-align: start;
+    touch-action: manipulation;
+  }
+  .pr-stage {
+    height: 360px !important;
+    min-height: 360px !important;
+    border-radius: 20px !important;
+  }
+  .pr-zoom-bar {
+    top: 10px !important;
+    right: 10px !important;
+    padding: 4px !important;
+    gap: 4px !important;
+  }
+  .pr-zoom-btn {
+    min-width: 36px !important;
+    min-height: 36px !important;
+    font-size: 16px !important;
+    touch-action: manipulation;
+  }
+  .pr-bg-modes {
+    left: 10px !important;
+    right: 10px !important;
+    bottom: 10px !important;
+    justify-content: space-between !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    gap: 4px !important;
+    padding: 5px !important;
+    scrollbar-width: none;
+  }
+  .pr-bg-modes::-webkit-scrollbar {
+    display: none;
+  }
+  .pr-bg-btn {
+    flex: 1 0 auto !important;
+    min-height: 36px !important;
+    padding: 6px 10px !important;
+    font-size: 11.5px !important;
+    text-align: center !important;
+    touch-action: manipulation;
+  }
+  .pr-hint {
+    display: none !important;
+  }
+  .pr-info {
+    padding: 18px !important;
+    border-radius: 20px !important;
+    gap: 12px !important;
+  }
+  .pr-info-cta,
+  .pr-info .button {
+    min-height: 48px !important;
+    width: 100% !important;
+    flex: 1 1 100% !important;
+    font-size: 14.5px !important;
+  }
+
+  /* 5. Section Headers & 5 Specialty Cards */
+  .section-head {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 12px !important;
+  }
+  .section-head > .button {
+    width: 100% !important;
+    min-height: 46px !important;
+  }
+  .course-grid {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+  .course-grid .card-link {
+    padding: 18px !important;
+  }
+
+  /* 6. Express Challenge Mobile Ergonomics */
+  .amk-ec-card {
+    padding: 16px !important;
+    border-radius: 18px !important;
+  }
+  .amk-ec-tabs {
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+  .amk-ec-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .amk-ec-tabs button {
+    flex: 0 0 auto !important;
+    min-height: 40px !important;
+    padding: 8px 14px !important;
+    font-size: 12.5px !important;
+    white-space: nowrap !important;
+    touch-action: manipulation;
+  }
+  .amk-ec-card [data-ec-opt] {
+    min-height: 48px !important;
+    padding: 12px 14px !important;
+    font-size: 14px !important;
+    touch-action: manipulation;
+  }
+  .amk-ec-card #ec-next,
+  .amk-ec-card #ec-retry {
+    width: 100% !important;
+    min-height: 46px !important;
+  }
+
+  /* 7. Student Tools: Knowledge Base, GPA Calculator & Task Hub */
+  .tool-card {
+    padding: 16px !important;
+    border-radius: 18px !important;
+  }
+  .tool-card-head h3 {
+    font-size: 1.28rem !important;
+  }
+  .tool-chips {
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    gap: 8px !important;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+  .tool-chips::-webkit-scrollbar {
+    display: none;
+  }
+  .tool-chip {
+    flex: 0 0 auto !important;
+    min-height: 38px !important;
+    padding: 7px 14px !important;
+    font-size: 12.5px !important;
+    white-space: nowrap !important;
+    touch-action: manipulation;
+  }
+  .kb-list {
+    grid-template-columns: 1fr !important;
+    max-height: 360px !important;
+    gap: 10px !important;
+  }
+  .kb-card {
+    padding: 14px !important;
+  }
+  .gpa-summary {
+    gap: 6px !important;
+  }
+  .gpa-stat {
+    padding: 10px 8px !important;
+  }
+  .gpa-stat strong {
+    font-size: 1.38rem !important;
+  }
+  .tool-actions {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 8px !important;
+    width: 100% !important;
+  }
+  .tool-actions .tool-btn {
+    width: 100% !important;
+    justify-content: center !important;
+    min-height: 44px !important;
+    font-size: 13px !important;
+  }
+  .task-proj-bar {
+    gap: 8px !important;
+  }
+  .task-proj-bar .tool-btn {
+    min-height: 44px !important;
+    padding-inline: 14px !important;
+    white-space: nowrap !important;
+  }
+  .task-form {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 8px !important;
+  }
+  .task-form input[type="text"] {
+    grid-column: 1 / -1 !important;
+  }
+  .task-form button[type="submit"] {
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+    min-height: 46px !important;
+    justify-content: center !important;
+    font-size: 14px !important;
+  }
+  .task-item {
+    grid-template-columns: minmax(0, 1fr) auto 38px !important;
+    padding: 10px 12px !important;
+  }
+  .task-check input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+  .tool-icon-btn {
+    width: 38px !important;
+    height: 38px !important;
+  }
+
+  /* 8. CTA Band, Footer & Auth Page */
+  .cta-band {
+    padding: 20px 18px !important;
+    border-radius: 20px !important;
+    gap: 16px !important;
+  }
+  .cta-band .actions {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+    width: 100% !important;
+  }
+  .cta-band .actions .button {
+    width: 100% !important;
+    min-height: 48px !important;
+  }
+  .footer-grid {
+    gap: 1.5rem !important;
+  }
+  .footer-col a {
+    padding: 6px 0 !important;
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .auth-layout {
+    padding-block: 1.25rem !important;
+    gap: 1.25rem !important;
+  }
+  #account-forms .actions {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+  }
+  #account-forms .actions .button {
+    flex: 1 1 auto !important;
+    min-height: 44px !important;
+    padding: 8px 14px !important;
+    font-size: 13px !important;
+    white-space: nowrap !important;
+  }
+  #account-forms button[type="submit"] {
+    width: 100% !important;
+    min-height: 48px !important;
+  }
+}

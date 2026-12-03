@@ -234,6 +234,9 @@
     if (!nav || header.classList.contains('top-header') || header.classList.contains('lp-top-header')) return;
     var links = nav.querySelectorAll('a');
     var authLinks = header.querySelectorAll('.topbar-auth a');
+    if (!authLinks || !authLinks.length) {
+      authLinks = header.querySelectorAll('a[href*="auth.html"]');
+    }
     if (!links || links.length < 2) return;
 
     var btn = document.createElement('button');
@@ -242,49 +245,163 @@
     btn.className = 'amk-mobile-burger-btn';
     btn.setAttribute('aria-label', 'Меню навигации');
     btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-controls', 'amk-mobile-nav-sheet');
     btn.textContent = '☰';
+
+    var backdrop = document.createElement('div');
+    backdrop.id = 'amk-mobile-nav-backdrop';
+    backdrop.className = 'amk-mobile-nav-backdrop';
+    backdrop.setAttribute('hidden', 'true');
 
     var sheet = document.createElement('div');
     sheet.id = 'amk-mobile-nav-sheet';
     sheet.className = 'amk-mobile-nav-sheet';
+    sheet.setAttribute('role', 'dialog');
+    sheet.setAttribute('aria-label', 'Меню навигации');
     sheet.setAttribute('hidden', 'true');
+
+    var navList = document.createElement('div');
+    navList.className = 'amk-mobile-nav-links';
+    var navPairs = [];
     for (var i = 0; i < links.length; i++) {
       var a = document.createElement('a');
       a.href = links[i].getAttribute('href') || '#';
-      a.textContent = (links[i].textContent || '').trim();
-      sheet.appendChild(a);
+      if (links[i].getAttribute('aria-current') === 'page') a.setAttribute('aria-current', 'page');
+      var lblSpan = document.createElement('span');
+      lblSpan.textContent = (links[i].textContent || '').trim();
+      var chev = document.createElement('span');
+      chev.className = 'amk-mobile-chev';
+      chev.setAttribute('aria-hidden', 'true');
+      chev.textContent = '›';
+      a.appendChild(lblSpan);
+      a.appendChild(chev);
+      navList.appendChild(a);
+      navPairs.push({ src: links[i], dst: lblSpan });
     }
-    for (var k = 0; k < authLinks.length; k++) {
-      var aa = document.createElement('a');
-      aa.href = authLinks[k].getAttribute('href') || '#';
-      aa.className = authLinks[k].classList.contains('topbar-auth-register') ? 'amk-mobile-auth-register' : 'amk-mobile-auth-login';
-      aa.textContent = (authLinks[k].textContent || '').trim();
-      sheet.appendChild(aa);
+    sheet.appendChild(navList);
+
+    // Theme & Sound selector inside mobile sheet (keeps mobile header uncluttered & 44px-compliant)
+    var themeRow = document.createElement('div');
+    themeRow.className = 'amk-mobile-theme-row';
+    themeRow.setAttribute('role', 'group');
+    themeRow.setAttribute('aria-label', 'Тема оформления');
+    var curTheme = read();
+    var mThemeBtns = [];
+    THEMES.forEach(function (t) {
+      var tb = document.createElement('button');
+      tb.type = 'button';
+      tb.className = 'amk-mobile-theme-btn theme-dot--' + t.id + (t.id === curTheme ? ' is-active' : '');
+      tb.setAttribute('data-theme-set', t.id);
+      tb.setAttribute('data-theme-value', t.id);
+      tb.setAttribute('data-theme', t.id);
+      tb.setAttribute('aria-pressed', String(t.id === curTheme));
+      tb.innerHTML = '<span class="theme-dot-swatch" aria-hidden="true"></span><span class="amk-m-tlabel">' + t.label + '</span>';
+      tb.addEventListener('click', function () {
+        playUiSfx('step');
+        apply(t.id, true);
+      });
+      themeRow.appendChild(tb);
+      mThemeBtns.push({ btn: tb, meta: t });
+    });
+
+    var mSfx = document.createElement('button');
+    mSfx.type = 'button';
+    mSfx.className = 'amk-mobile-sfx-btn';
+    mSfx.setAttribute('aria-label', 'Звук интерфейса');
+    function syncMobileSfx() {
+      var on = isSoundEnabled();
+      mSfx.textContent = on ? '🔊' : '🔇';
+      mSfx.setAttribute('aria-pressed', String(on));
+    }
+    syncMobileSfx();
+    mSfx.addEventListener('click', function () {
+      var next = !isSoundEnabled();
+      try { localStorage.setItem(SOUND_KEY, next ? '1' : '0'); } catch (e) {}
+      syncMobileSfx();
+      var hdrSfx = document.querySelector('.theme-sfx-btn');
+      if (hdrSfx) {
+        hdrSfx.textContent = next ? '🔊' : '🔇';
+        hdrSfx.setAttribute('aria-pressed', String(next));
+      }
+      if (next) playUiSfx('step');
+    });
+    themeRow.appendChild(mSfx);
+    sheet.appendChild(themeRow);
+
+    // Thumb-friendly Auth CTA footer inside mobile sheet
+    var authPairs = [];
+    if (authLinks && authLinks.length) {
+      var authRow = document.createElement('div');
+      authRow.className = 'amk-mobile-auth-row';
+      for (var k = 0; k < authLinks.length && k < 2; k++) {
+        var aa = document.createElement('a');
+        aa.href = authLinks[k].getAttribute('href') || '#';
+        var isReg = authLinks[k].classList.contains('topbar-auth-register') || (aa.href.indexOf('register') !== -1);
+        aa.className = isReg ? 'amk-mobile-auth-register' : 'amk-mobile-auth-login';
+        aa.textContent = (authLinks[k].textContent || '').trim();
+        authRow.appendChild(aa);
+        authPairs.push({ src: authLinks[k], dst: aa });
+      }
+      sheet.appendChild(authRow);
     }
 
-    btn.addEventListener('click', function (e) {
-      e.stopPropagation();
-      var open = sheet.hasAttribute('hidden');
+    function syncSheetLocale() {
+      var isKk = (document.documentElement.getAttribute('lang') || '').toLowerCase().indexOf('kk') === 0;
+      btn.setAttribute('aria-label', isKk ? 'Навигация мәзірі' : 'Меню навигации');
+      sheet.setAttribute('aria-label', isKk ? 'Навигация мәзірі' : 'Меню навигации');
+      themeRow.setAttribute('aria-label', isKk ? 'Көрсету режимі' : 'Тема оформления');
+      mSfx.setAttribute('aria-label', isKk ? 'Интерфейс дыбысы' : 'Звук интерфейса');
+      mThemeBtns.forEach(function (item) {
+        var sp = item.btn.querySelector('.amk-m-tlabel');
+        if (sp) sp.textContent = isKk ? item.meta.labelKk : item.meta.label;
+      });
+      setTimeout(function () {
+        navPairs.forEach(function (p) {
+          var t = (p.src.textContent || '').trim();
+          if (t) p.dst.textContent = t;
+        });
+        authPairs.forEach(function (p) {
+          var t = (p.src.textContent || '').trim();
+          if (t) p.dst.textContent = t;
+        });
+      }, 20);
+    }
+    syncSheetLocale();
+    window.addEventListener('eduspace:localeChanged', syncSheetLocale);
+
+    function setOpen(open) {
       if (open) {
+        syncSheetLocale();
+        syncMobileSfx();
         sheet.removeAttribute('hidden');
+        backdrop.removeAttribute('hidden');
         btn.setAttribute('aria-expanded', 'true');
         btn.textContent = '✕';
       } else {
         sheet.setAttribute('hidden', 'true');
+        backdrop.setAttribute('hidden', 'true');
         btn.setAttribute('aria-expanded', 'false');
         btn.textContent = '☰';
       }
+    }
+
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      setOpen(sheet.hasAttribute('hidden'));
     });
 
+    backdrop.addEventListener('click', function () { setOpen(false); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !sheet.hasAttribute('hidden')) setOpen(false);
+    });
     document.addEventListener('click', function (e) {
       if (!sheet.hasAttribute('hidden') && !sheet.contains(e.target) && e.target !== btn) {
-        sheet.setAttribute('hidden', 'true');
-        btn.setAttribute('aria-expanded', 'false');
-        btn.textContent = '☰';
+        setOpen(false);
       }
     });
 
     host.appendChild(btn);
+    document.body.appendChild(backdrop);
     document.body.appendChild(sheet);
     initSplashIntro();
   }
