@@ -1669,7 +1669,7 @@ header .max-w-7xl.h-20 {
   color: #0F172A !important;
   border-color: rgba(15, 23, 42, 0.1) !important;
 }
-:root[data-theme="light"] body.workshop :is(header, nav, aside, main) :is(.bg-dark-900, .bg-dark-850, .bg-dark-950, .bg-dark-900\/85, .bg-dark-900\/90, .bg-dark-850\/80, .bg-dark-950\/70, .bg-dark-950\/60):not(.code-workbench-container):not(#practical-code-input):not([class*="from-[#0"]):not([class*="from-indigo-950"]):not([class*="from-cyan-950"]) {
+:root[data-theme="light"] body.workshop :is(header, nav, aside, main) :is(.bg-dark-900, .bg-dark-850, .bg-dark-950, .bg-dark-900\/80, .bg-dark-900\/85, .bg-dark-900\/90, .bg-dark-850\/80, .bg-dark-950\/70, .bg-dark-950\/60):not(.code-workbench-container):not(#practical-code-input):not([class*="from-[#0"]):not([class*="from-indigo-950"]):not([class*="from-cyan-950"]) {
   background-color: #FFFFFF !important;
   border-color: rgba(37, 99, 235, 0.15) !important;
   color: #0F172A !important;
@@ -3805,4 +3805,78 @@ header > .max-w-7xl > div.flex.items-center > a {
   background: rgba(8, 145, 178, 0.12) !important;
   color: #0E7490 !important;
   border-color: rgba(8, 145, 178, 0.35) !important;
+}
+
+/* ==================== MARKETING HEADERS (1280px NO-COLLISION) & LIGHT THEME GUARD ==================== */
+body.workshop > header.fixed > .max-w-7xl {
+  gap: 10px !important;
+  flex-wrap: nowrap !important;
+}
+body.workshop > header.fixed > .max-w-7xl > a:first-child {
+  flex-shrink: 0 !important;
+  gap: 8px !important;
+}
+body.workshop > header.fixed > .max-w-7xl > nav {
+  gap: 2px !important;
+  flex-shrink: 1 !important;
+  min-width: 0 !important;
+}
+body.workshop > header.fixed > .max-w-7xl > nav > a {
+  padding: 6px 9px !important;
+  font-size: 12.5px !important;
+  white-space: nowrap !important;
+}
+@media (max-width: 1460px) {
+  body.workshop > header.fixed > .max-w-7xl > a:first-child .text-\[11px\] {
+    display: none !important;
+  }
+  body.workshop > header.fixed > .max-w-7xl > a:first-child .text-lg {
+    font-size: 14.5px !important;
+    white-space: nowrap !important;
+  }
+  body.workshop > header.fixed > .max-w-7xl > a:first-child .text-\[10px\] {
+    display: none !important;
+  }
+  body.workshop > header.fixed > .max-w-7xl > nav > a {
+    padding: 5px 7px !important;
+    font-size: 12px !important;
+  }
+  body.workshop > header.fixed > .max-w-7xl > div > a[href="auth.html"] {
+    display: none !important;
+  }
+  body.workshop > header.fixed > .max-w-7xl > div > a[href*="mode=register"] {
+    padding: 7px 11px !important;
+    font-size: 11.5px !important;
+    white-space: nowrap !important;
+  }
+}
+:root[data-theme="light"] body.workshop > header.fixed,
+:root[data-theme="light"] body.workshop > header.relative {
+  background: rgba(255, 255, 255, 0.94) !important;
+  border-color: rgba(15, 23, 42, 0.10) !important;
+  color: #0F172A !important;
+}
+:root[data-theme="light"] body.workshop > header.fixed .bg-dark-900 {
+  background-color: #FFFFFF !important;
+}
+:root[data-theme="light"] .theme-switcher .theme-pill[aria-pressed="true"],
+:root[data-theme="light"] .theme-switcher button.is-active {
+  background: #2563EB !important;
+  color: #FFFFFF !important;
+  border-color: #2563EB !important;
+}
+
+/* Textbook (learn.html) active filter button & search input contrast */
+.academy-filter-btn[aria-pressed="true"] {
+  background: linear-gradient(135deg, #4F46E5, #0284C7) !important;
+  color: #FFFFFF !important;
+  border-color: transparent !important;
+}
+:root[data-theme="light"] #academy-lesson-search {
+  background: #FFFFFF !important;
+  color: #0F172A !important;
+  border-color: rgba(15, 23, 42, 0.18) !important;
+}
+:root[data-theme="light"] #academy-lesson-search::placeholder {
+  color: #64748B !important;
 }

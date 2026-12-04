@@ -160,9 +160,61 @@
           <a class="button primary" href="${href(slug, firstPending)}">${doneCount ? `Продолжить с урока ${firstPending} →` : 'Начать с урока 1 →'}</a>
         </div>
         <div id="academy-course-3d-hub"></div>
-        <div>${rows}</div></section>
+        <div class="academy-search-bar" style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0 10px;">
+          <div style="position:relative;flex:1 1 240px;min-width:0;">
+            <span aria-hidden="true" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);opacity:0.65;pointer-events:none;font-size:14px;">🔍</span>
+            <input type="search" id="academy-lesson-search" placeholder="Поиск темы или номера главы..." aria-label="Поиск по главам курса" style="width:100%;padding:10px 14px 10px 36px;border-radius:12px;border:1px solid var(--line, rgba(148,163,184,0.28));background:var(--bg-elev, rgba(15,23,42,0.55));color:var(--ink, #f8fafc);font-size:14px;font-weight:600;outline:none;">
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;" role="group" aria-label="Фильтр глав">
+            <button type="button" class="button academy-filter-btn" data-filter="all" aria-pressed="true" style="min-height:38px;padding:6px 12px;font-size:12px;">Все (${list.length})</button>
+            <button type="button" class="button academy-filter-btn" data-filter="todo" aria-pressed="false" style="min-height:38px;padding:6px 12px;font-size:12px;">К изучению</button>
+            <button type="button" class="button academy-filter-btn" data-filter="done" aria-pressed="false" style="min-height:38px;padding:6px 12px;font-size:12px;">Пройдены (${doneCount})</button>
+            <button type="button" class="button academy-filter-btn" data-filter="bookmarked" aria-pressed="false" style="min-height:38px;padding:6px 12px;font-size:12px;">★ Закладки</button>
+          </div>
+        </div>
+        <div id="academy-lessons-list">${rows}</div>
+        <p id="academy-lessons-empty" class="muted" hidden style="padding:14px 0;text-align:center;">По вашему запросу главы не найдены.</p></section>
       </div>`;
     mountCourseInteractiveHub(document.getElementById('academy-course-3d-hub'), slug, firstPending);
+
+    // Live search + status filter on course lessons
+    const searchInput = document.getElementById('academy-lesson-search');
+    const filterBtns = root.querySelectorAll('.academy-filter-btn');
+    const lessonRows = root.querySelectorAll('#academy-lessons-list .lesson-row');
+    const emptyMsg = document.getElementById('academy-lessons-empty');
+    let activeFilter = 'all';
+
+    const applyLessonFilter = () => {
+      const q = (searchInput ? searchInput.value : '').trim().toLowerCase();
+      let visible = 0;
+      lessonRows.forEach((row) => {
+        const txt = (row.textContent || '').toLowerCase();
+        const badge = row.querySelector('[data-lesson-key]');
+        const key = badge ? badge.dataset.lessonKey : '';
+        const isDone = completed.includes(key) || accountProgress.has(key);
+        const isMarked = bookmarks.includes(key);
+        let pass = !q || txt.includes(q);
+        if (pass && activeFilter === 'done') pass = isDone;
+        if (pass && activeFilter === 'todo') pass = !isDone;
+        if (pass && activeFilter === 'bookmarked') pass = isMarked;
+        row.hidden = !pass;
+        row.style.display = pass ? '' : 'none';
+        if (pass) visible += 1;
+      });
+      if (emptyMsg) {
+        emptyMsg.hidden = visible > 0;
+        emptyMsg.style.display = visible > 0 ? 'none' : 'block';
+      }
+    };
+
+    if (searchInput) searchInput.addEventListener('input', applyLessonFilter);
+    filterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.dataset.filter || 'all';
+        filterBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        applyLessonFilter();
+      });
+    });
   }
 
   function renderLesson() {

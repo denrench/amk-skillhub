@@ -4967,6 +4967,24 @@ def serve_uploads(filename):
 # PUBLIC ACCREDITED CERTIFICATE VERIFICATION API
 # ==========================================
 
+@app.route('/api/certificate/sample', methods=['GET'])
+def sample_certificate_code():
+    """Return the signed demo certificate code for the public registry showcase."""
+    conn = get_db()
+    cursor = conn.cursor()
+    cursor.execute(
+        "SELECT id, student_id FROM users WHERE role = 'student' AND student_id IN ('KZ-AMK-2026-98421', 'KZ-AMK-2026-10001') ORDER BY CASE WHEN student_id = 'KZ-AMK-2026-98421' THEN 0 ELSE 1 END LIMIT 1"
+    )
+    row = cursor.fetchone()
+    if not row:
+        cursor.execute("SELECT id, student_id FROM users WHERE role = 'student' AND student_id IS NOT NULL LIMIT 1")
+        row = cursor.fetchone()
+    if not row:
+        return jsonify({"success": False, "message": "Образец сертификата недоступен"}), 404
+    signed = make_certificate_code(row['id'], row['student_id'])
+    return jsonify({"success": True, "certificate_number": signed, "student_id": row['student_id']})
+
+
 @app.route('/api/certificate/verify', methods=['GET'])
 def verify_certificate():
     cert_code = (request.args.get('cert') or request.args.get('id') or '').strip()
