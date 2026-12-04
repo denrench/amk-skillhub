@@ -824,25 +824,28 @@
 
     const overlay = document.createElement('div');
     overlay.id = 'edu-modal-overlay';
-    overlay.className = 'fixed inset-0 z-[9999] bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto';
-    overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;background-color:rgba(8,13,11,0.84);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto;opacity:0;transition:opacity 200ms cubic-bezier(0.22, 1, 0.36, 1);';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-labelledby', 'edu-modal-title');
+    overlay.className = 'edu-modal-overlay fixed inset-0 z-[9999] flex items-center justify-center p-4 overflow-y-auto';
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;background-color:rgba(2,6,23,0.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto;opacity:0;transition:opacity 200ms cubic-bezier(0.22, 1, 0.36, 1);';
     overlay.onclick = (e) => {
       if (e.target === overlay) closeModal();
     };
 
     const modal = document.createElement('div');
     modal.id = 'edu-modal-dialog';
-    modal.className = `bg-dark-850/95 backdrop-blur-2xl rounded-2xl shadow-2xl ${maxWidthClass} w-full max-h-[88vh] flex flex-col overflow-hidden border border-white/10 my-auto text-white`;
+    modal.className = `edu-modal-dialog rounded-2xl shadow-2xl ${maxWidthClass} w-full max-h-[88vh] flex flex-col overflow-hidden my-auto`;
     const maxW = maxWidthClass === 'max-w-3xl' ? '48rem' : '42rem';
-    modal.style.cssText = `background-color:#131c18;border:1px solid rgba(255,255,255,0.14);border-radius:16px;box-shadow:0 24px 64px rgba(0,0,0,0.78);color:#f4f7f5;width:100%;max-width:${maxW};max-height:88vh;display:flex;flex-direction:column;overflow:hidden;margin:auto;opacity:0;transform:scale(0.95) translateY(8px);transition:opacity 220ms cubic-bezier(0.22, 1, 0.36, 1), transform 220ms cubic-bezier(0.22, 1, 0.36, 1);`;
+    modal.style.cssText = `border-radius:18px;width:100%;max-width:${maxW};max-height:88vh;display:flex;flex-direction:column;overflow:hidden;margin:auto;opacity:0;transform:scale(0.95) translateY(8px);transition:opacity 220ms cubic-bezier(0.22, 1, 0.36, 1), transform 220ms cubic-bezier(0.22, 1, 0.36, 1);`;
     modal.innerHTML = `
-      <div class="edu-modal-header px-6 py-4 border-b border-white/10 flex items-center justify-between bg-dark-900/80 shrink-0" style="background-color:#192621;border-bottom:1px solid rgba(255,255,255,0.12);padding:16px 24px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
-        <h3 class="font-bold text-base text-white flex items-center gap-2" style="margin:0;font-weight:700;font-size:16px;color:#f4f7f5;display:flex;align-items:center;gap:8px;">${escapeHtml(title)}</h3>
-        <button type="button" onclick="closeModal()" aria-label="Закрыть окно" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition-colors" style="width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);color:#c2d1c8;cursor:pointer;">
+      <div class="edu-modal-header px-6 py-4 flex items-center justify-between shrink-0" style="padding:16px 22px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;gap:12px;">
+        <h3 id="edu-modal-title" class="edu-modal-title font-bold text-base flex items-center gap-2" style="margin:0;font-weight:800;font-size:16px;display:flex;align-items:center;gap:8px;">${escapeHtml(title)}</h3>
+        <button type="button" onclick="closeModal()" aria-label="Закрыть окно" class="edu-modal-close rounded-xl flex items-center justify-center transition-colors" style="width:40px;height:40px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;">
           <span class="material-symbols-outlined text-[20px]" style="font-size:20px;">close</span>
         </button>
       </div>
-      <div class="edu-modal-body p-6 overflow-y-auto overscroll-contain space-y-4 text-sm text-slate-200 flex-1" style="background-color:#131c18;color:#e2e8f0;padding:24px;overflow-y:auto;flex:1;">
+      <div class="edu-modal-body p-6 overflow-y-auto overscroll-contain space-y-4 text-sm flex-1" style="padding:22px;overflow-y:auto;flex:1;">
         ${htmlContent}
       </div>
     `;
