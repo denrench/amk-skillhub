@@ -49,31 +49,38 @@
     .theory-prose pre code { background: transparent; color: #6ee7b7; padding: 0; border: none; }
     .theory-prose ul { list-style-type: disc; padding-left: 1.25rem; margin-bottom: 0.75rem; color: #cbd5e1; font-size: 0.875rem; line-height: 1.6; }
     .theory-prose ol { list-style-type: decimal; padding-left: 1.25rem; margin-bottom: 0.75rem; color: #cbd5e1; font-size: 0.875rem; line-height: 1.6; }
+    .sim-shell-wrap { width: 100%; min-width: 0; }
+    .sim-sidebar { display: none; }
+    @media (min-width: 1024px) {
+      .sim-sidebar { display: flex !important; }
+      .sim-shell-wrap { padding-left: 18rem !important; }
+      .sim-top-bar { left: 18rem !important; }
+    }
   </style>
 
   <script src="js/courses-catalog.js"></script>
   <script src="js/data/games-loader.js"></script>
-  <script src="js/tge-3d-preview.js"></script>
+  <script src="js/vendor/three.min.js"></script>
+  <script src="js/eduspace-3d-engine.js?v=14"></script>
+  <script src="js/tge-3d-preview.js?v=14"></script>
   <script src="js/topic-game-engine.js"></script>
   <script src="js/app-logistics.js?v=12"></script>
   <script src="js/interactive-simulators.js"></script>
   <link rel="stylesheet" href="css/style.css"/>
   <link rel="stylesheet" href="css/components.css"/>
   <link rel="stylesheet" href="css/starter-lesson.css"/>
-  <script src="js/vendor/three.min.js"></script>
-  <script src="js/pro-workshop-25.js"></script>
-  <script src="js/workshop-models.js"></script>
-  <script src="js/eduspace-3d-engine.js"></script>
+  <script src="js/pro-workshop-25.js?v=14"></script>
+  <script src="js/workshop-models.js?v=14"></script>
   <script src="js/lesson-interactives.js"></script>
   <script src="js/anti-cheat.js"></script>
   <link rel="stylesheet" href="css/workshop.css">
   <script src="js/prism-fx.js" defer></script>
-  <script src="js/theme.js"></script>
-  <script src="js/i18n.js"></script>
-  <link rel="stylesheet" href="css/photoreal-tools.css?v=13">
+  <script src="js/theme.js?v=15"></script>
+  <script src="js/i18n.js?v=15"></script>
+  <link rel="stylesheet" href="css/photoreal-tools.css?v=15">
 </head>
 
-<body class="workshop font-sans antialiased bg-dark-900 text-slate-100 min-h-screen flex selection:bg-indigo-500 selection:text-white bg-grid-white relative">
+<body class="workshop font-sans antialiased bg-dark-900 text-slate-100 min-h-screen block selection:bg-indigo-500 selection:text-white bg-grid-white relative">
   <a class="academy-skip" href="#academy-main">К содержимому</a>
 
   <!-- Futuristic Glowing Orbs (clipped to viewport) -->
@@ -86,7 +93,7 @@
 
 
   <!-- COURSE OUTLINE SIDEBAR -->
-  <aside class="fixed left-0 top-0 h-full w-72 bg-dark-950/95 backdrop-blur-xl border-r border-white/10 z-50 hidden lg:flex flex-col justify-between shadow-2xl">
+  <aside class="sim-sidebar fixed left-0 top-0 h-full w-72 bg-dark-950/95 backdrop-blur-xl border-r border-white/10 z-50 hidden lg:flex flex-col justify-between shadow-2xl">
     <div class="flex flex-col flex-1 overflow-y-auto px-4 py-5">
       <a href="index.html" class="flex items-center gap-3 px-2 mb-5 group">
         <div class="relative w-9 h-9 rounded-2xl bg-gradient-to-tr from-indigo-600 via-purple-600 to-cyan-400 p-0.5 shadow-glow-indigo transition-transform group-hover:scale-105">
@@ -139,10 +146,10 @@
   </aside>
 
   <!-- MAIN LESSON PLAYER -->
-  <div class="lg:pl-72 flex-1 flex flex-col min-h-screen w-full relative z-10">
+  <div class="sim-shell-wrap lg:pl-72 flex-1 flex flex-col min-h-screen w-full relative z-10">
 
     <!-- TOP HEADER -->
-    <header class="fixed top-0 left-0 lg:left-72 right-0 h-16 bg-[#0c101d]/85 backdrop-blur-2xl border-b border-white/10 z-40 flex items-center justify-between px-4 sm:px-8 shadow-md">
+    <header class="sim-top-bar fixed top-0 left-0 lg:left-72 right-0 h-16 bg-[#0c101d]/85 backdrop-blur-2xl border-b border-white/10 z-40 flex items-center justify-between px-4 sm:px-8 shadow-md">
       <div class="flex items-center gap-2.5 min-w-0">
         <a href="tasks.html" id="back-to-catalog-link" class="text-slate-400 hover:text-white flex items-center gap-1 text-xs font-bold shrink-0 transition-colors">
           <span class="material-symbols-outlined text-[18px]">arrow_back</span>
@@ -397,7 +404,7 @@
               </div>
               <span class="text-[11px] font-mono px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 font-bold" id="sim-3d-badge">WebGL 3D Core</span>
             </div>
-            <div id="sim-3d-canvas-box" class="w-full h-72 rounded-2xl bg-dark-950/80 border border-white/10 overflow-hidden relative shadow-inner">
+            <div id="sim-3d-canvas-box" class="w-full rounded-2xl bg-dark-950/80 border border-white/10 overflow-hidden relative shadow-inner" style="height: 360px;">
               <!-- Rendered by EduSpace3D -->
             </div>
             <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1">

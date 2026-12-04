@@ -579,13 +579,42 @@ window.WorkshopModels = (() => {
       const ctrlMax = def.controlMax ?? 200;
       const ctrlDef = def.controlDefault ?? 100;
 
+      const SHORT_MODEL_LABELS = {
+        'mech-turbo': 'Турбонаддув',
+        'mech-cylinder': 'ДВС и ГРМ',
+        'mech-transmission': 'КПП и редуктор',
+        'mech-suspension': 'Подвеска',
+        'mech-brakes': 'Тормоза',
+        'autoel-charging': 'Генератор 12В',
+        'autoel-can': 'Шина CAN-Bus',
+        'autoel-sensors': 'ДПКВ / ДПРВ',
+        'autoel-ignition': 'Катушка COP',
+        'autoel-hv': 'Батарея EV 400V',
+        'hvac-cycle': 'Контур Карно',
+        'hvac-chiller': 'Компрессор чиллера',
+        'hvac-inverter': 'Инвертор BLDC',
+        'hvac-vrf': 'Трасса VRF',
+        'hvac-service': 'Вакуум и манометры',
+        'design-color': 'Круг Иттена / CMYK',
+        'design-typography': 'Сетка и Bleed 3мм',
+        'design-packaging': 'Упаковка и УФ-лак',
+        'design-lighting': '3-точечный свет',
+        'design-brand': 'Брендбук и знак',
+        'it-grid': 'CSS Box-Model',
+        'it-dom': 'DOM и Адаптив',
+        'it-server': 'Сервер и БД',
+        'it-webgl': 'WebGL-сцена',
+        'it-security': 'Защита OWASP',
+      };
+
       const courseSwitcherHtml = allowModelSwitch ? `
         <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:12px;" role="group" aria-label="3D-модели курса">
           <span style="font-size:11px;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:0.05em;margin-right:4px;">Модели курса (${courseKeys.length}):</span>
           ${courseKeys.map((k, idx) => {
             const m = models[k];
             const isAct = k === modelKey;
-            return `<button type="button" data-switch-model="${k}" aria-pressed="${isAct}" style="padding:5px 11px;border-radius:999px;font-size:11px;font-weight:700;cursor:pointer;transition:all 150ms ease;border:1px solid ${isAct ? '#38bdf8' : 'rgba(255,255,255,0.16)'};background:${isAct ? 'rgba(56,189,248,0.18)' : 'rgba(255,255,255,0.06)'};color:${isAct ? '#7dd3fc' : '#cbd5e1'};">3D #${idx + 1}: ${m.title.split(':')[0].slice(0, 24)}</button>`;
+            const shortLabel = SHORT_MODEL_LABELS[k] || m.title.split(':')[0];
+            return `<button type="button" data-switch-model="${k}" aria-pressed="${isAct}" style="padding:6px 12px;border-radius:999px;font-size:11.5px;font-weight:700;cursor:pointer;transition:all 150ms ease;border:1px solid ${isAct ? '#38bdf8' : 'rgba(148,163,184,0.28)'};background:${isAct ? 'rgba(56,189,248,0.20)' : 'rgba(15,23,42,0.72)'};color:${isAct ? '#7dd3fc' : '#e2e8f0'};">${idx + 1}. ${shortLabel}</button>`;
           }).join('')}
         </div>
       ` : '';
@@ -611,15 +640,15 @@ window.WorkshopModels = (() => {
       const courseLabel = courseNamesMap[courseSlug] || (def.author ? def.author.replace('АМК · ', '') : 'Спецкурс АМК');
 
       canvas.innerHTML = `
-        <section class="starter-panel workshop-model-panel" style="background:#0f172a;border:1px solid rgba(56,189,248,0.22);border-radius:18px;padding:18px;color:#f8fafc;">
+        <section class="starter-panel workshop-model-panel wm-studio-dark" style="background:linear-gradient(160deg,#0b1220 0%,#0f172a 55%,#090d16 100%);border:1px solid rgba(56,189,248,0.26);border-radius:18px;padding:18px;color:#f8fafc;">
           ${courseSwitcherHtml}
           <div class="starter-heading" style="margin-bottom:12px;">
             <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
               <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;">
                 <span style="padding:4px 10px;border-radius:8px;background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.45);font-size:11.5px;font-weight:800;color:#38bdf8;letter-spacing:0.04em;text-transform:uppercase;">КУРС: ${courseLabel}</span>
-                <span style="font-size:11px;font-weight:700;color:#94a3b8;letter-spacing:0.04em;">3D-МОДЕЛЬ · GLB 2.0</span>
+                <span style="font-size:11px;font-weight:700;color:#94a3b8;letter-spacing:0.04em;">3D PBR STUDIO · GLB 2.0</span>
               </div>
-              <span id="wm-loading-badge" style="padding:3px 10px;border-radius:999px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.35);color:#7dd3fc;font-size:11px;font-weight:700;">Загрузка 3D (.glb)…</span>
+              <span id="wm-loading-badge" style="padding:3px 10px;border-radius:999px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.35);color:#7dd3fc;font-size:11px;font-weight:700;">Загрузка 3D PBR…</span>
             </div>
             <h2 style="margin:2px 0 4px;font-size:1.3rem;color:#ffffff;"><span style="color:#7dd3fc;font-weight:700;">3D-модель:</span> ${title}</h2>
             <p style="margin:0;font-size:12.5px;color:#94a3b8;">Вращайте 3D-модель мышью, переключайте ракурсы и режимы рендера или выберите узел справа.</p>
@@ -629,24 +658,24 @@ window.WorkshopModels = (() => {
             <div>
               <div style="position:relative;">
                 <div style="position:absolute;top:10px;left:10px;z-index:2;pointer-events:none;padding:4px 9px;border-radius:7px;background:rgba(15,23,42,0.82);border:1px solid rgba(56,189,248,0.3);font-size:11px;font-weight:700;color:#e2e8f0;backdrop-filter:blur(4px);">
-                  <span style="color:#38bdf8;">${courseLabel}</span> · ${title.split(':')[0]}
+                  <span style="color:#38bdf8;">${courseLabel}</span> · ${SHORT_MODEL_LABELS[modelKey] || title.split(':')[0]}
                 </div>
-                <div class="workshop-visual" aria-label="${title}" style="width:100%;height:350px;border-radius:14px;background:radial-gradient(circle at 50% 35%, #1e293b 0%, #090d16 80%);border:1px solid rgba(255,255,255,0.1);cursor:grab;touch-action:none;" hidden></div>
+                <div class="workshop-visual" aria-label="${title}" style="width:100%;height:360px;border-radius:14px;background:radial-gradient(ellipse at 50% 35%, #162238 0%, #090e1a 72%, #050811 100%);border:1px solid rgba(148,163,184,0.18);cursor:grab;touch-action:none;" hidden></div>
               </div>
 
               <div role="group" aria-label="Ракурсы и режимы 3D" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px;">
                 ${thumbs.map((th, idx) => `
-                  <button type="button" data-thumb-idx="${idx}" style="padding:6px 8px;border-radius:8px;border:1px solid ${idx === 0 ? '#38bdf8' : 'rgba(255,255,255,0.12)'};background:${idx === 0 ? 'rgba(56,189,248,0.16)' : 'rgba(255,255,255,0.04)'};color:#e2e8f0;font-size:11px;font-weight:700;cursor:pointer;text-align:center;">${th.label}</button>
+                  <button type="button" data-thumb-idx="${idx}" style="padding:7px 8px;border-radius:8px;border:1px solid ${idx === 0 ? '#38bdf8' : 'rgba(148,163,184,0.22)'};background:${idx === 0 ? 'rgba(56,189,248,0.18)' : 'rgba(15,23,42,0.72)'};color:#f1f5f9;font-size:11px;font-weight:700;cursor:pointer;text-align:center;">${th.label}</button>
                 `).join('')}
               </div>
 
               <div class="starter-view" role="group" aria-label="Управление 3D-видом" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;" hidden>
-                <button type="button" class="starter-button" data-angle="-1">⟲ Влево</button>
-                <button type="button" class="starter-button" data-angle="1">⟳ Вправо</button>
-                <button type="button" class="starter-button" data-action="explode" aria-pressed="false">Взрыв-схема</button>
-                <button type="button" class="starter-button" data-action="wireframe" aria-pressed="false">Сетка</button>
-                <button type="button" class="starter-button" data-action="autorotate" aria-pressed="true">Авто</button>
-                <button type="button" class="starter-button" data-angle="0">Сброс</button>
+                <button type="button" class="starter-button wm-ctrl-btn" data-angle="-1">⟲ Влево</button>
+                <button type="button" class="starter-button wm-ctrl-btn" data-angle="1">⟳ Вправо</button>
+                <button type="button" class="starter-button wm-ctrl-btn" data-action="explode" aria-pressed="false">Взрыв-схема</button>
+                <button type="button" class="starter-button wm-ctrl-btn" data-action="wireframe" aria-pressed="false">Сетка</button>
+                <button type="button" class="starter-button wm-ctrl-btn" data-action="autorotate" aria-pressed="false">Авто</button>
+                <button type="button" class="starter-button wm-ctrl-btn" data-angle="0">Сброс</button>
               </div>
             </div>
 
@@ -809,68 +838,43 @@ window.WorkshopModels = (() => {
         }
         if (renderer.toneMapping !== undefined && T.ACESFilmicToneMapping !== undefined) {
           renderer.toneMapping = T.ACESFilmicToneMapping;
-          renderer.toneMappingExposure = 1.24;
+          renderer.toneMappingExposure = 1.08;
+        }
+        if (renderer.shadowMap) {
+          renderer.shadowMap.enabled = qualityMode !== 'low';
+          if (T.PCFSoftShadowMap !== undefined) renderer.shadowMap.type = T.PCFSoftShadowMap;
         }
 
-        // Procedural Studio Softbox Environment Map for realistic PBR metal/glass reflections
-        try {
-          const envCanvas = document.createElement('canvas');
-          envCanvas.width = 256;
-          envCanvas.height = 128;
-          const ectx = envCanvas.getContext('2d');
-          const bgGrad = ectx.createLinearGradient(0, 0, 0, 128);
-          bgGrad.addColorStop(0.0, '#1e293b');
-          bgGrad.addColorStop(0.45, '#475569');
-          bgGrad.addColorStop(0.55, '#0f172a');
-          bgGrad.addColorStop(1.0, '#090d16');
-          ectx.fillStyle = bgGrad;
-          ectx.fillRect(0, 0, 256, 128);
-          // Studio softbox highlights
-          ectx.fillStyle = '#ffffff';
-          ectx.fillRect(28, 12, 68, 22);
-          ectx.fillStyle = '#e0f2fe';
-          ectx.fillRect(148, 16, 76, 18);
-          ectx.fillStyle = '#93c5fd';
-          ectx.fillRect(92, 48, 52, 8);
-          ectx.fillStyle = '#f8fafc';
-          ectx.fillRect(10, 42, 24, 14);
-          const rawEnvTex = new T.CanvasTexture(envCanvas);
-          rawEnvTex.mapping = T.EquirectangularReflectionMapping;
-          if (T.sRGBEncoding !== undefined) rawEnvTex.encoding = T.sRGBEncoding;
-          if (typeof T.PMREMGenerator === 'function') {
-            const pmrem = new T.PMREMGenerator(renderer);
-            pmrem.compileEquirectangularShader();
-            scene.environment = pmrem.fromEquirectangular(rawEnvTex).texture;
-            rawEnvTex.dispose();
-            pmrem.dispose();
-          } else {
-            scene.environment = rawEnvTex;
-          }
-        } catch (e) {}
+        // Studio Softbox PMREM HDRI + Physically Calibrated 3-Point Rig + Grounded Turntable Pedestal
+        let envTarget = null;
+        if (window.AMKStudioPBR && window.AMKStudioPBR.createStudioEnv) {
+          const envB = window.AMKStudioPBR.createStudioEnv(T, renderer, 'studio');
+          if (envB.texture) scene.environment = envB.texture;
+          envTarget = envB.renderTarget;
+          window.AMKStudioPBR.createStudioLights(T, scene, {
+            shadows: qualityMode !== 'low',
+            shadowSize: qualityMode === 'ultra' ? 2048 : 1024,
+            shadowBound: 3.4,
+          });
+          scene.add(window.AMKStudioPBR.createStudioPedestal(T, 2.35, -0.10));
+        } else {
+          const keyLight = new T.DirectionalLight(0xfff7ed, 1.85);
+          keyLight.position.set(4.5, 6.5, 5.0);
+          keyLight.castShadow = qualityMode !== 'low';
+          const fillLight = new T.DirectionalLight(0xcbd5e1, 0.55);
+          fillLight.position.set(-4.5, 3.5, 3.5);
+          const rimLight = new T.DirectionalLight(0x7dd3fc, 0.9);
+          rimLight.position.set(-3.5, 4.5, -5.0);
+          scene.add(keyLight, fillLight, rimLight, new T.HemisphereLight(0xe2e8f0, 0x0b1120, 0.58));
 
-        const keyLight = new T.DirectionalLight(0xffffff, 2.1);
-        keyLight.position.set(4.5, 6.5, 5.0);
-        const fillLight = new T.DirectionalLight(0x93c5fd, 1.15);
-        fillLight.position.set(-4.5, 3.5, 3.5);
-        const rimLight = new T.PointLight(0x38bdf8, 1.4, 22);
-        rimLight.position.set(0, 4.5, -5.0);
-        scene.add(keyLight, fillLight, rimLight, new T.HemisphereLight(0xffffff, 0x1e293b, 1.2));
-
-        const floorDisc = new T.Mesh(
-          new T.CircleGeometry(2.6, 48),
-          new T.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.35, roughness: 0.65, transparent: true, opacity: 0.72 })
-        );
-        floorDisc.rotation.x = -Math.PI / 2;
-        floorDisc.position.y = -0.15;
-        scene.add(floorDisc);
-
-        const grid = new T.GridHelper(6.5, 14, 0x38bdf8, 0x1e293b);
-        grid.position.y = -0.14;
-        if (grid.material) {
-          grid.material.transparent = true;
-          grid.material.opacity = 0.28;
+          const floorDisc = new T.Mesh(
+            new T.CylinderGeometry(2.35, 2.42, 0.12, 48),
+            new T.MeshStandardMaterial({ color: 0x111827, metalness: 0.25, roughness: 0.72 })
+          );
+          floorDisc.position.y = -0.16;
+          floorDisc.receiveShadow = true;
+          scene.add(floorDisc);
         }
-        scene.add(grid);
 
         const fallbackGroup = new T.Group();
         const basePositions = [];
@@ -955,9 +959,13 @@ window.WorkshopModels = (() => {
               if (child.material) {
                 child.material = child.material.clone();
                 if (child.material.envMapIntensity !== undefined) {
-                  child.material.envMapIntensity = 1.1;
+                  child.material.envMapIntensity = 1.15;
                 }
+                child.userData.origEmissive = child.material.emissive ? child.material.emissive.clone() : null;
+                child.userData.origEmissiveIntensity = child.material.emissiveIntensity !== undefined ? child.material.emissiveIntensity : 0;
               }
+              child.castShadow = true;
+              child.receiveShadow = true;
               const matchedIdx = resolveSemanticPartIdx(child, unnamedIdx++);
               meshToPartIdx.set(child, matchedIdx);
               gltfMeshes.push(child);
@@ -1122,6 +1130,9 @@ window.WorkshopModels = (() => {
           });
         });
 
+        let curAngle = angle;
+        let curPitch = pitch;
+        let curRadius = radius;
         let lastTime = performance.now();
         const clockStart = lastTime;
         const tick = (now) => {
@@ -1133,6 +1144,9 @@ window.WorkshopModels = (() => {
           if (autoRotate && !dragging) {
             angle += 0.0045 * Math.min(1.8, simMultiplier);
           }
+          curAngle += (angle - curAngle) * 0.14;
+          curPitch += (pitch - curPitch) * 0.14;
+          curRadius += (radius - curRadius) * 0.14;
           explodeFactor += (targetExplode - explodeFactor) * 0.1;
 
           if (mixer) {
@@ -1161,6 +1175,9 @@ window.WorkshopModels = (() => {
                   const pulse = 0.28 + Math.sin(t * 4.5) * 0.16;
                   m.material.emissive.setHex(0x0284c7);
                   m.material.emissiveIntensity = pulse;
+                } else if (m.userData.origEmissive) {
+                  m.material.emissive.copy(m.userData.origEmissive);
+                  m.material.emissiveIntensity = m.userData.origEmissiveIntensity;
                 } else {
                   m.material.emissive.setHex(0x000000);
                   m.material.emissiveIntensity = 0;
@@ -1177,7 +1194,7 @@ window.WorkshopModels = (() => {
             });
           }
 
-          camera.position.set(Math.sin(angle) * radius, pitch, Math.cos(angle) * radius);
+          camera.position.set(Math.sin(curAngle) * curRadius, curPitch, Math.cos(curAngle) * curRadius);
           camera.lookAt(0, 0.65, 0);
           renderer.render(scene, camera);
         };
@@ -1207,6 +1224,7 @@ window.WorkshopModels = (() => {
               resizeObserver: resize,
               scene,
               renderer,
+              pmremTarget: envTarget,
               cleanupListeners: cleanupFns
             });
           } else {

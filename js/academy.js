@@ -18,7 +18,7 @@
 
   const storeKey = 'skillhub.academy.completed.v1';
   const markKey = 'skillhub.academy.bookmarks.v1';
-  const serverProgress = !location.hostname.endsWith('.github.io');
+  let serverProgress = !location.hostname.endsWith('.github.io');
   let accountProgress = new Set();
   let completed = [];
   let bookmarks = [];
@@ -45,7 +45,10 @@
         csrfToken = sessData.csrf_token;
         window.EduSpace?.setCsrfToken?.(csrfToken);
       }
-      if (!sessData || !sessData.authenticated) return;
+      if (!sessData || !sessData.authenticated) {
+        serverProgress = false;
+        return;
+      }
 
       const response = await fetch('/api/academy/progress', { credentials: 'same-origin', signal: AbortSignal.timeout(4500) });
       if (!response.ok) return;
