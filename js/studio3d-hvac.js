@@ -47,9 +47,15 @@
           <span class="s3d-tel-v">${isFridge ? (compressorOn ? '-0.4 бар (вакуум)' : '2.1 бар (стоянка)') : (compressorOn ? '8.2 бар · ΔT 6 K' : '15.0 бар')}</span>
         </div>
       </div>
-      <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
-        <button type="button" class="s3d-btn ${compressorOn ? 'primary' : ''}" id="s3d-hvac-comp">${compressorOn ? 'Компрессор: ВКЛ' : 'Компрессор: ВЫКЛ'}</button>
-        <button type="button" class="s3d-btn ${showCycle ? 'primary' : ''}" id="s3d-hvac-cycle">${showCycle ? 'Цикл фреона: ВКЛ' : 'Показать цикл'}</button>
+      <div class="s3d-ctrl-card">
+        <div class="s3d-ctrl-row">
+          <span>Компрессор установки</span>
+          <button type="button" class="s3d-switch ${compressorOn ? 'is-on' : ''}" id="s3d-hvac-comp" role="switch" aria-checked="${compressorOn}" aria-label="Компрессор"></button>
+        </div>
+        <div class="s3d-ctrl-row">
+          <span>Цикл хладагента (Фреон)</span>
+          <button type="button" class="s3d-switch ${showCycle ? 'is-on' : ''}" id="s3d-hvac-cycle" role="switch" aria-checked="${showCycle}" aria-label="Цикл фреона"></button>
+        </div>
       </div>
     `;
     apiRef.renderDefaultInspector(body, { topHtml });

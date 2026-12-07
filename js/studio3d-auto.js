@@ -67,11 +67,11 @@
 
   const SUB_VIEWS = [
     { id: 'car', label: 'Audi RS (Авто)', glb: 'assets/photoreal/audi_rs/audi_rs.glb' },
-    { id: 'engine', label: 'ДВС (19 дет.)', glb: 'assets/models/mech-cylinder.glb' },
-    { id: 'turbo', label: 'Турбина', glb: 'assets/models/mech-turbo.glb' },
-    { id: 'gearbox', label: 'КПП', glb: 'assets/models/mech-transmission.glb' },
-    { id: 'brakes', label: 'Тормоза', glb: 'assets/models/mech-brakes.glb' },
-    { id: 'suspension', label: 'Подвеска', glb: 'assets/models/mech-suspension.glb' }
+    { id: 'engine', label: 'ДВС (19 дет.)', glb: 'assets/models/mech-cylinder.glb', title: 'ДВС 2.0L DOHC · Разборка', sub: 'Блок, ГБЦ, распредвалы, поршни, коленвал и 10 болтов', switchLabel: 'Вращение КШМ и валов', hasXray: true, tel1k: 'Компрессия', tel1v: '13.2 бар · OK', tel2k: 'Затяжка ГБЦ', tel2v: '40 Н·м + 2×90°' },
+    { id: 'turbo', label: 'Турбина', glb: 'assets/models/mech-turbo.glb', title: 'Турбокомпрессор и впуск', sub: 'Горячая/холодная улитки, картридж CHRA, вестгейт и интеркулер', switchLabel: 'Вращение ротора CHRA', hasXray: false, tel1k: 'Наддув', tel1v: '1.2 бар · 140k об', tel2k: 'Интеркулер', tel2v: 'ΔT -58°C' },
+    { id: 'gearbox', label: 'КПП', glb: 'assets/models/mech-transmission.glb', title: 'КПП и дифференциал', sub: 'Колокол, первичный/вторичный валы, синхронизатор и дифференциал', switchLabel: 'Вращение валов КПП', hasXray: true, tel1k: 'Главная пара', tel1v: '3.91 · Quattro', tel2k: 'Трансмиссия', tel2v: '75W-90 · 2.4 л' },
+    { id: 'brakes', label: 'Тормоза', glb: 'assets/models/mech-brakes.glb', title: 'Тормозной узел и ABS', sub: 'Ступица, вентилируемый диск, колодки, суппорт, ГТЦ и датчик ABS', switchLabel: 'Вращение диска', hasXray: false, tel1k: 'Диск / Суппорт', tel1v: 'Ø380 мм · 120 бар', tel2k: 'Остаток колодок', tel2v: '11.4 мм · Норма' },
+    { id: 'suspension', label: 'Подвеска', glb: 'assets/models/mech-suspension.glb', title: 'Подвеска и рулевое', sub: 'Опора стойки, пружина, амортизатор, рычаг, шаровая и рейка ЭУР', switchLabel: 'Тест хода стойки', hasXray: false, tel1k: 'Развал / Кастер', tel1v: '-0°45′ / +6°10′', tel2k: 'Схождение', tel2v: '+0°08′ · Норма' }
   ];
 
   function makeTube(T, pts, radius, color, emissive) {
@@ -92,10 +92,13 @@
     let viewMode = 'car';
     let paintId = 'nardo';
     let showCurrent = mode === 'autoelectric';
+    let motionOn = true;
+    let xrayLocal = false;
     let bodyPaintMats = [];
     let currentParticles = [];
     let currentCurves = [];
     let rotatingObjects = [];
+    let bouncingObjects = [];
 
     function applyPaint(id) {
       paintId = id;
@@ -118,6 +121,7 @@
         </div>
       `;
 
+      const sv = SUB_VIEWS.find(x => x.id === viewMode) || SUB_VIEWS[0];
       const ctrlHtml = isCar ? `
         <div class="s3d-ctrl-card">
           <div class="s3d-ctrl-row">
@@ -131,7 +135,29 @@
             <button type="button" class="s3d-switch ${showCurrent ? 'is-on' : ''}" id="s3d-cad-curr" role="switch" aria-checked="${showCurrent}" aria-label="Показать ток 12В и CAN"></button>
           </div>
         </div>
-      ` : '';
+      ` : `
+        <div class="s3d-telemetry-grid">
+          <div class="s3d-tel-box">
+            <span class="s3d-tel-k">${sv.tel1k || 'Параметр'}</span>
+            <span class="s3d-tel-v">${sv.tel1v || 'Норма'}</span>
+          </div>
+          <div class="s3d-tel-box">
+            <span class="s3d-tel-k">${sv.tel2k || 'Допуск'}</span>
+            <span class="s3d-tel-v">${sv.tel2v || 'ГОСТ'}</span>
+          </div>
+        </div>
+        <div class="s3d-ctrl-card">
+          <div class="s3d-ctrl-row">
+            <span>${sv.switchLabel || 'Анимация работы'}</span>
+            <button type="button" class="s3d-switch ${motionOn ? 'is-on' : ''}" id="s3d-cad-motion" role="switch" aria-checked="${motionOn}" aria-label="${sv.switchLabel || 'Анимация работы'}"></button>
+          </div>
+          ${sv.hasXray ? `
+          <div class="s3d-ctrl-row">
+            <span>Прозрачный корпус (Рентген)</span>
+            <button type="button" class="s3d-switch ${xrayLocal ? 'is-on' : ''}" id="s3d-cad-xray" role="switch" aria-checked="${xrayLocal}" aria-label="Прозрачный корпус"></button>
+          </div>` : ''}
+        </div>
+      `;
 
       apiRef.renderDefaultInspector(body, { topHtml: subTabsHtml + ctrlHtml });
 
@@ -140,6 +166,7 @@
           const next = btn.getAttribute('data-cad-view');
           if (next !== viewMode) {
             viewMode = next;
+            xrayLocal = false;
             apiRef.loadProfession(mode);
           }
         });
@@ -156,6 +183,19 @@
       if (cBtn) cBtn.addEventListener('click', () => {
         showCurrent = !showCurrent;
         currentParticles.forEach(p => { p.mesh.visible = showCurrent; });
+        renderPanel();
+      });
+
+      const mBtn = document.getElementById('s3d-cad-motion');
+      if (mBtn) mBtn.addEventListener('click', () => {
+        motionOn = !motionOn;
+        renderPanel();
+      });
+
+      const xBtn = document.getElementById('s3d-cad-xray');
+      if (xBtn) xBtn.addEventListener('click', () => {
+        xrayLocal = !xrayLocal;
+        apiRef.setXRay(xrayLocal);
         renderPanel();
       });
     }
@@ -324,10 +364,10 @@
       const root = api.root;
       let disposed = false;
 
-      api.setBadge(`Автомеханика · 3D CAD Стенд: ${subView.label}`);
+      api.setBadge(`Автомеханика · 3D CAD: ${subView.title || subView.label}`);
       api.setPanelHeader(
-        `3D CAD Разборка · ${subView.label}`,
-        'Настоящая многодетальная CAD-модель — кликайте по любой детали или двигайте «Взрыв-схему»'
+        subView.title || `3D CAD · ${subView.label}`,
+        subView.sub || 'Интерактивная разборка узла по деталям'
       );
 
       api.loadGLB(subView.glb).then((gltfScene) => {
@@ -372,8 +412,11 @@
             exp: [((idx % 3) - 1) * 0.55, 0.35 + (idx % 2) * 0.4, 0.25]
           };
 
-          if (key === 'part_crankshaft' || key === 'part_input_shaft' || key === 'part_brake_rotor') {
-            rotatingObjects.push(g);
+          if (key === 'part_crankshaft' || key === 'part_camshaft_intake' || key === 'part_camshaft_exhaust' || key === 'part_chra_cartridge' || key === 'part_input_shaft' || key === 'part_output_shaft' || key === 'part_synchro_hub' || key === 'part_differential' || key === 'part_brake_rotor' || key === 'part_wheel_hub') {
+            rotatingObjects.push({ obj: mesh, axis: key.includes('rotor') || key.includes('hub') ? 'x' : 'z', speed: key.includes('chra') ? 7.5 : (key.includes('camshaft') ? 1.6 : 3.2) });
+          }
+          if (key === 'part_piston_01' || key === 'part_piston_02' || key === 'part_coil_spring' || key === 'part_shock_absorber') {
+            bouncingObjects.push({ obj: mesh, baseY: mesh.position.y, amp: key.includes('piston') ? 0.045 : 0.055, phase: key.endsWith('02') ? Math.PI : 0 });
           }
 
           api.registerPart({
@@ -416,6 +459,7 @@
       currentParticles = [];
       currentCurves = [];
       rotatingObjects = [];
+      bouncingObjects = [];
       showCurrent = mode === 'autoelectric';
 
       const sv = SUB_VIEWS.find(x => x.id === viewMode) || SUB_VIEWS[0];
@@ -427,6 +471,14 @@
           currentParticles.forEach(cp => {
             const t = (elapsed * 0.55 + cp.phase) % 1;
             cp.mesh.position.copy(cp.curve.getPointAt(t));
+          });
+        }
+        if (motionOn && viewMode !== 'car') {
+          rotatingObjects.forEach(r => {
+            r.obj.rotation[r.axis] -= dt * r.speed;
+          });
+          bouncingObjects.forEach(b => {
+            b.obj.position.y = b.baseY + Math.sin(elapsed * 3.2 + b.phase) * b.amp;
           });
         }
       });
