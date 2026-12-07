@@ -310,6 +310,10 @@
   scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
 }
 
+#s3d-panel-body > * {
+  flex-shrink: 0;
+}
+
 #s3d-panel-body::-webkit-scrollbar {
   width: 5px;
 }
