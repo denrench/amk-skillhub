@@ -37,9 +37,33 @@ window.AMKStudio3D = (function () {
   let pointerDownPos = { x: 0, y: 0 };
   let animCallbacks = [];
   let cameraGoal = null;
+  let gltfLoader = null;
+  let glbCache = {};
 
   function registerModule(key, mod) {
     modules[key] = mod;
+  }
+
+  function loadGLB(url) {
+    const T = window.THREE;
+    if (!T || !T.GLTFLoader) return Promise.reject(new Error('GLTFLoader missing'));
+    if (!gltfLoader) {
+      gltfLoader = new T.GLTFLoader();
+      if (T.DRACOLoader) {
+        const draco = new T.DRACOLoader();
+        draco.setDecoderPath('js/vendor/draco/');
+        gltfLoader.setDRACOLoader(draco);
+      }
+    }
+    if (glbCache[url]) {
+      return Promise.resolve(glbCache[url].clone(true));
+    }
+    return new Promise((resolve, reject) => {
+      gltfLoader.load(url, (gltf) => {
+        glbCache[url] = gltf.scene;
+        resolve(gltf.scene.clone(true));
+      }, undefined, reject);
+    });
   }
 
   function escapeHtml(s) {
@@ -143,6 +167,20 @@ window.AMKStudio3D = (function () {
     lights.fill = new T.DirectionalLight(LIGHT_PRESETS[0].fillC, LIGHT_PRESETS[0].fillI);
     lights.fill.position.set(-4, 3, 6);
     scene.add(lights.fill);
+
+    // Real Studio HDRI Environment Reflections (local, zero-CDN)
+    if (T.RGBELoader && T.PMREMGenerator) {
+      try {
+        const pmrem = new T.PMREMGenerator(renderer);
+        pmrem.compileEquirectangularShader();
+        new T.RGBELoader().setDataType(T.UnsignedByteType).load('assets/hdri/studio_small_09_1k.hdr', (hdrTex) => {
+          const envRT = pmrem.fromEquirectangular(hdrTex);
+          scene.environment = envRT.texture;
+          hdrTex.dispose();
+          pmrem.dispose();
+        }, undefined, () => {});
+      } catch (e) {}
+    }
 
     // Studio floor
     floorGroup = new T.Group();
@@ -702,6 +740,7 @@ window.AMKStudio3D = (function () {
     getPanelBody,
     addAnimCallback,
     createMetalTexture,
+    loadGLB,
     renderDefaultInspector,
     escapeHtml,
     loadProfession
