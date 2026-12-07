@@ -605,13 +605,15 @@ window.AMKStudio3D = (function () {
     ` : '';
 
     const listHtml = `
-      <div class="s3d-status-bar">
-        <span><strong>Детали прототипа</strong> (клик — выбор, 2×клик — снять)</span>
+      <div class="s3d-sec-label">
+        <span>Узлы и детали</span>
+        <span class="s3d-count-pill">${activeParts.length} шт.</span>
       </div>
       <div class="s3d-parts-list">
         ${activeParts.map(p => `
           <div class="s3d-part-row ${p.id === (selected && selected.id) ? 'is-selected' : ''} ${p.detached ? 'is-detached' : ''}" data-row-part="${escapeHtml(p.id)}">
-            <div>
+            <span class="s3d-part-dot" aria-hidden="true"></span>
+            <div class="s3d-part-row-info">
               <div class="s3d-part-row-name">${escapeHtml(p.name)}</div>
               <div class="s3d-part-row-cat">${escapeHtml(p.category)}</div>
             </div>

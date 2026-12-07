@@ -112,28 +112,28 @@
       const isCar = viewMode === 'car';
 
       const subTabsHtml = `
-        <div class="s3d-status-bar"><strong>Выберите 3D CAD-узел (Реальная геометрия):</strong></div>
-        <div class="s3d-tool-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));">
-          ${SUB_VIEWS.map(sv => `<button type="button" class="s3d-tool-btn ${viewMode === sv.id ? 'is-active' : ''}" data-cad-view="${sv.id}">${sv.label}</button>`).join('')}
+        <div class="s3d-sec-label"><span>Стенд и агрегаты</span></div>
+        <div class="s3d-tray">
+          ${SUB_VIEWS.map(sv => `<button type="button" class="s3d-tray-btn ${viewMode === sv.id ? 'is-active' : ''}" data-cad-view="${sv.id}">${sv.label}</button>`).join('')}
         </div>
       `;
 
-      const paintHtml = isCar ? `
-        <div class="s3d-design-row" style="justify-content:space-between;">
-          <span style="font-size:0.74rem;color:var(--muted);">Цвет кузова:</span>
-          <div class="s3d-swatches">
-            ${PAINT_COLORS.map(c => `<button type="button" class="s3d-swatch ${paintId === c.id ? 'is-active' : ''}" style="background:#${c.hex.toString(16).padStart(6, '0')};" data-car-paint="${c.id}" title="${c.label}" aria-label="${c.label}"></button>`).join('')}
+      const ctrlHtml = isCar ? `
+        <div class="s3d-ctrl-card">
+          <div class="s3d-ctrl-row">
+            <span>Цвет кузова</span>
+            <div class="s3d-swatches">
+              ${PAINT_COLORS.map(c => `<button type="button" class="s3d-swatch ${paintId === c.id ? 'is-active' : ''}" style="background:#${c.hex.toString(16).padStart(6, '0')};" data-car-paint="${c.id}" title="${c.label}" aria-label="${c.label}"></button>`).join('')}
+            </div>
+          </div>
+          <div class="s3d-ctrl-row">
+            <span>Поток тока 12В / CAN</span>
+            <button type="button" class="s3d-switch ${showCurrent ? 'is-on' : ''}" id="s3d-cad-curr" role="switch" aria-checked="${showCurrent}" aria-label="Показать ток 12В и CAN"></button>
           </div>
         </div>
       ` : '';
 
-      const elecToggle = isCar ? `
-        <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
-          <button type="button" class="s3d-btn ${showCurrent ? 'primary' : ''}" id="s3d-cad-curr">${showCurrent ? 'Ток 12В / CAN: ВКЛ' : 'Показать ток 12В / CAN'}</button>
-        </div>
-      ` : '';
-
-      apiRef.renderDefaultInspector(body, { topHtml: subTabsHtml + paintHtml + elecToggle });
+      apiRef.renderDefaultInspector(body, { topHtml: subTabsHtml + ctrlHtml });
 
       body.querySelectorAll('[data-cad-view]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -169,8 +169,8 @@
         ? 'Автоэлектрика · Реальная 3D Audi RS · Жгуты 12В & CAN'
         : 'Автомеханика · Реальная 3D Audi RS · Полная разборка');
       api.setPanelHeader(
-        mode === 'autoelectric' ? 'Audi RS (3D CAD) · Автоэлектрика' : 'Audi RS (3D CAD) · Автомеханика',
-        'Настоящая 30 562-полигональная 3D-модель Audi RS: снимайте кузов, стёкла, салон, колёса, тормоза и ДВС'
+        mode === 'autoelectric' ? 'Audi RS · Автоэлектрика' : 'Audi RS · Автомеханика',
+        'Интерактивная 3D-разборка кузова, салона и агрегатов'
       );
 
       // Smooth 3D Exhaust, Fuel/Coolant Pipes & 12V/CAN Wiring Harness inside the Audi RS chassis
