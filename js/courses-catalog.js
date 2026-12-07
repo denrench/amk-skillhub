@@ -75,7 +75,7 @@ window.EDU_LESSONS = {
       "video_title": "Видео-разбор: Photoshop для Web Design: подготовка баннера для сайта и экспорт (72 ppi, WebP/PNG)",
       "video_duration": "00:52",
       "video_poster": "assets/lesson-intros/it-1.jpg",
-      "embed_url": "https://www.youtube.com/embed/videoseries?list=PLillGF-RfqbZTASqIvh744ZdRRQKb8gkU",
+      "embed_url": "",
       "timecodes": [
         {
           "sec": 0,
@@ -173,7 +173,7 @@ window.EDU_LESSONS = {
       "video_title": "Видео-разбор: Illustrator для Web Design: рисование векторной иконки и экспорт в SVG",
       "video_duration": "00:52",
       "video_poster": "assets/lesson-intros/it-2.jpg",
-      "embed_url": "https://www.youtube.com/embed/videoseries?list=PLillGF-RfqbZTASqIvh744ZdRRQKb8gkU",
+      "embed_url": "",
       "timecodes": [
         {
           "sec": 0,
@@ -271,7 +271,7 @@ window.EDU_LESSONS = {
       "video_title": "Видео-разбор: Figma с нуля: создание первого фрейма (Frame) и сетка отступов 8px",
       "video_duration": "00:52",
       "video_poster": "assets/lesson-intros/it-3.jpg",
-      "embed_url": "https://www.youtube.com/embed/videoseries?list=PLillGF-RfqbZTASqIvh744ZdRRQKb8gkU",
+      "embed_url": "",
       "timecodes": [
         {
           "sec": 0,
@@ -369,7 +369,7 @@ window.EDU_LESSONS = {
       "video_title": "Видео-разбор: Figma Auto Layout: создание удобных кнопок и карточек (Shift + A)",
       "video_duration": "00:52",
       "video_poster": "assets/lesson-intros/it-4.jpg",
-      "embed_url": "https://www.youtube.com/embed/videoseries?list=PLillGF-RfqbZTASqIvh744ZdRRQKb8gkU",
+      "embed_url": "",
       "timecodes": [
         {
           "sec": 0,
@@ -467,7 +467,7 @@ window.EDU_LESSONS = {
       "video_title": "Видео-разбор: Figma Components: мастер-компоненты и варианты состояний (Default и Hover)",
       "video_duration": "00:52",
       "video_poster": "assets/lesson-intros/it-5.jpg",
-      "embed_url": "https://www.youtube.com/embed/videoseries?list=PLillGF-RfqbZTASqIvh744ZdRRQKb8gkU",
+      "embed_url": "",
       "timecodes": [
         {
           "sec": 0,
@@ -565,7 +565,7 @@ window.EDU_LESSONS = {
       "video_title": "Видео-разбор: Знакомство с кодом: базовая HTML-разметка страницы (Заголовки h1, абзац p, картинка img и кнопка)",
       "video_duration": "00:52",
       "video_poster": "assets/lesson-intros/it-6.jpg",
-      "embed_url": "https://www.youtube.com/embed/videoseries?list=PLillGF-RfqbZTASqIvh744ZdRRQKb8gkU",
+      "embed_url": "",
       "timecodes": [
         {
           "sec": 0,
@@ -663,7 +663,7 @@ window.EDU_LESSONS = {
       "video_title": "Видео-разбор: Базовые стили CSS: цвет текста, фон, отступы (padding, margin) и скругления углов",
       "video_duration": "00:52",
       "video_poster": "assets/lesson-intros/it-7.jpg",
-      "embed_url": "https://www.youtube.com/embed/videoseries?list=PLillGF-RfqbZTASqIvh744ZdRRQKb8gkU",
+      "embed_url": "",
       "timecodes": [
         {
           "sec": 0,
@@ -761,7 +761,7 @@ window.EDU_LESSONS = {
       "video_title": "Видео-разбор: Раскладка блоков Flexbox: выравнивание логотипа и меню в шапке сайта (Header)",
       "video_duration": "00:52",
       "video_poster": "assets/lesson-intros/it-8.jpg",
-      "embed_url": "https://www.youtube.com/embed/videoseries?list=PLillGF-RfqbZTASqIvh744ZdRRQKb8gkU",
+      "embed_url": "",
       "timecodes": [
         {
           "sec": 0,
@@ -859,7 +859,7 @@ window.EDU_LESSONS = {
       "video_title": "Видео-разбор: Немного интерактива: клик по кнопке на простом JavaScript (addEventListener)",
       "video_duration": "00:52",
       "video_poster": "assets/lesson-intros/it-9.jpg",
-      "embed_url": "https://www.youtube.com/embed/videoseries?list=PLillGF-RfqbZTASqIvh744ZdRRQKb8gkU",
+      "embed_url": "",
       "timecodes": [
         {
           "sec": 0,
@@ -957,7 +957,7 @@ window.EDU_LESSONS = {
       "video_title": "Видео-разбор: Итоговый проект Web Design: верстка карточки продукта по макету из Figma (HTML + CSS)",
       "video_duration": "00:52",
       "video_poster": "assets/lesson-intros/it-10.jpg",
-      "embed_url": "https://www.youtube.com/embed/videoseries?list=PLillGF-RfqbZTASqIvh744ZdRRQKb8gkU",
+      "embed_url": "",
       "timecodes": [
         {
           "sec": 0,
@@ -1055,7 +1055,7 @@ window.EDU_LESSONS = {
       "video_title": "Видео-разбор: Адаптивная верстка (Media Queries @media) и мобильная навигация (Mobile-First)",
       "video_duration": "00:52",
       "video_poster": "assets/lesson-intros/it-11.jpg",
-      "embed_url": "https://www.youtube.com/embed/videoseries?list=PLillGF-RfqbZTASqIvh744ZdRRQKb8gkU",
+      "embed_url": "",
       "timecodes": [
         {
           "sec": 0,
@@ -1153,7 +1153,7 @@ window.EDU_LESSONS = {
       "video_title": "Видео-разбор: Дипломная защита Web Design: сборка многосекционного лендинга и публикация на GitHub Pages",
       "video_duration": "00:52",
       "video_poster": "assets/lesson-intros/it-12.jpg",
-      "embed_url": "https://www.youtube.com/embed/videoseries?list=PLillGF-RfqbZTASqIvh744ZdRRQKb8gkU",
+      "embed_url": "",
       "timecodes": [
         {
           "sec": 0,
@@ -2042,7 +2042,7 @@ window.EDU_LESSONS = {
       "video_title": "Видео-разбор: Законы композиции, правило третей и оптический баланс",
       "video_duration": "00:52",
       "video_poster": "assets/lesson-intros/graphic_design-1.jpg",
-      "embed_url": "https://www.youtube.com/embed/videoseries?list=PLW-zSkCnZ-gA5Jn6gZtUa6ElSTZsLPeMm",
+      "embed_url": "",
       "timecodes": [
         {
           "sec": 0,
@@ -2140,7 +2140,7 @@ window.EDU_LESSONS = {
       "video_title": "Видео-разбор: Колористика и цветовые модели: RGB для экранов vs CMYK и Pantone для печати",
       "video_duration": "00:52",
       "video_poster": "assets/lesson-intros/graphic_design-2.jpg",
-      "embed_url": "https://www.youtube.com/embed/videoseries?list=PLW-zSkCnZ-gA5Jn6gZtUa6ElSTZsLPeMm",
+      "embed_url": "",
       "timecodes": [
         {
           "sec": 0,
@@ -2238,7 +2238,7 @@ window.EDU_LESSONS = {
       "video_title": "Видео-разбор: Типографика: классификация гарнитур, кернинг, трекинг и шрифтовые пары",
       "video_duration": "00:52",
       "video_poster": "assets/lesson-intros/graphic_design-3.jpg",
-      "embed_url": "https://www.youtube.com/embed/videoseries?list=PLW-zSkCnZ-gA5Jn6gZtUa6ElSTZsLPeMm",
+      "embed_url": "",
       "timecodes": [
         {
           "sec": 0,
@@ -2336,7 +2336,7 @@ window.EDU_LESSONS = {
       "video_title": "Видео-разбор: Векторная графика в Adobe Illustrator и CorelDRAW: кривые Безье и булевы операции",
       "video_duration": "00:52",
       "video_poster": "assets/lesson-intros/graphic_design-4.jpg",
-      "embed_url": "https://www.youtube.com/embed/videoseries?list=PLW-zSkCnZ-gA5Jn6gZtUa6ElSTZsLPeMm",
+      "embed_url": "",
       "timecodes": [
         {
           "sec": 0,
@@ -2434,7 +2434,7 @@ window.EDU_LESSONS = {
       "video_title": "Видео-разбор: Разработка логотипа, охранного поля и руководства по фирменному стилю (Brandbook)",
       "video_duration": "00:52",
       "video_poster": "assets/lesson-intros/graphic_design-5.jpg",
-      "embed_url": "https://www.youtube.com/embed/videoseries?list=PLW-zSkCnZ-gA5Jn6gZtUa6ElSTZsLPeMm",
+      "embed_url": "",
       "timecodes": [
         {
           "sec": 0,
@@ -2532,7 +2532,7 @@ window.EDU_LESSONS = {
       "video_title": "Видео-разбор: Многостраничная вёрстка в Adobe InDesign: мастер-шаблоны и модульные сетки",
       "video_duration": "00:52",
       "video_poster": "assets/lesson-intros/graphic_design-6.jpg",
-      "embed_url": "https://www.youtube.com/embed/videoseries?list=PLW-zSkCnZ-gA5Jn6gZtUa6ElSTZsLPeMm",
+      "embed_url": "",
       "timecodes": [
         {
           "sec": 0,
@@ -2630,7 +2630,7 @@ window.EDU_LESSONS = {
       "video_title": "Видео-разбор: Растровая графика, неразрушающая ретушь и обтравка в Adobe Photoshop",
       "video_duration": "00:52",
       "video_poster": "assets/lesson-intros/graphic_design-7.jpg",
-      "embed_url": "https://www.youtube.com/embed/videoseries?list=PLW-zSkCnZ-gA5Jn6gZtUa6ElSTZsLPeMm",
+      "embed_url": "",
       "timecodes": [
         {
           "sec": 0,
@@ -2728,7 +2728,7 @@ window.EDU_LESSONS = {
       "video_title": "Видео-разбор: Дизайн упаковки и этикетки: развёртка штампа (Dieline), вырубка и биговка",
       "video_duration": "00:52",
       "video_poster": "assets/lesson-intros/graphic_design-8.jpg",
-      "embed_url": "https://www.youtube.com/embed/videoseries?list=PLW-zSkCnZ-gA5Jn6gZtUa6ElSTZsLPeMm",
+      "embed_url": "",
       "timecodes": [
         {
           "sec": 0,
@@ -2826,7 +2826,7 @@ window.EDU_LESSONS = {
       "video_title": "Видео-разбор: Допечатная подготовка (Prepress): 300 dpi, вылеты под обрез 3 мм и стандарт PDF/X-1a",
       "video_duration": "00:52",
       "video_poster": "assets/lesson-intros/graphic_design-9.jpg",
-      "embed_url": "https://www.youtube.com/embed/videoseries?list=PLW-zSkCnZ-gA5Jn6gZtUa6ElSTZsLPeMm",
+      "embed_url": "",
       "timecodes": [
         {
           "sec": 0,
@@ -2924,7 +2924,7 @@ window.EDU_LESSONS = {
       "video_title": "Видео-разбор: Итоговый дипломный проект: Комплексная айдентика и пакет носителей бренда",
       "video_duration": "00:52",
       "video_poster": "assets/lesson-intros/graphic_design-10.jpg",
-      "embed_url": "https://www.youtube.com/embed/videoseries?list=PLW-zSkCnZ-gA5Jn6gZtUa6ElSTZsLPeMm",
+      "embed_url": "",
       "timecodes": [
         {
           "sec": 0,
@@ -3022,7 +3022,7 @@ window.EDU_LESSONS = {
       "video_title": "Видео-разбор: Дизайн рекламных креативов для Social Media (SMM) и ресайз-система баннеров",
       "video_duration": "00:52",
       "video_poster": "assets/lesson-intros/graphic_design-11.jpg",
-      "embed_url": "https://www.youtube.com/embed/videoseries?list=PLW-zSkCnZ-gA5Jn6gZtUa6ElSTZsLPeMm",
+      "embed_url": "",
       "timecodes": [
         {
           "sec": 0,
@@ -3120,7 +3120,7 @@ window.EDU_LESSONS = {
       "video_title": "Видео-разбор: Квалификационная защита: Презентация дизайн-системы, мокапов (Mockup) и спецификации для заказчика",
       "video_duration": "00:52",
       "video_poster": "assets/lesson-intros/graphic_design-12.jpg",
-      "embed_url": "https://www.youtube.com/embed/videoseries?list=PLW-zSkCnZ-gA5Jn6gZtUa6ElSTZsLPeMm",
+      "embed_url": "",
       "timecodes": [
         {
           "sec": 0,
@@ -3996,7 +3996,7 @@ window.EDU_LESSONS = {
       "video_title": "Видео-разбор: Закон Ома, расчёт сечения проводов и замер падения напряжения (Voltage Drop)",
       "video_duration": "00:52",
       "video_poster": "assets/lesson-intros/autoelectric-1.jpg",
-      "embed_url": "https://www.youtube.com/embed/videoseries?list=PLtKz_47wG_E_P7n9aI7xK8_C4Q5W5xZ",
+      "embed_url": "",
       "timecodes": [
         {
           "sec": 0,
@@ -4094,7 +4094,7 @@ window.EDU_LESSONS = {
       "video_title": "Видео-разбор: Диагностика стартерных АКБ и поиск паразитного тока утечки в режиме покоя",
       "video_duration": "00:52",
       "video_poster": "assets/lesson-intros/autoelectric-2.jpg",
-      "embed_url": "https://www.youtube.com/embed/videoseries?list=PLtKz_47wG_E_P7n9aI7xK8_C4Q5W5xZ",
+      "embed_url": "",
       "timecodes": [
         {
           "sec": 0,
@@ -4192,7 +4192,7 @@ window.EDU_LESSONS = {
       "video_title": "Видео-разбор: Диагностика и ремонт системы пуска: стартер, втягивающее реле и планетарный редуктор",
       "video_duration": "00:52",
       "video_poster": "assets/lesson-intros/autoelectric-3.jpg",
-      "embed_url": "https://www.youtube.com/embed/videoseries?list=PLtKz_47wG_E_P7n9aI7xK8_C4Q5W5xZ",
+      "embed_url": "",
       "timecodes": [
         {
           "sec": 0,
@@ -4290,7 +4290,7 @@ window.EDU_LESSONS = {
       "video_title": "Видео-разбор: Система зарядки: диагностика трёхфазного генератора, диодного моста и реле-регулятора",
       "video_duration": "00:52",
       "video_poster": "assets/lesson-intros/autoelectric-4.jpg",
-      "embed_url": "https://www.youtube.com/embed/videoseries?list=PLtKz_47wG_E_P7n9aI7xK8_C4Q5W5xZ",
+      "embed_url": "",
       "timecodes": [
         {
           "sec": 0,
@@ -4388,7 +4388,7 @@ window.EDU_LESSONS = {
       "video_title": "Видео-разбор: Чтение автомобильных электросхем DIN 72552, реле и блоки предохранителей",
       "video_duration": "00:52",
       "video_poster": "assets/lesson-intros/autoelectric-5.jpg",
-      "embed_url": "https://www.youtube.com/embed/videoseries?list=PLtKz_47wG_E_P7n9aI7xK8_C4Q5W5xZ",
+      "embed_url": "",
       "timecodes": [
         {
           "sec": 0,
@@ -4486,7 +4486,7 @@ window.EDU_LESSONS = {
       "video_title": "Видео-разбор: Компьютерная диагностика ЭБУ по протоколу OBD-II: коды DTC, Freeze Frame и Live Data",
       "video_duration": "00:52",
       "video_poster": "assets/lesson-intros/autoelectric-6.jpg",
-      "embed_url": "https://www.youtube.com/embed/videoseries?list=PLtKz_47wG_E_P7n9aI7xK8_C4Q5W5xZ",
+      "embed_url": "",
       "timecodes": [
         {
           "sec": 0,
@@ -4584,7 +4584,7 @@ window.EDU_LESSONS = {
       "video_title": "Видео-разбор: Осциллографическая диагностика автомобильных датчиков: ДПКВ, ДПРВ, ДМРВ и лямбда-зонд",
       "video_duration": "00:52",
       "video_poster": "assets/lesson-intros/autoelectric-7.jpg",
-      "embed_url": "https://www.youtube.com/embed/videoseries?list=PLtKz_47wG_E_P7n9aI7xK8_C4Q5W5xZ",
+      "embed_url": "",
       "timecodes": [
         {
           "sec": 0,
@@ -4682,7 +4682,7 @@ window.EDU_LESSONS = {
       "video_title": "Видео-разбор: Диагностика мультиплексных сетей передачи данных CAN-High / CAN-Low и LIN",
       "video_duration": "00:52",
       "video_poster": "assets/lesson-intros/autoelectric-8.jpg",
-      "embed_url": "https://www.youtube.com/embed/videoseries?list=PLtKz_47wG_E_P7n9aI7xK8_C4Q5W5xZ",
+      "embed_url": "",
       "timecodes": [
         {
           "sec": 0,
@@ -4780,7 +4780,7 @@ window.EDU_LESSONS = {
       "video_title": "Видео-разбор: Электрооборудование кузова (BCM): LED-оптика с ШИМ (PWM), стеклоочистители и климат-контроль",
       "video_duration": "00:52",
       "video_poster": "assets/lesson-intros/autoelectric-9.jpg",
-      "embed_url": "https://www.youtube.com/embed/videoseries?list=PLtKz_47wG_E_P7n9aI7xK8_C4Q5W5xZ",
+      "embed_url": "",
       "timecodes": [
         {
           "sec": 0,
@@ -4878,7 +4878,7 @@ window.EDU_LESSONS = {
       "video_title": "Видео-разбор: Итоговый практический экзамен: Поиск скрытого короткого замыкания и ремонт жгута по заводскому стандарту",
       "video_duration": "00:52",
       "video_poster": "assets/lesson-intros/autoelectric-10.jpg",
-      "embed_url": "https://www.youtube.com/embed/videoseries?list=PLtKz_47wG_E_P7n9aI7xK8_C4Q5W5xZ",
+      "embed_url": "",
       "timecodes": [
         {
           "sec": 0,
@@ -4976,7 +4976,7 @@ window.EDU_LESSONS = {
       "video_title": "Видео-разбор: Диагностика систем безопасности SRS Airbag и датчиков ABS/ESP",
       "video_duration": "00:52",
       "video_poster": "assets/lesson-intros/autoelectric-11.jpg",
-      "embed_url": "https://www.youtube.com/embed/videoseries?list=PLtKz_47wG_E_P7n9aI7xK8_C4Q5W5xZ",
+      "embed_url": "",
       "timecodes": [
         {
           "sec": 0,
@@ -5074,7 +5074,7 @@ window.EDU_LESSONS = {
       "video_title": "Видео-разбор: Квалификационная аттестация: Комплексная дефектовка электрооборудования автомобиля и оформление протокола",
       "video_duration": "00:52",
       "video_poster": "assets/lesson-intros/autoelectric-12.jpg",
-      "embed_url": "https://www.youtube.com/embed/videoseries?list=PLtKz_47wG_E_P7n9aI7xK8_C4Q5W5xZ",
+      "embed_url": "",
       "timecodes": [
         {
           "sec": 0,
@@ -5950,7 +5950,7 @@ window.EDU_LESSONS = {
       "video_title": "Видео-разбор: Термодинамика парокомпрессионного холодильного цикла и фазовые переходы",
       "video_duration": "00:52",
       "video_poster": "assets/lesson-intros/hvac-1.jpg",
-      "embed_url": "https://www.youtube.com/embed/videoseries?list=PLm8bS8P7gT3_HVAC_Cooling_Basics",
+      "embed_url": "",
       "timecodes": [
         {
           "sec": 0,
@@ -6048,7 +6048,7 @@ window.EDU_LESSONS = {
       "video_title": "Видео-разбор: Хладагенты R600a (Изобутан), R134a, R404A и холодильные масла (Минеральное vs POE)",
       "video_duration": "00:52",
       "video_poster": "assets/lesson-intros/hvac-2.jpg",
-      "embed_url": "https://www.youtube.com/embed/videoseries?list=PLm8bS8P7gT3_HVAC_Cooling_Basics",
+      "embed_url": "",
       "timecodes": [
         {
           "sec": 0,
@@ -6146,7 +6146,7 @@ window.EDU_LESSONS = {
       "video_title": "Видео-разбор: Диагностика по манометрическому коллектору: расчёт перегрева (Superheat) и переохлаждения",
       "video_duration": "00:52",
       "video_poster": "assets/lesson-intros/hvac-3.jpg",
-      "embed_url": "https://www.youtube.com/embed/videoseries?list=PLm8bS8P7gT3_HVAC_Cooling_Basics",
+      "embed_url": "",
       "timecodes": [
         {
           "sec": 0,
@@ -6244,7 +6244,7 @@ window.EDU_LESSONS = {
       "video_title": "Видео-разбор: Электродвигатели мотор-компрессоров: обмотки C, S, R и пускозащитные реле",
       "video_duration": "00:52",
       "video_poster": "assets/lesson-intros/hvac-4.jpg",
-      "embed_url": "https://www.youtube.com/embed/videoseries?list=PLm8bS8P7gT3_HVAC_Cooling_Basics",
+      "embed_url": "",
       "timecodes": [
         {
           "sec": 0,
@@ -6342,7 +6342,7 @@ window.EDU_LESSONS = {
       "video_title": "Видео-разбор: Сварочно-паечные работы в холодильной технике: пайка меди медно-фосфорным и серебряным припоем",
       "video_duration": "00:52",
       "video_poster": "assets/lesson-intros/hvac-5.jpg",
-      "embed_url": "https://www.youtube.com/embed/videoseries?list=PLm8bS8P7gT3_HVAC_Cooling_Basics",
+      "embed_url": "",
       "timecodes": [
         {
           "sec": 0,
@@ -6440,7 +6440,7 @@ window.EDU_LESSONS = {
       "video_title": "Видео-разбор: Опрессовка контура азотом, поиск утечек (течеискатель, УФ, мыльная пена) и устранение микротрещин",
       "video_duration": "00:52",
       "video_poster": "assets/lesson-intros/hvac-6.jpg",
-      "embed_url": "https://www.youtube.com/embed/videoseries?list=PLm8bS8P7gT3_HVAC_Cooling_Basics",
+      "embed_url": "",
       "timecodes": [
         {
           "sec": 0,
@@ -6538,7 +6538,7 @@ window.EDU_LESSONS = {
       "video_title": "Видео-разбор: Глубокое вакуумирование контура двухступенчатым насосом и контроль вакуумметром",
       "video_duration": "00:52",
       "video_poster": "assets/lesson-intros/hvac-7.jpg",
-      "embed_url": "https://www.youtube.com/embed/videoseries?list=PLm8bS8P7gT3_HVAC_Cooling_Basics",
+      "embed_url": "",
       "timecodes": [
         {
           "sec": 0,
@@ -6636,7 +6636,7 @@ window.EDU_LESSONS = {
       "video_title": "Видео-разбор: Заправка хладагента по электронным весам в граммах и замена фильтра-осушителя",
       "video_duration": "00:52",
       "video_poster": "assets/lesson-intros/hvac-8.jpg",
-      "embed_url": "https://www.youtube.com/embed/videoseries?list=PLm8bS8P7gT3_HVAC_Cooling_Basics",
+      "embed_url": "",
       "timecodes": [
         {
           "sec": 0,
@@ -6734,7 +6734,7 @@ window.EDU_LESSONS = {
       "video_title": "Видео-разбор: Электросхемы систем No Frost: таймер оттайки, ТЭН, термопредохранитель и дефрост-термостат",
       "video_duration": "00:52",
       "video_poster": "assets/lesson-intros/hvac-9.jpg",
-      "embed_url": "https://www.youtube.com/embed/videoseries?list=PLm8bS8P7gT3_HVAC_Cooling_Basics",
+      "embed_url": "",
       "timecodes": [
         {
           "sec": 0,
@@ -6832,7 +6832,7 @@ window.EDU_LESSONS = {
       "video_title": "Видео-разбор: Итоговый сервисный кейс: Диагностика, ремонт и сдача в эксплуатацию торговой холодильной витрины",
       "video_duration": "00:52",
       "video_poster": "assets/lesson-intros/hvac-10.jpg",
-      "embed_url": "https://www.youtube.com/embed/videoseries?list=PLm8bS8P7gT3_HVAC_Cooling_Basics",
+      "embed_url": "",
       "timecodes": [
         {
           "sec": 0,
@@ -6930,7 +6930,7 @@ window.EDU_LESSONS = {
       "video_title": "Видео-разбор: Инверторные компрессоры (BLDC) и диагностика плат частотного управления",
       "video_duration": "00:52",
       "video_poster": "assets/lesson-intros/hvac-11.jpg",
-      "embed_url": "https://www.youtube.com/embed/videoseries?list=PLm8bS8P7gT3_HVAC_Cooling_Basics",
+      "embed_url": "",
       "timecodes": [
         {
           "sec": 0,
@@ -7028,7 +7028,7 @@ window.EDU_LESSONS = {
       "video_title": "Видео-разбор: Квалификационный экзамен: Пусконаладка холодильной камеры и составление паспорта ГТО",
       "video_duration": "00:52",
       "video_poster": "assets/lesson-intros/hvac-12.jpg",
-      "embed_url": "https://www.youtube.com/embed/videoseries?list=PLm8bS8P7gT3_HVAC_Cooling_Basics",
+      "embed_url": "",
       "timecodes": [
         {
           "sec": 0,
@@ -7905,7 +7905,7 @@ window.EDU_LESSONS = {
       "video_title": "Видео-разбор: Диагностика механической части двигателя: замер компрессии и пневмотестирование (Leak-Down Test)",
       "video_duration": "00:52",
       "video_poster": "assets/lesson-intros/automechanic-1.jpg",
-      "embed_url": "https://www.youtube.com/embed/videoseries?list=PLuPq6q3LqX7_Mechanic_Engine_Tech",
+      "embed_url": "",
       "timecodes": [
         {
           "sec": 0,
@@ -8003,7 +8003,7 @@ window.EDU_LESSONS = {
       "video_title": "Видео-разбор: Газораспределительный механизм (ГРМ): метки, натяжители ремня/цепи и регулировка зазоров клапанов",
       "video_duration": "00:52",
       "video_poster": "assets/lesson-intros/automechanic-2.jpg",
-      "embed_url": "https://www.youtube.com/embed/videoseries?list=PLuPq6q3LqX7_Mechanic_Engine_Tech",
+      "embed_url": "",
       "timecodes": [
         {
           "sec": 0,
@@ -8101,7 +8101,7 @@ window.EDU_LESSONS = {
       "video_title": "Видео-разбор: Дефектовка цилиндропоршневой группы и коленчатого вала: микрометр, нутромер и пластигейдж",
       "video_duration": "00:52",
       "video_poster": "assets/lesson-intros/automechanic-3.jpg",
-      "embed_url": "https://www.youtube.com/embed/videoseries?list=PLuPq6q3LqX7_Mechanic_Engine_Tech",
+      "embed_url": "",
       "timecodes": [
         {
           "sec": 0,
@@ -8199,7 +8199,7 @@ window.EDU_LESSONS = {
       "video_title": "Видео-разбор: Диагностика и обслуживание систем смазки (масляный насос, давление масла) и охлаждения ДВС",
       "video_duration": "00:52",
       "video_poster": "assets/lesson-intros/automechanic-4.jpg",
-      "embed_url": "https://www.youtube.com/embed/videoseries?list=PLuPq6q3LqX7_Mechanic_Engine_Tech",
+      "embed_url": "",
       "timecodes": [
         {
           "sec": 0,
@@ -8297,7 +8297,7 @@ window.EDU_LESSONS = {
       "video_title": "Видео-разбор: Сцепление и механическая коробка передач (МКПП): дефектовка корзины, диска, выжимного подшипника",
       "video_duration": "00:52",
       "video_poster": "assets/lesson-intros/automechanic-5.jpg",
-      "embed_url": "https://www.youtube.com/embed/videoseries?list=PLuPq6q3LqX7_Mechanic_Engine_Tech",
+      "embed_url": "",
       "timecodes": [
         {
           "sec": 0,
@@ -8395,7 +8395,7 @@ window.EDU_LESSONS = {
       "video_title": "Видео-разбор: Подвеска и ходовая часть: диагностика сайлентблоков, шаровых опор, амортизаторов и ступичных подшипников",
       "video_duration": "00:52",
       "video_poster": "assets/lesson-intros/automechanic-6.jpg",
-      "embed_url": "https://www.youtube.com/embed/videoseries?list=PLuPq6q3LqX7_Mechanic_Engine_Tech",
+      "embed_url": "",
       "timecodes": [
         {
           "sec": 0,
@@ -8493,7 +8493,7 @@ window.EDU_LESSONS = {
       "video_title": "Видео-разбор: Углы установки колёс: 3D сход-развал (Развал Camber, Кастор Caster, Схождение Toe)",
       "video_duration": "00:52",
       "video_poster": "assets/lesson-intros/automechanic-7.jpg",
-      "embed_url": "https://www.youtube.com/embed/videoseries?list=PLuPq6q3LqX7_Mechanic_Engine_Tech",
+      "embed_url": "",
       "timecodes": [
         {
           "sec": 0,
@@ -8591,7 +8591,7 @@ window.EDU_LESSONS = {
       "video_title": "Видео-разбор: Тормозная система: биение тормозных дисков, ревизия суппортов, гидравлика и прокачка ABS",
       "video_duration": "00:52",
       "video_poster": "assets/lesson-intros/automechanic-8.jpg",
-      "embed_url": "https://www.youtube.com/embed/videoseries?list=PLuPq6q3LqX7_Mechanic_Engine_Tech",
+      "embed_url": "",
       "timecodes": [
         {
           "sec": 0,
@@ -8689,7 +8689,7 @@ window.EDU_LESSONS = {
       "video_title": "Видео-разбор: Шиномонтаж и балансировка колёс: статический и динамический дисбаланс, силовая неоднородность",
       "video_duration": "00:52",
       "video_poster": "assets/lesson-intros/automechanic-9.jpg",
-      "embed_url": "https://www.youtube.com/embed/videoseries?list=PLuPq6q3LqX7_Mechanic_Engine_Tech",
+      "embed_url": "",
       "timecodes": [
         {
           "sec": 0,
@@ -8787,7 +8787,7 @@ window.EDU_LESSONS = {
       "video_title": "Видео-разбор: Итоговый экзамен: Регламентное техническое обслуживание (ТО-1 / ТО-2) и составление заказ-наряда",
       "video_duration": "00:52",
       "video_poster": "assets/lesson-intros/automechanic-10.jpg",
-      "embed_url": "https://www.youtube.com/embed/videoseries?list=PLuPq6q3LqX7_Mechanic_Engine_Tech",
+      "embed_url": "",
       "timecodes": [
         {
           "sec": 0,
@@ -8885,7 +8885,7 @@ window.EDU_LESSONS = {
       "video_title": "Видео-разбор: Рулевое управление (ГУР / ЭУР): дефектовка рулевой рейки, тяг и наконечников",
       "video_duration": "00:52",
       "video_poster": "assets/lesson-intros/automechanic-11.jpg",
-      "embed_url": "https://www.youtube.com/embed/videoseries?list=PLuPq6q3LqX7_Mechanic_Engine_Tech",
+      "embed_url": "",
       "timecodes": [
         {
           "sec": 0,
@@ -8983,7 +8983,7 @@ window.EDU_LESSONS = {
       "video_title": "Видео-разбор: Квалификационная защита: Полная инструментальная дефектовка автомобиля и выпускной контроль ОТК",
       "video_duration": "00:52",
       "video_poster": "assets/lesson-intros/automechanic-12.jpg",
-      "embed_url": "https://www.youtube.com/embed/videoseries?list=PLuPq6q3LqX7_Mechanic_Engine_Tech",
+      "embed_url": "",
       "timecodes": [
         {
           "sec": 0,

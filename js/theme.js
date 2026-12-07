@@ -457,14 +457,39 @@
     }, { passive: true });
   }
 
+  function ensureGlobalFooter() {
+    if (document.querySelector('footer')) return;
+    var f = document.createElement('footer');
+    f.className = 'footer amk-auto-footer';
+    f.setAttribute('aria-label', 'Нижняя навигация AMK SkillHub × NyVor');
+    f.style.cssText = 'margin-top:2.5rem;padding:1.6rem 1.25rem;border-top:1px solid var(--line, rgba(148,163,184,0.2));background:var(--bg-elev, rgba(15,23,42,0.75));color:var(--muted, #94a3b8);font-size:0.84rem;';
+    f.innerHTML = '<div style="max-width:1200px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;">'
+      + '<div style="display:flex;align-items:center;gap:0.55rem;font-weight:800;color:var(--ink, #f8fafc);">'
+      + '<img src="assets/eduspace-logo.svg" alt="" width="24" height="24"/>'
+      + '<span>AMK SkillHub <span style="color:#38bdf8;">× NyVor</span></span>'
+      + '</div>'
+      + '<div style="display:flex;flex-wrap:wrap;gap:1rem;font-weight:600;">'
+      + '<a href="index.html" style="color:inherit;text-decoration:none;">Главная</a>'
+      + '<a href="3d-studio.html" style="color:#38bdf8;text-decoration:none;">3D-Студия</a>'
+      + '<a href="learn.html" style="color:inherit;text-decoration:none;">Учебник</a>'
+      + '<a href="tasks.html" style="color:inherit;text-decoration:none;">Практикум</a>'
+      + '<a href="about.html" style="color:inherit;text-decoration:none;">О колледже</a>'
+      + '</div>'
+      + '<div style="font-size:0.78rem;opacity:0.85;">Будущее начинается с навыков · Данилов Данил (ПО25-2Б) · 2026</div>'
+      + '</div>';
+    document.body.appendChild(f);
+  }
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function () {
       buildSwitcher();
       initInteractivePolish();
+      ensureGlobalFooter();
     });
   } else {
     buildSwitcher();
     initInteractivePolish();
+    ensureGlobalFooter();
   }
 
   window.AMKTheme = {

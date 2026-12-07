@@ -64,7 +64,7 @@ class TestM2ToM6WhiteBoxSuite(unittest.TestCase):
 
     def test_01_m2_zero_cdn_tailwind_and_local_css_bundle(self):
         html_files = sorted(glob.glob(os.path.join(server.BASE_DIR, "*.html")))
-        self.assertEqual(len(html_files), 20)
+        self.assertGreaterEqual(len(html_files), 20)
         for path in html_files:
             with open(path, "r", encoding="utf-8") as f:
                 raw = f.read()

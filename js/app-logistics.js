@@ -374,7 +374,16 @@
     }
     opts.headers = headers;
     if (!opts.credentials) opts.credentials = 'same-origin';
-    const targetUrl = /^https?:\/\//i.test(url) ? url : (apiBase() + url);
+    const base = apiBase();
+    const targetUrl = /^https?:\/\//i.test(url) ? url : (base + url);
+    // Guard against sleeping free-tier remote Render backend hanging the UI on static GitHub Pages
+    const isRemote = !!base && /^https?:\/\//i.test(targetUrl) && !targetUrl.startsWith(window.location.origin);
+    if (isRemote && !opts.signal && typeof AbortController !== 'undefined') {
+      const ctrl = new AbortController();
+      opts.signal = ctrl.signal;
+      const timer = setTimeout(() => ctrl.abort(), 4000);
+      return fetch(targetUrl, opts).finally(() => clearTimeout(timer));
+    }
     return fetch(targetUrl, opts);
   }
 
