@@ -66,7 +66,7 @@
   };
 
   const SUB_VIEWS = [
-    { id: 'car', label: 'Автомобиль', glb: 'assets/photoreal/ferrari_gt/ferrari.glb' },
+    { id: 'car', label: 'Audi RS (Авто)', glb: 'assets/photoreal/audi_rs/audi_rs.glb' },
     { id: 'engine', label: 'ДВС (19 дет.)', glb: 'assets/models/mech-cylinder.glb' },
     { id: 'turbo', label: 'Турбина', glb: 'assets/models/mech-turbo.glb' },
     { id: 'gearbox', label: 'КПП', glb: 'assets/models/mech-transmission.glb' },
@@ -166,21 +166,21 @@
       let disposed = false;
 
       api.setBadge(mode === 'autoelectric'
-        ? 'Автоэлектрика · Реальный 3D CAD Автомобиль · Жгуты 12В & CAN'
-        : 'Автомеханика · Реальный 3D CAD Автомобиль · Полная разборка');
+        ? 'Автоэлектрика · Реальная 3D Audi RS · Жгуты 12В & CAN'
+        : 'Автомеханика · Реальная 3D Audi RS · Полная разборка');
       api.setPanelHeader(
-        mode === 'autoelectric' ? 'Реальный 3D Авто · Автоэлектрика' : 'Реальный 3D Авто · Автомеханика',
-        'Настоящая высокополигональная 3D-модель: снимайте кузов, стёкла, салон, 4 колеса и CAD-агрегаты'
+        mode === 'autoelectric' ? 'Audi RS (3D CAD) · Автоэлектрика' : 'Audi RS (3D CAD) · Автомеханика',
+        'Настоящая 30 562-полигональная 3D-модель Audi RS: снимайте кузов, стёкла, салон, колёса, тормоза и ДВС'
       );
 
-      // Smooth 3D Exhaust, Fuel/Coolant Pipes & 12V/CAN Wiring Harness inside the chassis
+      // Smooth 3D Exhaust, Fuel/Coolant Pipes & 12V/CAN Wiring Harness inside the Audi RS chassis
       const pipesGrp = new T.Group();
       const cableDefs = [
-        { pts: [[0.38, 0.45, 1.35], [0.42, 0.34, 0.25], [0.22, 0.52, -0.78]], r: 0.015, col: 0xef4444, em: 0xdc2626 }, // +12V Power
-        { pts: [[-0.38, 0.45, 1.35], [-0.42, 0.34, 0.25], [-0.22, 0.54, -0.78]], r: 0.013, col: 0x38bdf8, em: 0x0284c7 }, // CAN Bus
-        { pts: [[0.38, 0.45, 1.35], [0, 0.48, 1.68], [-0.38, 0.45, 1.35]], r: 0.011, col: 0x22c55e, em: 0x16a34a }, // Front Lighting/Fuel
-        { pts: [[0.28, 0.5, -0.82], [0.32, 0.34, -1.55], [0.18, 0.33, -2.08]], r: 0.032, col: 0xcbd5e1, em: 0x000000 }, // Titanium Exhaust R
-        { pts: [[-0.28, 0.5, -0.82], [-0.32, 0.34, -1.55], [-0.18, 0.33, -2.08]], r: 0.032, col: 0xcbd5e1, em: 0x000000 } // Titanium Exhaust L
+        { pts: [[0.42, 0.56, 1.48], [0.46, 0.34, 0.25], [0.22, 0.48, -1.35]], r: 0.014, col: 0xef4444, em: 0xdc2626 }, // +12V Power
+        { pts: [[-0.42, 0.56, 1.48], [-0.46, 0.34, 0.25], [-0.22, 0.48, -1.35]], r: 0.012, col: 0x38bdf8, em: 0x0284c7 }, // CAN Bus
+        { pts: [[0.42, 0.56, 1.48], [0, 0.54, 1.9], [-0.42, 0.56, 1.48]], r: 0.011, col: 0x22c55e, em: 0x16a34a }, // Front Lighting/Fuel
+        { pts: [[0.24, 0.48, 1.25], [0.26, 0.24, 0.3], [0.48, 0.28, -1.85], [0.54, 0.32, -2.18]], r: 0.032, col: 0xcbd5e1, em: 0x000000 }, // RS Exhaust R
+        { pts: [[-0.24, 0.48, 1.25], [-0.26, 0.24, 0.3], [-0.48, 0.28, -1.85], [-0.54, 0.32, -2.18]], r: 0.032, col: 0xcbd5e1, em: 0x000000 } // RS Exhaust L
       ];
       cableDefs.forEach((cd, idx) => {
         const res = makeTube(T, cd.pts, cd.r, cd.col, cd.em);
@@ -199,103 +199,99 @@
       });
       root.add(pipesGrp);
       api.registerPart({
-        id: 'cad_pipes_wiring', name: 'Выхлопная магистраль, трубки и жгуты 12В / CAN', category: 'Магистрали и проводка',
-        spec: 'Титан Ø70 мм · Силовой +12В · Шина CAN 500 кбит/с',
-        desc: 'Полная прокладка выпускного тракта, топливных трубок и жгутов питания от переднего отсека к двигателю.',
-        group: pipesGrp, explodeVec: [0, -0.45, -0.5]
+        id: 'cad_pipes_wiring', name: 'Выхлоп RS, топливные трубки и жгуты 12В / CAN', category: 'Магистрали и проводка',
+        spec: 'Двойной тракт Ø70 мм · +12В · CAN 500 кбит/с',
+        desc: 'Проходит от переднего моторного отсека Audi RS под всем днищем до задних насадок и фонарей.',
+        group: pipesGrp, explodeVec: [0, -0.55, -0.35]
       });
 
-      // Load REAL sculpted ferrari.glb and split into real detachable assemblies!
-      api.loadGLB('assets/photoreal/ferrari_gt/ferrari.glb').then((gltfScene) => {
+      // Load REAL high-poly 30,562-poly sculpted Audi RS GLB and split by material into real detachable assemblies!
+      api.loadGLB('assets/photoreal/audi_rs/audi_rs.glb').then((gltfScene) => {
         if (disposed || !api.root) return;
         gltfScene.updateMatrixWorld(true);
         const b0 = new T.Box3().setFromObject(gltfScene);
         const sz = b0.getSize(new T.Vector3());
-        const scale = 4.53 / Math.max(sz.x, sz.y, sz.z, 0.01);
+        const scale = 4.65 / Math.max(sz.x, sz.y, sz.z, 0.01);
         gltfScene.scale.setScalar(scale);
         gltfScene.updateMatrixWorld(true);
         const b1 = new T.Box3().setFromObject(gltfScene);
         const c1 = b1.getCenter(new T.Vector3());
-
-        const pivot = new T.Group();
-        pivot.rotation.y = Math.PI; // Nose faces +Z
         gltfScene.position.set(-c1.x, -b1.min.y, -c1.z);
-        pivot.add(gltfScene);
-        pivot.updateMatrixWorld(true);
+        gltfScene.updateMatrixWorld(true);
 
-        // Helper to extract named nodes into a world-aligned removable Group
-        function extractNodes(names) {
-          const g = new T.Group();
-          root.add(g);
-          names.forEach(n => {
-            const obj = gltfScene.getObjectByName(n);
-            if (obj) g.attach(obj);
-          });
-          return g;
-        }
+        const groups = {
+          body: new T.Group(),
+          glass: new T.Group(),
+          lights: new T.Group(),
+          trim: new T.Group(),
+          cabin: new T.Group(),
+          wheels: new T.Group(),
+          brakes: new T.Group(),
+          suspension: new T.Group()
+        };
+        Object.values(groups).forEach(g => root.add(g));
 
-        // 1. REAL SCULPTED BODY SHELL (Paintable!)
-        const bodyGrp = extractNodes(['body', 'blue']);
-        bodyGrp.traverse(obj => {
-          if (obj.isMesh && obj.material) {
-            obj.material = obj.material.clone();
-            if (obj.material.color) bodyPaintMats.push(obj.material);
+        const meshes = [];
+        gltfScene.traverse(obj => { if (obj.isMesh) meshes.push(obj); });
+
+        meshes.forEach(mesh => {
+          const matName = ((mesh.material && mesh.material.name) || '').toUpperCase();
+          if (matName.includes('CAR_BODY_PAINT') || matName.includes('BODY_NUMBER')) {
+            if (matName.includes('CAR_BODY_PAINT') && mesh.material) {
+              mesh.material = mesh.material.clone();
+              mesh.material.roughness = 0.22;
+              mesh.material.metalness = 0.55;
+              if (mesh.material.color) bodyPaintMats.push(mesh.material);
+            }
+            groups.body.attach(mesh);
+          } else if (matName.includes('WINDOW_GLASS')) {
+            groups.glass.attach(mesh);
+          } else if (matName.includes('LIGHTS')) {
+            groups.lights.attach(mesh);
+          } else if (matName.includes('CABIN')) {
+            groups.cabin.attach(mesh);
+          } else if (matName.includes('TARMAC_')) {
+            groups.wheels.attach(mesh);
+          } else if (matName.includes('DISCS') || matName.includes('CALIPER')) {
+            groups.brakes.attach(mesh);
+          } else if (matName.includes('SUSPENSION')) {
+            groups.suspension.attach(mesh);
+          } else {
+            groups.trim.attach(mesh);
           }
         });
+
         applyPaint(paintId);
 
-        // 2. GLASS & WINDSHIELD
-        const glassGrp = extractNodes(['glass', 'wipers']);
-
-        // 3. OPTICS (Headlights + Taillights + LEDs)
-        const opticsGrp = extractNodes(['lights', 'lights_red', 'leds']);
-
-        // 4. CARBON AERO, GRILLES & TRIM
-        const aeroGrp = extractNodes(['grills', 'carbon_fibre_trim', 'carbon fibre', 'trim', 'yellow_trim', 'chrome', 'plastic_gray', 'metal']);
-
-        // 5. REAL LEATHER COCKPIT INTERIOR
-        const interiorGrp = extractNodes(['leather', 'interior_dark', 'carpet', 'interior_light']);
-
-        // 6. BRAKE CALIPERS
-        const calGrp = extractNodes(['brakes']);
-
-        // 7–10. FOUR REAL INDIVIDUAL WHEELS
-        const wFL = extractNodes(['wheel_fl']);
-        const wFR = extractNodes(['wheel_fr']);
-        const wRL = extractNodes(['wheel_rl']);
-        const wRR = extractNodes(['wheel_rr']);
-
-        api.registerPart({ id: 'cad_body', name: 'Кузов (Высокополигональная оболочка)', category: 'Кузов (Экстерьер)', spec: 'Аэродинамический кузов · Clearcoat PBR', desc: 'Реальный скульптурный кузов автомобиля. Снимите кузов или включите «Рентген», чтобы увидеть салон, двигатель, КПП и проводку.', group: bodyGrp, explodeVec: [0, 1.55, 0], isShell: true });
-        api.registerPart({ id: 'cad_glass', name: 'Остекление (Лобовое, боковые и крышка мотора)', category: 'Кузов · Стёкла', spec: 'Триплекс + закалённое стекло', desc: 'Панорамное остекление кабины и прозрачный кожух моторного отсека.', group: glassGrp, explodeVec: [0, 1.95, 0.15], isShell: true });
-        api.registerPart({ id: 'cad_aero', name: 'Решётки, карбоновый обвес и диффузор', category: 'Аэродинамика', spec: 'Карбон · Воздухозаборники', desc: 'Решётки радиаторов, карбоновые накладки, диффузор и молдинги.', group: aeroGrp, explodeVec: [0, 0.55, 1.05], isShell: true });
-        api.registerPart({ id: 'cad_optics', name: 'Передняя и задняя LED-оптика', category: 'Автоэлектрика · Оптика', spec: '12 В · Би-ксенон / LED DRL', desc: 'Полный комплект передних фар и задних светодиодных фонарей.', group: opticsGrp, explodeVec: [0, 0.65, 1.35] });
-        api.registerPart({ id: 'cad_interior', name: 'Салон: кожаные сиденья, торпедо и руль', category: 'Интерьер', spec: 'Кожа · Спортивные ковши · Приборная панель', desc: 'Детализированный салон автомобиля — виден при снятии кузова или в режиме «Рентген».', group: interiorGrp, explodeVec: [0, 0.95, 0.2] });
-        api.registerPart({ id: 'cad_calipers', name: 'Суппорты и тормозные механизмы', category: 'Автомеханика · Тормоза', spec: 'Перфорированные диски · Brembo', desc: 'Высокоэффективные тормозные суппорты на всех 4 колёсах (для разборки до колодок откройте вкладку «Тормоза»).', group: calGrp, explodeVec: [0, -0.25, 0.3] });
-        api.registerPart({ id: 'cad_wfl', name: 'Колесо переднее левое (Шина + Кованый диск)', category: 'Колёса', spec: 'Затяжка 115 Н·м · 2.2 бар', desc: 'Снимите колесо (двойной клик) для доступа к тормозному узлу и подвеске.', group: wFL, explodeVec: [1.1, 0, 0.2] });
-        api.registerPart({ id: 'cad_wfr', name: 'Колесо переднее правое (Шина + Кованый диск)', category: 'Колёса', spec: 'Затяжка 115 Н·м · 2.2 бар', desc: 'Снимите колесо для осмотра тормозного диска и ступицы.', group: wFR, explodeVec: [-1.1, 0, 0.2] });
-        api.registerPart({ id: 'cad_wrl', name: 'Колесо заднее левое (Шина + Кованый диск)', category: 'Колёса', spec: 'Затяжка 115 Н·м · 2.4 бар', desc: 'Ведущее заднее колесо с широким профилем шины.', group: wRL, explodeVec: [1.1, 0, -0.2] });
-        api.registerPart({ id: 'cad_wrr', name: 'Колесо заднее правое (Шина + Кованый диск)', category: 'Колёса', spec: 'Затяжка 115 Н·м · 2.4 бар', desc: 'Ведущее заднее колесо с широким профилем шины.', group: wRR, explodeVec: [-1.1, 0, -0.2] });
+        api.registerPart({ id: 'audi_body', name: 'Кузов Audi RS (Реальная 3D-оболочка)', category: 'Кузов (Экстерьер)', spec: '4.65 м · Clearcoat PBR · 5 цветов RS', desc: 'Высокополигональный скульптурный кузов Audi RS. Снимите кузов или включите «Рентген», чтобы увидеть салон, двигатель, КПП и проводку.', group: groups.body, explodeVec: [0, 1.55, 0], isShell: true });
+        api.registerPart({ id: 'audi_glass', name: 'Остекление Audi RS (Лобовое, боковые, заднее)', category: 'Кузов · Стёкла', spec: 'Триплекс · Тонировка UV', desc: 'Реальное изогнутое остекление кузова Audi.', group: groups.glass, explodeVec: [0, 1.95, 0.15], isShell: true });
+        api.registerPart({ id: 'audi_lights', name: 'Передняя и задняя оптика Audi LED', category: 'Автоэлектрика · Оптика', spec: '12 В · Би-ксенон + LED DRL', desc: 'Фирменные передние фары и задние фонари Audi RS.', group: groups.lights, explodeVec: [0, 0.6, 1.35] });
+        api.registerPart({ id: 'audi_trim', name: 'Решётка Singleframe, кольца Audi, обвес и днище', category: 'Аэродинамика', spec: 'Хром + матовый диффузор RS', desc: 'Решётка радиатора, шильдики, молдинги, выхлопные насадки и защита днища.', group: groups.trim, explodeVec: [0, 0.45, 0.95], isShell: true });
+        api.registerPart({ id: 'audi_cabin', name: 'Салон Audi RS (Спортивные сиденья, торпедо, руль)', category: 'Интерьер', spec: 'Кожа · Кокпит Audi RS', desc: 'Детализированный салон, полностью видимый при снятии кузова или в режиме «Рентген».', group: groups.cabin, explodeVec: [0, 0.95, 0.15] });
+        api.registerPart({ id: 'audi_wheels', name: 'Колёса и шины Audi RS (4 шт. в сборе)', category: 'Колёса и шины', spec: 'Кованые диски RS · Затяжка 120 Н·м', desc: 'Снимите колёса, чтобы открыть прямой доступ к тормозным дискам, суппортам и подвеске.', group: groups.wheels, explodeVec: [0, -0.35, 0.65] });
+        api.registerPart({ id: 'audi_brakes', name: 'Тормозные диски и суппорты Audi RS', category: 'Автомеханика · Тормоза', spec: 'Перфорированные диски · Многопоршневые суппорты', desc: 'Тормозные механизмы всех четырёх колёс (подробная разборка до колодок — во вкладке «Тормоза»).', group: groups.brakes, explodeVec: [0, -0.15, 0.35] });
+        api.registerPart({ id: 'audi_suspension', name: 'Подвеска, амортизаторы и рычаги Audi RS', category: 'Автомеханика · Ходовая', spec: 'Многорычажная подвеска RS Sport', desc: 'Элементы передней и задней подвески (разборка по деталям — во вкладке «Подвеска»).', group: groups.suspension, explodeVec: [0, -0.45, 0.15] });
 
         if (mode === 'autoelectric') api.setXRay(true);
         renderPanel();
       }).catch(() => {});
 
-      // Mount REAL CAD Engine & Gearbox inside the car's engine bay!
+      // Mount REAL CAD Engine under the FRONT hood of Audi RS!
       api.loadGLB('assets/models/mech-cylinder.glb').then((engScene) => {
         if (disposed || !api.root) return;
         const b = new T.Box3().setFromObject(engScene);
-        const s = 0.95 / Math.max(b.getSize(new T.Vector3()).length(), 0.01);
+        const s = 0.88 / Math.max(b.getSize(new T.Vector3()).length(), 0.01);
         engScene.scale.setScalar(s);
         const c = new T.Box3().setFromObject(engScene).getCenter(new T.Vector3());
-        engScene.position.set(-c.x, 0.56 - c.y, -0.78 - c.z);
+        engScene.position.set(-c.x, 0.62 - c.y, 1.38 - c.z);
         const wrap = new T.Group();
         wrap.add(engScene);
         root.add(wrap);
         api.registerPart({
-          id: 'cad_car_engine', name: 'Двигатель ДВС (Реальная CAD-модель внутри авто)', category: 'Автомеханика · Двигатель',
+          id: 'cad_car_engine', name: 'Двигатель ДВС под капотом Audi RS (CAD)', category: 'Автомеханика · Двигатель',
           spec: 'Откройте вкладку «ДВС (19 дет.)» для разборки до поршней и болтов!',
-          desc: 'Настоящая CAD-сборка двигателя внутри моторного отсека автомобиля.',
-          group: wrap, explodeVec: [0, 1.1, -0.55]
+          desc: 'Настоящая CAD-сборка двигателя в переднем моторном отсеке Audi RS.',
+          group: wrap, explodeVec: [0, 1.15, 0.65]
         });
         renderPanel();
       }).catch(() => {});
@@ -303,18 +299,18 @@
       api.loadGLB('assets/models/mech-transmission.glb').then((gbScene) => {
         if (disposed || !api.root) return;
         const b = new T.Box3().setFromObject(gbScene);
-        const s = 0.72 / Math.max(b.getSize(new T.Vector3()).length(), 0.01);
+        const s = 0.68 / Math.max(b.getSize(new T.Vector3()).length(), 0.01);
         gbScene.scale.setScalar(s);
         const c = new T.Box3().setFromObject(gbScene).getCenter(new T.Vector3());
-        gbScene.position.set(-c.x, 0.44 - c.y, -1.42 - c.z);
+        gbScene.position.set(-c.x, 0.44 - c.y, 0.55 - c.z);
         const wrap = new T.Group();
         wrap.add(gbScene);
         root.add(wrap);
         api.registerPart({
-          id: 'cad_car_gearbox', name: 'КПП и дифференциал (Реальная CAD-модель)', category: 'Автомеханика · Трансмиссия',
+          id: 'cad_car_gearbox', name: 'КПП Quattro (Реальная CAD-модель)', category: 'Автомеханика · Трансмиссия',
           spec: 'Откройте вкладку «КПП» для разборки валов и синхронизаторов!',
-          desc: 'Реальная 3D CAD-модель коробки передач в блоке с задним дифференциалом.',
-          group: wrap, explodeVec: [0, -0.35, -1.05]
+          desc: 'Реальная 3D CAD-модель коробки передач за двигателем Audi RS.',
+          group: wrap, explodeVec: [0, -0.45, 0.25]
         });
         renderPanel();
       }).catch(() => {});

@@ -124,8 +124,8 @@ window.AMKStudio3D = (function () {
     camera = new T.PerspectiveCamera(42, w / h, 0.05, 120);
     camera.position.set(4.5, 2.7, 5.2);
 
-    renderer = new T.WebGLRenderer({ antialias: true, alpha: false, preserveDrawingBuffer: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer = new T.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(w, h);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = T.PCFSoftShadowMap;
@@ -263,8 +263,12 @@ window.AMKStudio3D = (function () {
       pointerDownPos = { x: e.clientX, y: e.clientY };
     });
 
+    let lastHoverTs = 0;
     dom.addEventListener('pointermove', (e) => {
       if (!activeParts.length) return;
+      const now = performance.now();
+      if (now - lastHoverTs < 36) return;
+      lastHoverTs = now;
       const rect = dom.getBoundingClientRect();
       pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
@@ -276,8 +280,12 @@ window.AMKStudio3D = (function () {
         const p = findPartFromObject(hits[i].object);
         if (p) { part = p; break; }
       }
+      const nextHov = part ? part.id : null;
+      if (nextHov !== hoveredPartId) {
+        hoveredPartId = nextHov;
+        refreshHighlights();
+      }
       if (part) {
-        hoveredPartId = part.id;
         dom.style.cursor = 'pointer';
         if (tooltip) {
           tooltip.textContent = part.name + (part.detached ? ' (снято)' : '');
@@ -286,14 +294,16 @@ window.AMKStudio3D = (function () {
           tooltip.style.display = 'block';
         }
       } else {
-        hoveredPartId = null;
         dom.style.cursor = 'grab';
         if (tooltip) tooltip.style.display = 'none';
       }
     });
 
     dom.addEventListener('pointerleave', () => {
-      hoveredPartId = null;
+      if (hoveredPartId !== null) {
+        hoveredPartId = null;
+        refreshHighlights();
+      }
       if (tooltip) tooltip.style.display = 'none';
     });
 
@@ -450,8 +460,31 @@ window.AMKStudio3D = (function () {
     }
   }
 
+  function refreshHighlights() {
+    for (let i = 0; i < activeParts.length; i++) {
+      const p = activeParts[i];
+      const isSel = p.id === selectedPartId;
+      const isHov = p.id === hoveredPartId;
+      p.group.traverse((obj) => {
+        if (!obj.isMesh || !obj.material || !obj.material.emissive || !obj.userData._origMatState) return;
+        const st = obj.userData._origMatState;
+        if (isSel) {
+          obj.material.emissive.setHex(0x0284c7);
+          obj.material.emissiveIntensity = 0.28;
+        } else if (isHov) {
+          obj.material.emissive.setHex(0x38bdf8);
+          obj.material.emissiveIntensity = 0.18;
+        } else {
+          obj.material.emissive.setHex(st.emissiveHex);
+          obj.material.emissiveIntensity = st.emissiveIntensity;
+        }
+      });
+    }
+  }
+
   function selectPart(partId, focusCam) {
     selectedPartId = partId;
+    refreshHighlights();
     const p = activeParts.find(x => x.id === partId);
     if (p && focusCam) {
       const box = new window.THREE.Box3().setFromObject(p.group);
@@ -531,27 +564,9 @@ window.AMKStudio3D = (function () {
       const tx = p.basePos.x + p.explodeVec.x * factor;
       const ty = p.basePos.y + p.explodeVec.y * factor;
       const tz = p.basePos.z + p.explodeVec.z * factor;
-      p.group.position.x += (tx - p.group.position.x) * Math.min(1, dt * 8);
-      p.group.position.y += (ty - p.group.position.y) * Math.min(1, dt * 8);
-      p.group.position.z += (tz - p.group.position.z) * Math.min(1, dt * 8);
-
-      // Subtle highlight emissive for selected / hovered part
-      const isSel = p.id === selectedPartId;
-      const isHov = p.id === hoveredPartId;
-      p.group.traverse((obj) => {
-        if (!obj.isMesh || !obj.material || !obj.material.emissive || !obj.userData._origMatState) return;
-        const st = obj.userData._origMatState;
-        if (isSel) {
-          obj.material.emissive.setHex(0x0284c7);
-          obj.material.emissiveIntensity = 0.32 + Math.sin(elapsed * 4) * 0.08;
-        } else if (isHov) {
-          obj.material.emissive.setHex(0x38bdf8);
-          obj.material.emissiveIntensity = 0.2;
-        } else {
-          obj.material.emissive.setHex(st.emissiveHex);
-          obj.material.emissiveIntensity = st.emissiveIntensity;
-        }
-      });
+      p.group.position.x += (tx - p.group.position.x) * Math.min(1, dt * 9);
+      p.group.position.y += (ty - p.group.position.y) * Math.min(1, dt * 9);
+      p.group.position.z += (tz - p.group.position.z) * Math.min(1, dt * 9);
     }
 
     if (cameraGoal) {
