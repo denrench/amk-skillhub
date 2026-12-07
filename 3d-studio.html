@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="AMK SkillHub × NyVor — Интерактивная 3D-Студия по всем 5 специальностям АМК: разборный 3D-автомобиль (Автомеханика и Автоэлектрика), разборные холодильники и ККБ (HVAC), 3D-сборка ПК с проводами (ПО) и 3D-студия графического дизайна.">
+  <meta name="theme-color" content="#070B14">
+  <title>3D-Студия · AMK SkillHub × NyVor</title>
+  <link rel="icon" type="image/svg+xml" href="assets/eduspace-logo.svg">
+  <script src="js/theme.js?v=10"></script>
+  <script src="js/i18n.js?v=9"></script>
+  <link rel="stylesheet" href="css/academy.css">
+  <link rel="stylesheet" href="css/photoreal-tools.css?v=13">
+  <link rel="stylesheet" href="css/studio-3d.css?v=1">
+  <script src="js/vendor/three.min.js" defer></script>
+  <script src="js/vendor/OrbitControls.js" defer></script>
+  <script src="js/studio3d-core.js?v=1" defer></script>
+  <script src="js/studio3d-auto.js?v=1" defer></script>
+  <script src="js/studio3d-hvac.js?v=1" defer></script>
+  <script src="js/studio3d-pc.js?v=1" defer></script>
+  <script src="js/studio3d-design.js?v=1" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Перейти к содержанию</a>
+
+  <header class="topbar">
+    <div class="container">
+      <a href="index.html" class="brand">
+        <img class="brand-logo" src="assets/eduspace-logo.svg" alt="" width="30" height="30">
+        AMK SkillHub
+      </a>
+      <nav aria-label="Основное меню">
+        <a href="learn.html">Учебник</a>
+        <a href="tasks.html">Практикум</a>
+        <a href="3d-studio.html" aria-current="page">3D-Студия</a>
+        <a href="features.html">Возможности</a>
+        <a href="about.html">О колледже</a>
+      </nav>
+      <div class="topbar-auth" aria-label="Аккаунт">
+        <a class="topbar-auth-btn topbar-auth-login" href="auth.html">Войти</a>
+        <a class="topbar-auth-btn topbar-auth-register" href="auth.html?mode=register">Регистрация</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="s3d-main">
+    <div class="container">
+      <section class="s3d-hero-bar">
+        <div class="s3d-hero-copy">
+          <p class="eyebrow">AMK SKILLHUB × NYVOR · INTERACTIVE 3D LAB</p>
+          <h1>Интерактивная 3D-Студия профессий</h1>
+          <p>Разбирайте и собирайте достоверные 3D-прототипы автомобиля и холодильных систем, собирайте ПК с прокладкой кабелей и создавайте собственный дизайн в реальном времени.</p>
+        </div>
+      </section>
+
+      <!-- Profession Selector Tabs -->
+      <div class="s3d-prof-tabs" role="tablist" aria-label="Выбор профессии в 3D-Студии">
+        <button type="button" class="s3d-prof-tab is-active" role="tab" aria-selected="true" data-studio="automechanic">
+          <span>Автомеханика</span>
+          <span class="s3d-prof-badge">Разборное авто</span>
+        </button>
+        <button type="button" class="s3d-prof-tab" role="tab" aria-selected="false" data-studio="autoelectric">
+          <span>Автоэлектрика</span>
+          <span class="s3d-prof-badge">Жгуты · CAN · 12В</span>
+        </button>
+        <button type="button" class="s3d-prof-tab" role="tab" aria-selected="false" data-studio="hvac">
+          <span>Холодильное (HVAC)</span>
+          <span class="s3d-prof-badge">2 холодильника</span>
+        </button>
+        <button type="button" class="s3d-prof-tab" role="tab" aria-selected="false" data-studio="it">
+          <span>ПО / Сборка ПК</span>
+          <span class="s3d-prof-badge">Детали + провода</span>
+        </button>
+        <button type="button" class="s3d-prof-tab" role="tab" aria-selected="false" data-studio="graphic_design">
+          <span>Графический дизайн</span>
+          <span class="s3d-prof-badge">3D Холст · Мокапы</span>
+        </button>
+      </div>
+
+      <!-- Main 3D Workspace -->
+      <section class="s3d-workspace" aria-label="Рабочая область 3D-Студии">
+        <!-- Left: WebGL 3D Viewport -->
+        <div class="s3d-stage-card">
+          <div class="s3d-hud-top">
+            <div class="s3d-hud-group">
+              <span class="s3d-hud-pill">
+                <span class="s3d-hud-dot" aria-hidden="true"></span>
+                <span id="s3d-scene-badge">3D Прототип · Загрузка...</span>
+              </span>
+              <span class="s3d-hud-pill" id="s3d-parts-counter">Узлов: 0</span>
+            </div>
+            <div class="s3d-hud-group">
+              <button type="button" class="s3d-hud-btn" id="s3d-btn-xray" aria-pressed="false" title="Полупрозрачный корпус для осмотра внутренних узлов">Рентген</button>
+              <button type="button" class="s3d-hud-btn" id="s3d-btn-rotate" aria-pressed="false" title="Автовращение камеры">360°</button>
+              <button type="button" class="s3d-hud-btn" id="s3d-btn-light" title="Сменить студийное освещение">Свет: Студия</button>
+              <button type="button" class="s3d-hud-btn" id="s3d-btn-reset" title="Сбросить камеру">Сброс вида</button>
+            </div>
+          </div>
+
+          <div class="s3d-canvas-wrap" id="s3d-viewport" aria-label="Интерактивный 3D-просмотрщик">
+            <div class="s3d-hover-label" id="s3d-hover-label"></div>
+          </div>
+
+          <div class="s3d-hud-bottom">
+            <div class="s3d-explode-wrap">
+              <label for="s3d-explode-range">Взрыв-схема (разборка):</label>
+              <input type="range" id="s3d-explode-range" min="0" max="100" value="0" aria-label="Степень разборки модели в процентах">
+              <span class="s3d-explode-val" id="s3d-explode-val">0%</span>
+            </div>
+            <div class="s3d-bottom-actions">
+              <button type="button" class="s3d-hud-btn" id="s3d-btn-disassemble">Разобрать всё</button>
+              <button type="button" class="s3d-hud-btn" id="s3d-btn-assemble">Собрать всё</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Dynamic Profession Inspector / Builder / Drawing Studio -->
+        <aside class="s3d-panel" id="s3d-inspector-panel" aria-label="Панель управления 3D-стендом">
+          <div class="s3d-panel-head">
+            <div>
+              <h2 id="s3d-panel-title">Загрузка 3D-Студии...</h2>
+              <p class="s3d-panel-sub" id="s3d-panel-sub">Инициализация WebGL и физических материалов</p>
+            </div>
+          </div>
+          <div id="s3d-panel-body"></div>
+        </aside>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div class="stack">
+        <a href="index.html" class="brand">
+          <img class="brand-logo" src="assets/eduspace-logo.svg" alt="" width="30" height="30">
+          AMK SkillHub × NyVor
+        </a>
+        <p class="muted" style="font-size: 0.88rem; max-width: 36ch;">Будущее начинается с навыков · THE FUTURE BEGINS WITH SKILLS. Цифровая образовательная экосистема нового поколения (Данилов Данил · ПО25-2Б · Алматы, Казахстан · 2026).</p>
+      </div>
+      <div class="footer-col">
+        <h3>Обучение</h3>
+        <a href="learn.html">Учебник (100 уроков)</a>
+        <a href="tasks.html">Практикум (20 модулей)</a>
+        <a href="3d-studio.html">3D-Студия профессий</a>
+        <a href="simulator.html">Тренажёры и физика</a>
+      </div>
+      <div class="footer-col">
+        <h3>Платформа</h3>
+        <a href="features.html">Возможности</a>
+        <a href="tools.html">Инструменты и шпаргалки</a>
+        <a href="profile.html">Профиль и сертификат</a>
+        <a href="verify.html">Реестр сертификатов</a>
+      </div>
+      <div class="footer-col">
+        <h3>Автор (NyVor)</h3>
+        <a href="about.html">О проекте и колледже</a>
+        <a href="https://t.me/denrench" target="_blank" rel="noopener noreferrer">Telegram: @denrench</a>
+        <a href="https://www.instagram.com/ny.vor/" target="_blank" rel="noopener noreferrer">Instagram: @ny.vor</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -4631,6 +4631,11 @@ def career_page():
 def tools_page():
     return send_from_directory(APP_DIR, 'tools.html')
 
+@app.route('/3d-studio')
+@app.route('/3d-studio.html')
+def studio_3d_page():
+    return send_from_directory(APP_DIR, '3d-studio.html')
+
 @app.route('/gradebook')
 @app.route('/gradebook.html')
 def gradebook_page():
