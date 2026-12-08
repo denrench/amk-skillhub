@@ -185,97 +185,139 @@
     });
     surfaceMaterials.push(artMat);
 
-    const sideMat = new T.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.65, metalness: 0.15 });
-    const podiumMat = new T.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35, metalness: 0.6 });
+    const sideMat = new T.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.55, metalness: 0.22 });
+    const podiumMat = new T.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.28, metalness: 0.72 });
+    const trimMat = new T.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.2, metalness: 0.9 });
+    const ledRingMat = new T.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x38bdf8, emissiveIntensity: 0.95, roughness: 0.2 });
 
-    // Studio Podium
+    // Studio Podium with glowing LED ring + brushed aluminum collar
     const podium = new T.Group();
-    const ped = new T.Mesh(new T.CylinderGeometry(1.15, 1.25, 0.16, 48), podiumMat);
-    ped.position.set(0, 0.08, 0);
+    const ped = new T.Mesh(new T.CylinderGeometry(1.16, 1.28, 0.14, 64), podiumMat);
+    ped.position.set(0, 0.07, 0);
     podium.add(ped);
+    const pedTop = new T.Mesh(new T.CylinderGeometry(1.1, 1.14, 0.03, 64), trimMat);
+    pedTop.position.set(0, 0.155, 0);
+    podium.add(pedTop);
+    const ledRing = new T.Mesh(new T.TorusGeometry(1.15, 0.016, 12, 64), ledRingMat);
+    ledRing.rotation.x = Math.PI / 2;
+    ledRing.position.set(0, 0.142, 0);
+    podium.add(ledRing);
     root.add(podium);
     api.registerPart({
-      id: 'dg_podium', name: 'Студийный подиум с подсветкой', category: 'Студия рендера',
-      spec: '5600 K · PBR Softbox',
+      id: 'dg_podium', name: 'Студийный подиум с LED-подсветкой', category: 'Студия рендера',
+      spec: '5600 K · PBR Softbox · Алюминиевый обод',
       desc: 'Поворотная платформа для презентации готовой упаковки, постера или мерча.',
-      group: podium, explodeVec: [0, -0.35, 0]
+      group: podium, explodeVec: [0, -0.38, 0]
     });
 
     if (activeMockup === 'box') {
       const boxGrp = new T.Group();
-      const body = new T.Mesh(new T.BoxGeometry(1.1, 1.48, 0.72), [sideMat, sideMat, sideMat, sideMat, artMat, artMat]);
+      const body = new T.Mesh(new T.BoxGeometry(1.1, 1.44, 0.72), [sideMat, sideMat, sideMat, sideMat, artMat, artMat]);
       body.position.set(0, 0.9, 0);
       boxGrp.add(body);
+      // Luxury rigid-box inner neck collar (visible when lid opens!)
+      const neck = new T.Mesh(new T.BoxGeometry(1.02, 0.18, 0.64), trimMat);
+      neck.position.set(0, 1.66, 0);
+      boxGrp.add(neck);
       root.add(boxGrp);
       api.registerPart({
-        id: 'dg_box', name: 'Упаковка продукта (Коробка)', category: 'Мокап · Packaging',
-        spec: '300 DPI · Вылет Bleed 3 мм',
+        id: 'dg_box', name: 'Премиум-упаковка продукта (Rigid Box)', category: 'Мокап · Packaging',
+        spec: '300 DPI · Вылет Bleed 3 мм · Внутренний борт',
         desc: 'Рисуйте на 2D-холсте справа — графика мгновенно переносится на 3D-упаковку.',
-        group: boxGrp, explodeVec: [0, 0.5, 0]
+        group: boxGrp, explodeVec: [0, 0.45, 0]
       });
       const lidGrp = new T.Group();
-      const lid = new T.Mesh(new T.BoxGeometry(1.14, 0.14, 0.76), sideMat);
-      lid.position.set(0, 1.71, 0);
+      const lid = new T.Mesh(new T.BoxGeometry(1.15, 0.22, 0.77), sideMat);
+      lid.position.set(0, 1.72, 0);
       lidGrp.add(lid);
+      const lidTrim = new T.Mesh(new T.BoxGeometry(1.16, 0.018, 0.78), trimMat);
+      lidTrim.position.set(0, 1.62, 0);
+      lidGrp.add(lidTrim);
       root.add(lidGrp);
       api.registerPart({
-        id: 'dg_lid', name: 'Верхняя крышка упаковки', category: 'Мокап · Packaging',
-        spec: 'Картон 350 г/м²',
-        desc: 'Съемная крышка коробки с плотной посадкой.',
-        group: lidGrp, explodeVec: [0, 1.05, 0]
+        id: 'dg_lid', name: 'Верхняя крышка упаковки с фольгированием', category: 'Мокап · Packaging',
+        spec: 'Картон 350 г/м² · Металлизированный кант',
+        desc: 'Съемная крышка коробки с плотной телескопической посадкой.',
+        group: lidGrp, explodeVec: [0, 1.12, 0]
       });
     } else if (activeMockup === 'cup') {
       const cupGrp = new T.Group();
-      const cyl = new T.Mesh(new T.CylinderGeometry(0.46, 0.34, 1.38, 48, 1, false), [artMat, sideMat, sideMat]);
-      cyl.position.set(0, 0.85, 0);
+      const cyl = new T.Mesh(new T.CylinderGeometry(0.46, 0.34, 1.38, 64, 1, false), [artMat, sideMat, sideMat]);
+      cyl.position.set(0, 0.87, 0);
       cupGrp.add(cyl);
+      const rim = new T.Mesh(new T.TorusGeometry(0.465, 0.02, 12, 48), trimMat);
+      rim.rotation.x = Math.PI / 2;
+      rim.position.set(0, 1.56, 0);
+      cupGrp.add(rim);
       root.add(cupGrp);
       api.registerPart({
         id: 'dg_cup', name: 'Фирменный стакан / Термокружка 360°', category: 'Мокап · Айдентика',
-        spec: 'Цилиндрическая развёртка 360°',
+        spec: 'Цилиндрическая развёртка 360° · Ободок нерж.',
         desc: 'Весь рисунок с холста оборачивается вокруг стакана с учётом бликов выбранного материала.',
         group: cupGrp, explodeVec: [0, 0.45, 0]
       });
       const capGrp = new T.Group();
-      const cap = new T.Mesh(new T.CylinderGeometry(0.49, 0.48, 0.14, 36), sideMat);
-      cap.position.set(0, 1.61, 0);
-      capGrp.add(cap);
+      const capBase = new T.Mesh(new T.CylinderGeometry(0.5, 0.49, 0.09, 48), sideMat);
+      capBase.position.set(0, 1.61, 0);
+      capGrp.add(capBase);
+      const capStep = new T.Mesh(new T.CylinderGeometry(0.44, 0.48, 0.09, 48), sideMat);
+      capStep.position.set(0, 1.69, 0);
+      capGrp.add(capStep);
+      const sipTab = new T.Mesh(new T.BoxGeometry(0.14, 0.05, 0.08), trimMat);
+      sipTab.position.set(0, 1.74, 0.34);
+      capGrp.add(sipTab);
       root.add(capGrp);
       api.registerPart({
-        id: 'dg_cup_cap', name: 'Крышка стакана', category: 'Мокап · Айдентика',
-        spec: 'Пищевой полимер PP',
-        desc: 'Съемная крышка для проверки посадки и силуэта.',
-        group: capGrp, explodeVec: [0, 1.0, 0]
+        id: 'dg_cup_cap', name: 'Эргономичная крышка-поилка стакана', category: 'Мокап · Айдентика',
+        spec: 'Пищевой полимер PP · Клапан-поилка',
+        desc: 'Съемная двухступенчатая крышка для проверки посадки и силуэта.',
+        group: capGrp, explodeVec: [0, 1.05, 0]
       });
     } else if (activeMockup === 'poster') {
       const posterGrp = new T.Group();
-      const frame = new T.Mesh(new T.BoxGeometry(1.56, 1.98, 0.08), sideMat);
-      frame.position.set(0, 1.22, -0.04);
-      posterGrp.add(frame);
-      const printPlane = new T.Mesh(new T.PlaneGeometry(1.42, 1.84), artMat);
-      printPlane.position.set(0, 1.22, 0.01);
+      const backBoard = new T.Mesh(new T.BoxGeometry(1.64, 2.06, 0.06), sideMat);
+      backBoard.position.set(0, 1.24, -0.04);
+      posterGrp.add(backBoard);
+      // Museum white passe-partout mat
+      const matBoard = new T.Mesh(new T.PlaneGeometry(1.52, 1.94), new T.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.85 }));
+      matBoard.position.set(0, 1.24, -0.005);
+      posterGrp.add(matBoard);
+      const printPlane = new T.Mesh(new T.PlaneGeometry(1.36, 1.78), artMat);
+      printPlane.position.set(0, 1.24, 0.008);
       posterGrp.add(printPlane);
+      // 4 brushed aluminum gallery frame rails
+      const railT = new T.Mesh(new T.BoxGeometry(1.68, 0.05, 0.09), trimMat); railT.position.set(0, 2.27, -0.02); posterGrp.add(railT);
+      const railB = new T.Mesh(new T.BoxGeometry(1.68, 0.05, 0.09), trimMat); railB.position.set(0, 0.21, -0.02); posterGrp.add(railB);
+      const railL = new T.Mesh(new T.BoxGeometry(0.05, 2.06, 0.09), trimMat); railL.position.set(-0.815, 1.24, -0.02); posterGrp.add(railL);
+      const railR = new T.Mesh(new T.BoxGeometry(0.05, 2.06, 0.09), trimMat); railR.position.set(0.815, 1.24, -0.02); posterGrp.add(railR);
+      // Anti-glare gallery glass
+      const glass = new T.Mesh(new T.PlaneGeometry(1.56, 1.98), new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.12 }));
+      glass.position.set(0, 1.24, 0.022);
+      posterGrp.add(glass);
       root.add(posterGrp);
       api.registerPart({
-        id: 'dg_poster', name: 'Выставочный постер A1 в раме', category: 'Мокап · Полиграфия',
-        spec: '594 × 841 мм · Багетная рама',
+        id: 'dg_poster', name: 'Выставочный постер A1 в алюминиевой раме с паспарту', category: 'Мокап · Полиграфия',
+        spec: '594 × 841 мм · Паспарту + антибликовое стекло',
         desc: 'Галерейная подача плаката с оценкой композиции, контраста и типографической сетки.',
         group: posterGrp, explodeVec: [0, 0.55, 0.35]
       });
     } else {
       const toteGrp = new T.Group();
-      const bag = new T.Mesh(new T.BoxGeometry(1.22, 1.38, 0.24), [sideMat, sideMat, sideMat, sideMat, artMat, artMat]);
-      bag.position.set(0, 0.86, 0);
+      const bag = new T.Mesh(new T.BoxGeometry(1.22, 1.38, 0.26), [sideMat, sideMat, sideMat, sideMat, artMat, artMat]);
+      bag.position.set(0, 0.88, 0);
       toteGrp.add(bag);
-      const handleL = new T.Mesh(new T.TorusGeometry(0.28, 0.032, 10, 24, Math.PI), sideMat);
-      handleL.position.set(0, 1.55, 0.08);
+      const topHem = new T.Mesh(new T.BoxGeometry(1.24, 0.06, 0.28), sideMat);
+      topHem.position.set(0, 1.56, 0);
+      toteGrp.add(topHem);
+      const handleL = new T.Mesh(new T.TorusGeometry(0.29, 0.032, 12, 32, Math.PI), sideMat);
+      handleL.position.set(0, 1.58, 0.09);
       toteGrp.add(handleL);
-      const handleR = new T.Mesh(new T.TorusGeometry(0.28, 0.032, 10, 24, Math.PI), sideMat);
-      handleR.position.set(0, 1.55, -0.08);
+      const handleR = new T.Mesh(new T.TorusGeometry(0.29, 0.032, 12, 32, Math.PI), sideMat);
+      handleR.position.set(0, 1.58, -0.09);
       toteGrp.add(handleR);
       root.add(toteGrp);
       api.registerPart({
-        id: 'dg_tote', name: 'Мерч-шоппер (Текстильная сумка)', category: 'Мокап · Мерч',
+        id: 'dg_tote', name: 'Мерч-шоппер (Текстильная сумка с усиленным кантом)', category: 'Мокап · Мерч',
         spec: 'Хлопок 280 г/м² · Шелкография / DTF',
         desc: 'Проверка принта и логотипа на текстильном носителе.',
         group: toteGrp, explodeVec: [0, 0.5, 0]

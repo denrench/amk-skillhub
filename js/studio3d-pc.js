@@ -315,7 +315,7 @@
     const glassMat = new T.MeshStandardMaterial({ color: 0x93c5fd, roughness: 0.08, metalness: 0.15, transparent: true, opacity: 0.22 });
     const alumMat = new T.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.3, metalness: 0.85 });
 
-    // 1. ATX MID-TOWER CASE
+    // 1. ATX MID-TOWER CASE (Feet, Dust Filter, Perforated Mesh & 4 ARGB Fans)
     const pcCase = new T.Group();
     const caseWalls = [
       [1.42, 1.56, 0.04, 0, 0.86, -0.34], // Motherboard tray / back panel
@@ -330,6 +330,15 @@
       m.position.set(x, y, z);
       pcCase.add(m);
     });
+    // 4 case feet + top magnetic dust filter + front I/O power LED
+    [[-0.56, -0.26], [0.56, -0.26], [-0.56, 0.26], [0.56, 0.26]].forEach(([fx, fz]) => {
+      const foot = new T.Mesh(new T.CylinderGeometry(0.055, 0.06, 0.06, 16), alumMat);
+      foot.position.set(fx, 0.03, fz);
+      pcCase.add(foot);
+    });
+    const topFilter = new T.Mesh(new T.BoxGeometry(0.86, 0.012, 0.44), new T.MeshStandardMaterial({ color: 0x334155, roughness: 0.7, metalness: 0.4 }));
+    topFilter.position.set(0.02, 1.666, -0.02);
+    pcCase.add(topFilter);
     // 3 Front Intake ARGB Fans + 1 Rear Exhaust Fan
     [0.54, 0.9, 1.26].forEach(y => {
       const f = makeFan(T, 0.15, 0x38bdf8);
@@ -345,45 +354,76 @@
     api.registerPart({
       id: 'pc_case', name: 'Корпус ATX Mid-Tower + 4 ARGB вентилятора', category: 'Корпус ПК',
       spec: 'Форм-фактор ATX · 3×120мм вдув + 1×120мм выдув',
-      desc: 'Стальной корпус с нижним кожухом БП и сквозной продувкой воздушного потока.',
+      desc: 'Стальной корпус с нижним кожухом БП, пылевым фильтром и сквозной продувкой воздушного потока.',
       group: pcCase, explodeVec: [0, -0.25, -0.45]
     });
 
-    // 2. TEMPERED GLASS SIDE PANEL (Shell)
+    // 2. TEMPERED GLASS SIDE PANEL WITH FRAME & THUMBSCREWS (Shell)
     const glassGrp = new T.Group();
     const gPanel = new T.Mesh(new T.BoxGeometry(1.38, 1.5, 0.02), glassMat);
     gPanel.position.set(0, 0.86, 0.36);
     glassGrp.add(gPanel);
+    [[-0.64, 1.54], [0.64, 1.54], [-0.64, 0.18], [0.64, 0.18]].forEach(([sx, sy]) => {
+      const screw = new T.Mesh(new T.CylinderGeometry(0.022, 0.022, 0.032, 14), alumMat);
+      screw.rotation.x = Math.PI / 2;
+      screw.position.set(sx, sy, 0.37);
+      glassGrp.add(screw);
+    });
     root.add(glassGrp);
     api.registerPart({
       id: 'pc_glass', name: 'Боковая панель из закалённого стекла', category: 'Корпус ПК',
-      spec: 'Закалённое стекло 4 мм · Быстросъёмная',
+      spec: 'Закалённое стекло 4 мм · 4 быстросъёмных винта',
       desc: 'Снимите стекло (двойной клик или Взрыв-схема) для удобного доступа к материнской плате и кабелям.',
       group: glassGrp, explodeVec: [0, 0, 1.25], isShell: true
     });
 
-    // 3. MOTHERBOARD
+    // 3. HIGH-DETAIL MOTHERBOARD (VRM fins, Chipset heatsink, 4 DIMM slots, Capacitors, Steel PCIe)
     const moboInfo = findItem('mobo', state.mobo);
     if (moboInfo.id !== 'none') {
       const moboGrp = new T.Group();
-      const pcb = new T.Mesh(new T.BoxGeometry(0.84, 0.98, 0.03), new T.MeshStandardMaterial({ color: moboInfo.color, roughness: 0.55, metalness: 0.3 }));
+      const pcb = new T.Mesh(new T.BoxGeometry(0.84, 0.98, 0.03), new T.MeshStandardMaterial({ color: moboInfo.color, roughness: 0.5, metalness: 0.32 }));
       pcb.position.set(-0.16, 1.0, -0.28);
       moboGrp.add(pcb);
-      // VRM Heatsinks
-      const vrmTop = new T.Mesh(new T.BoxGeometry(0.32, 0.08, 0.07), alumMat);
-      vrmTop.position.set(-0.24, 1.38, -0.24);
+      // VRM Heatsinks + Accent Stripe
+      const vrmTop = new T.Mesh(new T.BoxGeometry(0.36, 0.09, 0.075), alumMat);
+      vrmTop.position.set(-0.24, 1.39, -0.24);
       moboGrp.add(vrmTop);
-      const vrmLeft = new T.Mesh(new T.BoxGeometry(0.1, 0.34, 0.08), alumMat);
-      vrmLeft.position.set(-0.48, 1.18, -0.24);
+      const vrmLeft = new T.Mesh(new T.BoxGeometry(0.11, 0.38, 0.09), alumMat);
+      vrmLeft.position.set(-0.49, 1.18, -0.235);
       moboGrp.add(vrmLeft);
+      const ioGlow = new T.Mesh(new T.BoxGeometry(0.03, 0.24, 0.096), new T.MeshStandardMaterial({
+        color: moboInfo.accent, emissive: moboInfo.accent, emissiveIntensity: state.poweredOn ? 1.1 : 0.06
+      }));
+      ioGlow.position.set(-0.49, 1.18, -0.235);
+      moboGrp.add(ioGlow);
+      rgbMeshes.push({ mat: ioGlow.material, onInt: 1.1 });
+      // Chipset Heatsink (PCH)
+      const pch = new T.Mesh(new T.BoxGeometry(0.22, 0.18, 0.04), alumMat);
+      pch.position.set(0.08, 0.66, -0.25);
+      moboGrp.add(pch);
+      // 4 DIMM Slots
+      [-0.01, 0.03, 0.07, 0.11].forEach(dx => {
+        const slot = new T.Mesh(new T.BoxGeometry(0.014, 0.28, 0.03), caseDark);
+        slot.position.set(dx, 1.16, -0.26);
+        moboGrp.add(slot);
+      });
+      // Solid-state VRM capacitors
+      for (let c = 0; c < 6; c++) {
+        const cap = new T.Mesh(new T.CylinderGeometry(0.012, 0.012, 0.025, 10), alumMat);
+        cap.rotation.x = Math.PI / 2;
+        cap.position.set(-0.38 + c * 0.048, 1.31, -0.255);
+        moboGrp.add(cap);
+      }
       // Socket frame
-      const sock = new T.Mesh(new T.BoxGeometry(0.18, 0.18, 0.03), new T.MeshStandardMaterial({ color: moboInfo.accent, roughness: 0.4 }));
+      const sock = new T.Mesh(new T.BoxGeometry(0.18, 0.18, 0.03), new T.MeshStandardMaterial({ color: moboInfo.accent, roughness: 0.35, metalness: 0.6 }));
       sock.position.set(-0.22, 1.16, -0.25);
       moboGrp.add(sock);
-      // PCIe x16 reinforced slot
-      const pcie = new T.Mesh(new T.BoxGeometry(0.36, 0.035, 0.04), alumMat);
-      pcie.position.set(-0.26, 0.78, -0.25);
-      moboGrp.add(pcie);
+      // Dual PCIe x16 reinforced steel slots
+      [0.78, 0.62].forEach(py => {
+        const pcie = new T.Mesh(new T.BoxGeometry(0.36, 0.032, 0.04), alumMat);
+        pcie.position.set(-0.26, py, -0.25);
+        moboGrp.add(pcie);
+      });
       // 24-pin ATX header & 8-pin EPS header
       const h24 = new T.Mesh(new T.BoxGeometry(0.04, 0.2, 0.05), caseDark);
       h24.position.set(0.22, 1.05, -0.24);
@@ -394,8 +434,8 @@
       root.add(moboGrp);
       api.registerPart({
         id: 'pc_mobo', name: moboInfo.name, category: `Материнская плата (${moboInfo.socket})`,
-        spec: `Сокет ${moboInfo.socket} · Память ${moboInfo.ramType} · PCIe 5.0`,
-        desc: 'Объединяет процессор, память, видеокарту и накопители через линии PCIe и шины питания VRM.',
+        spec: `Сокет ${moboInfo.socket} · Память ${moboInfo.ramType} · PCIe 5.0 · VRM`,
+        desc: 'Объединяет процессор, память, видеокарту и накопители через линии PCIe и силовые фазы питания VRM.',
         group: moboGrp, explodeVec: [0, 0.1, 0.45]
       });
     }
@@ -416,35 +456,65 @@
       });
     }
 
-    // 5. COOLER (Air Tower or 240mm AIO Liquid with 3D tubes)
+    // 5. HIGH-DETAIL COOLER (Multi-Fin Copper Heatpipe Tower or 240mm AIO Liquid with LCD & 2 Fans)
     const coolInfo = findItem('cooler', state.cooler);
     if (coolInfo.id !== 'none') {
       const coolGrp = new T.Group();
+      const copperMat = new T.MeshStandardMaterial({ color: 0xd97706, roughness: 0.26, metalness: 0.9 });
       if (coolInfo.kind === 'air') {
-        const tower = new T.Mesh(new T.BoxGeometry(0.26, 0.28, 0.28), alumMat);
-        tower.position.set(-0.22, 1.16, -0.06);
-        coolGrp.add(tower);
-        const cf = makeFan(T, 0.11, 0xf59e0b);
+        for (let f = 0; f < 10; f++) {
+          const fin = new T.Mesh(new T.BoxGeometry(0.24, 0.012, 0.28), alumMat);
+          fin.position.set(-0.22, 1.03 + f * 0.028, -0.06);
+          coolGrp.add(fin);
+        }
+        // 4 copper heatpipe tips
+        [-0.08, -0.02, 0.04, 0.1].forEach(hz => {
+          const hp = new T.Mesh(new T.CylinderGeometry(0.012, 0.012, 0.31, 10), copperMat);
+          hp.position.set(-0.22, 1.16, -0.06 + hz * 0.8);
+          coolGrp.add(hp);
+        });
+        const cf = makeFan(T, 0.115, 0xf59e0b);
         cf.rotation.y = Math.PI / 2;
         cf.position.set(-0.08, 1.16, -0.06);
         coolGrp.add(cf);
       } else {
-        // AIO Waterblock + LED ring + Top 240mm Radiator + 2 flexible tubes
-        const wb = new T.Mesh(new T.CylinderGeometry(0.09, 0.09, 0.08, 20), caseDark);
+        // AIO Waterblock + Live LCD Temp Dial + Top 240mm Radiator with 2 ARGB Fans + Braided Tubes
+        const wb = new T.Mesh(new T.CylinderGeometry(0.095, 0.095, 0.085, 24), caseDark);
         wb.rotation.x = Math.PI / 2;
         wb.position.set(-0.22, 1.16, -0.17);
         coolGrp.add(wb);
-        const led = new T.Mesh(new T.TorusGeometry(0.065, 0.01, 8, 24), new T.MeshStandardMaterial({
-          color: 0x38bdf8, emissive: 0x38bdf8, emissiveIntensity: state.poweredOn ? 1.2 : 0.05
+        const led = new T.Mesh(new T.TorusGeometry(0.072, 0.011, 10, 28), new T.MeshStandardMaterial({
+          color: 0x38bdf8, emissive: 0x38bdf8, emissiveIntensity: state.poweredOn ? 1.25 : 0.06
         }));
-        led.position.set(-0.22, 1.16, -0.125);
+        led.position.set(-0.22, 1.16, -0.122);
         coolGrp.add(led);
-        rgbMeshes.push({ mat: led.material, onInt: 1.2 });
-        const rad = new T.Mesh(new T.BoxGeometry(0.68, 0.08, 0.3), caseDark);
-        rad.position.set(-0.02, 1.56, -0.05);
+        rgbMeshes.push({ mat: led.material, onInt: 1.25 });
+        const lcdC = document.createElement('canvas');
+        lcdC.width = 128; lcdC.height = 128;
+        const lCtx = lcdC.getContext('2d');
+        lCtx.fillStyle = '#050914'; lCtx.fillRect(0, 0, 128, 128);
+        lCtx.fillStyle = '#38bdf8'; lCtx.font = 'bold 38px monospace'; lCtx.textAlign = 'center';
+        lCtx.fillText('42°C', 64, 66);
+        lCtx.fillStyle = '#94a3b8'; lCtx.font = 'bold 18px sans-serif';
+        lCtx.fillText('CPU', 64, 96);
+        const lcdFace = new T.Mesh(new T.CircleGeometry(0.062, 24), new T.MeshStandardMaterial({
+          map: new T.CanvasTexture(lcdC), emissive: 0x0ea5e9, emissiveIntensity: state.poweredOn ? 0.55 : 0.04
+        }));
+        lcdFace.position.set(-0.22, 1.16, -0.121);
+        coolGrp.add(lcdFace);
+        rgbMeshes.push({ mat: lcdFace.material, onInt: 0.55 });
+        // Top 240mm Radiator + 2 spinning ARGB fans
+        const rad = new T.Mesh(new T.BoxGeometry(0.7, 0.075, 0.3), caseDark);
+        rad.position.set(-0.02, 1.57, -0.05);
         coolGrp.add(rad);
-        coolGrp.add(makeWire(T, [[-0.14, 1.19, -0.16], [0.12, 1.25, 0.04], [0.24, 1.52, -0.02]], 0.016, 0x1e293b));
-        coolGrp.add(makeWire(T, [[-0.14, 1.12, -0.16], [0.16, 1.2, 0.08], [0.28, 1.52, -0.08]], 0.016, 0x1e293b));
+        [-0.18, 0.14].forEach(rx => {
+          const rf = makeFan(T, 0.135, 0x38bdf8);
+          rf.rotation.x = Math.PI / 2;
+          rf.position.set(rx, 1.52, -0.05);
+          coolGrp.add(rf);
+        });
+        coolGrp.add(makeWire(T, [[-0.14, 1.19, -0.16], [0.12, 1.25, 0.04], [0.24, 1.54, -0.02]], 0.017, 0x1e293b));
+        coolGrp.add(makeWire(T, [[-0.14, 1.12, -0.16], [0.16, 1.2, 0.08], [0.28, 1.54, -0.08]], 0.017, 0x1e293b));
       }
       root.add(coolGrp);
       api.registerPart({
@@ -481,25 +551,44 @@
       });
     }
 
-    // 7. GPU
+    // 7. HIGH-DETAIL GPU (Backplate, Heatsink Fins, Copper Pipes, Spinning Fans & RGB Bar)
     const gpuInfo = findItem('gpu', state.gpu);
     if (gpuInfo.id !== 'none') {
       const gpuGrp = new T.Group();
       const gx = -0.62 + gpuInfo.len / 2;
-      const body = new T.Mesh(new T.BoxGeometry(gpuInfo.len, 0.12, 0.28), new T.MeshStandardMaterial({ color: gpuInfo.color, roughness: 0.35, metalness: 0.7 }));
+      const body = new T.Mesh(new T.BoxGeometry(gpuInfo.len, 0.11, 0.28), new T.MeshStandardMaterial({ color: gpuInfo.color, roughness: 0.32, metalness: 0.72 }));
       body.position.set(gx, 0.78, -0.12);
       gpuGrp.add(body);
-      const strip = new T.Mesh(new T.BoxGeometry(gpuInfo.len * 0.6, 0.022, 0.015), new T.MeshStandardMaterial({
-        color: gpuInfo.accent, emissive: gpuInfo.accent, emissiveIntensity: state.poweredOn ? 1.0 : 0.05
+      // Brushed metal top backplate
+      const backplate = new T.Mesh(new T.BoxGeometry(gpuInfo.len, 0.012, 0.282), alumMat);
+      backplate.position.set(gx, 0.84, -0.12);
+      gpuGrp.add(backplate);
+      // Visible aluminum heatsink fins along side
+      const finCount = Math.max(8, Math.floor(gpuInfo.len * 18));
+      for (let f = 0; f < finCount; f++) {
+        const fin = new T.Mesh(new T.BoxGeometry(0.008, 0.075, 0.025), alumMat);
+        fin.position.set(-0.58 + f * ((gpuInfo.len - 0.08) / finCount), 0.775, 0.015);
+        gpuGrp.add(fin);
+      }
+      // Underside spinning GPU fans
+      for (let i = 0; i < gpuInfo.fans; i++) {
+        const fx = -0.62 + ((i + 0.5) / gpuInfo.fans) * gpuInfo.len;
+        const gf = makeFan(T, Math.min(0.11, (gpuInfo.len / gpuInfo.fans) * 0.42), gpuInfo.accent);
+        gf.rotation.x = Math.PI / 2;
+        gf.position.set(fx, 0.72, -0.12);
+        gpuGrp.add(gf);
+      }
+      const strip = new T.Mesh(new T.BoxGeometry(gpuInfo.len * 0.62, 0.02, 0.016), new T.MeshStandardMaterial({
+        color: gpuInfo.accent, emissive: gpuInfo.accent, emissiveIntensity: state.poweredOn ? 1.15 : 0.05
       }));
-      strip.position.set(gx, 0.8, 0.025);
+      strip.position.set(gx, 0.82, 0.025);
       gpuGrp.add(strip);
-      rgbMeshes.push({ mat: strip.material, onInt: 1.0 });
+      rgbMeshes.push({ mat: strip.material, onInt: 1.15 });
       root.add(gpuGrp);
       api.registerPart({
         id: 'pc_gpu', name: gpuInfo.name, category: 'Видеокарта (PCIe x16)',
-        spec: `TDP ${gpuInfo.watts}W · Требует доп. питание PCIe/12VHPWR`,
-        desc: 'Графический ускоритель для 3D-рендеринга, нейросетей и вычислений. Требует подключения силового кабеля от БП.',
+        spec: `TDP ${gpuInfo.watts}W · ${gpuInfo.fans} вентилятора · PCIe/12VHPWR`,
+        desc: 'Графический ускоритель с металлическим бэкплейтом и активным охлаждением. Требует подключения силового кабеля от БП.',
         group: gpuGrp, explodeVec: [0, -0.15, 1.05]
       });
     }
