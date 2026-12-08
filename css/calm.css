@@ -1,0 +1,593 @@
+/* =====================================================================
+ * AMK SkillHub · Спокойный дизайн (calm)
+ * Подключается ПОСЛЕДНИМ на каждой странице и переопределяет «неон»:
+ *   - одна палитра: нейтральный фон + один акцентный цвет;
+ *   - без свечений, градиентных кнопок и анимированных фонов;
+ *   - одна главная кнопка на экран, остальные — тихие (обводка/текст);
+ *   - заголовки Inter вместо узкого Bebas.
+ * Темы: тёмная (data-theme="neon") и светлая (data-theme="light").
+ * ===================================================================== */
+
+/* ---------- 1. Палитра ---------- */
+:root[data-theme="neon"],
+:root[data-theme="graphite"] {
+  color-scheme: dark;
+  --bg: #111318;
+  --bg-elev: #171A21;
+  --surface: #1A1D24;
+  --surface-solid: #1A1D24;
+  --surface-hover: #21252E;
+  --ink: #ECEEF2;
+  --ink-soft: #C9CED8;
+  --muted: #8E95A3;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.18);
+  --primary: #5B8DEF;
+  --primary-deep: #4A7AE0;
+  --accent: #5B8DEF;
+  --accent-2: #8E95A3;
+  --accent-3: #3FB68B;
+  --accent-ink: #FFFFFF;
+  --glow: none;
+  --font-display: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --bg-canvas: #111318;
+  --bg-deep: #111318;
+  --bg-page: #111318;
+  --bg-surface: #1A1D24;
+  --bg-elevated: #1F232B;
+  --bg-card: #1A1D24;
+  --bg-card-hover: #21252E;
+  --bg-glass: rgba(17, 19, 24, 0.94);
+  --workshop-bg: #111318;
+  --workshop-surface: #1A1D24;
+  --workshop-shell: #15181E;
+  --workshop-line: rgba(255, 255, 255, 0.08);
+  --workshop-text: #ECEEF2;
+  --workshop-muted: #8E95A3;
+  --workshop-accent: #5B8DEF;
+  --text-primary: #ECEEF2;
+  --text-secondary: #C9CED8;
+  --text-muted: #8E95A3;
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --border-default: rgba(255, 255, 255, 0.10);
+  --border-strong: rgba(255, 255, 255, 0.20);
+  --accent-primary: #5B8DEF;
+  --accent-primary-hover: #7AA2F3;
+  --accent-primary-ink: #FFFFFF;
+  --accent-secondary: #8E95A3;
+  --accent-secondary-soft: rgba(91, 141, 239, 0.14);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F6F7F9;
+  --bg-elev: #EEF0F3;
+  --surface: #FFFFFF;
+  --surface-solid: #FFFFFF;
+  --surface-hover: #F3F5F8;
+  --ink: #15181E;
+  --ink-soft: #2B303A;
+  --muted: #5B6270;
+  --line: rgba(16, 24, 40, 0.09);
+  --line-strong: rgba(16, 24, 40, 0.18);
+  --primary: #2F6FDB;
+  --primary-deep: #2559B5;
+  --accent: #2F6FDB;
+  --accent-2: #5B6270;
+  --accent-3: #12835C;
+  --accent-ink: #FFFFFF;
+  --glow: none;
+  --font-display: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --bg-canvas: #F6F7F9;
+  --bg-deep: #F6F7F9;
+  --bg-page: #F6F7F9;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #FFFFFF;
+  --bg-card: #FFFFFF;
+  --bg-card-hover: #F3F5F8;
+  --bg-glass: rgba(255, 255, 255, 0.95);
+  --workshop-bg: #F6F7F9;
+  --workshop-surface: #FFFFFF;
+  --workshop-shell: #FFFFFF;
+  --workshop-line: rgba(16, 24, 40, 0.09);
+  --workshop-text: #15181E;
+  --workshop-muted: #5B6270;
+  --workshop-accent: #2F6FDB;
+  --text-primary: #15181E;
+  --text-secondary: #2B303A;
+  --text-muted: #5B6270;
+  --border-subtle: rgba(16, 24, 40, 0.06);
+  --border-default: rgba(16, 24, 40, 0.10);
+  --border-strong: rgba(16, 24, 40, 0.22);
+  --accent-primary: #2F6FDB;
+  --accent-primary-hover: #2559B5;
+  --accent-primary-ink: #FFFFFF;
+  --accent-secondary: #5B6270;
+  --accent-secondary-soft: rgba(47, 111, 219, 0.10);
+}
+
+/* ---------- 2. Фон и общие эффекты ---------- */
+html body,
+:root[data-theme] body  {
+  background: var(--bg) !important;
+  background-image: none !important;
+}
+:root[data-theme] [class*="shadow-glow"],
+:root[data-theme] .amk-kpi-tile, :root[data-theme] .card, :root[data-theme] .course-header-card, :root[data-theme] .lesson-card, :root[data-theme] .progress-panel {
+  box-shadow: none !important;
+}
+/* декоративные размытые пятна и «прожектор» под курсором */
+:root[data-theme] .blur-3xl.rounded-full.pointer-events-none,
+:root[data-theme] .blur-2xl.rounded-full.pointer-events-none { display: none !important; }
+:root[data-theme] .card::before, :root[data-theme] .card-link::before, :root[data-theme] .course-header-card::before, :root[data-theme] .continue-banner::before { display: none !important; }
+
+/* Заголовки — Inter, без узкого капса */
+:root[data-theme] .section h2, :root[data-theme] .landing-hero h1, :root[data-theme] .pr-section-title, :root[data-theme] .tools-heading, :root[data-theme] h1, :root[data-theme] h2 {
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif !important;
+  letter-spacing: -0.02em !important;
+}
+:root[data-theme] .landing-hero h1 { font-weight: 800 !important; line-height: 1.12 !important; }
+:root[data-theme] .section h2, :root[data-theme] .pr-section-title { font-weight: 700 !important; line-height: 1.2 !important; }
+
+:root[data-theme] .eyebrow {
+  color: var(--muted) !important;
+  letter-spacing: 0.08em !important;
+  font-weight: 600 !important;
+}
+
+/* ---------- 3. Кнопки: одна главная, остальные тихие ---------- */
+:root[data-theme] .amk-btn-glow,
+:root[data-theme] .button.primary,
+:root[data-theme] .btn-primary-cta,
+:root[data-theme] .topbar-auth-register,
+:root[data-theme] .lpath-btn--primary,
+:root[data-theme] .lp-nav-btn--primary,
+:root[data-theme] a[class*="bg-gradient-to-"], :root[data-theme] button[class*="bg-gradient-to-"] {
+  background: var(--accent) !important;
+  background-image: none !important;
+  color: var(--accent-ink) !important;
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
+  border-radius: 10px !important;
+  font-weight: 600 !important;
+  transform: none !important;
+  text-shadow: none !important;
+  animation: none !important;
+}
+:root[data-theme] .amk-btn-glow:hover,
+:root[data-theme] .button.primary:hover,
+:root[data-theme] .btn-primary-cta:hover,
+:root[data-theme] .topbar-auth-register:hover,
+:root[data-theme] .lpath-btn--primary:hover,
+:root[data-theme] .lp-nav-btn--primary:hover:not(:disabled),
+:root[data-theme] a[class*="bg-gradient-to-"]:hover, :root[data-theme] button[class*="bg-gradient-to-"]:hover {
+  background: var(--primary-deep) !important;
+  filter: none !important;
+}
+:root[data-theme] .button.primary::after, :root[data-theme] .amk-btn-glow::after, :root[data-theme] .amk-btn-glow::before { display: none !important; }
+
+:root[data-theme] .amk-btn-glass,
+:root[data-theme] .amk-btn-ghost,
+:root[data-theme] .button:not(.primary),
+:root[data-theme] .btn-secondary-outline,
+:root[data-theme] .lpath-btn:not(.lpath-btn--primary),
+:root[data-theme] .lp-nav-btn:not(.lp-nav-btn--primary) {
+  background: transparent !important;
+  color: var(--ink) !important;
+  border: 1px solid var(--line-strong) !important;
+  box-shadow: none !important;
+  border-radius: 10px !important;
+  font-weight: 600 !important;
+  transform: none !important;
+}
+:root[data-theme] .amk-btn-glass:hover,
+:root[data-theme] .amk-btn-ghost:hover,
+:root[data-theme] .button:not(.primary):hover,
+:root[data-theme] .btn-secondary-outline:hover,
+:root[data-theme] .lpath-btn:not(.lpath-btn--primary):hover,
+:root[data-theme] .lp-nav-btn:not(.lp-nav-btn--primary):hover:not(:disabled) {
+  background: var(--surface-hover) !important;
+  color: var(--ink) !important;
+}
+:root[data-theme] .button[aria-pressed="true"] {
+  background: var(--surface-hover) !important;
+  border-color: var(--ink) !important;
+}
+:root[data-theme] a:focus-visible, :root[data-theme] button:focus-visible {
+  outline: 2px solid var(--accent) !important;
+  outline-offset: 2px !important;
+}
+
+/* ---------- 4. Шапка ---------- */
+:root[data-theme] .topbar {
+  background: var(--bg) !important;
+  backdrop-filter: none !important;
+  border-bottom: 1px solid var(--line) !important;
+  box-shadow: none !important;
+}
+:root[data-theme] .topbar .container { gap: 20px !important; }
+:root[data-theme] .topbar nav a {
+  color: var(--muted) !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  font-weight: 500 !important;
+  border-radius: 8px !important;
+}
+:root[data-theme] .topbar nav a:hover { color: var(--ink) !important; background: var(--surface-hover) !important; }
+:root[data-theme] .topbar nav a[aria-current] {
+  color: var(--ink) !important;
+  font-weight: 600 !important;
+  background: var(--surface-hover) !important;
+}
+:root[data-theme] .brand { color: var(--ink) !important; }
+:root[data-theme] .brand span { color: inherit !important; background: none !important; -webkit-text-fill-color: currentColor !important; }
+
+/* «Войти» — просто текст, «Регистрация» — единственная яркая кнопка в шапке */
+:root[data-theme] .topbar-auth-login {
+  background: transparent !important;
+  border: 0 !important;
+  color: var(--ink) !important;
+  box-shadow: none !important;
+}
+:root[data-theme] .topbar-auth-login:hover { background: var(--surface-hover) !important; }
+:root[data-theme] .topbar-auth-btn { border-radius: 10px !important; font-weight: 600 !important; }
+
+/* Язык: тихий переключатель */
+:root[data-theme] .lang-switch {
+  background: transparent !important;
+  border: 1px solid var(--line) !important;
+  box-shadow: none !important;
+}
+:root[data-theme] .lang-dot { color: var(--muted) !important; box-shadow: none !important; }
+:root[data-theme] .lang-dot.is-active, :root[data-theme] .lang-dot[aria-pressed="true"] {
+  background: var(--surface-hover) !important;
+  color: var(--ink) !important;
+  box-shadow: none !important;
+}
+
+/* Тема: одна круглая кнопка */
+:root[data-theme] .theme-switch--toggle {
+  display: inline-flex !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+:root[data-theme] .theme-toggle-btn {
+  width: 36px; height: 36px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+:root[data-theme] .theme-toggle-btn:hover { background: var(--surface-hover); }
+
+/* ---------- 5. Главная ---------- */
+:root[data-theme] .amk-hero-v3, :root[data-theme] .landing-hero { background: transparent !important; background-image: none !important; }
+:root[data-theme] .amk-grad-text {
+  background: none !important;
+  color: var(--accent) !important;
+  -webkit-text-fill-color: currentColor !important;
+  animation: none !important;
+}
+:root[data-theme] .amk-live-pill {
+  background: transparent !important;
+  border: 1px solid var(--line) !important;
+  color: var(--muted) !important;
+  box-shadow: none !important;
+}
+:root[data-theme] .amk-live-dot { animation: none !important; box-shadow: none !important; background: var(--accent-3) !important; }
+:root[data-theme] .amk-hero-actions { gap: 12px !important; align-items: center !important; }
+:root[data-theme] .amk-kpi-tile {
+  background: var(--surface) !important;
+  border: 1px solid var(--line) !important;
+  backdrop-filter: none !important;
+}
+:root[data-theme] .amk-kpi-tile[data-tone] .amk-kpi-num,
+:root[data-theme] .amk-kpi-tile .amk-kpi-num  { color: var(--ink) !important; }
+:root[data-theme] .amk-kpi-label { color: var(--muted) !important; }
+:root[data-theme] .amk-hero-v3::before, :root[data-theme] .amk-hero-v3::after, :root[data-theme] .amk-kpi-tile::before, :root[data-theme] .amk-kpi-tile::after { display: none !important; }
+
+/* Вкладки 3D-сцен и кнопки освещения: активная — спокойная подсветка, без градиента */
+:root[data-theme] .pr-tab, :root[data-theme] .pr-bg-btn {
+  background: transparent !important;
+  background-image: none !important;
+  border: 1px solid var(--line) !important;
+  box-shadow: none !important;
+  color: var(--ink) !important;
+}
+:root[data-theme] .pr-tab.pr-tab.is-active, :root[data-theme] .pr-tab.pr-tab[aria-selected="true"], :root[data-theme] .pr-bg-btn.pr-bg-btn.is-active, :root[data-theme] .pr-bg-btn.pr-bg-btn[aria-pressed="true"] {
+  background: var(--surface-hover) !important;
+  border-color: var(--accent) !important;
+  color: var(--ink) !important;
+}
+:root[data-theme] .pr-tab.pr-tab[aria-selected="true"] *, :root[data-theme] .pr-bg-btn.pr-bg-btn[aria-pressed="true"] * { color: var(--ink) !important; }
+:root[data-theme] .pr-tab *, :root[data-theme] .pr-bg-btn * { color: inherit !important; -webkit-text-fill-color: currentColor !important; }
+
+/* Панель описания 3D-сцены, карточки направлений и инструментов */
+:root[data-theme] .pr-info, :root[data-theme] .card-link, :root[data-theme] .tool-card {
+  background: var(--surface) !important;
+  background-image: none !important;
+  border: 1px solid var(--line) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+:root[data-theme] .pr-info::before, :root[data-theme] .pr-info::after,
+:root[data-theme] .card-link::before, :root[data-theme] .card-link::after,
+:root[data-theme] .tool-card::before, :root[data-theme] .tool-card::after,
+:root[data-theme] .gpa-meter-fill::after { display: none !important; }
+:root[data-theme] .card-link:hover, :root[data-theme] .tool-card:hover { border-color: var(--line-strong) !important; transform: none !important; }
+:root[data-theme] .pr-stage { box-shadow: none !important; border: 1px solid var(--line) !important; }
+:root[data-theme] .pr-info-cta {
+  background: var(--accent) !important;
+  background-image: none !important;
+  color: var(--accent-ink) !important;
+  box-shadow: none !important;
+  border-radius: 10px !important;
+  transform: none !important;
+}
+:root[data-theme] .pr-info-cta:hover { background: var(--primary-deep) !important; }
+
+/* ---------- 6. Карточки ---------- */
+:root[data-theme] .card, :root[data-theme] .catalog-menu, :root[data-theme] .course-meter-box {
+  background: var(--surface) !important;
+  border: 1px solid var(--line) !important;
+  backdrop-filter: none !important;
+}
+:root[data-theme] .catalog-menu a[aria-current] {
+  background: var(--surface-hover) !important;
+  color: var(--ink) !important;
+  border-left: 3px solid var(--accent) !important;
+  box-shadow: none !important;
+}
+:root[data-theme] .course-meter-fill, :root[data-theme] .progress-fill {
+  background: var(--accent) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+:root[data-theme] .lesson-row { border-color: var(--line) !important; }
+:root[data-theme] .lesson-row:hover { background: var(--surface-hover) !important; }
+:root[data-theme] .lesson-row[data-stage="done"] small { color: var(--accent-3) !important; }
+:root[data-theme] .lesson-row[data-stage="lesson"] small { color: var(--accent) !important; }
+
+/* ---------- 7. Глава учебника ---------- */
+:root[data-theme] .lesson-head { background: transparent !important; background-image: none !important; border-bottom: 1px solid var(--line); }
+:root[data-theme] .lesson-step-chip {
+  background: transparent !important;
+  border: 1px solid var(--line-strong) !important;
+  color: var(--muted) !important;
+  font-weight: 600 !important;
+}
+:root[data-theme] .lesson-step-chip[data-done="true"] {
+  background: transparent !important;
+  border-color: var(--accent-3) !important;
+  color: var(--accent-3) !important;
+}
+:root[data-theme] .lesson-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+:root[data-theme] .lesson-tool-btn {
+  min-height: 34px !important;
+  padding: 4px 12px !important;
+  font-size: 0.82rem !important;
+}
+
+/* ---------- 8. Практикум (tasks.html) ---------- */
+/* Баннер «Следующий шаг» дублировал главную кнопку курса — убран */
+:root[data-theme] .continue-banner { display: none !important; }
+:root[data-theme] .course-header-card {
+  background: var(--surface) !important;
+  background-image: none !important;
+  border: 1px solid var(--line) !important;
+}
+:root[data-theme] .progress-panel {
+  background: var(--bg-elev) !important;
+  border: 1px solid var(--line) !important;
+}
+:root[data-theme] .app-sidebar { background: var(--bg) !important; border-right: 1px solid var(--line) !important; }
+:root[data-theme] .app-sidebar .nav-item.is-active {
+  background: var(--surface-hover) !important;
+  color: var(--ink) !important;
+  box-shadow: none !important;
+}
+:root[data-theme] .top-header {
+  background: var(--bg) !important;
+  backdrop-filter: none !important;
+  border-bottom: 1px solid var(--line) !important;
+}
+:root[data-theme] .seg-btn.is-active {
+  background: var(--surface-hover) !important;
+  color: var(--ink) !important;
+  box-shadow: none !important;
+}
+:root[data-theme] .timeline-node {
+  background: var(--surface) !important;
+  border: 1px solid var(--line-strong) !important;
+  color: var(--ink) !important;
+  box-shadow: none !important;
+}
+:root[data-theme] .state-locked .lesson-card { opacity: 0.6; }
+
+/* Карточка курса раньше была на тёмном градиенте с белым текстом — теперь цвета темы */
+:root[data-theme] .course-header-card :is(h1, h2, p, span, div, strong):not(.material-symbols-outlined):not(a *):not(button *) {
+  color: var(--ink) !important;
+}
+:root[data-theme] .course-header-card #course-main-desc,
+:root[data-theme] .course-header-card #course-code-label,
+:root[data-theme] .course-header-card #course-progress-count { color: var(--muted) !important; }
+:root[data-theme] .course-header-card #course-progress-pct { color: var(--accent) !important; }
+:root[data-theme] .curator-avatar {
+  background: var(--surface-hover) !important;
+  border: 1px solid var(--line-strong) !important;
+  color: var(--ink) !important;
+}
+:root[data-theme] .course-dropdown-trigger {
+  background: transparent !important;
+  border: 1px solid var(--line-strong) !important;
+  color: var(--ink) !important;
+  box-shadow: none !important;
+}
+:root[data-theme] .course-dropdown-trigger * { color: var(--ink) !important; }
+:root[data-theme] .progress-track { background: var(--line) !important; }
+
+/* Шапка главы учебника: раньше белый текст на тёмном градиенте */
+:root[data-theme] .lesson-head, :root[data-theme] .lesson-head h1 { color: var(--ink) !important; }
+:root[data-theme] .lesson-head a:not(.button) { color: var(--accent) !important; }
+:root[data-theme] .lesson-head .eyebrow { color: var(--muted) !important; }
+
+/* ---------- 9. Плеер урока ---------- */
+:root[data-theme] .lp-top-header {
+  background: var(--bg) !important;
+  backdrop-filter: none !important;
+  border-bottom: 1px solid var(--line) !important;
+}
+:root[data-theme] .lp-course-badge {
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  border: 1px solid var(--line-strong);
+}
+:root[data-theme] .lp-hdr-progress { display: flex; align-items: center; gap: 8px; }
+:root[data-theme] .lp-hdr-progress-track { width: 110px; height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
+:root[data-theme] .lp-hdr-progress-fill { height: 100%; border-radius: 999px; background: var(--accent); transition: width 400ms ease; }
+:root[data-theme] #lp-progress-text { font-size: 12px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+:root[data-theme] .lp-hdr-meta { display: flex; align-items: center; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+:root[data-theme] .lp-hdr-meta-item {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 5px 9px;
+  font-size: 12px; font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted) !important;
+  background: transparent !important;
+  border: 0 !important;
+  cursor: default;
+}
+:root[data-theme] button.lp-hdr-meta-item { cursor: pointer; border-left: 1px solid var(--line) !important; }
+:root[data-theme] button.lp-hdr-meta-item:hover { background: var(--surface-hover) !important; color: var(--ink) !important; }
+:root[data-theme] .lp-hdr-tutor {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  font-size: 12px; font-weight: 600;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  cursor: pointer;
+}
+:root[data-theme] .lp-hdr-tutor:hover { background: var(--surface-hover); }
+
+/* Шаги урока — спокойные вкладки с подчёркиванием */
+:root[data-theme] .lp-stepper-nav {
+  display: flex; align-items: stretch; gap: 2px;
+  height: 46px; flex-shrink: 0;
+  padding: 0 16px;
+  overflow-x: auto; scrollbar-width: none;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+:root[data-theme] .lp-stepper-nav::-webkit-scrollbar { display: none; }
+:root[data-theme] .lp-step {
+  display: inline-flex; align-items: center; gap: 6px;
+  flex-shrink: 0;
+  padding: 0 12px;
+  font-size: 12.5px; font-weight: 500;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  transition: color 150ms ease, border-color 150ms ease;
+}
+:root[data-theme] .lp-step .material-symbols-outlined { font-size: 16px; }
+:root[data-theme] .lp-step:hover { color: var(--ink); }
+:root[data-theme] .lp-step.is-active {
+  color: var(--ink) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  font-weight: 600;
+  border-bottom-color: var(--accent);
+}
+:root[data-theme] .lp-step.is-active * { color: inherit !important; }
+:root[data-theme] .lp-step.is-done { color: var(--accent-3) !important; }
+:root[data-theme] .lp-step--video { margin-left: auto; color: var(--ink); }
+
+/* Нижняя панель: Назад — Шаг N из 7 — Далее */
+:root[data-theme] .lp-footer {
+  height: 64px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 24px;
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+  z-index: 20;
+}
+:root[data-theme] .lp-footer .text-slate-400 { color: var(--muted) !important; }
+:root[data-theme] .lp-footer .text-white { color: var(--ink) !important; }
+:root[data-theme] .lp-nav-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 40px;
+  padding: 8px 18px;
+  font-size: 13px;
+  cursor: pointer;
+}
+:root[data-theme] .lp-nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+:root[data-theme] .lp-nav-btn--finish { background: var(--accent-3) !important; }
+
+/* Контент блоков: без стеклянных подложек и теней */
+:root[data-theme] #lp-block-canvas .shadow-2xl { box-shadow: none !important; }
+:root[data-theme] #lp-block-canvas [class*="backdrop-blur"] { backdrop-filter: none !important; }
+:root[data-theme] #lp-block-canvas .bg-dark-850\/80, :root[data-theme] #lp-block-canvas .bg-dark-900\/95 {
+  background: var(--surface) !important;
+  border-color: var(--line) !important;
+}
+:root[data-theme] #ai-tutor-drawer { box-shadow: none !important; border-color: var(--line) !important; }
+
+/* Экран «сначала прочитайте главу» и полоска маршрута в уроке */
+:root[data-theme] .lpath-gate {
+  background: var(--surface) !important;
+  border: 1px solid var(--line) !important;
+  box-shadow: none !important;
+  color: var(--ink) !important;
+}
+:root[data-theme] .lpath-gate h2 { color: var(--ink) !important; }
+:root[data-theme] .lpath-eyebrow { color: var(--muted) !important; }
+:root[data-theme] .lpath-text { color: var(--muted) !important; }
+:root[data-theme] .lpath-step { border-color: var(--line-strong) !important; color: var(--muted) !important; background: transparent !important; text-decoration: none; }
+:root[data-theme] .lpath-step.is-current { border-color: var(--accent) !important; color: var(--ink) !important; }
+:root[data-theme] .lpath-step.is-done { border-color: var(--accent-3) !important; color: var(--accent-3) !important; }
+
+/* ---------- 10. Телефоны ---------- */
+@media (max-width: 640px) {
+  :root[data-theme] .topbar .container { gap: 8px !important; }
+  :root[data-theme] .brand { flex-shrink: 0 !important; white-space: nowrap !important; }
+  :root[data-theme] .amk-hero-actions > a { width: 100% !important; justify-content: center !important; text-align: center; }
+  :root[data-theme] .lp-top-header .min-w-0 { flex: 1 1 auto; }
+  :root[data-theme] .lp-top-header .lp-course-badge { display: none; }
+  :root[data-theme] #lp-lesson-title {
+    display: block !important;
+    max-width: none !important;
+    flex: 1 1 auto; min-width: 0;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-size: 13px !important;
+  }
+  /* Плеер: в шапке только «назад», название, прогресс и ИИ-тьютор */
+  :root[data-theme] .lp-hdr-meta,
+  :root[data-theme] .lp-top-header .lang-switch,
+  :root[data-theme] .lp-top-header .theme-switch { display: none !important; }
+  :root[data-theme] .lp-hdr-progress-track { width: 48px; }
+  :root[data-theme] .lp-top-header > div:first-child { flex: 1 1 auto; min-width: 0; }
+  :root[data-theme] .lp-footer { padding: 0 12px; }
+  :root[data-theme] .lp-nav-btn { padding: 8px 14px; }
+}
+
+/* ---------- 11. Меньше движения ---------- */
+:root[data-theme] .amk-btn-glow, :root[data-theme] .button, :root[data-theme] .btn-primary-cta, :root[data-theme] .btn-secondary-outline, :root[data-theme] .card, :root[data-theme] .lesson-card {
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease !important;
+}
+:root[data-theme] .card:hover, :root[data-theme] .lesson-card:hover, :root[data-theme] .amk-kpi-tile:hover { transform: none !important; }

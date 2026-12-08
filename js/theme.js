@@ -5,20 +5,18 @@
   'use strict';
   var KEY = 'amk.theme.v2';
   var SOUND_KEY = 'amk.sfx.enabled';
+  // Спокойный дизайн: две темы — тёмная (id "neon" сохранён для совместимости) и светлая.
   var THEMES = [
-    { id: 'neon', label: 'Неон', labelKk: 'Неон', hint: 'Тёмная тема с неоновыми акцентами', hintKk: 'Неон акцентті қараңғы режим' },
-    { id: 'graphite', label: 'Графит', labelKk: 'Графит', hint: 'Строгий тёмный студийный режим', hintKk: 'Қанық қараңғы студия режимі' },
-    { id: 'light', label: 'Светлая', labelKk: 'Ашық', hint: 'Светлый режим для чтения', hintKk: 'Оқуға ыңғайлы ашық режим' },
+    { id: 'neon', label: 'Тёмная', labelKk: 'Қараңғы', hint: 'Тёмная тема', hintKk: 'Қараңғы режим' },
+    { id: 'light', label: 'Светлая', labelKk: 'Ашық', hint: 'Светлая тема для чтения', hintKk: 'Оқуға ыңғайлы ашық режим' },
   ];
-  var META = { light: '#F2EFE9', graphite: '#1C1E26', neon: '#070B14' };
+  var META = { light: '#F6F7F9', graphite: '#111318', neon: '#111318' };
 
   function read() {
     try {
       var v = localStorage.getItem(KEY);
+      if (v === 'graphite') return 'neon'; // бывшая «Графит» теперь просто тёмная
       if (META[v]) return v;
-      // Check legacy key only if user explicitly picked one of dark themes
-      var old = localStorage.getItem('amk.theme');
-      if (old === 'graphite' || old === 'neon') return old;
       return 'neon';
     } catch (e) {
       return 'neon';
@@ -27,10 +25,10 @@
 
   function isSoundEnabled() {
     try {
-      var v = localStorage.getItem(SOUND_KEY);
-      return v === null ? true : v === '1';
+      // По умолчанию звуки интерфейса выключены
+      return localStorage.getItem(SOUND_KEY) === '1';
     } catch (e) {
-      return true;
+      return false;
     }
   }
 
@@ -85,7 +83,7 @@
   }
 
   function apply(id, persist) {
-    if (!META[id]) id = 'neon';
+    if (!META[id] || id === 'graphite') id = 'neon';
     document.documentElement.setAttribute('data-theme', id);
     document.documentElement.classList.toggle('dark', id !== 'light');
     var m = document.querySelector('meta[name="theme-color"]');
@@ -155,65 +153,49 @@
     }
   }
 
+  // Один переключатель темы (☾ / ☀) вместо трёх кнопок и кнопки звука
+  function buildToggle(wrap) {
+    wrap.className = 'theme-switch theme-switch--toggle';
+    wrap.setAttribute('role', 'group');
+    wrap.innerHTML = '';
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'theme-toggle-btn';
+    function sync() {
+      var isKk = (document.documentElement.getAttribute('lang') || '').toLowerCase().indexOf('kk') === 0;
+      var dark = read() !== 'light';
+      b.innerHTML = dark
+        ? '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>'
+        : '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 1.8v2.4M12 19.8v2.4M4.2 4.2l1.7 1.7M18.1 18.1l1.7 1.7M1.8 12h2.4M19.8 12h2.4M4.2 19.8l1.7-1.7M18.1 5.9l1.7-1.7"/></g></svg>';
+      var label = dark
+        ? (isKk ? 'Ашық режимге ауысу' : 'Включить светлую тему')
+        : (isKk ? 'Қараңғы режимге ауысу' : 'Включить тёмную тему');
+      b.setAttribute('title', label);
+      b.setAttribute('aria-label', label);
+      wrap.setAttribute('aria-label', isKk ? 'Көрсету режимі' : 'Тема оформления');
+    }
+    b.addEventListener('click', function () {
+      apply(read() === 'light' ? 'neon' : 'light', true);
+      sync();
+    });
+    document.addEventListener('amk:theme', sync);
+    window.addEventListener('eduspace:localeChanged', sync);
+    sync();
+    wrap.appendChild(b);
+  }
+
   function buildSwitcher() {
     var existing = document.querySelector('.theme-switch');
     if (existing) {
-      var exBtns = existing.querySelectorAll('button[data-theme], button[data-theme-set]');
-      for (var j = 0; j < exBtns.length; j++) {
-        var tid = exBtns[j].getAttribute('data-theme-set') || exBtns[j].getAttribute('data-theme-value') || exBtns[j].getAttribute('data-theme');
-        if (tid) {
-          exBtns[j].setAttribute('data-theme-set', tid);
-          exBtns[j].setAttribute('data-theme-value', tid);
-          exBtns[j].setAttribute('data-theme', tid);
-        }
-      }
+      buildToggle(existing);
       apply(read(), false);
-      syncThemeLocale(existing);
+      if (!document.getElementById('amk-mobile-menu-btn')) buildMobileNavToggle(findHeaderHost());
       return;
     }
     var host = findHeaderHost();
     if (!host) return;
     var wrap = document.createElement('div');
-    wrap.className = 'theme-switch';
-    wrap.setAttribute('role', 'group');
-    wrap.setAttribute('aria-label', 'Тема оформления');
-    var cur = read();
-    THEMES.forEach(function (t) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'theme-dot theme-dot--' + t.id;
-      b.setAttribute('data-theme-set', t.id);
-      b.setAttribute('data-theme-value', t.id);
-      b.setAttribute('data-theme', t.id);
-      b.setAttribute('aria-pressed', String(t.id === cur));
-      b.setAttribute('title', t.hint);
-      b.setAttribute('aria-label', t.label);
-      b.innerHTML = '<span class="theme-dot-swatch" aria-hidden="true"></span><span class="theme-dot-label">' + t.label + '</span>';
-      b.addEventListener('click', function () {
-        playUiSfx('step');
-        apply(t.id, true);
-      });
-      wrap.appendChild(b);
-    });
-
-    var sfxBtn = document.createElement('button');
-    sfxBtn.type = 'button';
-    sfxBtn.className = 'theme-sfx-btn';
-    sfxBtn.setAttribute('title', 'Звуки интерфейса');
-    sfxBtn.setAttribute('aria-label', 'Звук интерфейса');
-    function syncSfxIcon() {
-      var on = isSoundEnabled();
-      sfxBtn.textContent = on ? '🔊' : '🔇';
-      sfxBtn.setAttribute('aria-pressed', String(on));
-    }
-    syncSfxIcon();
-    sfxBtn.addEventListener('click', function () {
-      var next = !isSoundEnabled();
-      try { localStorage.setItem(SOUND_KEY, next ? '1' : '0'); } catch (e) {}
-      syncSfxIcon();
-      if (next) playUiSfx('step');
-    });
-    wrap.appendChild(sfxBtn);
+    buildToggle(wrap);
 
     var authCorner = findAuthCorner(host);
     if (authCorner) {
@@ -221,8 +203,6 @@
     } else {
       host.appendChild(wrap);
     }
-    syncThemeLocale(wrap);
-    window.addEventListener('eduspace:localeChanged', function () { syncThemeLocale(wrap); });
     buildMobileNavToggle(host);
   }
 
@@ -407,6 +387,9 @@
   }
 
   function initSplashIntro() {
+    // Заставка отключена: спокойный дизайн — сайт открывается сразу, без задержки 1.75 с
+    var SPLASH_ENABLED = false;
+    if (!SPLASH_ENABLED) return;
     try {
       if (window.navigator && window.navigator.webdriver) return;
       var p = (window.location.pathname || '').toLowerCase();

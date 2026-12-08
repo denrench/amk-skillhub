@@ -36,11 +36,13 @@
   <script src="js/workshop-models.js?v=14"></script>
   <script src="js/lesson-interactives.js"></script>
   <script src="js/anti-cheat.js"></script>
+  <script src="js/learning-path.js?v=1"></script>
   <link rel="stylesheet" href="css/workshop.css">
   <script src="js/prism-fx.js" defer></script>
-  <script src="js/theme.js?v=15"></script>
+  <script src="js/theme.js?v=20"></script>
   <script src="js/i18n.js?v=15"></script>
   <link rel="stylesheet" href="css/photoreal-tools.css?v=15">
+  <link rel="stylesheet" href="css/calm.css?v=1">
 </head>
 <body class="workshop h-full flex flex-col overflow-x-hidden bg-slate-950 text-slate-100">
   <a class="academy-skip" href="#academy-main">К содержимому</a>
@@ -55,81 +57,74 @@
       <div class="h-4 w-[1px] bg-white/10 shrink-0"></div>
       <div class="min-w-0">
         <div class="flex items-center gap-1.5 min-w-0">
-          <span id="lp-course-badge" class="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 shrink-0">IT</span>
+          <span id="lp-course-badge" class="lp-course-badge shrink-0">IT</span>
           <h1 id="lp-lesson-title" class="text-xs sm:text-base font-extrabold text-white truncate max-w-[140px] sm:max-w-md">Загрузка урока...</h1>
         </div>
         <p id="lp-module-title" class="text-[10px] text-slate-400 truncate hidden sm:block">Модуль 1</p>
       </div>
     </div>
 
-    <div class="lp-header-controls flex items-center gap-2 sm:gap-2.5 shrink-0">
-      <!-- Real-Time AI Proctor Session Stopwatch -->
-      <div class="lp-timer-pill items-center gap-1.5 px-2.5 py-1 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 font-mono font-bold text-xs" title="Время работы над уроком учитывается при проверке ИИ">
-        <span class="material-symbols-outlined text-cyan-400 text-[15px]">timer</span>
-        <span id="lp-timer-badge">00:00</span>
+    <div class="lp-header-controls flex items-center gap-2 sm:gap-3 shrink-0">
+      <!-- Прогресс урока -->
+      <div class="lp-hdr-progress" title="Пройдено шагов урока">
+        <div class="lp-hdr-progress-track"><div id="lp-progress-bar" class="lp-hdr-progress-fill" style="width: 14%"></div></div>
+        <span id="lp-progress-text">1/7</span>
       </div>
 
-      <!-- Anti-Cheat Integrity HUD Badge -->
-      <button type="button" id="lp-integrity-badge" data-amk-integrity-badge onclick="window.AMKAntiCheat && window.AMKAntiCheat.openProctorLogModal()" class="flex items-center gap-1.5 px-2.5 py-1 rounded-xl border font-mono font-bold text-xs transition-all cursor-pointer" style="color:#34d399;background:rgba(16,185,129,0.14);border-color:rgba(16,185,129,0.38);" title="AMK Контроль честности: нажмите для отчёта">
-        <span data-amk-integrity-icon class="material-symbols-outlined text-[15px]">verified_user</span>
-        <span class="hidden lg:inline text-[11px]">Честность:</span>
-        <span data-amk-integrity-score>100%</span>
-      </button>
-
-      <!-- Progress Pill -->
-      <div class="flex items-center gap-2 bg-dark-950/60 px-2 sm:px-3.5 py-1.5 rounded-2xl border border-white/10">
-        <div class="w-14 sm:w-28 bg-slate-800 rounded-full h-2 overflow-hidden">
-          <div id="lp-progress-bar" class="bg-gradient-to-r from-indigo-500 via-cyan-400 to-emerald-400 h-2 rounded-full transition-all duration-500" style="width: 14%"></div>
-        </div>
-        <span id="lp-progress-text" class="text-xs font-bold font-mono text-cyan-300">1/7</span>
+      <!-- Время и честность — одна спокойная группа -->
+      <div class="lp-hdr-meta">
+        <span class="lp-timer-pill lp-hdr-meta-item" title="Время работы над уроком учитывается при проверке ИИ">
+          <span class="material-symbols-outlined text-[15px]">timer</span>
+          <span id="lp-timer-badge">00:00</span>
+        </span>
+        <button type="button" id="lp-integrity-badge" data-amk-integrity-badge onclick="window.AMKAntiCheat && window.AMKAntiCheat.openProctorLogModal()" class="lp-hdr-meta-item" title="Контроль честности: нажмите для отчёта">
+          <span data-amk-integrity-icon class="material-symbols-outlined text-[15px]">verified_user</span>
+          <span data-amk-integrity-score>100%</span>
+        </button>
       </div>
 
-      <!-- XP Badge -->
-      <div class="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 font-bold text-xs">
-        <span class="material-symbols-outlined text-amber-400 text-[16px]">military_tech</span>
-        <span id="lp-xp-badge">+60 XP</span>
-        <span id="lp-combo-badge" class="hidden ml-1 px-1.5 py-0.5 rounded bg-emerald-500/25 text-emerald-300 text-[10px] font-mono">+15 бонус</span>
-      </div>
+      <!-- XP показывается в итогах урока; элементы оставлены для скриптов -->
+      <span hidden><span id="lp-xp-badge">+60 XP</span><span id="lp-combo-badge" class="hidden">+15 бонус</span></span>
 
-      <!-- AI Tutor Trigger -->
-      <button type="button" onclick="toggleAiTutor(true)" class="p-2 sm:px-3.5 sm:py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow-glow-indigo transition-all flex items-center gap-1.5">
+      <!-- ИИ-тьютор -->
+      <button type="button" onclick="toggleAiTutor(true)" class="lp-hdr-tutor" title="ИИ-тьютор">
         <span class="material-symbols-outlined text-[18px]">smart_toy</span>
-        <span class="hidden md:inline">AI Тьютор</span>
+        <span class="hidden md:inline">ИИ-тьютор</span>
       </button>
     </div>
   </header>
 
   <!-- STEPPERS STRIP (7 Steps — inline spoiler quiz removed) -->
-  <nav class="lp-stepper-nav h-12 flex-shrink-0 bg-dark-950/70 border-b border-white/5 px-4 sm:px-6 overflow-x-auto no-scrollbar flex items-center gap-1.5 sm:gap-2 text-xs">
-    <button type="button" onclick="jumpToBlock(0)" id="step-btn-0" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold transition-all bg-indigo-600 text-white shrink-0">
+  <nav class="lp-stepper-nav" aria-label="Шаги урока">
+    <button type="button" onclick="jumpToBlock(0)" id="step-btn-0" class="lp-step is-active">
       <span class="material-symbols-outlined text-[16px]">lightbulb</span>
       <span>1. Вступление</span>
     </button>
-    <button type="button" onclick="jumpToBlock(1)" id="step-btn-1" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold text-slate-400 hover:text-white transition-all shrink-0">
+    <button type="button" onclick="jumpToBlock(1)" id="step-btn-1" class="lp-step">
       <span class="material-symbols-outlined text-[16px]">flag</span>
       <span>2. Цели</span>
     </button>
-    <button type="button" onclick="jumpToBlock(2)" id="step-btn-2" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold text-slate-400 hover:text-white transition-all shrink-0">
+    <button type="button" onclick="jumpToBlock(2)" id="step-btn-2" class="lp-step">
       <span class="material-symbols-outlined text-[16px]">sports_esports</span>
       <span>3. Интерактив-тема</span>
     </button>
-    <button type="button" onclick="jumpToBlock(3)" id="step-btn-3" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold text-slate-400 hover:text-white transition-all shrink-0">
+    <button type="button" onclick="jumpToBlock(3)" id="step-btn-3" class="lp-step">
       <span class="material-symbols-outlined text-[16px]">touch_app</span>
       <span>4. Тренажёр</span>
     </button>
-    <button type="button" onclick="jumpToBlock(4)" id="step-btn-4" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold text-slate-400 hover:text-white transition-all shrink-0">
+    <button type="button" onclick="jumpToBlock(4)" id="step-btn-4" class="lp-step">
       <span class="material-symbols-outlined text-[16px]">terminal</span>
       <span>5. Практика + ИИ</span>
     </button>
-    <button type="button" onclick="jumpToBlock(5)" id="step-btn-5" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold text-slate-400 hover:text-white transition-all shrink-0">
+    <button type="button" onclick="jumpToBlock(5)" id="step-btn-5" class="lp-step">
       <span class="material-symbols-outlined text-[16px]">quiz</span>
       <span>6. Испытание</span>
     </button>
-    <button type="button" onclick="jumpToBlock(6)" id="step-btn-6" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold text-slate-400 hover:text-white transition-all shrink-0">
+    <button type="button" onclick="jumpToBlock(6)" id="step-btn-6" class="lp-step">
       <span class="material-symbols-outlined text-[16px]">emoji_events</span>
       <span>7. Результат</span>
     </button>
-    <button type="button" onclick="openLpVideoOverview()" id="step-btn-video" data-tab="video" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold text-cyan-300 bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 transition-all shrink-0">
+    <button type="button" onclick="openLpVideoOverview()" id="step-btn-video" data-tab="video" class="lp-step lp-step--video">
       <span class="material-symbols-outlined text-[16px]">record_voice_over</span>
       <span>Разбор с озвучкой</span>
     </button>
@@ -230,8 +225,8 @@
   </main>
 
   <!-- BOTTOM NAVIGATION BAR -->
-  <footer class="h-16 flex-shrink-0 bg-dark-900/90 backdrop-blur-xl border-t border-white/10 px-4 sm:px-8 flex items-center justify-between z-20">
-    <button type="button" id="lp-prev-btn" onclick="prevBlock()" class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 font-bold text-xs transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+  <footer class="lp-footer">
+    <button type="button" id="lp-prev-btn" onclick="prevBlock()" class="lp-nav-btn">
       <span class="material-symbols-outlined text-[18px]">arrow_back</span>
       <span>Назад</span>
     </button>
@@ -240,7 +235,7 @@
       <span class="text-xs text-slate-400">Шаг <span id="lp-step-num" class="text-white font-bold font-mono">1</span> из <span id="lp-step-total" class="font-mono">7</span></span>
     </div>
 
-    <button type="button" id="lp-next-btn" onclick="nextBlock()" class="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white font-bold text-xs shadow-glow-indigo transition-all">
+    <button type="button" id="lp-next-btn" onclick="nextBlock()" class="lp-nav-btn lp-nav-btn--primary">
       <span id="lp-next-text">Далее</span>
       <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
     </button>
@@ -799,6 +794,34 @@
       } : await fetchLesson(lessonId);
 
       currentLesson = withLessonIntro(lessonData);
+
+      // Учебный маршрут: урок открывается только после прочтения главы учебника
+      const pathSpec = currentLesson.course_slug || (specialty || '').toLowerCase();
+      const pathNum = Number(currentLesson.order_num) || task;
+      const LP = window.LearningPath;
+      const canGate = LP && LP.SPECS.includes(pathSpec) && pathNum >= 1 && pathNum <= 20 && params.get('preview') !== '1';
+      if (canGate && LP.stage(pathSpec, pathNum) === 'read') {
+        const cleanTitle = String(currentLesson.title || '').replace(/^Урок\s*\d+\.\s*/i, '');
+        document.getElementById('lp-lesson-title').textContent = currentLesson.title;
+        document.getElementById('lp-block-canvas').innerHTML = LP.gateHtml(pathSpec, pathNum, cleanTitle);
+        document.getElementById('ai-tutor-drawer')?.classList.add('hidden');
+        document.getElementById('lp-prev-btn')?.closest('footer')?.classList.add('hidden');
+        document.querySelector('.lp-stepper-nav')?.classList.add('hidden');
+        // Без урока в памяти шаги/навигация ничего не отрисуют — обойти экран нельзя
+        currentLesson = null;
+        return;
+      }
+      if (canGate) {
+        const canvas = document.getElementById('lp-block-canvas');
+        const bar = document.createElement('div');
+        bar.className = 'lpath-steps';
+        bar.style.cssText = 'margin:0 0 4px;justify-content:center;';
+        bar.innerHTML = `<a class="lpath-step is-done" href="${LP.chapterHref(pathSpec, pathNum)}" title="Открыть главу снова">✓ ${LP.t('step1')}</a>
+          <span class="lpath-arrow" aria-hidden="true">→</span>
+          <span class="lpath-step is-current">▶ ${LP.t('step2')}</span>`;
+        canvas.parentNode.insertBefore(bar, canvas);
+      }
+
       isStarterLesson = window.StarterLesson?.matches(currentLesson) ?? false;
       document.body.classList.toggle('starter-lesson', isStarterLesson);
       savedProgress = {};
@@ -860,11 +883,14 @@
         const btn = document.getElementById(`step-btn-${i}`);
         if (!btn) continue;
         if (i === currentBlockIdx) {
-          btn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold transition-all bg-indigo-600 text-white shadow-glow-indigo stepper-item-active';
+          btn.className = 'lp-step is-active stepper-item-active';
+          btn.setAttribute('aria-current', 'step');
         } else if (i < currentBlockIdx || savedProgress[blocks[i]?.id]?.completed) {
-          btn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold transition-all text-emerald-400 bg-emerald-500/10 border border-emerald-500/20';
+          btn.className = 'lp-step is-done';
+          btn.removeAttribute('aria-current');
         } else {
-          btn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold text-slate-400 hover:text-white transition-all';
+          btn.className = 'lp-step';
+          btn.removeAttribute('aria-current');
         }
       }
 
@@ -876,10 +902,10 @@
 
       if (currentBlockIdx === blocks.length - 1) {
         nextText.textContent = 'Завершить урок';
-        nextBtn.className = 'flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-cyan-600 hover:from-emerald-500 hover:to-cyan-500 text-white font-bold text-xs shadow-glow-emerald transition-all';
+        nextBtn.className = 'lp-nav-btn lp-nav-btn--primary lp-nav-btn--finish';
       } else {
         nextText.textContent = 'Далее';
-        nextBtn.className = 'flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white font-bold text-xs shadow-glow-indigo transition-all';
+        nextBtn.className = 'lp-nav-btn lp-nav-btn--primary';
       }
 
       const canvas = document.getElementById('lp-block-canvas');
@@ -1056,13 +1082,7 @@
               </div>
             </div>
 
-            <div class="mt-8 pt-6 border-t border-white/10 flex items-center justify-between">
-              <p class="text-xs text-slate-400">В этом уроке мы разберем принципы решения этой задачи шаг за шагом.</p>
-              <button type="button" onclick="nextBlock()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow-glow-indigo transition-all flex items-center gap-1.5">
-                <span>К целям урока</span>
-                <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
-              </button>
-            </div>
+            <p class="mt-6 text-xs text-slate-400">В этом уроке мы разберём решение этой задачи шаг за шагом. Нажмите «Далее» внизу, чтобы перейти к целям урока.</p>
           </div>
         </div>
       `;
@@ -2208,7 +2228,13 @@
         const nextId = currentLesson.next_lesson_id;
         const nextTaskNum = (currentLesson.order_num ? currentLesson.order_num + 1 : 1);
         const studyDay = Number(currentLesson.current_study_day || (window.EduSpace && window.EduSpace.getUserStudyDay ? window.EduSpace.getUserStudyDay() : 1));
-        if (nextId && nextTaskNum <= 20) {
+        const LP = window.LearningPath;
+        if (LP && nextTaskNum <= 20 && (!nextId || nextTaskNum <= studyDay)) {
+          // Следующий урок начинается с главы учебника
+          nextBtn.href = LP.chapterHref(specSlug, nextTaskNum);
+          nextBtn.innerHTML = `<span class="material-symbols-outlined text-[18px]">menu_book</span><span>Дальше: глава ${nextTaskNum} в учебнике</span>`;
+          nextBtn.style.display = 'flex';
+        } else if (nextId && nextTaskNum <= 20) {
           if (nextTaskNum <= studyDay) {
             nextBtn.href = `lesson_player.html?lesson_id=${nextId}&specialty=${specSlug}&task=${nextTaskNum}`;
             nextBtn.style.display = 'flex';

@@ -27,6 +27,7 @@
   <script src="js/workshop-models.js"></script>
   <script src="js/eduspace-3d-engine.js"></script>
   <script src="js/lesson-interactives.js"></script>
+  <script src="js/learning-path.js?v=1"></script>
   <link rel="stylesheet" href="css/style.css"/>
   <link rel="stylesheet" href="css/components.css"/>
   <link rel="stylesheet" href="css/starter-lesson.css"/>
@@ -1220,8 +1221,9 @@
     .has-tooltip::after { max-width: min(240px, 80vw); white-space: normal; }
   </style>
   <script src="js/prism-fx.js" defer></script>
-  <script src="js/theme.js?v=10"></script>
+  <script src="js/theme.js?v=20"></script>
   <link rel="stylesheet" href="css/photoreal-tools.css?v=13">
+  <link rel="stylesheet" href="css/calm.css?v=1">
 </head>
 <body class="workshop">
   <a class="academy-skip" href="#academy-main" data-i18n="a11y.skipToContent">К содержимому</a>
@@ -1724,7 +1726,10 @@
       });
 
       // Update Primary CTA & Continue Banner
-      const nextHref = `lesson_player.html?catalog=1&specialty=${currentSpec}&task=${nextNum}`;
+      // Сначала глава учебника, потом урок
+      const nextHref = window.LearningPath
+        ? window.LearningPath.nextStepHref(currentSpec, nextNum)
+        : `lesson_player.html?catalog=1&specialty=${currentSpec}&task=${nextNum}`;
       const meta = nextTask
         ? formatConciseLessonMeta(nextTask)
         : { shortTitle: window.I18n.t('lesson.prefix', { num: nextNum }) };
@@ -1748,6 +1753,13 @@
         : window.I18n.t('course.primaryCtaStart', { num: nextNum });
       document.getElementById('mobile-primary-cta').href = nextHref;
       document.getElementById('mobile-primary-cta-text').textContent = window.I18n.t('continueBanner.mobileBtn', { num: nextNum });
+      if (window.LearningPath && window.LearningPath.stage(currentSpec, nextNum) === 'read') {
+        const readTxt = window.LearningPath.t('readChapterN', { n: nextNum });
+        ['header-primary-cta-text', 'continue-banner-btn-text', 'mobile-primary-cta-text'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = readTxt;
+        });
+      }
 
       const primaryBtn = document.getElementById('btn-set-primary-course');
       if (user && user.specialty_slug === currentSpec) {
@@ -1793,6 +1805,17 @@
           const num = l.num || (idx + 1);
           const locked = num > fallbackDay;
           const dates = window.EduSpace.computeExactDates ? window.EduSpace.computeExactDates(num, fallbackDay) : { openText: '12 ноября, 09:00', deadlineText: '13 ноября, 23:59' };
+          const localGrade = window.LearningPath ? window.LearningPath.lessonGrade(currentSpec, num) : null;
+          if (localGrade && !locked) {
+            return {
+              id: idx + 1, specialty_slug: currentSpec, task_number: num, title: l.title,
+              description: l.task_prompt || '', tools_required: l.tools || 'Практикум AMK SkillHub',
+              difficulty: l.difficulty || 'Базовый', time_limit: l.time_limit || '60 мин',
+              unlock_day: num, current_study_day: fallbackDay, is_locked: false,
+              status_code: 'graded', status_label: 'Оценено', student_score: localGrade * 20,
+              unlock_date_exact: dates.openText, deadline_exact: dates.deadlineText, quiz_score: 0
+            };
+          }
           return {
             id: idx + 1,
             specialty_slug: currentSpec,
@@ -2002,11 +2025,26 @@
           const tagsHtml = meta.tags.map(tag => `<span class="tech-tag">${escapeHtml(tag)}</span>`).join('');
           const contentLangAttr = meta.isFallback ? ' lang="ru"' : '';
 
+          const LP = window.LearningPath;
+          const pathStage = LP ? LP.stage(currentSpec, t.task_number) : 'lesson';
+          const needsChapter = !isLocked && sc !== 'graded' && pathStage === 'read';
+          if (needsChapter) {
+            statusBadge = `<span class="badge-status badge-status--progress"><span class="material-symbols-outlined" style="font-size:14px;">menu_book</span><span>${escapeHtml(LP.t('step1'))}</span></span>`;
+          }
           const actionsHtml = isLocked
             ? `<div class="locked-pill has-tooltip" tabindex="0" data-tip="${escapeHtml(window.I18n.t('lesson.dates.lockedTooltip', { date: dateInfo.exact }))}">
                  <span class="material-symbols-outlined" style="font-size:16px;">lock</span>
                  <span>${escapeHtml(dateInfo.label)}</span>
                </div>`
+            : needsChapter
+            ? `<a href="${LP.chapterHref(currentSpec, t.task_number)}" class="btn-primary-cta">
+                 <span class="material-symbols-outlined" style="font-size:18px;">menu_book</span>
+                 <span>${escapeHtml(LP.t('readChapterN', { n: t.task_number }))}</span>
+               </a>
+               <span class="btn-secondary-outline has-tooltip" tabindex="0" aria-disabled="true" data-tip="${escapeHtml(LP.t('lessonAfterBook'))}" style="opacity:.55;cursor:not-allowed;">
+                 <span class="material-symbols-outlined" style="font-size:16px;">lock</span>
+                 <span>${escapeHtml(LP.t('step2'))}</span>
+               </span>`
             : `<a href="${lessonHref}" class="btn-primary-cta">
                  <span>${escapeHtml(sc === 'in_progress' ? window.I18n.t('lesson.action.continue') : window.I18n.t('lesson.action.start'))}</span>
                  <span class="material-symbols-outlined" style="font-size:18px;">arrow_forward</span>
