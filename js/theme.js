@@ -463,16 +463,141 @@
     document.body.appendChild(f);
   }
 
+  /* ---------- Живой логотип: книжка-талисман ----------
+     Заменяет <img src="assets/eduspace-logo.svg"> на inline-SVG:
+     глаза следят за курсором, книжка моргает, при наведении улыбается. */
+  var MASCOT_SVG =
+    '<svg class="amk-mascot" viewBox="0 0 40 40" aria-hidden="true" focusable="false">'
+    + '<rect x="2" y="2" width="36" height="36" rx="10" fill="#2F6FDB"/>'
+    + '<g class="amk-mascot__book">'
+    + '<path d="M7.5 12.5c4.6-1.6 9-1.1 12.5 1.9v15.2c-3.5-2.8-7.9-3.3-12.5-1.8z" fill="#fff"/>'
+    + '<path class="amk-mascot__page" d="M32.5 12.5c-4.6-1.6-9-1.1-12.5 1.9v15.2c3.5-2.8 7.9-3.3 12.5-1.8z" fill="#EAF1FF"/>'
+    + '<g class="amk-mascot__eyes">'
+    + '<circle cx="14" cy="20.5" r="3" fill="#fff" stroke="#1B2B4D" stroke-width=".8"/>'
+    + '<circle cx="26" cy="20.5" r="3" fill="#fff" stroke="#1B2B4D" stroke-width=".8"/>'
+    + '<circle class="amk-mascot__pupil" data-cx="14" cx="14" cy="20.5" r="1.6" fill="#1B2B4D"/>'
+    + '<circle class="amk-mascot__pupil" data-cx="26" cx="26" cy="20.5" r="1.6" fill="#1B2B4D"/>'
+    + '<rect class="amk-mascot__lid" x="10.8" y="17.4" width="6.4" height="6.2" rx="3" fill="#fff"/>'
+    + '<rect class="amk-mascot__lid" x="22.8" y="17.4" width="6.4" height="6.2" rx="3" fill="#EAF1FF"/>'
+    + '</g>'
+    + '<path class="amk-mascot__happy" d="M11.8 21.5q2.2-3 4.4 0M23.8 21.5q2.2-3 4.4 0" fill="none" stroke="#1B2B4D" stroke-width="1.6" stroke-linecap="round"/>'
+    + '<path class="amk-mascot__mouth" d="M17.5 25.2q2.5 1.8 5 0" fill="none" stroke="#FF8A65" stroke-width="1.4" stroke-linecap="round"/>'
+    + '</g></svg>';
+
+  function injectMascotStyles() {
+    if (document.getElementById('amk-mascot-css')) return;
+    var s = document.createElement('style');
+    s.id = 'amk-mascot-css';
+    s.textContent = ''
+      + '.amk-mascot{display:inline-block;flex-shrink:0;overflow:visible;vertical-align:middle}'
+      + '.amk-mascot__book{transform-origin:20px 30px;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}'
+      + '.amk-mascot__lid{transform-box:fill-box;transform-origin:center;transform:scaleY(0);animation:amkBlink 4.6s infinite}'
+      + '.amk-mascot__happy{display:none}'
+      + '.amk-mascot__mouth{transition:d .25s}'
+      + '.amk-mascot.is-happy .amk-mascot__eyes{display:none}'
+      + '.amk-mascot.is-happy .amk-mascot__happy{display:inline}'
+      + '.amk-mascot.is-happy .amk-mascot__mouth{d:path("M16.8 24.6q3.2 3 6.4 0")}'
+      + '.amk-mascot.is-happy .amk-mascot__book{transform:translateY(-1.5px) rotate(-4deg)}'
+      + '.amk-mascot.is-hop .amk-mascot__book{animation:amkHop .55s ease}'
+      + '.amk-mascot.is-hop .amk-mascot__page{transform-origin:20px 22px;animation:amkFlip .55s ease}'
+      + '@keyframes amkBlink{0%,93%,100%{transform:scaleY(0)}96%{transform:scaleY(1)}}'
+      + '@keyframes amkHop{0%,100%{transform:none}40%{transform:translateY(-4px) scale(1.05)}}'
+      + '@keyframes amkFlip{0%,100%{transform:none}45%{transform:scaleX(.35)}}'
+      + '@media (prefers-reduced-motion:reduce){.amk-mascot__lid{animation:none}.amk-mascot.is-hop .amk-mascot__book,.amk-mascot.is-hop .amk-mascot__page{animation:none}}';
+    document.head.appendChild(s);
+  }
+
+  var mascots = [];
+  var lookTarget = null;   // {x,y} в координатах окна
+  var lookRaf = 0;
+
+  function updatePupils() {
+    lookRaf = 0;
+    mascots = mascots.filter(function (m) { return m.isConnected; });
+    mascots.forEach(function (svg) {
+      var box = svg.getBoundingClientRect();
+      if (!box.width) return;
+      var k = box.width / 40;
+      Array.prototype.forEach.call(svg.querySelectorAll('.amk-mascot__pupil'), function (p) {
+        var cx = +p.getAttribute('data-cx');
+        var dx = 0, dy = 0;
+        if (lookTarget) {
+          var ex = box.left + cx * k, ey = box.top + 20.5 * k;
+          var vx = lookTarget.x - ex, vy = lookTarget.y - ey;
+          var d = Math.sqrt(vx * vx + vy * vy) || 1;
+          var m = Math.min(1.3, d / 30);
+          dx = vx / d * m; dy = vy / d * m;
+        }
+        p.setAttribute('cx', (cx + dx).toFixed(2));
+        p.setAttribute('cy', (20.5 + dy).toFixed(2));
+      });
+    });
+  }
+  function lookAt(x, y) {
+    lookTarget = (x == null) ? null : { x: x, y: y };
+    if (!lookRaf) lookRaf = requestAnimationFrame(updatePupils);
+  }
+
+  function upgradeLogos(root) {
+    var imgs = (root || document).querySelectorAll('img[src*="eduspace-logo.svg"]');
+    if (!imgs.length) return;
+    injectMascotStyles();
+    Array.prototype.forEach.call(imgs, function (img) {
+      var w = parseInt(img.getAttribute('width'), 10) || img.width || 30;
+      if (w > 64) return; // крупные картинки не трогаем
+      var holder = document.createElement('span');
+      holder.innerHTML = MASCOT_SVG;
+      var svg = holder.firstChild;
+      var h = parseInt(img.getAttribute('height'), 10) || w;
+      svg.setAttribute('width', w);
+      svg.setAttribute('height', h);
+      if (img.className) svg.setAttribute('class', 'amk-mascot ' + img.className);
+      svg.style.borderRadius = '0';
+      // у каждого своё время моргания, чтобы не моргали хором
+      var delay = (Math.random() * 4).toFixed(2) + 's';
+      Array.prototype.forEach.call(svg.querySelectorAll('.amk-mascot__lid'), function (l) { l.style.animationDelay = delay; });
+      img.parentNode.replaceChild(svg, img);
+      mascots.push(svg);
+
+      var host = svg.closest('a, .brand') || svg;
+      host.addEventListener('mouseenter', function () { svg.classList.add('is-happy'); });
+      host.addEventListener('mouseleave', function () { svg.classList.remove('is-happy'); });
+      host.addEventListener('click', function () {
+        svg.classList.remove('is-hop'); void svg.getBoundingClientRect(); svg.classList.add('is-hop');
+        setTimeout(function () { svg.classList.remove('is-hop'); }, 600);
+      });
+    });
+    updatePupils();
+  }
+
+  function initMascot() {
+    upgradeLogos(document);
+    document.addEventListener('mousemove', function (e) { lookAt(e.clientX, e.clientY); }, { passive: true });
+    document.addEventListener('mouseleave', function () { lookAt(null); });
+    document.addEventListener('touchstart', function (e) {
+      var t = e.touches[0]; if (t) lookAt(t.clientX, t.clientY);
+    }, { passive: true });
+    window.addEventListener('scroll', function () { if (lookTarget) lookAt(lookTarget.x, lookTarget.y); }, { passive: true });
+    // на телефоне курсора нет — пусть книжка сама изредка оглядывается
+    if (window.matchMedia && window.matchMedia('(hover: none)').matches) {
+      setInterval(function () {
+        lookAt(Math.random() * window.innerWidth, Math.random() * window.innerHeight * 0.6);
+      }, 3500);
+    }
+  }
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function () {
       buildSwitcher();
       initInteractivePolish();
       ensureGlobalFooter();
+      initMascot();
     });
   } else {
     buildSwitcher();
     initInteractivePolish();
     ensureGlobalFooter();
+    initMascot();
   }
 
   window.AMKTheme = {
