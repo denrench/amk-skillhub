@@ -29,15 +29,17 @@
 
   const CAD_PART_META = {
     // mech-cylinder.glb
-    part_valve_cover: { name: 'Клапанная крышка DOHC', cat: 'ГБЦ', spec: 'Момент 10 Н·м · Прокладка NBR', desc: 'Герметизирует верх головки блока цилиндров и закрывает распредвалы. Затягивается от центра к краям.', exp: [0, 1.35, 0], mat: 'anodized_dark' },
-    part_camshaft_intake: { name: 'Впускной распредвал (Intake Cam)', cat: 'ГРМ', spec: '½ об. КВ · Зазор 0.20 ± 0.03 мм', desc: 'Управляет фазами открытия впускных клапанов с гидрофазорегулятором VVT.', exp: [-0.45, 1.05, 0], mat: 'machined_steel' },
-    part_camshaft_exhaust: { name: 'Выпускной распредвал (Exhaust Cam)', cat: 'ГРМ', spec: '½ об. КВ · Зазор 0.30 ± 0.03 мм', desc: 'Управляет открытием выпускных клапанов, отводя отработавшие газы в коллектор.', exp: [0.45, 1.05, 0], mat: 'machined_steel' },
-    part_cylinder_head: { name: 'Головка блока цилиндров (ГБЦ)', cat: 'ГБЦ', spec: '40 Н·м → +90° → +90° · Плоскость ≤ 0.05 мм', desc: 'Алюминиевая 16-клапанная ГБЦ с камерами сгорания, каналами охлаждения и седлами клапанов.', exp: [0, 0.72, 0], mat: 'cast_alum' },
-    part_gasket_head: { name: 'Многослойная прокладка ГБЦ (MLS)', cat: 'ГБЦ', spec: 'Сталь-медь 3 слоя · Одноразовая', desc: 'Обеспечивает герметичность камер сгорания (до 90 бар), масляных и водяных каналов.', exp: [0, 0.42, 0], mat: 'copper_gasket' },
-    part_cylinder_block: { name: 'Блок цилиндров (Рентген)', cat: 'Остов ДВС', spec: 'Хонингованные гильзы · Эллипсность ≤ 0.02 мм', desc: 'Силовой блок двигателя 2.0L TFSI. Включите «Рентген», чтобы видеть ход поршней и коленвал внутри.', exp: [0, 0, -0.55], isShell: true, mat: 'cast_iron' },
-    part_piston_01: { name: 'Поршень №1 с кольцами и шатуном', cat: 'КШМ', spec: 'Зазор колец 0.25–0.40 мм · Кованый Al-Si', desc: 'Воспринимает давление газов в камере сгорания и передаёт усилие через шатун на коленвал.', exp: [-0.35, 0.25, 0.55], mat: 'bright_alum' },
-    part_piston_02: { name: 'Поршень №2 с кольцами и шатуном', cat: 'КШМ', spec: 'Палец Ø21 мм · Момент шатуна 45 Н·м + 90°', desc: 'Работает в противофазе для уравновешивания инерционных сил второго порядка.', exp: [0.35, 0.25, 0.55], mat: 'bright_alum' },
-    part_crankshaft: { name: 'Коленчатый вал с противовесами', cat: 'КШМ', spec: 'Кованая сталь 42CrMo4 · Биение ≤ 0.03 мм', desc: 'Преобразует возвратно-поступательное движение поршней во вращение трансмиссии.', exp: [0, -0.75, 0], mat: 'machined_steel' },
+    part_valve_cover: { name: 'Клапанная крышка DOHC', cat: 'ГБЦ', spec: 'Момент 10 Н·м · Прокладка NBR', desc: 'Герметизирует верх головки блока цилиндров и закрывает распредвалы. Затягивается от центра к краям.', exp: [0, 1.0, 0], mat: 'anodized_dark' },
+    part_camshaft_intake: { name: 'Впускной распредвал (Intake Cam)', cat: 'ГРМ', spec: '½ об. КВ · Зазор 0.20 ± 0.03 мм', desc: 'Управляет фазами открытия впускных клапанов с гидрофазорегулятором VVT.', exp: [-0.55, 0.75, 0], mat: 'machined_steel' },
+    part_camshaft_exhaust: { name: 'Выпускной распредвал (Exhaust Cam)', cat: 'ГРМ', spec: '½ об. КВ · Зазор 0.30 ± 0.03 мм', desc: 'Управляет открытием выпускных клапанов, отводя отработавшие газы в коллектор.', exp: [0.55, 0.75, 0], mat: 'machined_steel' },
+    part_cylinder_head: { name: 'Головка блока цилиндров (ГБЦ)', cat: 'ГБЦ', spec: '40 Н·м → +90° → +90° · Плоскость ≤ 0.05 мм', desc: 'Алюминиевая 16-клапанная ГБЦ с камерами сгорания, каналами охлаждения и седлами клапанов.', exp: [0, 0.5, 0], mat: 'cast_alum' },
+    part_gasket_head: { name: 'Многослойная прокладка ГБЦ (MLS)', cat: 'ГБЦ', spec: 'Сталь-медь 3 слоя · Одноразовая', desc: 'Обеспечивает герметичность камер сгорания (до 90 бар), масляных и водяных каналов.', exp: [0, 0.28, 0], mat: 'copper_gasket' },
+    part_cylinder_block: { name: 'Блок цилиндров (Рентген)', cat: 'Остов ДВС', spec: 'Хонингованные гильзы · Эллипсность ≤ 0.02 мм', desc: 'Силовой блок двигателя 2.0L TFSI. Включите «Рентген», чтобы видеть ход поршней и коленвал внутри.', exp: [-1.1, 0, -1.3], isShell: true, mat: 'cast_iron' },
+    part_piston_01: { name: 'Поршень №1 с кольцами и шатуном', cat: 'КШМ', spec: 'Зазор колец 0.25–0.40 мм · Кованый Al-Si', desc: 'Воспринимает давление газов в камере сгорания и передаёт усилие через шатун на коленвал.', exp: [0.95, 0.35, 0], mat: 'bright_alum' },
+    part_piston_02: { name: 'Поршень №2 с кольцами и шатуном', cat: 'КШМ', spec: 'Палец Ø21 мм · Момент шатуна 45 Н·м + 90°', desc: 'Работает в противофазе для уравновешивания инерционных сил второго порядка.', exp: [0.95, 0.35, 0], mat: 'bright_alum' },
+    part_piston_03: { name: 'Поршень №3 с кольцами и шатуном', cat: 'КШМ', spec: 'Зазор колец 0.25–0.40 мм · Кованый Al-Si', desc: 'Движется в фазе с поршнем №2: порядок работы цилиндров 1-3-4-2.', exp: [0.95, 0.35, 0], mat: 'bright_alum' },
+    part_piston_04: { name: 'Поршень №4 с кольцами и шатуном', cat: 'КШМ', spec: 'Палец Ø21 мм · Момент шатуна 45 Н·м + 90°', desc: 'Движется в фазе с поршнем №1 и уравновешивает силы инерции первого порядка.', exp: [0.95, 0.35, 0], mat: 'bright_alum' },
+    part_crankshaft: { name: 'Коленчатый вал с противовесами', cat: 'КШМ', spec: 'Кованая сталь 42CrMo4 · Биение ≤ 0.03 мм', desc: 'Преобразует возвратно-поступательное движение поршней во вращение трансмиссии.', exp: [0, 0.05, 0], mat: 'machined_steel' },
     // mech-turbo.glb
     part_air_intake: { name: 'Впускной патрубок и фильтр', cat: 'Наддув', spec: 'Подача холодного воздуха · Ø76 мм', desc: 'Направляет очищенный воздух на вход компрессорного колеса турбины с минимальным сопротивлением.', exp: [-0.85, 0.35, 0.4], mat: 'anodized_blue' },
     part_compressor_housing: { name: 'Холодная улитка компрессора (Al)', cat: 'Наддув', spec: 'Наддув до 1.45 бар · A/R 0.60', desc: 'Литой алюминиевый корпус сжимает поступающий воздух и подаёт его в интеркулер.', exp: [-0.65, 0.2, 0], mat: 'bright_alum' },
@@ -72,7 +74,7 @@
 
   const SUB_VIEWS = [
     { id: 'car', label: 'Audi RS (Авто)', glb: 'assets/photoreal/audi_rs/audi_rs.glb' },
-    { id: 'engine', label: 'ДВС (19 дет.)', glb: 'assets/models/mech-cylinder.glb', title: 'ДВС 2.0L DOHC · Разборка', sub: 'Блок, ГБЦ, распредвалы, поршни, коленвал и 10 болтов', switchLabel: 'Вращение КШМ и валов', sliderLabel: 'Обороты ДВС', hasXray: true },
+    { id: 'engine', label: 'ДВС 2.0 R4', glb: 'assets/models/mech-cylinder.glb', title: 'ДВС 2.0L DOHC · Разборка', sub: 'Блок, ГБЦ, 2 распредвала, 4 поршня с шатунами, коленвал и 10 болтов', switchLabel: 'Вращение КШМ и валов', sliderLabel: 'Обороты ДВС', hasXray: true },
     { id: 'turbo', label: 'Турбина', glb: 'assets/models/mech-turbo.glb', title: 'Турбокомпрессор и впуск', sub: 'Горячая/холодная улитки, картридж CHRA, вестгейт и интеркулер', switchLabel: 'Вращение ротора CHRA', sliderLabel: 'Нагрузка / Наддув', hasXray: false },
     { id: 'gearbox', label: 'КПП', glb: 'assets/models/mech-transmission.glb', title: 'КПП и дифференциал Quattro', sub: 'Колокол, первичный/вторичный валы, синхронизатор и дифференциал', switchLabel: 'Вращение валов КПП', sliderLabel: 'Передача / Скорость', hasXray: true },
     { id: 'brakes', label: 'Тормоза', glb: 'assets/models/mech-brakes.glb', title: 'Тормозной узел RS и ABS', sub: 'Ступица, перфорированный диск, колодки, 6-поршн. суппорт и ABS', switchLabel: 'Вращение диска', sliderLabel: 'Нажатие педали', hasXray: false },
@@ -161,6 +163,7 @@
     let currentCurves = [];
     let rotatingObjects = [];
     let bouncingObjects = [];
+    let lastCadView = null; // камера, наведённая на текущую CAD-сборку
 
     function applyPaint(id) {
       paintId = id;
@@ -563,23 +566,41 @@
       // Studio brushed-steel workshop pedestal
       makeStandPedestal(T, root);
 
-      api.loadGLB(subView.glb).then((gltfScene) => {
+      // Детальная процедурная CAD-сборка (js/studio3d-mech-cad.js); GLB — запасной вариант
+      const procScene = window.AMKMechCAD ? window.AMKMechCAD.build(T, subView.id) : null;
+      const source = procScene ? Promise.resolve(procScene) : api.loadGLB(subView.glb);
+
+      source.then((gltfScene) => {
         if (disposed || !api.root) return;
         gltfScene.updateMatrixWorld(true);
         const b0 = new T.Box3().setFromObject(gltfScene);
         const sz = b0.getSize(new T.Vector3());
-        const scale = 2.15 / Math.max(sz.x, sz.y, sz.z, 0.01);
+        const scale = (procScene ? 1.95 : 2.15) / Math.max(sz.x, sz.y, sz.z, 0.01);
         gltfScene.scale.setScalar(scale);
         gltfScene.updateMatrixWorld(true);
         const b1 = new T.Box3().setFromObject(gltfScene);
         const c1 = b1.getCenter(new T.Vector3());
-        gltfScene.position.set(-c1.x, 1.24 - c1.y, -c1.z);
+        if (procScene) {
+          // Ставим сборку на постамент (верх стойки ≈ 0.42) и наводим камеру на её центр
+          const STAND_TOP = 0.44;
+          gltfScene.position.set(-c1.x, STAND_TOP - b1.min.y, -c1.z);
+          const midY = STAND_TOP + (b1.max.y - b1.min.y) / 2;
+          lastCadView = [[3.0, midY + 0.95, 3.25], [0, midY, 0]];
+          api.setCameraView(lastCadView[0], lastCadView[1]);
+        } else {
+          gltfScene.position.set(-c1.x, 1.24 - c1.y, -c1.z);
+        }
         gltfScene.updateMatrixWorld(true);
 
         const childrenToExtract = [];
-        gltfScene.traverse((obj) => {
-          if (obj.isMesh && obj.name) childrenToExtract.push(obj);
-        });
+        if (procScene) {
+          // Детали — дочерние группы верхнего уровня с именами part_*
+          gltfScene.children.slice().forEach((obj) => { if (obj.name) childrenToExtract.push(obj); });
+        } else {
+          gltfScene.traverse((obj) => {
+            if (obj.isMesh && obj.name) childrenToExtract.push(obj);
+          });
+        }
 
         let boltCount = 0;
         const boltsGroup = new T.Group();
@@ -588,7 +609,7 @@
           const key = mesh.name;
           if (key.startsWith('part_bolt_')) {
             if (boltCount === 0) root.add(boltsGroup);
-            mesh.material = createAutomotivePBR(T, 'machined_steel');
+            if (!procScene) mesh.material = createAutomotivePBR(T, 'machined_steel');
             boltsGroup.attach(mesh);
             boltCount++;
             return;
@@ -603,7 +624,11 @@
           };
 
           // Apply world-class automotive PBR material per part
-          if (meta.mat) {
+          if (procScene) {
+            // Процедурные детали несут собственные многослойные материалы
+            if (mesh.userData.hotMat) hotTurboMat = mesh.userData.hotMat;
+            if (mesh.userData.rotorMat) brakeRotorMat = mesh.userData.rotorMat;
+          } else if (meta.mat) {
             const pbr = createAutomotivePBR(T, meta.mat);
             if (pbr) {
               mesh.material = pbr;
@@ -624,8 +649,13 @@
           if (isRot) {
             // Center pivot around the mesh's true bounding box center for laser-true concentric spin!
             mesh.updateMatrixWorld(true);
-            const mb = new T.Box3().setFromObject(mesh);
-            const mc = mb.getCenter(new T.Vector3());
+            let mc;
+            if (procScene && Array.isArray(mesh.userData.pivot)) {
+              // Точная ось вращения, заданная в сборке
+              mc = gltfScene.localToWorld(new T.Vector3().fromArray(mesh.userData.pivot));
+            } else {
+              mc = new T.Box3().setFromObject(mesh).getCenter(new T.Vector3());
+            }
             const pivot = new T.Group();
             pivot.position.copy(mc);
             g.add(pivot);
@@ -640,12 +670,13 @@
             g.attach(mesh);
           }
 
-          if (key === 'part_piston_01' || key === 'part_piston_02' || key === 'part_coil_spring' || key === 'part_shock_absorber') {
+          if (key.startsWith('part_piston_') || key === 'part_coil_spring' || key === 'part_shock_absorber') {
             bouncingObjects.push({
               obj: mesh,
               baseY: mesh.position.y,
               amp: key.includes('piston') ? 0.048 : 0.058,
-              phase: key.endsWith('02') ? Math.PI : 0
+              // Рядная «четвёрка»: 1 и 4 цилиндры в фазе, 2 и 3 — в противофазе
+              phase: (key.endsWith('02') || key.endsWith('03')) ? Math.PI : 0
             });
           }
 
@@ -669,7 +700,7 @@
             spec: 'Схема затяжки «улиткой» от центра · 40 Н·м + 2×90°',
             desc: 'Высокопрочные болты ГБЦ, затягиваются строго в определённой последовательности от центра к краям.',
             group: boltsGroup,
-            explodeVec: [0, 1.65, 0]
+            explodeVec: [0, 1.3, 0]
           });
         }
 
@@ -678,7 +709,7 @@
         renderPanel();
       }).catch(() => {});
 
-      api.setCameraView([2.65, 1.95, 2.85], [0, 1.15, 0]);
+      api.setCameraView([3.0, 2.1, 3.25], [0, 1.2, 0]);
       return () => { disposed = true; };
     }
 
@@ -694,6 +725,7 @@
       currentCurves = [];
       rotatingObjects = [];
       bouncingObjects = [];
+      lastCadView = null;
       showCurrent = mode === 'autoelectric';
 
       const sv = SUB_VIEWS.find(x => x.id === viewMode) || SUB_VIEWS[0];
@@ -733,7 +765,8 @@
       resetCamera: () => {
         if (!apiRef) return;
         if (viewMode === 'car') apiRef.setCameraView([4.3, 2.15, 4.3], [0, 0.65, 0]);
-        else apiRef.setCameraView([2.65, 1.95, 2.85], [0, 1.15, 0]);
+        else if (lastCadView) apiRef.setCameraView(lastCadView[0], lastCadView[1]);
+        else apiRef.setCameraView([3.0, 2.1, 3.25], [0, 1.2, 0]);
       }
     };
   }

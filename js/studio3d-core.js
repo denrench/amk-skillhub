@@ -40,8 +40,14 @@ window.AMKStudio3D = (function () {
   let gltfLoader = null;
   let glbCache = {};
 
+  let pendingKey = null; // студия из URL, модуль которой ещё не зарегистрирован
+
   function registerModule(key, mod) {
     modules[key] = mod;
+    if (pendingKey === key) {
+      pendingKey = null;
+      loadProfession(key);
+    }
   }
 
   function loadGLB(url) {
@@ -727,14 +733,18 @@ window.AMKStudio3D = (function () {
     bindGlobalControls();
     const params = new URLSearchParams(window.location.search);
     const req = (params.get('studio') || params.get('specialty') || 'automechanic').toLowerCase();
-    const initial = modules[req] ? req : 'automechanic';
-    loadProfession(initial);
+    const known = Array.from(document.querySelectorAll('.s3d-prof-tab')).map(b => b.getAttribute('data-studio'));
+    const initial = known.includes(req) || modules[req] ? req : 'automechanic';
+    if (modules[initial]) loadProfession(initial);
+    else pendingKey = initial; // загрузится, как только модуль зарегистрируется
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', boot);
-  } else {
+  // defer-скрипты модулей выполняются до DOMContentLoaded, поэтому
+  // ждём это событие всегда, кроме случая уже полностью загруженной страницы.
+  if (document.readyState === 'complete') {
     setTimeout(boot, 0);
+  } else {
+    document.addEventListener('DOMContentLoaded', boot);
   }
 
   const api = {
