@@ -3880,3 +3880,110 @@ body.workshop > header.fixed > .max-w-7xl > nav > a {
 :root[data-theme="light"] #academy-lesson-search::placeholder {
   color: #64748B !important;
 }
+
+/* ===== Планшеты и небольшие ноутбуки (769–1279px) =====
+   Полное меню, переключатели языка/темы и кнопки входа не помещаются
+   в одну строку и наезжают друг на друга — прячем меню в «бургер». */
+@media (min-width: 769px) and (max-width: 1279px) {
+  header nav.hidden.md\:flex {
+    display: none !important;
+  }
+  .amk-mobile-burger-btn {
+    display: inline-flex !important;
+  }
+}
+/* В шапке .topbar ещё и переключатели языка/темы — ей нужно больше места */
+@media (min-width: 769px) and (max-width: 1399px) {
+  .topbar nav {
+    display: none !important;
+  }
+  .topbar .amk-mobile-burger-btn {
+    display: inline-flex !important;
+  }
+}
+
+/* ===== Телефоны: шапки рабочих страниц (тренажёр, урок, модули, профиль) =====
+   Кнопки действий + язык + тема не помещаются в 375px: переключатель темы
+   уезжал за край экрана, а кнопки наезжали на стрелку «Назад».
+   Тема сохраняется между страницами и меняется в меню главной. */
+@media (max-width: 640px) {
+  .sim-top-bar .theme-switch,
+  .top-header .theme-switch,
+  .lp-top-header .theme-switch,
+  .side-top-bar .theme-switch {
+    display: none !important;
+  }
+  .sim-top-bar > div,
+  .lp-top-header > div,
+  .side-top-bar > div,
+  .top-header > div {
+    gap: 6px !important;
+  }
+  .sim-top-bar > div:last-child > a,
+  .sim-top-bar > div:last-child > button {
+    padding-left: 0.55rem !important;
+    padding-right: 0.55rem !important;
+  }
+  /* «Кабинет / Курс / Модули» → только текущая страница */
+  .top-header .breadcrumbs > a,
+  .top-header .breadcrumbs > span:not(.breadcrumbs-current) {
+    display: none !important;
+  }
+}
+/* Узкие телефоны: логотип с подписью «× NyVor» и названием колледжа
+   выталкивал кнопку меню за правый край экрана */
+@media (max-width: 420px) {
+  header a[href="index.html"] .text-\[10px\],
+  header a[href="index.html"] .text-\[11px\] {
+    display: none !important;
+  }
+  header .amk-mobile-burger-btn {
+    margin-left: 2px;
+  }
+  html body header > div {
+    column-gap: 8px !important;
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+  }
+  html body header a[href="index.html"] .text-lg {
+    font-size: 15px !important;
+  }
+  html body header a[href="index.html"].gap-3,
+  html body header a[href="index.html"].gap-3\.5 {
+    gap: 8px !important;
+  }
+  html body header > .max-w-7xl > .lang-switch .lang-dot,
+  html body header .lang-switch .lang-dot {
+    min-width: 34px !important;
+    padding-left: 7px !important;
+    padding-right: 7px !important;
+  }
+}
+@media (max-width: 420px) {
+  /* Логотип сжимается первым, чтобы кнопка меню всегда оставалась на экране */
+  html body header > div > a[href="index.html"] {
+    min-width: 0 !important;
+    flex: 0 1 auto !important;
+    overflow: hidden;
+  }
+  html body header > div > a[href="index.html"] > div:last-child {
+    min-width: 0;
+    overflow: hidden;
+  }
+  html body header > div > a[href="index.html"] .text-lg {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: block !important;
+  }
+  html body header > div > *:not(a[href="index.html"]) {
+    flex-shrink: 0;
+  }
+}
+@media (max-width: 420px) {
+  html body.workshop > header.fixed > .max-w-7xl > a:first-child,
+  html body header > .max-w-7xl > a:first-child {
+    flex-shrink: 1 !important;
+    min-width: 0 !important;
+  }
+}
