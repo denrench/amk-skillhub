@@ -30,6 +30,12 @@
   <script src="js/eduspace-3d-engine.js?v=14"></script>
   <script src="js/tge-3d-preview.js?v=15"></script>
   <script src="js/topic-game-engine.js?v=3"></script>
+<script src="js/workshop-tasks.js?v=1"></script>
+<script src="js/data/tasks_autoelectric.js?v=1"></script>
+<script src="js/data/tasks_automechanic.js?v=1"></script>
+<script src="js/data/tasks_graphic_design.js?v=1"></script>
+<script src="js/data/tasks_hvac.js?v=1"></script>
+<script src="js/data/tasks_it.js?v=1"></script>
   <script src="js/lesson-media.js"></script>
   <script src="js/starter-lesson.js"></script>
   <script src="js/pro-workshop-25.js?v=14"></script>
@@ -42,7 +48,7 @@
   <script src="js/theme.js?v=22"></script>
   <script src="js/i18n.js?v=15"></script>
   <link rel="stylesheet" href="css/photoreal-tools.css?v=15">
-  <link rel="stylesheet" href="css/calm.css?v=3">
+  <link rel="stylesheet" href="css/calm.css?v=4">
 </head>
 <body class="workshop h-full flex flex-col overflow-x-hidden bg-slate-950 text-slate-100">
   <a class="academy-skip" href="#academy-main">К содержимому</a>
@@ -123,6 +129,10 @@
     <button type="button" onclick="jumpToBlock(6)" id="step-btn-6" class="lp-step">
       <span class="material-symbols-outlined text-[16px]">emoji_events</span>
       <span>7. Результат</span>
+    </button>
+    <button type="button" onclick="jumpToBlock(7)" id="step-btn-7" class="lp-step hidden">
+      <span class="material-symbols-outlined text-[16px]">emoji_events</span>
+      <span>8. Итог</span>
     </button>
     <button type="button" onclick="openLpVideoOverview()" id="step-btn-video" data-tab="video" class="lp-step lp-step--video">
       <span class="material-symbols-outlined text-[16px]">record_voice_over</span>
@@ -636,6 +646,7 @@
         if (!hasLab) return null;
         return isStarterLesson ? 'Выполните тренажёр, чтобы продолжить' : 'Пройдите вкладку «Тренажёр профессии», чтобы продолжить';
       }
+      if (block.type === 'workshop') return (block.tasks || []).length ? 'Решите все задачи мастерской' : null;
       if (block.type === 'practical') return 'Сдайте практику на проверку';
       if (block.type === 'assessment' && (block.questions || []).length) return `Сдайте тест минимум на ${LP_PASS_PCT}%`;
       return null;
@@ -650,6 +661,7 @@
       if (block.id === 'b4_interactive') {
         return Boolean(st.starterPassed || st.lab_mode || st.sequence_solved || st.interactive_done || st.game_completed);
       }
+      if (block.type === 'workshop') return Boolean(st.done);
       if (block.type === 'practical') return Boolean(st.ai_evaluation && st.ai_evaluation.passed);
       if (block.type === 'assessment') {
         const total = st.total || (block.questions || []).length;
@@ -763,6 +775,7 @@
       objectives: 'Вот что ты сегодня освоишь. Поехали!',
       theory: 'Игра на 3 раунда. Жизней 3, подсказка — справа сверху.',
       interactive: 'Тренажёр: тут всё можно крутить и нажимать.',
+      workshop: 'Задачи из мастерской. Проверяю сразу — считай и расставляй!',
       practical: 'Теперь сам! Пиши по пунктам ТЗ — их проверят.',
       assessment: 'Финальный тест. Нужно 70%, пересдавать можно.',
     };
@@ -780,13 +793,18 @@
       const game = savedProgress[by('theory')?.id]?.state || {};
       const quiz = savedProgress[by('assessment')?.id]?.state || {};
       const prac = savedProgress[by('practical')?.id]?.state || {};
+      const work = savedProgress[by('workshop')?.id]?.state || {};
       const reasons = [];
       let stars = 3;
       if (Number(game.mistakes || 0) >= 2) { stars--; reasons.push(`в игре ошибок: ${game.mistakes}`); }
+      if (Number(work.revealed || 0) > 0 || Number(work.mistakes || 0) >= 3) {
+        stars--;
+        reasons.push(work.revealed ? `задач разобрано с решением: ${work.revealed}` : `в задачах ошибок: ${work.mistakes}`);
+      }
       if (Number(quiz.attempts || 1) > 1) { stars--; reasons.push(`тест сдан с ${quiz.attempts}-й попытки`); }
       const g5 = Number(prac.ai_evaluation?.grade_5 || 0);
       if (g5 && g5 < 4) { stars--; reasons.push(`практика на ${g5}`); }
-      return { stars: Math.max(1, stars), reasons, game, quiz, prac };
+      return { stars: Math.max(1, stars), reasons, game, quiz, prac, work };
     }
     function lpSaveStars(stars) {
       const { spec, num } = lpSpecNum();
@@ -924,8 +942,34 @@
             }
             return copy;
           });
+        // Задачи мастерской (автопроверка) — отдельный шаг перед практикой
+        const wTasks = window.WorkshopTasks?.get(specSlug, orderNum);
+        if (wTasks && !lesson.blocks.some(b => b.type === 'workshop')) {
+          const at = lesson.blocks.findIndex(b => b.type === 'practical');
+          const wBlock = { id: 'b5_workshop', type: 'workshop', title: 'Задачи мастерской', tasks: wTasks };
+          lesson.blocks.splice(at >= 0 ? at : Math.max(0, lesson.blocks.length - 2), 0, wBlock);
+        }
       }
       return lesson;
+    }
+
+    // Подписи шагов в верхней полосе строятся по реальному набору блоков урока
+    const LP_STEP_META = {
+      hook: ['lightbulb', 'Вступление'], objectives: ['flag', 'Цели'], theory: ['sports_esports', 'Игра'],
+      interactive: ['touch_app', 'Тренажёр'], workshop: ['build', 'Задачи'], practical: ['terminal', 'Практика'],
+      assessment: ['quiz', 'Тест'], summary: ['emoji_events', 'Итог']
+    };
+    function lpRenderStepper() {
+      const blocks = currentLesson?.blocks || [];
+      for (let i = 0; i < 8; i++) {
+        const btn = document.getElementById(`step-btn-${i}`);
+        if (!btn) continue;
+        const b = blocks[i];
+        btn.classList.toggle('hidden', !b);
+        if (!b) continue;
+        const meta = LP_STEP_META[b.id === 'b4_interactive' ? 'interactive' : b.type] || ['circle', b.title || 'Шаг'];
+        btn.innerHTML = `<span class="material-symbols-outlined text-[16px]">${meta[0]}</span><span>${i + 1}. ${meta[1]}</span>`;
+      }
     }
 
     function lpApiBase() {
@@ -1082,6 +1126,7 @@
       currentBlockIdx = modelIndex >= 0 ? modelIndex : practiceIdx < 0 ? resumeIdx : Math.min(resumeIdx, practiceIdx);
       // Старый прогресс мог отметить шаги пройденными простым «Далее» — продолжаем с первого невыполненного
       if (modelIndex < 0) currentBlockIdx = Math.min(currentBlockIdx, firstOpenStep());
+      lpRenderStepper();
       if (window.AMKAntiCheat && typeof window.AMKAntiCheat.start === 'function') {
         window.AMKAntiCheat.start(`${currentLesson.course_slug || 'it'}-${currentLesson.order_num || currentLesson.id || 1}`);
       }
@@ -1106,7 +1151,7 @@
       // Update stepper nav buttons
       for (let i = 0; i < 8; i++) {
         const btn = document.getElementById(`step-btn-${i}`);
-        if (!btn) continue;
+        if (!btn || !blocks[i]) continue;
         if (i === currentBlockIdx) {
           btn.className = 'lp-step is-active stepper-item-active';
           btn.setAttribute('aria-current', 'step');
@@ -1255,6 +1300,9 @@
           break;
         case 'inline_check':
           canvas.innerHTML = renderInlineCheckBlock(block);
+          break;
+        case 'workshop':
+          mountWorkshopBlock(canvas, block);
           break;
         case 'practical':
           canvas.innerHTML = renderPracticalBlock(block);
@@ -1977,6 +2025,26 @@
       `;
     }
 
+    // ---------- Задачи мастерской: проверяются сразу, без ИИ ----------
+    function mountWorkshopBlock(canvas, b) {
+      const tasks = b.tasks || [];
+      canvas.innerHTML = `
+        <div class="lp-work animate-fade-in">
+          <span class="lp-chip">Автопроверка · мгновенно</span>
+          <h2 class="lp-work-title">${escapeHtml(b.title || 'Задачи мастерской')}</h2>
+          <p class="lp-work-lead">Реальные задачи по теме урока. Ответ проверяется сразу. После ${window.WorkshopTasks.HELP_AFTER} ошибок можно открыть решение, но за это снимается звезда.</p>
+          <div id="lp-work-host"></div>
+        </div>`;
+      const st = JSON.parse(JSON.stringify(savedProgress[b.id]?.state || {}));
+      window.WorkshopTasks.mount(canvas.querySelector('#lp-work-host'), tasks, st, (state, evt) => {
+        syncBlockState(state, Boolean(state.done));
+        if (evt.done) lpBuddy('happy', state.revealed ? 'Все задачи разобраны. Жми «Далее».' : 'Все задачи решены сам! Жми «Далее».');
+        else if (evt.revealed) lpBuddy('think', 'Разбери решение — пригодится на практике.');
+        else if (evt.ok) lpBuddy('happy', 'Точно! Следующая задача.');
+        else lpBuddy('sad', 'Мимо. Посмотри подсказку и попробуй ещё.');
+      });
+    }
+
     function renderPracticalBlock(b) {
       const catLesson = getCatalogLessonFor(currentLesson?.course_slug, currentLesson?.order_num);
       const cleanTitle = (currentLesson?.title || (catLesson && catLesson.title) || 'Практическое задание').replace(/^Урок\s*\d+\.\s*/i, '');
@@ -2176,6 +2244,7 @@
       const quizPct = S.quiz.total ? Math.round((Number(S.quiz.score || 0) / S.quiz.total) * 100) : null;
       const stats = [
         S.game.game_completed ? { k: 'Игра', v: `${Number(S.game.score || 0)} очк.`, s: `ошибок: ${Number(S.game.mistakes || 0)}` } : null,
+        S.work.total ? { k: 'Задачи', v: `${Number(S.work.solved || 0)}/${S.work.total}`, s: `ошибок: ${Number(S.work.mistakes || 0)}` } : null,
         quizPct !== null ? { k: 'Тест', v: `${quizPct}%`, s: `попыток: ${Number(S.quiz.attempts || 1)}` } : null,
         S.prac.ai_evaluation ? { k: 'Практика', v: `${S.prac.ai_evaluation.grade_5}/5`, s: `${S.prac.ai_evaluation.score_100 || ''}%` } : null,
       ].filter(Boolean);
