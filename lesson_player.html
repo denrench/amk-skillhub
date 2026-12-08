@@ -28,8 +28,8 @@
   <script src="js/courses-catalog.js"></script>
   <script src="js/topic-games-60.js"></script>
   <script src="js/eduspace-3d-engine.js?v=14"></script>
-  <script src="js/tge-3d-preview.js?v=14"></script>
-  <script src="js/topic-game-engine.js"></script>
+  <script src="js/tge-3d-preview.js?v=15"></script>
+  <script src="js/topic-game-engine.js?v=2"></script>
   <script src="js/lesson-media.js"></script>
   <script src="js/starter-lesson.js"></script>
   <script src="js/pro-workshop-25.js?v=14"></script>
@@ -42,7 +42,7 @@
   <script src="js/theme.js?v=21"></script>
   <script src="js/i18n.js?v=15"></script>
   <link rel="stylesheet" href="css/photoreal-tools.css?v=15">
-  <link rel="stylesheet" href="css/calm.css?v=1">
+  <link rel="stylesheet" href="css/calm.css?v=2">
 </head>
 <body class="workshop h-full flex flex-col overflow-x-hidden bg-slate-950 text-slate-100">
   <a class="academy-skip" href="#academy-main">К содержимому</a>
@@ -231,8 +231,9 @@
       <span>Назад</span>
     </button>
 
-    <div class="flex items-center gap-2">
+    <div class="lp-footer-mid">
       <span class="text-xs text-slate-400">Шаг <span id="lp-step-num" class="text-white font-bold font-mono">1</span> из <span id="lp-step-total" class="font-mono">7</span></span>
+      <span id="lp-lock-hint" class="lp-lock-hint hidden"></span>
     </div>
 
     <button type="button" id="lp-next-btn" onclick="nextBlock()" class="lp-nav-btn lp-nav-btn--primary">
@@ -604,6 +605,81 @@
       return currentLesson.blocks?.findIndex(block => block.id === 'b4_interactive') ?? -1;
     }
 
+    // ---------- Шаги урока: нельзя пролистать, не выполнив ----------
+    const LP_PASS_PCT = 70; // порог зачёта итогового теста
+
+    function lpSpecNum() {
+      const p = new URLSearchParams(window.location.search);
+      return {
+        spec: (currentLesson && (currentLesson.course_slug || currentLesson.specialty_slug)) || (p.get('specialty') || 'it').toLowerCase(),
+        num: Number((currentLesson && (currentLesson.order_num || currentLesson.task_number)) || p.get('task') || p.get('lesson') || 1)
+      };
+    }
+
+    // Что нужно сделать на шаге (null — шаг свободный)
+    function stepRequirement(block) {
+      if (!block) return null;
+      const { spec, num } = lpSpecNum();
+      if (block.type === 'theory') {
+        const hasGame = window.TopicGameEngine && (block.game || window.EDU_TOPIC_GAMES?.[spec]?.[String(num)]);
+        return hasGame ? 'Пройдите игру по теме, чтобы продолжить' : null;
+      }
+      if (block.id === 'b4_interactive') {
+        const hasLab = isStarterLesson || window.LessonInteractives?.getTopicConfig?.(spec, num);
+        if (!hasLab) return null;
+        return isStarterLesson ? 'Выполните тренажёр, чтобы продолжить' : 'Пройдите вкладку «Тренажёр профессии», чтобы продолжить';
+      }
+      if (block.type === 'practical') return 'Сдайте практику на проверку';
+      if (block.type === 'assessment' && (block.questions || []).length) return `Сдайте тест минимум на ${LP_PASS_PCT}%`;
+      return null;
+    }
+
+    function stepDone(idx) {
+      const block = currentLesson?.blocks?.[idx];
+      if (!block || !stepRequirement(block)) return true;
+      const st = savedProgress[block.id]?.state || {};
+      if (block.type === 'theory') return Boolean(st.game_completed || st.gameCompleted);
+      if (block.id === 'b4_interactive') {
+        return Boolean(st.starterPassed || st.lab_mode || st.sequence_solved || st.interactive_done || st.game_completed);
+      }
+      if (block.type === 'practical') return Boolean(st.ai_evaluation && st.ai_evaluation.passed);
+      if (block.type === 'assessment') {
+        const total = st.total || (block.questions || []).length;
+        return total > 0 && st.score !== undefined && (st.score / total) * 100 >= LP_PASS_PCT;
+      }
+      return true;
+    }
+
+    // Первый шаг, который ещё не выполнен (дальше него пройти нельзя)
+    function firstOpenStep() {
+      const n = currentLesson?.blocks?.length || 0;
+      for (let i = 0; i < n; i++) if (!stepDone(i)) return i;
+      return Math.max(0, n - 1);
+    }
+
+    function updateNextLock() {
+      if (!currentLesson?.blocks) return;
+      const nextBtn = document.getElementById('lp-next-btn');
+      const hint = document.getElementById('lp-lock-hint');
+      const done = stepDone(currentBlockIdx);
+      if (nextBtn) {
+        nextBtn.disabled = !done;
+        nextBtn.title = done ? '' : (stepRequirement(currentLesson.blocks[currentBlockIdx]) || '');
+      }
+      if (hint) {
+        hint.textContent = done ? '' : (stepRequirement(currentLesson.blocks[currentBlockIdx]) || '');
+        hint.classList.toggle('hidden', done);
+      }
+      const open = firstOpenStep();
+      for (let i = 0; i < 8; i++) {
+        const btn = document.getElementById(`step-btn-${i}`);
+        if (!btn) continue;
+        const locked = i > open && i !== currentBlockIdx;
+        btn.classList.toggle('is-locked', locked);
+        btn.setAttribute('aria-disabled', locked ? 'true' : 'false');
+      }
+    }
+
     function withLessonIntro(lesson) {
       if (!lesson) return createFallbackLesson(1);
       const urlParams = new URLSearchParams(window.location.search);
@@ -857,6 +933,8 @@
       const modelIndex = currentLesson.local_catalog && params.get('view') === 'model'
         ? blocks.findIndex(block => block.id === 'b4_interactive') : -1;
       currentBlockIdx = modelIndex >= 0 ? modelIndex : practiceIdx < 0 ? resumeIdx : Math.min(resumeIdx, practiceIdx);
+      // Старый прогресс мог отметить шаги пройденными простым «Далее» — продолжаем с первого невыполненного
+      if (modelIndex < 0) currentBlockIdx = Math.min(currentBlockIdx, firstOpenStep());
       if (window.AMKAntiCheat && typeof window.AMKAntiCheat.start === 'function') {
         window.AMKAntiCheat.start(`${currentLesson.course_slug || 'it'}-${currentLesson.order_num || currentLesson.id || 1}`);
       }
@@ -908,8 +986,14 @@
         nextBtn.className = 'lp-nav-btn lp-nav-btn--primary';
       }
 
+      updateNextLock();
+
       const canvas = document.getElementById('lp-block-canvas');
       canvas.innerHTML = '';
+      // Новый шаг всегда открывается сверху (раньше оставалась прокрутка прошлого шага)
+      const scroller = document.getElementById('academy-main');
+      if (scroller) scroller.scrollTop = 0;
+      window.scrollTo(0, 0);
       if (isStarterLesson && block.id === 'b4_interactive') {
         disposeLessonModel = window.StarterLesson.showPractice(canvas, getCurrentBlockState(), async state => {
           const saved = syncBlockState(state, true);
@@ -1858,47 +1942,41 @@
         const opts = (q.options || []).map((opt, oIdx) => {
           const isChecked = (savedAnswers[qIdx] === oIdx) ? 'checked' : '';
           return `
-          <label class="flex items-center gap-3 p-3.5 rounded-xl bg-white/5 border border-white/10 hover:border-indigo-500/40 cursor-pointer text-xs">
-            <input type="radio" name="quiz_q_${qIdx}" value="${oIdx}" ${isChecked} class="text-indigo-600 focus:ring-indigo-500" />
-            <span class="text-slate-200">${escapeHtml(opt)}</span>
+          <label class="lp-quiz-opt">
+            <input type="radio" name="quiz_q_${qIdx}" value="${oIdx}" ${isChecked} />
+            <span>${escapeHtml(opt)}</span>
           </label>
         `;
         }).join('');
 
         return `
-          <div class="p-5 rounded-2xl bg-white/5 border border-white/10 space-y-3">
-            <p class="text-xs font-bold text-indigo-300 uppercase tracking-wider">Вопрос ${qIdx + 1}</p>
-            <h4 class="text-sm font-extrabold text-white">${escapeHtml(q.question)}</h4>
-            <div class="space-y-2">${opts}</div>
+          <div class="lp-quiz-q">
+            <p class="lp-quiz-num">Вопрос ${qIdx + 1} из ${questions.length}</p>
+            <h4 class="lp-quiz-text">${escapeHtml(q.question)}</h4>
+            <div class="lp-quiz-opts">${opts}</div>
+            <p class="lp-quiz-explain hidden"></p>
           </div>
         `;
       }).join('');
 
+      const total = questions.length || 1;
       const hasSavedScore = (savedQuiz.score !== undefined);
-      const evalBoxCls = hasSavedScore
-        ? 'p-4 rounded-2xl bg-indigo-500/20 border border-indigo-500/40 text-indigo-200 text-xs'
-        : 'hidden p-4 rounded-2xl text-xs font-semibold';
-      const evalBoxContent = hasSavedScore
-        ? `<strong>Результат: ${Number(savedQuiz.score)} из ${questions.length} верно!</strong><p class="mt-1">Итоговый тест принят. Нажмите «Далее» для перехода к результатам урока.</p>`
-        : '';
+      const savedPassed = hasSavedScore && (Number(savedQuiz.score) / total) * 100 >= LP_PASS_PCT;
+      const evalBoxCls = hasSavedScore ? (savedPassed ? 'lp-quiz-result is-pass' : 'lp-quiz-result is-fail') : 'lp-quiz-result hidden';
+      const evalBoxContent = !hasSavedScore ? '' : savedPassed
+        ? `<strong>Зачёт: ${Number(savedQuiz.score)} из ${questions.length} верно.</strong><p>Нажмите «Далее», чтобы завершить урок.</p>`
+        : `<strong>Прошлая попытка: ${Number(savedQuiz.score)} из ${questions.length}.</strong><p>Нужно минимум ${LP_PASS_PCT}%. Попробуйте ещё раз.</p>`;
 
       return `
-        <div class="space-y-6 animate-fade-in">
-          <div>
-            <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
-              Финальный зачёт
-            </span>
-            <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-3">${escapeHtml(b.title || 'Итоговое испытание')}</h2>
-            <p class="text-xs text-slate-400 mt-1">Ответьте на контрольные вопросы для подтверждения усвоения темы.</p>
+        <div class="lp-quiz animate-fade-in">
+          <div class="lp-quiz-head">
+            <span class="lp-chip">Финальный зачёт</span>
+            <h2>${escapeHtml(b.title || 'Итоговое испытание')}</h2>
+            <p>Чтобы урок засчитался, нужно ответить верно минимум на ${LP_PASS_PCT}% вопросов. Пересдавать можно сколько угодно.</p>
           </div>
-
-          <div class="bg-dark-850/80 backdrop-blur-xl rounded-3xl p-6 sm:p-8 border border-white/10 shadow-xl space-y-6">
-            <div class="space-y-4">${qsHtml}</div>
-            <button type="button" onclick="submitAssessmentQuiz()" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow-glow-indigo transition-all">
-              Сдать итоговый тест
-            </button>
-            <div id="quiz-eval-box" class="${evalBoxCls}">${evalBoxContent}</div>
-          </div>
+          <div class="lp-quiz-list">${qsHtml}</div>
+          <button type="button" onclick="submitAssessmentQuiz()" class="lp-nav-btn lp-nav-btn--primary lp-quiz-submit">Сдать тест</button>
+          <div id="quiz-eval-box" class="${evalBoxCls}">${evalBoxContent}</div>
         </div>
       `;
     }
@@ -2054,6 +2132,47 @@
       `;
     }
 
+    // Офлайн-проверка практики: ищем в ответе ключевые слова каждого критерия ТЗ
+    const LP_STOP_WORDS = new Set(('проверено проверен проверена наличие описана описано описан измерено измерен выполнено выполнен '
+      + 'соблюдены соблюдено стандарты стандарт оформления оформление регламент сдачи сдача также который которые которая '
+      + 'этого этой этом через после перед между более менее всех всего очень можно нужно должен должна должны '
+      + 'работы работа задания задание урока данного данные согласно является будет были было есть').split(/\s+/));
+
+    function lpStem(w) { return w.length > 6 ? w.slice(0, w.length > 8 ? 6 : 5) : w; }
+
+    function lpTokens(text) {
+      return String(text || '').toLowerCase().replace(/ё/g, 'е')
+        .split(/[^a-zа-я0-9+.,]+/i).map(t => t.replace(/[.,]+$/, ''))
+        .filter(t => t && (/\d/.test(t) ? t.length >= 2 : t.length >= 4) && !LP_STOP_WORDS.has(t));
+    }
+
+    function lpOfflineCriteriaCheck(answer, criteria) {
+      const ansStems = new Set(lpTokens(answer).map(lpStem));
+      const words = String(answer || '').trim().split(/\s+/).filter(Boolean).length;
+      const list = (criteria || []).map(c => String(c)).filter(Boolean);
+      const coveredList = [], missedList = [];
+      let techTotal = 0, techCovered = 0;
+      const generic = [];
+      list.forEach(c => {
+        const keys = [...new Set(lpTokens(c).map(lpStem))].filter(k => !/^амк$/.test(k));
+        if (!keys.length) { generic.push(c); return; } // общий пункт вроде «оформление» — решим ниже
+        techTotal++;
+        const hits = keys.filter(k => ansStems.has(k)).length;
+        const ok = hits >= Math.min(2, keys.length) || hits / keys.length >= 0.5;
+        if (ok) techCovered++;
+        (ok ? coveredList : missedList).push(c);
+      });
+      // Общие пункты засчитываются только к развёрнутому ответу, где раскрыта техническая часть
+      generic.forEach(c => ((techCovered > 0 && words >= 25) ? coveredList : missedList).push(c));
+      const covered = coveredList.length;
+      // Оценку ставим по техническим критериям: «вода» без терминов не проходит
+      const cov = techTotal ? techCovered / techTotal : (words >= 20 ? 0.5 : 0);
+      let grade5 = cov >= 0.75 && words >= 25 ? 5 : cov >= 0.5 && words >= 15 ? 4 : cov >= 0.34 && words >= 12 ? 3 : 2;
+      if (words < 8) grade5 = 2;
+      const score100 = Math.max(20, Math.min(100, Math.round(25 + cov * 65 + Math.min(10, words / 5))));
+      return { words, covered, total: list.length || 1, coveredList, missedList, grade5, score100 };
+    }
+
     async function savePracticeSolution() {
       const inputEl = document.getElementById('practical-code-input');
       const val = (inputEl && inputEl.value) ? inputEl.value : '';
@@ -2109,10 +2228,12 @@
       } catch (e) {}
 
       if (!evaluation) {
-        const words = val.trim().split(/\s+/).length;
+        // Сервера с ИИ нет (например, на github.io) — проверяем по критериям задания, а не по числу слов
+        const crit = lpOfflineCriteriaCheck(val, b.guidelines || b.criteria || []);
+        const words = crit.words;
         const trust = integrityReport ? integrityReport.trust_score : 100;
-        let g5 = words >= 20 ? 5 : (words >= 10 ? 4 : 3);
-        let s100 = g5 === 5 ? 92 : (g5 === 4 ? 80 : 65);
+        let g5 = crit.grade5;
+        let s100 = crit.score100;
         if (trust < 45) { g5 = 2; s100 = Math.min(s100, 45); }
         else if (trust < 70) { g5 = Math.min(g5, 3); s100 = Math.min(s100, 68); }
         else if (trust < 85) { g5 = Math.min(g5, 4); s100 = Math.min(s100, 84); }
@@ -2128,12 +2249,17 @@
             : `Индекс честности ${trust}% — зафиксированы нарушения режима самостоятельности.`,
           verdict_title: trust < 45
             ? 'Работа не зачтена: зафиксированы признаки списывания'
-            : (g5 >= 4 ? 'Хорошее самостоятельное решение' : 'Зачтено, можно дополнить'),
+            : (g5 < 3 ? 'Пока не зачтено: раскройте больше критериев'
+              : (g5 >= 4 ? 'Хорошее самостоятельное решение' : 'Зачтено, можно дополнить')),
           time_analysis: `Затрачено времени: ${mins} мин ${secs} сек.`,
-          feedback: 'Локальная проверка выполнена. Ответ принят и записан в зачётку практикума.',
-          strengths: [`Написано самостоятельно (${words} слов)`],
-          improvements: g5 < 5 ? ['Добавьте больше технических деталей по критериям ТЗ'] : [],
-          provider: 'AMK AI Offline'
+          feedback: g5 >= 3
+            ? `Раскрыто критериев: ${crit.covered} из ${crit.total}. Ответ записан в зачётку практикума.`
+            : `Раскрыто критериев: ${crit.covered} из ${crit.total}. Допишите решение по пунктам ТЗ и отправьте снова.`,
+          strengths: crit.coveredList.length
+            ? crit.coveredList.map(c => `Раскрыто: ${c}`)
+            : [`Написано самостоятельно (${words} слов)`],
+          improvements: crit.missedList.map(c => `Не раскрыто: ${c}`),
+          provider: 'Автопроверка по критериям (без ИИ)'
         };
       }
 
@@ -2146,8 +2272,11 @@
         verdictBox.innerHTML = renderAiVerdictCard(evaluation);
       }
       if (st) {
-        st.textContent = `✓ ИИ выставил оценку ${evaluation.grade_5}/5 (${evaluation.score_100}%) и записал в калькулятор успеваемости!`;
-        st.className = 'text-xs text-emerald-400 font-bold';
+        const who = /без ИИ/.test(evaluation.provider || '') ? 'Автопроверка' : 'ИИ';
+        st.textContent = evaluation.passed
+          ? `✓ ${who}: оценка ${evaluation.grade_5}/5 (${evaluation.score_100}%), записано в зачётку.`
+          : `${who}: ${evaluation.grade_5}/5 — пока не зачтено. Допишите решение и отправьте снова.`;
+        st.className = evaluation.passed ? 'text-xs text-emerald-400 font-bold' : 'text-xs text-amber-300 font-bold';
       }
       if (window.AMKTheme && window.AMKTheme.playSfx) {
         window.AMKTheme.playSfx(evaluation.passed ? 'success' : 'error');
@@ -2181,33 +2310,51 @@
       let correct = 0;
       const answers = {};
 
+      const box = document.getElementById('quiz-eval-box');
+      const unanswered = questions.filter((q, idx) => !document.querySelector(`input[name="quiz_q_${idx}"]:checked`)).length;
+      if (unanswered) {
+        box.className = 'lp-quiz-result is-warn';
+        box.innerHTML = `<strong>Ответьте на все вопросы.</strong> Без ответа: ${unanswered}.`;
+        return;
+      }
+
       questions.forEach((q, idx) => {
         const sel = document.querySelector(`input[name="quiz_q_${idx}"]:checked`);
+        const card = sel && sel.closest('.lp-quiz-q');
         if (sel) {
           const val = parseInt(sel.value);
           answers[idx] = val;
           const exp = (q.correct_index !== undefined) ? q.correct_index : q.correct;
-          if (val === exp) {
-            correct++;
+          const ok = val === exp;
+          if (ok) correct++;
+          if (card) {
+            card.classList.toggle('is-right', ok);
+            card.classList.toggle('is-wrong', !ok);
+            const exEl = card.querySelector('.lp-quiz-explain');
+            if (exEl) {
+              exEl.textContent = ok ? (q.explain ? '✓ ' + q.explain : '✓ Верно') : '✗ Неверно. Перечитайте этот момент в главе и попробуйте ещё раз.';
+              exEl.classList.remove('hidden');
+            }
           }
         }
       });
 
       const pct = questions.length ? Math.round((correct / questions.length) * 100) : 100;
+      const passed = pct >= LP_PASS_PCT;
       const g5 = pct >= 88 ? 5 : (pct >= 70 ? 4 : (pct >= 50 ? 3 : 2));
       const { spec, num } = getLpVideoSpecAndNum();
       const catLesson = getCatalogLessonFor(spec, num);
       const cleanTitle = (currentLesson?.title || (catLesson && catLesson.title) || `Урок ${num}`).replace(/^Урок\s*\d+\.\s*/i, '');
-      if (!lpLastAiEvaluation) {
+      if (passed && !lpLastAiEvaluation) {
         savePracticumGradeRecord(spec, num, cleanTitle, g5, pct, lpElapsedSeconds, `Тест пройден: ${correct}/${questions.length}`);
       }
 
-      const box = document.getElementById('quiz-eval-box');
-      box.classList.remove('hidden');
-      box.className = 'p-4 rounded-2xl bg-indigo-500/20 border border-indigo-500/40 text-indigo-200 text-xs';
-      box.innerHTML = `<strong>Результат: ${correct} из ${questions.length} верно (Оценка: ${g5}/5)!</strong><p class="mt-1">Оценка сохранена в калькулятор среднего балла практикума. Нажмите «Далее» для завершения урока.</p>`;
-      if (window.AMKTheme && window.AMKTheme.playSfx) window.AMKTheme.playSfx(g5 >= 3 ? 'success' : 'error');
-      await syncBlockState({ score: correct, total: questions.length, answers: answers, grade_5: g5 }, true);
+      box.className = passed ? 'lp-quiz-result is-pass' : 'lp-quiz-result is-fail';
+      box.innerHTML = passed
+        ? `<strong>Зачёт: ${correct} из ${questions.length} верно (${pct}%, оценка ${g5}/5).</strong><p>Оценка сохранена. Нажмите «Далее», чтобы завершить урок.</p>`
+        : `<strong>Пока не зачёт: ${correct} из ${questions.length} (${pct}%).</strong><p>Нужно минимум ${LP_PASS_PCT}%. Исправьте ответы, отмеченные красным, и сдайте снова.</p>`;
+      if (window.AMKTheme && window.AMKTheme.playSfx) window.AMKTheme.playSfx(passed ? 'success' : 'error');
+      await syncBlockState({ score: correct, total: questions.length, answers: answers, grade_5: g5, passed }, passed);
     }
 
     async function finalizeLesson() {
@@ -2329,6 +2476,7 @@
       if (!savedProgress[block.id]) savedProgress[block.id] = {};
       savedProgress[block.id].completed = completed;
       savedProgress[block.id].state = state;
+      updateNextLock();
       let savedLocally = false;
       try {
         localStorage.setItem(`eduspace_lp_progress_${currentLesson.id}`, JSON.stringify(savedProgress));
@@ -2372,6 +2520,7 @@
       if (!currentLesson) return;
       const blocks = currentLesson.blocks;
       if (currentBlockIdx === pendingStarterPractice()) return;
+      if (!stepDone(currentBlockIdx)) { updateNextLock(); return; }
       const currentState = getCurrentBlockState();
       await syncBlockState(currentState, true);
 
@@ -2389,6 +2538,8 @@
         syncBlockState(state, savedProgress[currentLesson?.blocks[currentBlockIdx]?.id]?.completed || false);
         const practiceIdx = pendingStarterPractice();
         if (practiceIdx >= 0) idx = Math.min(idx, practiceIdx);
+        // Вперёд можно только до первого невыполненного шага
+        idx = Math.min(idx, firstOpenStep());
       }
       currentBlockIdx = idx;
       renderCurrentBlock();

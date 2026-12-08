@@ -920,6 +920,10 @@ window.TopicGameEngine = (function () {
       </div>
     ` : '';
 
+    // Сохраняем уже работающую 3D-рамку, чтобы не создавать WebGL заново на каждый клик
+    const prevHost = el.querySelector('.tge-3d-host');
+    const keepHost = prevHost && prevHost.querySelector('canvas') ? prevHost : null;
+
     const roundLabelText = inst.singleRoundPreview
       ? `Демо-раунд 1 (всего 3 раунда в уроке)`
       : `Раунд ${inst.roundIdx + 1} из ${totalRounds}`;
@@ -964,6 +968,10 @@ window.TopicGameEngine = (function () {
         ${feedbackHtml}
       </div>
     `;
+    if (keepHost) {
+      const freshHost = el.querySelector('.tge-3d-host');
+      if (freshHost) freshHost.replaceWith(keepHost);
+    }
     if (window.TGE3DPreview) {
       window.TGE3DPreview.sync(el, {
         previewType: r.previewType,

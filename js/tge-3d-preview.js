@@ -340,6 +340,12 @@ window.TGE3DPreview = (function () {
 
   function sync(container, params) {
     if (!container || !window.THREE) return;
+    // Рисуем только в отведённой рамке .tge-3d-host. Раньше сюда передавался
+    // весь контейнер игры, и innerHTML='' ниже стирал саму игру.
+    if (!container.classList.contains('tge-3d-host')) {
+      container = container.querySelector('.tge-3d-host');
+      if (!container) return;
+    }
     const T = window.THREE;
     let inst = instances.get(container);
     if (!inst) {

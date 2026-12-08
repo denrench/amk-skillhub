@@ -562,6 +562,73 @@ html body,
 :root[data-theme] .lpath-step.is-current { border-color: var(--accent) !important; color: var(--ink) !important; }
 :root[data-theme] .lpath-step.is-done { border-color: var(--accent-3) !important; color: var(--accent-3) !important; }
 
+/* Замок на шагах урока: «Далее» и вкладки дальше невыполненного шага */
+:root[data-theme] .lp-footer-mid { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; text-align: center; }
+:root[data-theme] .lp-lock-hint { font-size: 11.5px; color: #E0A84A; line-height: 1.3; }
+:root[data-theme="light"] .lp-lock-hint { color: #A86A00; }
+:root[data-theme] .lp-lock-hint::before { content: "🔒 "; }
+:root[data-theme] .lp-step.is-locked { opacity: 0.4; cursor: not-allowed; pointer-events: none; }
+
+/* Итоговый тест */
+:root[data-theme] .lp-quiz { display: flex; flex-direction: column; gap: 16px; }
+:root[data-theme] .lp-chip {
+  display: inline-block; padding: 3px 10px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 600; letter-spacing: .02em;
+  color: var(--accent); background: rgba(91, 141, 239, 0.12); border: 1px solid rgba(91, 141, 239, 0.28);
+}
+:root[data-theme] .lp-quiz-head h2 { margin: 10px 0 4px; font-size: clamp(20px, 3vw, 26px); font-weight: 700; color: var(--ink); }
+:root[data-theme] .lp-quiz-head p { margin: 0; font-size: 13.5px; color: var(--muted); }
+:root[data-theme] .lp-quiz-list { display: flex; flex-direction: column; gap: 12px; }
+:root[data-theme] .lp-quiz-q {
+  padding: 16px 18px; border-radius: 14px;
+  background: var(--surface); border: 1px solid var(--line);
+  transition: border-color 150ms ease;
+}
+:root[data-theme] .lp-quiz-q.is-right { border-color: rgba(63, 182, 139, 0.6); }
+:root[data-theme] .lp-quiz-q.is-wrong { border-color: rgba(229, 98, 94, 0.7); }
+:root[data-theme] .lp-quiz-num { margin: 0 0 4px; font-size: 11.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+:root[data-theme] .lp-quiz-text { margin: 0 0 10px; font-size: 15px; font-weight: 600; color: var(--ink); line-height: 1.45; }
+:root[data-theme] .lp-quiz-opts { display: flex; flex-direction: column; gap: 6px; }
+:root[data-theme] .lp-quiz-opt {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--bg); cursor: pointer;
+  font-size: 14px; color: var(--ink-soft);
+}
+:root[data-theme] .lp-quiz-opt:hover { border-color: var(--line-strong); }
+:root[data-theme] .lp-quiz-opt:has(input:checked) { border-color: var(--accent); color: var(--ink); background: rgba(91, 141, 239, 0.08); }
+:root[data-theme] .lp-quiz-opt input { accent-color: var(--accent); width: 16px; height: 16px; flex-shrink: 0; }
+:root[data-theme] .lp-quiz-explain { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+:root[data-theme] .lp-quiz-q.is-right .lp-quiz-explain { color: var(--accent-3); }
+:root[data-theme] .lp-quiz-q.is-wrong .lp-quiz-explain { color: #E5625E; }
+:root[data-theme] .lp-quiz-submit { align-self: flex-start; }
+:root[data-theme] .lp-quiz-result { padding: 12px 16px; border-radius: 12px; font-size: 13.5px; border: 1px solid var(--line); }
+:root[data-theme] .lp-quiz-result p { margin: 4px 0 0; color: var(--muted); }
+:root[data-theme] .lp-quiz-result.is-pass { border-color: rgba(63, 182, 139, 0.5); background: rgba(63, 182, 139, 0.08); color: var(--accent-3); }
+:root[data-theme] .lp-quiz-result.is-fail { border-color: rgba(229, 98, 94, 0.5); background: rgba(229, 98, 94, 0.07); color: #E5625E; }
+:root[data-theme] .lp-quiz-result.is-warn { border-color: rgba(224, 168, 74, 0.5); background: rgba(224, 168, 74, 0.08); color: #E0A84A; }
+:root[data-theme] .lp-quiz-result.hidden { display: none; }
+
+/* Игра по теме: спокойная «панель тренажёра» без неона (тёмная в обеих темах) */
+:root[data-theme] .tge-shell {
+  background: #1A1D24 !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: none !important;
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif !important;
+  border-radius: 16px !important;
+}
+:root[data-theme] .tge-shell.tge-victory { border-color: rgba(63, 182, 139, 0.45) !important; }
+:root[data-theme] .tge-live-pane { background: #15181E !important; border-color: rgba(255, 255, 255, 0.08) !important; box-shadow: none !important; }
+:root[data-theme] .tge-3d-host { background: #0F1116 !important; border-color: rgba(255, 255, 255, 0.08) !important; }
+:root[data-theme] .tge-live-dot { box-shadow: none !important; }
+:root[data-theme] .tge-dot-active { background: #5B8DEF !important; }
+:root[data-theme] .tge-dot-done { background: #3FB68B !important; }
+:root[data-theme] .tge-btn-primary { background: #5B8DEF !important; box-shadow: none !important; }
+:root[data-theme] .tge-btn-emerald { background: #3FB68B !important; box-shadow: none !important; }
+:root[data-theme] .tge-pill-score { background: rgba(91, 141, 239, 0.12) !important; border-color: rgba(91, 141, 239, 0.3) !important; color: #B9CCF5 !important; }
+:root[data-theme] .tge-mech-badge,
+:root[data-theme] .tge-inst-badge { box-shadow: none !important; }
+:root[data-theme] .tge-prompt { box-shadow: none !important; }
+
 /* ---------- 10. Телефоны ---------- */
 @media (max-width: 640px) {
   :root[data-theme] .topbar .container { gap: 8px !important; }
