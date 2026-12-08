@@ -1548,7 +1548,7 @@ window.TopicGameEngine = (function () {
         setTimeout(() => { hud.style.transform = ''; hud.style.boxShadow = ''; }, 550);
       }
     }
-    inst.onStateChange({ score: inst.score, roundIdx: inst.roundIdx, completed: inst.completed });
+    inst.onStateChange({ score: inst.score, roundIdx: inst.roundIdx, completed: inst.completed, mistakes: inst.mistakes, lives: inst.lives, roundSolved: true });
   }
 
   function penalize(inst, title, reasonBody) {
@@ -1561,6 +1561,9 @@ window.TopicGameEngine = (function () {
       body: reasonBody || 'Проверьте допуски или откройте подсказку наставника.'
     };
     playTone('error');
+    try {
+      inst.onStateChange({ score: inst.score, roundIdx: inst.roundIdx, completed: inst.completed, mistakes: inst.mistakes, lives: inst.lives, roundSolved: false });
+    } catch (e) {}
   }
 
   return {

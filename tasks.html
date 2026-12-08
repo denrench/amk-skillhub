@@ -1221,9 +1221,9 @@
     .has-tooltip::after { max-width: min(240px, 80vw); white-space: normal; }
   </style>
   <script src="js/prism-fx.js" defer></script>
-  <script src="js/theme.js?v=21"></script>
+  <script src="js/theme.js?v=22"></script>
   <link rel="stylesheet" href="css/photoreal-tools.css?v=13">
-  <link rel="stylesheet" href="css/calm.css?v=2">
+  <link rel="stylesheet" href="css/calm.css?v=3">
 </head>
 <body class="workshop">
   <a class="academy-skip" href="#academy-main" data-i18n="a11y.skipToContent">К содержимому</a>
@@ -2031,6 +2031,12 @@
           if (needsChapter) {
             statusBadge = `<span class="badge-status badge-status--progress"><span class="material-symbols-outlined" style="font-size:14px;">menu_book</span><span>${escapeHtml(LP.t('step1'))}</span></span>`;
           }
+          // Звёзды, заработанные в уроке (лучший результат)
+          let lessonStars = 0;
+          try { lessonStars = Number(JSON.parse(localStorage.getItem('amk_lesson_stars_v1') || '{}')[`${currentSpec}:${t.task_number}`] || 0); } catch (e) {}
+          const starsBadge = lessonStars
+            ? `<span class="lesson-stars" title="Звёзд за урок: ${lessonStars} из 3">${[1, 2, 3].map(i => `<span class="${i <= lessonStars ? 'is-on' : ''}">★</span>`).join('')}</span>`
+            : '';
           const actionsHtml = isLocked
             ? `<div class="locked-pill has-tooltip" tabindex="0" data-tip="${escapeHtml(window.I18n.t('lesson.dates.lockedTooltip', { date: dateInfo.exact }))}">
                  <span class="material-symbols-outlined" style="font-size:16px;">lock</span>
@@ -2063,6 +2069,7 @@
                 <div style="min-width:0;flex:1;"${contentLangAttr}>
                   <div class="card-badges">
                     ${statusBadge}
+                    ${starsBadge}
                     ${durationBadge}
                     ${fallbackBadge}
                   </div>

@@ -498,6 +498,10 @@
       + '.amk-mascot.is-happy .amk-mascot__happy{display:inline}'
       + '.amk-mascot.is-happy .amk-mascot__mouth{d:path("M16.8 24.6q3.2 3 6.4 0")}'
       + '.amk-mascot.is-happy .amk-mascot__book{transform:translateY(-1.5px) rotate(-4deg)}'
+      + '.amk-mascot.is-sad .amk-mascot__mouth{d:path("M17.5 26.6q2.5-2 5 0")}'
+      + '.amk-mascot.is-sad .amk-mascot__book{transform:translateY(1px) rotate(3deg)}'
+      + '.amk-mascot.is-think .amk-mascot__pupil{transform:translate(1px,-1.2px)}'
+      + '.amk-mascot.is-think .amk-mascot__mouth{d:path("M18 25.6q2 .2 4 0")}'
       + '.amk-mascot.is-hop .amk-mascot__book{animation:amkHop .55s ease}'
       + '.amk-mascot.is-hop .amk-mascot__page{transform-origin:20px 22px;animation:amkFlip .55s ease}'
       + '@keyframes amkBlink{0%,93%,100%{transform:scaleY(0)}96%{transform:scaleY(1)}}'
@@ -569,6 +573,34 @@
     });
     updatePupils();
   }
+
+  // Публичный API: талисман для других страниц (например, помощник в уроке)
+  window.AMKMascot = {
+    create: function (size) {
+      injectMascotStyles();
+      var holder = document.createElement('span');
+      holder.innerHTML = MASCOT_SVG;
+      var svg = holder.firstChild;
+      svg.setAttribute('width', size || 40);
+      svg.setAttribute('height', size || 40);
+      var delay = (Math.random() * 4).toFixed(2) + 's';
+      Array.prototype.forEach.call(svg.querySelectorAll('.amk-mascot__lid'), function (l) { l.style.animationDelay = delay; });
+      mascots.push(svg);
+      setTimeout(updatePupils, 0);
+      return svg;
+    },
+    // mood: 'happy' | 'sad' | 'think' | null
+    mood: function (svg, mood) {
+      if (!svg) return;
+      svg.classList.remove('is-happy', 'is-sad', 'is-think');
+      if (mood) svg.classList.add('is-' + mood);
+    },
+    hop: function (svg) {
+      if (!svg) return;
+      svg.classList.remove('is-hop'); void svg.getBoundingClientRect(); svg.classList.add('is-hop');
+      setTimeout(function () { svg.classList.remove('is-hop'); }, 600);
+    }
+  };
 
   function initMascot() {
     upgradeLogos(document);

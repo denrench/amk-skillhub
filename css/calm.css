@@ -629,6 +629,96 @@ html body,
 :root[data-theme] .tge-inst-badge { box-shadow: none !important; }
 :root[data-theme] .tge-prompt { box-shadow: none !important; }
 
+/* Помощник-талисман в нижней панели урока */
+:root[data-theme] .lp-footer-mid { flex-direction: row; gap: 10px; }
+:root[data-theme] .lp-footer-info { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
+:root[data-theme] .lp-buddy { position: relative; width: 36px; height: 36px; flex-shrink: 0; }
+:root[data-theme] .lp-buddy-face { display: block; width: 36px; height: 36px; }
+:root[data-theme] .lp-buddy-bubble {
+  position: absolute; left: 50%; bottom: calc(100% + 12px);
+  transform: translate(-50%, 6px); opacity: 0; pointer-events: none;
+  width: max-content; max-width: min(300px, 78vw);
+  padding: 9px 12px; border-radius: 12px;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line-strong);
+  font-size: 13px; line-height: 1.4; text-align: left;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  transition: opacity 200ms ease, transform 200ms ease;
+  z-index: 30;
+}
+:root[data-theme] .lp-buddy-bubble::after {
+  content: ""; position: absolute; left: 50%; top: 100%; margin-left: -6px;
+  border: 6px solid transparent; border-top-color: var(--surface);
+}
+:root[data-theme] .lp-buddy-bubble.is-on { opacity: 1; transform: translate(-50%, 0); }
+
+/* Первый шаг: кейс и версия ученика */
+:root[data-theme] .lp-hook { display: flex; flex-direction: column; gap: 14px; }
+:root[data-theme] .lp-hook-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+:root[data-theme] .lp-meta-item { font-size: 12.5px; color: var(--muted); }
+:root[data-theme] .lp-hook-title { margin: 0; font-size: clamp(21px, 3vw, 28px); font-weight: 700; line-height: 1.25; color: var(--ink); }
+:root[data-theme] .lp-hook-text { margin: 0; font-size: 15px; line-height: 1.6; color: var(--ink-soft); }
+:root[data-theme] .lp-hook-tools { margin: 0; font-size: 13px; color: var(--muted); }
+:root[data-theme] .lp-hook-tools b { color: var(--ink-soft); font-weight: 600; }
+:root[data-theme] .lp-guess { padding: 18px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
+:root[data-theme] .lp-guess-head { display: flex; gap: 12px; align-items: flex-start; }
+:root[data-theme] .lp-guess-avatar {
+  width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(91, 141, 239, 0.15); color: var(--accent); font-weight: 700;
+}
+:root[data-theme] .lp-guess-who { font-size: 12.5px; color: var(--muted); margin-bottom: 3px; }
+:root[data-theme] .lp-guess-situation { margin: 0; font-size: 15px; line-height: 1.55; color: var(--ink); }
+:root[data-theme] .lp-guess-tels { display: flex; flex-wrap: wrap; gap: 6px; }
+:root[data-theme] .lp-guess-tel { font-size: 12px; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+:root[data-theme] .lp-guess-tel b { color: var(--ink-soft); font-weight: 600; }
+:root[data-theme] .lp-guess-tel.is-bad { border-color: rgba(224, 168, 74, 0.5); }
+:root[data-theme] .lp-guess-tel.is-bad b { color: #E0A84A; }
+:root[data-theme] .lp-guess-q { margin: 4px 0 0; font-size: 14px; font-weight: 600; color: var(--ink); }
+:root[data-theme] .lp-guess-opts { display: flex; flex-direction: column; gap: 8px; }
+:root[data-theme] .lp-guess-opt {
+  text-align: left; padding: 11px 14px; border-radius: 12px; cursor: pointer;
+  background: var(--bg); color: var(--ink-soft); border: 1px solid var(--line);
+  font-size: 14px; line-height: 1.45; transition: border-color 150ms ease, background-color 150ms ease;
+}
+:root[data-theme] .lp-guess-opt:hover { border-color: var(--line-strong); color: var(--ink); }
+:root[data-theme] .lp-guess-opt.is-picked { border-color: var(--accent); background: rgba(91, 141, 239, 0.1); color: var(--ink); }
+:root[data-theme] .lp-guess-note { margin: 0; font-size: 13px; color: var(--accent); }
+:root[data-theme] .lp-guess-note.hidden { display: none; }
+
+/* Итог урока */
+:root[data-theme] .lp-summary { display: flex; flex-direction: column; gap: 14px; max-width: 720px; margin: 0 auto; }
+:root[data-theme] .lp-sum-hero { text-align: center; padding: 8px 0 4px; }
+:root[data-theme] .lp-sum-hero h2 { margin: 6px 0 4px; font-size: clamp(24px, 3.4vw, 32px); font-weight: 700; color: var(--ink); }
+:root[data-theme] .lp-sum-hero p { margin: 0; font-size: 14px; color: var(--muted); }
+:root[data-theme] .lp-sum-tip { margin-top: 8px !important; font-size: 13px !important; }
+:root[data-theme] .lp-stars { display: flex; justify-content: center; gap: 8px; font-size: 46px; line-height: 1; }
+:root[data-theme] .lp-star { color: var(--line-strong); transform: scale(0.4); opacity: 0; animation: lpStarIn 420ms cubic-bezier(.3, 1.6, .5, 1) forwards; }
+:root[data-theme] .lp-star.is-on { color: #F2B544; }
+@keyframes lpStarIn { to { transform: scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { :root[data-theme] .lp-star { animation: none; transform: none; opacity: 1; } }
+:root[data-theme] .lp-sum-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+:root[data-theme] .lp-sum-stat { padding: 12px 14px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); }
+:root[data-theme] .lp-sum-stat .k { font-size: 12px; color: var(--muted); }
+:root[data-theme] .lp-sum-stat .v { font-size: 22px; font-weight: 700; color: var(--ink); margin-top: 2px; }
+:root[data-theme] .lp-sum-stat .s { font-size: 12px; color: var(--muted); }
+:root[data-theme] .lp-sum-card { padding: 16px 18px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
+:root[data-theme] .lp-sum-label { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+:root[data-theme] .lp-reveal.is-right { border-color: rgba(63, 182, 139, 0.5); }
+:root[data-theme] .lp-reveal.is-wrong { border-color: rgba(224, 168, 74, 0.45); }
+:root[data-theme] .lp-reveal-q { margin: 0 0 8px; font-size: 14px; color: var(--ink-soft); font-style: italic; }
+:root[data-theme] .lp-reveal-row { margin: 4px 0; font-size: 14px; color: var(--ink); }
+:root[data-theme] .lp-reveal-row > span:first-child { color: var(--muted); }
+:root[data-theme] .lp-ok { color: var(--accent-3); font-weight: 600; }
+:root[data-theme] .lp-reveal-why { margin: 8px 0 0; font-size: 13.5px; line-height: 1.55; color: var(--muted); }
+:root[data-theme] .lp-rules { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+:root[data-theme] .lp-rules li { font-size: 14px; line-height: 1.5; color: var(--ink-soft); }
+:root[data-theme] .lp-sum-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; padding-top: 4px; }
+:root[data-theme] .lp-sum-actions a { text-decoration: none; }
+
+/* Звёзды урока на карточках практикума */
+:root[data-theme] .lesson-stars { display: inline-flex; gap: 1px; font-size: 15px; line-height: 1; color: var(--line-strong); align-self: center; }
+:root[data-theme] .lesson-stars .is-on { color: #F2B544; }
+
 /* ---------- 10. Телефоны ---------- */
 @media (max-width: 640px) {
   :root[data-theme] .topbar .container { gap: 8px !important; }
@@ -651,6 +741,10 @@ html body,
   :root[data-theme] .lp-top-header > div:first-child { flex: 1 1 auto; min-width: 0; }
   :root[data-theme] .lp-footer { padding: 0 12px; }
   :root[data-theme] .lp-nav-btn { padding: 8px 14px; }
+  :root[data-theme] .lp-footer-mid { gap: 6px; }
+  :root[data-theme] .lp-buddy, :root[data-theme] .lp-buddy-face { width: 30px; height: 30px; }
+  :root[data-theme] .lp-buddy-face svg { width: 30px; height: 30px; }
+  :root[data-theme] .lp-lock-hint { font-size: 10.5px; }
 }
 
 /* ---------- 11. Меньше движения ---------- */

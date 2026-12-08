@@ -29,7 +29,7 @@
   <script src="js/topic-games-60.js"></script>
   <script src="js/eduspace-3d-engine.js?v=14"></script>
   <script src="js/tge-3d-preview.js?v=15"></script>
-  <script src="js/topic-game-engine.js?v=2"></script>
+  <script src="js/topic-game-engine.js?v=3"></script>
   <script src="js/lesson-media.js"></script>
   <script src="js/starter-lesson.js"></script>
   <script src="js/pro-workshop-25.js?v=14"></script>
@@ -39,10 +39,10 @@
   <script src="js/learning-path.js?v=1"></script>
   <link rel="stylesheet" href="css/workshop.css">
   <script src="js/prism-fx.js" defer></script>
-  <script src="js/theme.js?v=21"></script>
+  <script src="js/theme.js?v=22"></script>
   <script src="js/i18n.js?v=15"></script>
   <link rel="stylesheet" href="css/photoreal-tools.css?v=15">
-  <link rel="stylesheet" href="css/calm.css?v=2">
+  <link rel="stylesheet" href="css/calm.css?v=3">
 </head>
 <body class="workshop h-full flex flex-col overflow-x-hidden bg-slate-950 text-slate-100">
   <a class="academy-skip" href="#academy-main">К содержимому</a>
@@ -232,8 +232,14 @@
     </button>
 
     <div class="lp-footer-mid">
-      <span class="text-xs text-slate-400">Шаг <span id="lp-step-num" class="text-white font-bold font-mono">1</span> из <span id="lp-step-total" class="font-mono">7</span></span>
-      <span id="lp-lock-hint" class="lp-lock-hint hidden"></span>
+      <div id="lp-buddy" class="lp-buddy" title="Помощник урока">
+        <span class="lp-buddy-face"></span>
+        <span class="lp-buddy-bubble" role="status" aria-live="polite"></span>
+      </div>
+      <div class="lp-footer-info">
+        <span class="text-xs text-slate-400">Шаг <span id="lp-step-num" class="text-white font-bold font-mono">1</span> из <span id="lp-step-total" class="font-mono">7</span></span>
+        <span id="lp-lock-hint" class="lp-lock-hint hidden"></span>
+      </div>
     </div>
 
     <button type="button" id="lp-next-btn" onclick="nextBlock()" class="lp-nav-btn lp-nav-btn--primary">
@@ -620,6 +626,7 @@
     function stepRequirement(block) {
       if (!block) return null;
       const { spec, num } = lpSpecNum();
+      if (block.type === 'hook') return lpPrediction() ? 'Выберите свою версию, чтобы начать' : null;
       if (block.type === 'theory') {
         const hasGame = window.TopicGameEngine && (block.game || window.EDU_TOPIC_GAMES?.[spec]?.[String(num)]);
         return hasGame ? 'Пройдите игру по теме, чтобы продолжить' : null;
@@ -638,6 +645,7 @@
       const block = currentLesson?.blocks?.[idx];
       if (!block || !stepRequirement(block)) return true;
       const st = savedProgress[block.id]?.state || {};
+      if (block.type === 'hook') return st.prediction !== undefined;
       if (block.type === 'theory') return Boolean(st.game_completed || st.gameCompleted);
       if (block.id === 'b4_interactive') {
         return Boolean(st.starterPassed || st.lab_mode || st.sequence_solved || st.interactive_done || st.game_completed);
@@ -655,6 +663,145 @@
       const n = currentLesson?.blocks?.length || 0;
       for (let i = 0; i < n; i++) if (!stepDone(i)) return i;
       return Math.max(0, n - 1);
+    }
+
+    // ---------- Кейс-угадайка: версия ученика в начале, разгадка в конце ----------
+    function lpStripRound(s) { return String(s || '').replace(/^\s*Раунд\s*\d+\s*[:.]\s*/i, '').trim(); }
+
+    function lpPrediction() {
+      if (!currentLesson) return null;
+      if (currentLesson._prediction !== undefined) return currentLesson._prediction;
+      const { spec, num } = lpSpecNum();
+      const game = window.EDU_TOPIC_GAMES?.[spec]?.[String(num)];
+      const rounds = (game && game.rounds) || [];
+      const byMech = m => rounds.find(r => r.mechanic === m);
+      let p = null;
+      const q = byMech('workshop_quest');
+      const pr = byMech('probe_diagnostic');
+      const d = byMech('defect_inspector');
+      if (q && q.choices && q.correctId) {
+        const right = q.choices.find(c => c.id === q.correctId);
+        p = {
+          who: q.speaker || 'Мастер', ticket: q.ticketId || '',
+          situation: lpStripRound(q.situation || q.prompt),
+          question: 'Как думаешь, в чём причина?',
+          telemetry: q.telemetry || [],
+          choices: q.choices.map(c => ({ id: c.id, text: c.text })),
+          correctId: q.correctId,
+          explain: [right && right.outcome, q.winRule].filter(Boolean).join(' ')
+        };
+      } else if (pr && pr.points && pr.faultId) {
+        const right = pr.points.find(x => x.id === pr.faultId);
+        p = {
+          who: 'Мастер участка', situation: lpStripRound(pr.prompt),
+          question: 'Как думаешь, где искать неисправность?',
+          choices: pr.points.map(x => ({ id: x.id, text: x.name })),
+          correctId: pr.faultId,
+          explain: [right && right.meterNote, pr.winRule].filter(Boolean).join(' ')
+        };
+      } else if (d && d.items && d.defectId) {
+        p = {
+          who: 'Технолог', situation: lpStripRound(d.prompt),
+          question: 'Как думаешь, где ошибка?',
+          choices: d.items.map(x => ({ id: x.id, text: x.label + (x.code ? ` — ${x.code}` : '') })),
+          correctId: d.defectId,
+          explain: [d.fixedCode ? `Правильно так: ${d.fixedCode}.` : '', d.winRule].filter(Boolean).join(' ')
+        };
+      } else {
+        const qs = (currentLesson.blocks || []).find(b => b.type === 'assessment')?.questions || [];
+        const last = qs[qs.length - 1];
+        if (last) {
+          const ci = (last.correct_index !== undefined) ? last.correct_index : last.correct;
+          p = {
+            who: 'Наставник', situation: 'Прежде чем начать — попробуй ответить сам. Ничего страшного, если не знаешь: в конце урока узнаешь ответ.',
+            question: last.question,
+            choices: (last.options || []).map((o, i) => ({ id: String(i), text: o })),
+            correctId: String(ci), explain: last.explain || ''
+          };
+        }
+      }
+      currentLesson._prediction = p;
+      return p;
+    }
+
+    function lpPickPrediction(id) {
+      const block = currentLesson?.blocks?.[currentBlockIdx];
+      if (!block || block.type !== 'hook') return;
+      const st = Object.assign({}, savedProgress[block.id]?.state || {}, { prediction: String(id) });
+      syncBlockState(st, false);
+      document.querySelectorAll('.lp-guess-opt').forEach(el => el.classList.toggle('is-picked', el.dataset.id === String(id)));
+      const note = document.getElementById('lp-guess-note');
+      if (note) note.classList.remove('hidden');
+      lpBuddy('think', 'Запомнил твою версию! В конце урока узнаем, прав ли ты.');
+    }
+
+    // ---------- Помощник-талисман в нижней панели ----------
+    let lpBuddySvg = null, lpBuddyTimer = 0;
+    function lpBuddy(mood, text, ms) {
+      const host = document.getElementById('lp-buddy');
+      if (!host || !window.AMKMascot) return;
+      if (!lpBuddySvg) {
+        lpBuddySvg = window.AMKMascot.create(36);
+        host.querySelector('.lp-buddy-face').appendChild(lpBuddySvg);
+      }
+      window.AMKMascot.mood(lpBuddySvg, mood || null);
+      if (mood === 'happy') window.AMKMascot.hop(lpBuddySvg);
+      const bubble = host.querySelector('.lp-buddy-bubble');
+      if (text && bubble) {
+        bubble.textContent = text;
+        bubble.classList.add('is-on');
+        clearTimeout(lpBuddyTimer);
+        lpBuddyTimer = setTimeout(() => {
+          bubble.classList.remove('is-on');
+          if (mood !== 'happy') window.AMKMascot.mood(lpBuddySvg, null);
+        }, ms || 4200);
+      }
+    }
+
+    const LP_STEP_LINES = {
+      hook: 'Новый кейс! Прочитай и выбери, в чём, по-твоему, дело.',
+      objectives: 'Вот что ты сегодня освоишь. Поехали!',
+      theory: 'Игра на 3 раунда. Жизней 3, подсказка — справа сверху.',
+      interactive: 'Тренажёр: тут всё можно крутить и нажимать.',
+      practical: 'Теперь сам! Пиши по пунктам ТЗ — их проверят.',
+      assessment: 'Финальный тест. Нужно 70%, пересдавать можно.',
+    };
+    function lpBuddyStep(block) {
+      if (!block) return;
+      if (block.type === 'summary') return; // на итоге свой текст
+      const key = block.id === 'b4_interactive' ? 'interactive' : block.type;
+      if (LP_STEP_LINES[key]) lpBuddy(null, LP_STEP_LINES[key]);
+    }
+
+    // ---------- Звёзды за урок ----------
+    const LP_STARS_KEY = 'amk_lesson_stars_v1';
+    function lpComputeStars() {
+      const by = t => (currentLesson?.blocks || []).find(b => b.type === t);
+      const game = savedProgress[by('theory')?.id]?.state || {};
+      const quiz = savedProgress[by('assessment')?.id]?.state || {};
+      const prac = savedProgress[by('practical')?.id]?.state || {};
+      const reasons = [];
+      let stars = 3;
+      if (Number(game.mistakes || 0) >= 2) { stars--; reasons.push(`в игре ошибок: ${game.mistakes}`); }
+      if (Number(quiz.attempts || 1) > 1) { stars--; reasons.push(`тест сдан с ${quiz.attempts}-й попытки`); }
+      const g5 = Number(prac.ai_evaluation?.grade_5 || 0);
+      if (g5 && g5 < 4) { stars--; reasons.push(`практика на ${g5}`); }
+      return { stars: Math.max(1, stars), reasons, game, quiz, prac };
+    }
+    function lpSaveStars(stars) {
+      const { spec, num } = lpSpecNum();
+      try {
+        const all = JSON.parse(localStorage.getItem(LP_STARS_KEY) || '{}');
+        const k = `${spec}:${num}`;
+        all[k] = Math.max(Number(all[k] || 0), stars);
+        localStorage.setItem(LP_STARS_KEY, JSON.stringify(all));
+      } catch (e) {}
+    }
+    function lpNextStep() {
+      const { spec, num } = lpSpecNum();
+      const LP = window.LearningPath;
+      if (num < 20 && LP) return { href: LP.chapterHref(spec, num + 1), label: `Дальше: глава ${num + 1}` };
+      return { href: `tasks.html?specialty=${encodeURIComponent(spec)}`, label: num >= 20 ? 'Курс пройден — к урокам' : 'К списку уроков' };
     }
 
     function updateNextLock() {
@@ -979,7 +1126,7 @@
       nextBtn.disabled = currentBlockIdx === pendingStarterPractice();
 
       if (currentBlockIdx === blocks.length - 1) {
-        nextText.textContent = 'Завершить урок';
+        nextText.textContent = currentLesson.local_catalog ? lpNextStep().label : 'Завершить урок';
         nextBtn.className = 'lp-nav-btn lp-nav-btn--primary lp-nav-btn--finish';
       } else {
         nextText.textContent = 'Далее';
@@ -987,6 +1134,7 @@
       }
 
       updateNextLock();
+      lpBuddyStep(block);
 
       const canvas = document.getElementById('lp-block-canvas');
       canvas.innerHTML = '';
@@ -1134,40 +1282,39 @@
       const diffText = b.difficulty || (catLesson && catLesson.difficulty) || 'Профессиональный';
       const timeText = b.time_limit || (catLesson && catLesson.time_limit) || '60 мин';
 
+      const pred = lpPrediction();
+      const picked = savedProgress[b.id]?.state?.prediction;
+      const telemetry = (pred && pred.telemetry || []).map(t => `
+        <span class="lp-guess-tel ${t.bad ? 'is-bad' : ''}">${escapeHtml(t.label)}: <b>${escapeHtml(t.val)}</b></span>`).join('');
+      const guessHtml = !pred ? '' : `
+        <div class="lp-guess">
+          <div class="lp-guess-head">
+            <span class="lp-guess-avatar" aria-hidden="true">${escapeHtml((pred.who || 'М').trim().charAt(0))}</span>
+            <div>
+              <div class="lp-guess-who">${escapeHtml(pred.who || 'Мастер')}${pred.ticket ? ` · заявка ${escapeHtml(pred.ticket)}` : ''}</div>
+              <p class="lp-guess-situation">«${escapeHtml(pred.situation)}»</p>
+            </div>
+          </div>
+          ${telemetry ? `<div class="lp-guess-tels">${telemetry}</div>` : ''}
+          <p class="lp-guess-q">${escapeHtml(pred.question)}</p>
+          <div class="lp-guess-opts">
+            ${pred.choices.map(c => `
+              <button type="button" class="lp-guess-opt ${String(picked) === String(c.id) ? 'is-picked' : ''}" data-id="${escapeHtml(String(c.id))}" onclick="lpPickPrediction(this.dataset.id)">${escapeHtml(c.text)}</button>`).join('')}
+          </div>
+          <p id="lp-guess-note" class="lp-guess-note ${picked !== undefined ? '' : 'hidden'}">Версия записана. Правильный ответ узнаешь в конце урока — а по ходу соберёшь улики. Нажми «Далее».</p>
+        </div>`;
+
       return `
-        <div class="space-y-6 animate-fade-in">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 flex items-center gap-1.5">
-              <span class="material-symbols-outlined text-[16px]">lightbulb</span>
-              ${escapeHtml(b.badge || 'Ситуация из индустрии')}
-            </span>
-            <span class="px-3 py-1 rounded-full text-xs font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 flex items-center gap-1">
-              <span class="material-symbols-outlined text-[15px]">schedule</span>
-              ${escapeHtml(timeText)}
-            </span>
-            <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 flex items-center gap-1">
-              <span class="material-symbols-outlined text-[15px]">Signal_Cellular_Alt</span>
-              Уровень: ${escapeHtml(diffText)}
-            </span>
+        <div class="lp-hook animate-fade-in">
+          <div class="lp-hook-meta">
+            <span class="lp-chip">Кейс урока</span>
+            <span class="lp-meta-item">⏱ ${escapeHtml(timeText)}</span>
+            <span class="lp-meta-item">Уровень: ${escapeHtml(diffText)}</span>
           </div>
-
-          <div class="bg-dark-850/80 backdrop-blur-xl rounded-3xl p-6 sm:p-10 border border-white/10 shadow-2xl relative overflow-hidden">
-            <div class="absolute top-0 right-0 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
-            <h2 class="text-2xl sm:text-3xl font-extrabold text-white leading-tight mb-4">${escapeHtml(b.title || 'Вводный кейс')}</h2>
-            <div class="text-slate-300 text-sm sm:text-base leading-relaxed space-y-4">
-              <p>${escapeHtml(contentText)}</p>
-            </div>
-
-            <div class="mt-6 p-4 rounded-2xl bg-white/5 border border-white/10 flex items-start gap-3">
-              <span class="material-symbols-outlined text-indigo-400 text-[20px] shrink-0 mt-0.5">build_circle</span>
-              <div class="text-xs text-slate-300 leading-relaxed">
-                <strong class="text-white block mb-0.5">Используемый инструментарий и стандарты модуля:</strong>
-                <span>${escapeHtml(toolsText)}</span>
-              </div>
-            </div>
-
-            <p class="mt-6 text-xs text-slate-400">В этом уроке мы разберём решение этой задачи шаг за шагом. Нажмите «Далее» внизу, чтобы перейти к целям урока.</p>
-          </div>
+          <h2 class="lp-hook-title">${escapeHtml(String(b.title || 'Вводный кейс').replace(/^Кейс:\s*/i, ''))}</h2>
+          <p class="lp-hook-text">${escapeHtml(contentText)}</p>
+          ${guessHtml}
+          <p class="lp-hook-tools"><b>Инструменты:</b> ${escapeHtml(toolsText)}</p>
         </div>
       `;
     }
@@ -1576,6 +1723,7 @@
         comboBadge.classList.remove('hidden');
         comboBadge.textContent = `+${state?.bonus_xp || 15} бонус XP`;
       }
+      lpBuddy('happy', 'Тренажёр пройден! Можно дальше.');
       return syncBlockState(state || { interactive_done: true }, true);
     }
 
@@ -1597,9 +1745,19 @@
         savedState: blkState,
         alreadyCompleted: alreadyCompleted,
         onStateChange: (st) => {
-          syncBlockState({ ...getCurrentBlockState(), ...st }, false);
+          const prev = getCurrentBlockState();
+          if (st.roundSolved === false) {
+            lpBuddy('sad', Number(st.lives) === 0
+              ? 'Жизни кончились — не беда. Прочитай подсказку и повтори раунд.'
+              : 'Ой, мимо. Подумай ещё — или открой подсказку.');
+          } else if (st.roundSolved === true) {
+            lpBuddy('happy', 'Есть! Раунд пройден.');
+          }
+          const { roundSolved, lives, ...keep } = st;
+          syncBlockState({ ...prev, ...keep }, false);
         },
         onComplete: (res) => {
+          lpBuddy('happy', Number(res && res.mistakes || 0) === 0 ? 'Все раунды без единой ошибки! 🔥' : 'Игра пройдена! Жми «Далее».', 5000);
           syncBlockState({ ...getCurrentBlockState(), ...res, game_completed: true }, true);
           const nextBtn = document.getElementById('lp-next-btn');
           if (nextBtn) nextBtn.disabled = false;
@@ -1982,33 +2140,68 @@
     }
 
     function renderSummaryBlock(b) {
-      const skills = (b.skills_acquired || []).map(s => `
-        <li class="flex items-center gap-2.5 text-xs text-slate-300">
-          <span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center flex-shrink-0 text-[14px] font-bold">✓</span>
-          <span>${escapeHtml(s)}</span>
-        </li>
-      `).join('');
+      const S = lpComputeStars();
+      lpSaveStars(S.stars);
+      const { spec, num } = lpSpecNum();
+      const next = lpNextStep();
+
+      // Разгадка кейса из первого шага
+      const pred = lpPrediction();
+      const hookId = (currentLesson.blocks || []).find(x => x.type === 'hook')?.id;
+      const picked = hookId ? savedProgress[hookId]?.state?.prediction : undefined;
+      let revealHtml = '';
+      if (pred) {
+        const right = pred.choices.find(c => String(c.id) === String(pred.correctId));
+        const mine = pred.choices.find(c => String(c.id) === String(picked));
+        const guessed = mine && String(mine.id) === String(pred.correctId);
+        revealHtml = `
+          <div class="lp-sum-card lp-reveal ${guessed ? 'is-right' : 'is-wrong'}">
+            <div class="lp-sum-label">Разгадка кейса</div>
+            <p class="lp-reveal-q">${escapeHtml(pred.situation)}</p>
+            ${mine ? `<p class="lp-reveal-row"><span>Твоя версия:</span> <b>${escapeHtml(mine.text)}</b> ${guessed ? '— <span class="lp-ok">в точку! 🎯</span>' : ''}</p>` : ''}
+            ${!guessed && right ? `<p class="lp-reveal-row"><span>Правильно:</span> <b>${escapeHtml(right.text)}</b></p>` : ''}
+            ${pred.explain ? `<p class="lp-reveal-why">${escapeHtml(pred.explain)}</p>` : ''}
+          </div>`;
+      }
+
+      // Что запомнить — правила из раундов игры
+      const game = window.EDU_TOPIC_GAMES?.[spec]?.[String(num)];
+      const rules = ((game && game.rounds) || []).map(r => r.winRule).filter(Boolean).slice(0, 3);
+      const rulesHtml = rules.length ? `
+        <div class="lp-sum-card">
+          <div class="lp-sum-label">Запомни главное</div>
+          <ol class="lp-rules">${rules.map(r => `<li>${escapeHtml(r)}</li>`).join('')}</ol>
+        </div>` : '';
+
+      const quizPct = S.quiz.total ? Math.round((Number(S.quiz.score || 0) / S.quiz.total) * 100) : null;
+      const stats = [
+        S.game.game_completed ? { k: 'Игра', v: `${Number(S.game.score || 0)} очк.`, s: `ошибок: ${Number(S.game.mistakes || 0)}` } : null,
+        quizPct !== null ? { k: 'Тест', v: `${quizPct}%`, s: `попыток: ${Number(S.quiz.attempts || 1)}` } : null,
+        S.prac.ai_evaluation ? { k: 'Практика', v: `${S.prac.ai_evaluation.grade_5}/5`, s: `${S.prac.ai_evaluation.score_100 || ''}%` } : null,
+      ].filter(Boolean);
+
+      const starsHtml = [1, 2, 3].map(i => `<span class="lp-star ${i <= S.stars ? 'is-on' : ''}" style="animation-delay:${i * 0.18}s">★</span>`).join('');
+      const headline = S.stars === 3 ? 'Блестяще!' : S.stars === 2 ? 'Хорошая работа!' : 'Урок пройден!';
+      const tip = S.stars < 3 && S.reasons.length
+        ? `<p class="lp-sum-tip">До трёх звёзд не хватило: ${escapeHtml(S.reasons.join(', '))}. Можно пройти урок ещё раз — засчитается лучший результат.</p>` : '';
+
+      setTimeout(() => lpBuddy('happy', S.stars === 3 ? 'Три звезды! Ты лучший! ⭐⭐⭐' : `${S.stars} ${S.stars === 1 ? 'звезда' : 'звезды'}! Отличный прогресс.`, 6000), 300);
 
       return `
-        <div class="space-y-6 animate-fade-in text-center max-w-xl mx-auto py-4">
-          <div class="w-20 h-20 rounded-3xl bg-gradient-to-tr from-indigo-600 via-cyan-500 to-emerald-400 mx-auto flex items-center justify-center text-white shadow-glow-indigo">
-            <span class="material-symbols-outlined text-[44px]">emoji_events</span>
+        <div class="lp-summary animate-fade-in">
+          <div class="lp-sum-hero">
+            <div class="lp-stars" aria-label="Звёзд за урок: ${S.stars} из 3">${starsHtml}</div>
+            <h2>${headline}</h2>
+            <p>Урок ${num} пройден. ${escapeHtml(String(currentLesson.title || '').replace(/^Урок\s*\d+\.\s*/i, ''))}</p>
+            ${tip}
           </div>
-
-          <div>
-            <h2 class="text-2xl sm:text-3xl font-extrabold text-white">${escapeHtml(b.title || 'Поздравляем с прохождением урока!')}</h2>
-            <p class="text-xs text-slate-400 mt-1">Вы успешно завершили все теоретические и интерактивные блоки</p>
+          ${stats.length ? `<div class="lp-sum-stats">${stats.map(x => `<div class="lp-sum-stat"><div class="k">${x.k}</div><div class="v">${x.v}</div><div class="s">${x.s}</div></div>`).join('')}</div>` : ''}
+          ${revealHtml}
+          ${rulesHtml}
+          <div class="lp-sum-actions">
+            <a class="lp-nav-btn lp-nav-btn--primary" href="${next.href}" onclick="lpSaveStars(${S.stars})">${escapeHtml(next.label)} →</a>
+            <a class="lp-nav-btn" href="tasks.html?specialty=${encodeURIComponent(spec)}">К списку уроков</a>
           </div>
-
-          <div class="p-6 rounded-3xl bg-dark-850/80 border border-white/10 text-left space-y-4">
-            <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Освоенные навыки</h4>
-            <ul class="space-y-2">${skills}</ul>
-          </div>
-
-          <button type="button" onclick="finalizeLesson()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 hover:from-emerald-500 hover:to-cyan-500 text-white font-bold text-sm shadow-glow-emerald transition-all flex items-center justify-center gap-2">
-            <span>Получить +${Number(b.xp || 60)} XP и завершить</span>
-            <span class="material-symbols-outlined text-[20px]">military_tech</span>
-          </button>
         </div>
       `;
     }
@@ -2281,6 +2474,9 @@
       if (window.AMKTheme && window.AMKTheme.playSfx) {
         window.AMKTheme.playSfx(evaluation.passed ? 'success' : 'error');
       }
+      lpBuddy(evaluation.passed ? 'happy' : 'sad', evaluation.passed
+        ? `Практика принята на ${evaluation.grade_5}! Идём дальше.`
+        : 'Пока не зачтено. Допиши пункты ТЗ, которые подсвечены, и отправь снова.');
       if (btn) btn.disabled = false;
     }
 
@@ -2354,10 +2550,20 @@
         ? `<strong>Зачёт: ${correct} из ${questions.length} верно (${pct}%, оценка ${g5}/5).</strong><p>Оценка сохранена. Нажмите «Далее», чтобы завершить урок.</p>`
         : `<strong>Пока не зачёт: ${correct} из ${questions.length} (${pct}%).</strong><p>Нужно минимум ${LP_PASS_PCT}%. Исправьте ответы, отмеченные красным, и сдайте снова.</p>`;
       if (window.AMKTheme && window.AMKTheme.playSfx) window.AMKTheme.playSfx(passed ? 'success' : 'error');
-      await syncBlockState({ score: correct, total: questions.length, answers: answers, grade_5: g5, passed }, passed);
+      const attempts = Number(savedProgress[b.id]?.state?.attempts || 0) + 1;
+      lpBuddy(passed ? 'happy' : 'sad', passed
+        ? (attempts === 1 && pct === 100 ? 'Идеально, с первой попытки! 🏆' : 'Зачёт! Жми «Далее» — там итоги.')
+        : 'Почти! Исправь красные ответы и сдай ещё раз.');
+      await syncBlockState({ score: correct, total: questions.length, answers: answers, grade_5: g5, passed, attempts }, passed);
     }
 
     async function finalizeLesson() {
+      // Урок из каталога (github.io): итоги уже на экране — просто идём к следующей главе
+      lpSaveStars(lpComputeStars().stars);
+      if (currentLesson && currentLesson.local_catalog) {
+        window.location.href = lpNextStep().href;
+        return;
+      }
       const xpVal = (currentLesson && currentLesson.xp_reward) ? currentLesson.xp_reward : 60;
       const awardedXp = currentLesson.local_catalog ? 0 : await awardLessonXp(xpVal);
       const celebEl = document.getElementById('celeb-xp-val');
