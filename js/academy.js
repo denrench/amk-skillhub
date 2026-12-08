@@ -312,6 +312,7 @@
             </div>
             <div class="actions" style="margin-top:0.85rem;display:flex;flex-wrap:wrap;gap:10px;">
               <a class="button primary" id="start-lesson-btn" href="${lessonLink}"${passed ? '' : ' aria-disabled="true" style="opacity:.5;pointer-events:none;"'}>${grade ? `Пройти урок ещё раз (оценка ${grade}/5) →` : passed ? 'Шаг 2: начать урок →' : '🔒 Урок откроется после главы'}</a>
+              ${requested > 1 ? `<a class="button" href="${href(slug, requested - 1)}">← Предыдущая глава</a>` : ''}
               <a class="button" href="${next}">${requested < data[slug].length ? 'Следующая глава →' : 'К оглавлению курса'}</a>
             </div>
             <p data-sync class="muted" role="status" style="margin-top:0.5rem;"></p>
