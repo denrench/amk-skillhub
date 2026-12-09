@@ -15,7 +15,8 @@
     'js/vendor/OrbitControls.js',
     'js/vendor/RGBELoader.js',
     'js/vendor/GLTFLoader.js',
-    'js/studio3d-mech-real.js?v=19'
+    'js/studio3d-mech-real.js?v=23',
+    'js/studio3d-elec.js?v=6'
   ];
   let depsPromise = null;
   function loadDeps() {
@@ -33,6 +34,7 @@
     if (!T.RGBELoader) need.push(VENDOR[1]);
     if (!T.GLTFLoader) need.push(VENDOR[2]);
     if (!window.AMKMechReal) need.push(VENDOR[3]);
+    if (!window.AMKMechReal || !window.AMKMechReal.has('battery')) need.push(VENDOR[4]);
     depsPromise = need.reduce((p, src) => p.then(() => load(src)), Promise.resolve())
       .catch((e) => { depsPromise = null; throw e; });
     return depsPromise;
@@ -533,6 +535,634 @@
   // Первые уроки знакомят с циклом двигателя
   SCENES.automechanic[1] = Object.assign({}, ENGINE_COMPRESSION, { steps: ENGINE_STROKES.steps.slice(0, 2).concat(ENGINE_COMPRESSION.steps) });
 
+
+  // ───────────────────────── Автоэлектрика ─────────────────────────
+  const H = (ctx) => (ctx.ctl && ctx.ctl.hooks) || {};
+  const row = (k, v, color) => `<div class="l3d-row"><span>${k}</span><b${color ? ` style="color:${color}"` : ''}>${v}</b></div>`;
+  const OK = '#34d399';
+  const BAD = '#f87171';
+  const WARN = '#fbbf24';
+
+  // 1. Закон Ома и падение напряжения
+  const AE_OHM = {
+    model: 'battery',
+    title: 'Закон Ома и падение напряжения в проводке',
+    zoom: 0.85,
+    flow: true,
+    init: (ctx) => { Object.assign(ctx.state, { amps: 60, bad: false }); },
+    tick: (ctx) => {
+      const s = ctx.state;
+      H(ctx).setCharge && H(ctx).setCharge(1);
+      H(ctx).setCurrent && H(ctx).setCurrent(s.amps);
+      ctx.flowSpeed = 0.4 + s.amps / 80;
+      ctx.tint('part_bat_terminals', 0xef4444, s.bad ? 0.35 + Math.min(0.5, s.amps / 300) : 0);
+    },
+    readout: (ctx) => {
+      const s = ctx.state;
+      const ub = 12.6 - s.amps * 0.006;
+      const r = s.bad ? 0.012 : 0.0015;
+      const drop = s.amps * r * 2;
+      const ul = ub - drop;
+      return `<div class="l3d-ro-title">U = I · R</div>
+        ${row('Ток нагрузки', s.amps + ' А')}
+        ${row('U на АКБ', ub.toFixed(2) + ' В')}
+        ${row('Падение на проводах', drop.toFixed(2) + ' В', drop > 0.5 ? BAD : OK)}
+        ${row('U на потребителе', ul.toFixed(2) + ' В', ul < 11 ? BAD : '#f1f5f9')}
+        <div class="l3d-note">Норма падения: ≤ 0,5 В на «плюсе» и на «массе»</div>`;
+    },
+    controls: [
+      { type: 'range', label: 'Ток нагрузки, А', min: 0, max: 200, value: 60, on: (v, ctx) => { ctx.state.amps = v; } },
+      { type: 'toggle', label: 'Окисленная клемма', on: (v, ctx) => { ctx.state.bad = v; } }
+    ],
+    steps: [
+      { t: 'Цепь: источник, провод, потребитель', d: 'АКБ отдаёт ток по красному «плюсу», ток возвращается по «массе». Точки показывают направление тока. Двигайте ползунок тока.', spd: 1 },
+      { t: 'Закон Ома', d: 'U = I · R. Чем больше ток и сопротивление провода, тем больше напряжения «теряется» на проводе и не доходит до потребителя.', hl: ['part_bat_cables'], spd: 1, ghost: true },
+      { t: 'Сечение провода', d: 'Сечение выбирают по току и длине: стартеру — 25–35 мм², фарам — 1,5 мм², датчикам — 0,5 мм². Тонкий провод греется и теряет напряжение.', hl: ['part_bat_cables'], spd: 1, ghost: true },
+      { t: 'Замер падения напряжения', d: 'Щупы мультиметра ставят на два конца одного провода под нагрузкой (Voltage Drop). Покой ничего не покажет — нужен ток. Включите «Окисленная клемма».', hl: ['part_bat_meter', 'part_bat_terminals'], spd: 1, ghost: true },
+      { t: 'Плохой контакт', d: 'Окисленная клемма добавляет всего сотые доли ома, но при 150 А это уже вольты: стартер крутит вяло, лампы тускнеют. Клеммы зачищают и затягивают 5–8 Н·м.', hl: ['part_bat_terminals'], spd: 1, ghost: true },
+      { t: 'Сопротивление и прозвонка', d: 'Сопротивление меряют только в обесточенной цепи. Целый провод — доли ома, обрыв — «OL».', hl: ['part_bat_meter'], spd: 1, ghost: true }
+    ]
+  };
+
+  // 2. АКБ и ток утечки
+  const AE_BATTERY = {
+    model: 'battery',
+    title: 'Диагностика АКБ и поиск тока утечки',
+    zoom: 0.85,
+    flow: true,
+    init: (ctx) => { Object.assign(ctx.state, { soc: 80, leak: false }); },
+    tick: (ctx) => {
+      const s = ctx.state;
+      H(ctx).setCharge && H(ctx).setCharge(s.soc / 100);
+      H(ctx).setCurrent && H(ctx).setCurrent(s.leak ? 25 : 2);
+      ctx.flowSpeed = s.leak ? 1 : 0.15;
+    },
+    readout: (ctx) => {
+      const s = ctx.state;
+      const ocv = 11.9 + s.soc * 0.0075;
+      const rho = 1.11 + s.soc * 0.0017;
+      const ma = s.leak ? 320 : 35;
+      const days = (60 * 0.5 * s.soc / 100) / (ma / 1000) / 24;
+      return `<div class="l3d-ro-title">АКБ 12 В · 60 А·ч</div>
+        ${row('Заряд', s.soc + ' %', s.soc < 50 ? BAD : (s.soc < 75 ? WARN : OK))}
+        ${row('Напряжение покоя', ocv.toFixed(2) + ' В')}
+        ${row('Плотность', rho.toFixed(2) + ' г/см³')}
+        ${row('Ток в покое', ma + ' мА', ma > 50 ? BAD : OK)}
+        ${row('Не заведётся через', days > 60 ? '> 2 мес.' : Math.round(days) + ' дн.', days < 14 ? BAD : '#f1f5f9')}`;
+    },
+    controls: [
+      { type: 'range', label: 'Степень заряда, %', min: 0, max: 100, value: 80, on: (v, ctx) => { ctx.state.soc = v; } },
+      { type: 'toggle', label: 'Утечка 320 мА', on: (v, ctx) => { ctx.state.leak = v; } }
+    ],
+    steps: [
+      { t: 'Устройство АКБ', d: 'Шесть банок по 2,1 В соединены последовательно — 12,6 В. Включён «Рентген»: видны пластины и электролит.', xray: true, spd: 1 },
+      { t: 'Пластины', d: 'Коричневые — положительные (PbO₂), серые — отрицательные (Pb). Опустите заряд — пластины светлеют от сульфата свинца.', xray: true, hl: ['part_bat_cells'], spd: 1, ghost: true },
+      { t: 'Напряжение и плотность', d: 'Без нагрузки (через 2–3 часа покоя): 12,6 В — 100 %, 12,4 — 75 %, 12,2 — 50 %, 12,0 — 25 %. Плотность обслуживаемой АКБ — ареометром по банкам.', xray: true, hl: ['part_bat_electrolyte'], spd: 1, ghost: true },
+      { t: 'Нагрузочная вилка', d: 'Под нагрузкой ~ половина ёмкости × 3 на 10 с напряжение не должно падать ниже 9,6 В. Тестер проводимости (CCA) делает то же без нагрузки.', hl: ['part_bat_meter', 'part_bat_terminals'], spd: 1, ghost: true },
+      { t: 'Ток утечки', d: 'Амперметр включают в разрыв между «−» АКБ и клеммой массы, закрывают машину и ждут засыпания блоков (до 30 мин). Норма — до 30–50 мА. Включите «Утечка».', hl: ['part_bat_meter', 'part_bat_cables'], spd: 1, ghost: true },
+      { t: 'Поиск потребителя', d: 'Вынимайте предохранители по одному: ток упал — нашли цепь. Частые виновники: подсветка багажника, магнитола, реле, генератор (пробитый диод).', hl: ['part_bat_cables'], spd: 1, ghost: true },
+      { t: 'Снятие АКБ', d: 'Сначала «−», потом «+»; ставить в обратном порядке. При заряде выделяется водород — не курить и не искрить рядом.', ex: 1, spd: 0.3 }
+    ]
+  };
+
+  // 3. Стартер
+  const AE_STARTER = {
+    model: 'starter',
+    title: 'Система пуска: стартер, втягивающее реле, бендикс',
+    omega: 0,
+    manualSpin: true,
+    init: (ctx) => { Object.assign(ctx.state, { crank: true, weak: false, a: 0, t: 0 }); },
+    tick: (ctx, dt) => {
+      const s = ctx.state;
+      s.t += dt;
+      const on = s.crank && (s.t % 5) < 3.2;
+      s.on = on;
+      const w = on ? (s.weak ? 6 : 26) : 0;
+      s.a += dt * w;
+      ctx.ctl.spins.forEach((sp) => { sp.angle = s.a; });
+      ctx.xf('part_st_pinion').t.z = on ? 0.12 : 0;
+      ctx.tint('part_st_solenoid', 0x22d3ee, on ? 0.35 : 0);
+      ctx.tint('part_st_yoke', 0xf59e0b, on ? (s.weak ? 0.15 : 0.3) : 0);
+    },
+    readout: (ctx) => {
+      const s = ctx.state;
+      const amps = s.on ? (s.weak ? 260 : 160) : 0;
+      const u = s.on ? (s.weak ? 8.4 : 10.4) : 12.6;
+      return `<div class="l3d-ro-title">Пуск · клемма 50 ${s.on ? 'ВКЛ' : 'выкл'}</div>
+        ${row('Ток стартера', amps + ' А')}
+        ${row('Напряжение АКБ', u.toFixed(1) + ' В', u < 9.6 ? BAD : OK)}
+        ${row('Прокрутка', s.on ? (s.weak ? 'вялая, 80 об/мин' : '200 об/мин') : '—', s.weak ? BAD : '#f1f5f9')}`;
+    },
+    controls: [
+      { type: 'toggle', label: 'Слабая АКБ / плохая масса', on: (v, ctx) => { ctx.state.weak = v; } }
+    ],
+    steps: [
+      { t: 'Стартер в сборе', d: 'Мощный электродвигатель постоянного тока с тяговым реле сверху. Он прокручивает коленвал через венец маховика, пока двигатель не заведётся.', spd: 1 },
+      { t: 'Втягивающее реле', d: 'Ключ в «START» → ток на клемму 50 → якорь реле втягивается, толкает бендикс и замыкает контакты 30 → M. Сразу после этого на мотор идёт 150–250 А.', hl: ['part_st_solenoid'], spd: 1, ghost: true },
+      { t: 'Бендикс и обгонная муфта', d: 'Шестерня выдвигается к маховику и крутит его. Когда мотор завёлся, муфта проскальзывает и не даёт маховику разнести стартер.', hl: ['part_st_pinion'], spd: 1, ghost: true },
+      { t: 'Электродвигатель', d: 'Якорь с коллектором вращается в поле магнитов статора. На многих стартерах внутри стоит планетарный редуктор — небольшой быстрый мотор даёт большой момент.', hl: ['part_st_yoke'], spd: 1, ghost: true, xray: true },
+      { t: 'Щёточный узел', d: 'Щётки подают ток на коллектор. Стёртые щётки и грязный коллектор — стартер то крутит, то нет.', hl: ['part_st_endcap'], spd: 1, ghost: true },
+      { t: 'Диагностика', d: 'Включите «Слабая АКБ»: напряжение при прокрутке падает ниже 9,6 В. Щелчок без вращения — замер падения на «плюсе» (30 → M) и на «массе» под нагрузкой.', hl: ['part_st_solenoid', 'part_st_yoke'], spd: 1, ghost: true },
+      { t: 'Разборка', d: 'Отключить «−» АКБ, снять стартер, открутить шпильки, снять реле, заднюю крышку со щётками, вынуть якорь и привод.', ex: 1, spd: 0.2 }
+    ]
+  };
+
+  // 4. Генератор
+  const AE_CHARGING = {
+    model: 'alternator',
+    title: 'Система зарядки: генератор, диодный мост, регулятор',
+    omega: 0,
+    manualSpin: true,
+    init: (ctx) => { Object.assign(ctx.state, { rpm: 0.4, diode: false, a: 0 }); },
+    tick: (ctx, dt) => {
+      const s = ctx.state;
+      s.a += dt * (4 + s.rpm * 26);
+      ctx.ctl.spins.forEach((sp) => { sp.angle = s.a; });
+      ctx.tint('part_alt_bridge', s.diode ? 0xef4444 : 0x22d3ee, s.diode ? 0.6 : 0.12 + s.rpm * 0.2);
+      ctx.tint('part_alt_stator', 0xf59e0b, 0.1 + s.rpm * 0.35);
+    },
+    readout: (ctx) => {
+      const s = ctx.state;
+      const eng = Math.round(800 + s.rpm * 4200);
+      const amps = s.diode ? Math.round(40 + s.rpm * 30) : Math.round(45 + s.rpm * 85);
+      const u = s.diode ? 13.1 - s.rpm * 0.2 : 14.4 - s.rpm * 0.1;
+      return `<div class="l3d-ro-title">Генератор · двигатель ${eng} об/мин</div>
+        ${row('Обороты ротора', Math.round(eng * 2.7) + ' об/мин')}
+        ${row('Напряжение сети', u.toFixed(1) + ' В', u < 13.5 ? BAD : OK)}
+        ${row('Ток отдачи', amps + ' А')}
+        ${row('Пульсации AC', s.diode ? '0,9 В' : '0,12 В', s.diode ? BAD : OK)}
+        <div class="l3d-note">Норма: 13,8–14,7 В, пульсации ≤ 0,5 В</div>`;
+    },
+    controls: [
+      { type: 'range', label: 'Обороты двигателя', min: 0, max: 100, value: 40, on: (v, ctx) => { ctx.state.rpm = v / 100; } },
+      { type: 'toggle', label: 'Пробит диод моста', on: (v, ctx) => { ctx.state.diode = v; } }
+    ],
+    steps: [
+      { t: 'Генератор в сборе', d: 'Ремень крутит шкив, ротор-электромагнит вращается внутри статора — вырабатывается переменный ток. Двигайте обороты.', spd: 1 },
+      { t: 'Ротор и контактные кольца', d: 'Ток возбуждения 3–5 А подаётся через щётки и кольца. Нет возбуждения — нет зарядки, хотя ротор крутится.', hl: ['part_alt_rotor'], spd: 1, ghost: true, xray: true },
+      { t: 'Статор: три фазы', d: 'Три обмотки дают три фазы, сдвинутые на 120°. Проверка: между фазами одинаковые доли ома, на корпус — обрыв.', hl: ['part_alt_stator'], spd: 1, ghost: true, xray: true },
+      { t: 'Диодный мост', d: 'Шесть диодов выпрямляют ток в постоянный. Включите «Пробит диод»: напряжение и ток падают, пульсации растут — на осциллографе «гребёнка» с провалами.', hl: ['part_alt_bridge'], spd: 1, ghost: true, xray: true },
+      { t: 'Регулятор напряжения', d: 'Держит 13,8–14,7 В, меняя ток ротора. Перезаряд (> 14,8 В) кипятит АКБ, недозаряд (< 13,5 В) — АКБ садится.', hl: ['part_alt_regulator'], spd: 1, ghost: true },
+      { t: 'Проверка под нагрузкой', d: 'Включите фары, обогревы и вентилятор на 2000 об/мин: напряжение должно остаться выше 13,5 В. Токоизмерительные клещи на B+ покажут отдачу.', hl: ['part_alt_regulator', 'part_alt_bridge'], spd: 1, ghost: true },
+      { t: 'Разборка', d: 'Снять шкив, открутить стяжные болты, разделить крышки, вынуть ротор. Изношенные подшипники гудят, щётки короче 5 мм — менять.', ex: 1, spd: 0.3 }
+    ]
+  };
+
+  // Сценарии на автомобиле
+  const CAR = { model: 'car_elec', zoom: 0.78, flow: true };
+  const camSide = { dir: [1.15, 0.85, 0.9], zoom: 0.72 };
+  const camFront = { dir: [0.35, 0.9, 1.25], zoom: 0.62 };
+  const camCabin = { dir: [0.9, 1.4, 0.6], zoom: 0.5 };
+
+  // 5. Схемы, реле, предохранители
+  const AE_RELAYS = Object.assign({}, CAR, {
+    title: 'Электросхемы, реле и предохранители',
+    init: (ctx) => { Object.assign(ctx.state, { short: false }); },
+    tick: (ctx) => {
+      const s = ctx.state;
+      const h = H(ctx);
+      if (h.setNet) { h.setNet('pwr', !s.short, 1); h.setNet('lamp', !s.short, 0.8); h.setNet('can', true, 2.2); h.setNet('lin', true, 0.6); }
+      if (h.setLights) h.setLights(s.short ? 0 : 1);
+      ctx.tint('el_fuses', 0xef4444, s.short ? 0.6 : 0);
+    },
+    readout: (ctx) => `<div class="l3d-ro-title">Реле фар · DIN 72552</div>
+      ${row('30', '+12 В от АКБ (постоянно)')}
+      ${row('15', '+12 В с замка зажигания')}
+      ${row('31', 'Масса')}
+      ${row('85/86', 'Обмотка реле, ≈ 70–90 Ом')}
+      ${row('87', 'Выход на потребитель')}
+      ${row('Предохранитель F12', ctx.state.short ? 'сгорел' : 'цел', ctx.state.short ? BAD : OK)}`,
+    controls: [{ type: 'toggle', label: 'Замыкание в цепи фар', on: (v, ctx) => { ctx.state.short = v; } }],
+    steps: [
+      { t: 'Бортовая сеть', d: 'От АКБ через блок предохранителей ток расходится по потребителям. Включён «Рентген» — кузов прозрачный.', xray: true, spd: 1, cam: camSide },
+      { t: 'Блок предохранителей и реле', d: 'Реле — выключатель, которым управляет слабый ток: обмотка 85–86 замыкает мощный контакт 30–87. Так кнопка в салоне включает фары, не пропуская через себя 15 А.', xray: true, hl: ['el_fuses', 'el_battery'], spd: 1, ghost: true, cam: camFront },
+      { t: 'Обозначения DIN 72552', d: '30 — постоянный плюс, 15 — плюс после замка зажигания, 31 — масса, 50 — стартер, 85/86/87 — реле. Цвета проводов и номера клемм читаются по схеме слева направо.', xray: true, hl: ['el_fuses', 'el_harness'], spd: 1, ghost: true },
+      { t: 'Цепь фар', d: 'От реле — к фарам, назад по массе. Включите «Замыкание»: предохранитель сгорает и защищает проводку от пожара.', xray: true, hl: ['el_harness', 'car_lights'], spd: 1, ghost: true, cam: camFront },
+      { t: 'Проверка реле', d: 'Обмотка 85–86 — 70–90 Ом. Подайте 12 В на 85–86 — должен быть щелчок и 0 Ом между 30 и 87. Предохранитель меняют только на тот же номинал.', xray: true, hl: ['el_fuses'], spd: 1, ghost: true }
+    ]
+  });
+
+  // 6. OBD-II
+  const AE_OBD = Object.assign({}, CAR, {
+    title: 'Компьютерная диагностика по OBD-II',
+    init: (ctx) => { Object.assign(ctx.state, { t: 0, misfire: false }); },
+    tick: (ctx, dt) => {
+      ctx.state.t += dt;
+      const h = H(ctx);
+      if (h.setNet) { h.setNet('can', true, 2.4); h.setNet('pwr', true, 0.6); h.setNet('lamp', false); h.setNet('lin', false); }
+    },
+    readout: (ctx) => {
+      const s = ctx.state;
+      const rpm = Math.round(780 + 25 * Math.sin(s.t * 2) + (s.misfire ? 60 * Math.sin(s.t * 9) : 0));
+      return `<div class="l3d-ro-title">Сканер · ECM (CAN 500k)</div>
+        ${row('DTC', s.misfire ? 'P0302 — пропуски, цил. 2' : 'Нет ошибок', s.misfire ? BAD : OK)}
+        ${row('Обороты', rpm + ' об/мин')}
+        ${row('t° ОЖ', '91 °C')}
+        ${row('STFT / LTFT', s.misfire ? '+9 % / +6 %' : '+1 % / −2 %', s.misfire ? WARN : OK)}
+        ${row('Freeze Frame', s.misfire ? '2140 об/мин · 38 км/ч' : '—')}`;
+    },
+    controls: [{ type: 'toggle', label: 'Ошибка P0302', on: (v, ctx) => { ctx.state.misfire = v; } }],
+    steps: [
+      { t: 'Разъём OBD-II', d: '16-контактный разъём под рулём. Пины 4/5 — масса, 16 — +12 В, 6 и 14 — CAN-H и CAN-L, 7 — K-Line у старых машин.', xray: true, hl: ['el_obd'], spd: 1, ghost: true, cam: camCabin },
+      { t: 'Шина до блоков', d: 'Сканер через шлюз обращается к ЭБУ двигателя, ABS, SRS, BCM. Жёлто-зелёные точки — сообщения CAN.', xray: true, hl: ['el_can', 'el_obd', 'el_ecu'], spd: 1, ghost: true, cam: camSide },
+      { t: 'Коды DTC', d: 'Буква — система: P двигатель/КПП, C шасси, B кузов, U сеть. P0xxx — общие для всех марок, P1xxx — заводские. Включите «Ошибка P0302».', xray: true, hl: ['el_ecu'], spd: 1, ghost: true },
+      { t: 'Freeze Frame и Live Data', d: 'Стоп-кадр показывает условия, при которых записалась ошибка. Текущие данные — обороты, температуры, коррекции топлива — смотрят в динамике.', xray: true, hl: ['el_ecu', 'car_engine'], spd: 1, ghost: true },
+      { t: 'Порядок работы', d: 'Прочитать и записать коды → не стирать сразу → проверить причину по данным и измерениям → устранить → стереть → тест-драйв → повторное чтение.', xray: true, hl: ['el_obd', 'el_ecu'], spd: 1, ghost: true }
+    ]
+  });
+
+  // 7, 13, 20. Осциллограф
+  const scopeReadout = (title) => (ctx) => {
+    const s = H(ctx).state || {};
+    const w = (H(ctx).waves || {})[s.wave] || {};
+    return `<div class="l3d-ro-title">${title}</div>
+      ${row('Сигнал', w.name || '—')}
+      ${row('Развёртка', (w.time || '') + ' · ' + (w.unit || ''))}
+      ${s.rpm ? row('Обороты', s.rpm + ' об/мин') : ''}
+      ${row('Состояние', s.fault ? 'неисправность' : 'норма', s.fault ? BAD : OK)}`;
+  };
+  const AE_SENSORS = {
+    model: 'scope',
+    title: 'Осциллограф: сигналы датчиков',
+    zoom: 0.8,
+    flow: true,
+    init: (ctx) => { Object.assign(ctx.state, { wave: 'ckp', rpm: 900, fault: false }); },
+    tick: (ctx) => { const s = ctx.state; H(ctx).set && H(ctx).set({ wave: s.wave, rpm: s.rpm, fault: s.fault }); },
+    readout: scopeReadout('Осциллограф · канал A'),
+    controls: [
+      { type: 'buttons', label: 'Датчик', options: ['ДПКВ', 'ДПРВ', 'ДМРВ', 'Лямбда'], value: 0, on: (v, ctx) => { ctx.state.wave = ['ckp', 'cmp', 'maf', 'lambda'][v]; } },
+      { type: 'range', label: 'Обороты', min: 300, max: 4000, value: 900, on: (v, ctx) => { ctx.state.rpm = v; } },
+      { type: 'toggle', label: 'Неисправность', on: (v, ctx) => { ctx.state.fault = v; } }
+    ],
+    steps: [
+      { t: 'Осциллограф', d: 'Показывает форму сигнала во времени. По вертикали — вольты, по горизонтали — время. Экран прибора живой — переключайте датчики кнопками.', hl: ['part_sc_scope'], spd: 1, ghost: true, cam: { dir: [0.4, 0.45, 1.2], zoom: 0.62 } },
+      { t: 'ДПКВ и диск 60-2', d: 'Индуктивный датчик даёт синусоиду: каждый зуб — волна, пропуск двух зубьев — опорная точка. Чем выше обороты, тем выше амплитуда.', hl: ['part_sc_wheel', 'part_sc_sensor'], spd: 1, ghost: true },
+      { t: 'ДПРВ (Холл)', d: 'Датчик Холла даёт прямоугольник 0/5 В: один импульс за два оборота коленвала — так ЭБУ отличает такт сжатия от выпуска.', spd: 1 },
+      { t: 'ДМРВ', d: 'Аналоговый сигнал 1–5 В растёт с расходом воздуха. Грязная нить ДМРВ «занижает» сигнал — машина тупит, коррекции уходят в плюс.', spd: 1 },
+      { t: 'Лямбда-зонд', d: 'Исправный прогретый зонд переключается 0,1 ↔ 0,9 В несколько раз в секунду. «Ленивый» или застывший сигнал — зонд отравлен или не греется.', spd: 1 },
+      { t: 'Мультиметр не заменит осциллограф', d: 'Мультиметр усредняет: пропавший зуб, дребезг, помехи он не увидит. Опорное напряжение 5 В и массу датчика проверяют мультиметром, форму — осциллографом.', hl: ['part_sc_meter', 'part_sc_scope'], spd: 1, ghost: true }
+    ]
+  };
+  const AE_SYNC = Object.assign({}, AE_SENSORS, {
+    title: 'Синхронизация ДПКВ и ДПРВ: проверка фаз ГРМ',
+    init: (ctx) => { Object.assign(ctx.state, { wave: 'ckp_cmp', rpm: 800, fault: false, shift: 0 }); },
+    tick: (ctx) => { const s = ctx.state; H(ctx).set && H(ctx).set({ wave: 'ckp_cmp', rpm: s.rpm, fault: s.shift !== 0, camShift: s.shift }); },
+    readout: (ctx) => {
+      const s = ctx.state;
+      return `<div class="l3d-ro-title">2 канала: ДПКВ + ДПРВ</div>
+        ${row('Фронт ДПРВ после пропуска', (14 + s.shift / 6).toFixed(0) + ' зубьев', s.shift ? BAD : OK)}
+        ${row('Эталон', '14 зубьев')}
+        ${row('Сдвиг ГРМ', s.shift ? s.shift + '° (1 зуб ремня)' : 'нет', s.shift ? BAD : OK)}`;
+    },
+    controls: [
+      { type: 'range', label: 'Обороты', min: 300, max: 3000, value: 800, on: (v, ctx) => { ctx.state.rpm = v; } },
+      { type: 'toggle', label: 'Ремень перескочил на 1 зуб', on: (v, ctx) => { ctx.state.shift = v ? 18 : 0; } }
+    ],
+    steps: [
+      { t: 'Два канала', d: 'Жёлтый — ДПКВ (коленвал), голубой — ДПРВ (распредвал). Их взаимное положение — это фазы ГРМ.', hl: ['part_sc_scope'], spd: 1, ghost: true, cam: { dir: [0.4, 0.45, 1.2], zoom: 0.62 } },
+      { t: 'Опорная точка', d: 'Отсчитываем зубья от пропуска на ДПКВ до фронта ДПРВ и сравниваем с эталонной осциллограммой этого мотора.', hl: ['part_sc_wheel', 'part_sc_sensor'], spd: 1, ghost: true },
+      { t: 'Сдвиг фаз', d: 'Включите «Ремень перескочил»: фронт ДПРВ сместился. Так находят перескок ремня/цепи без разборки — ошибка P0016 подтверждается осциллограммой.', hl: ['part_sc_scope'], spd: 1, ghost: true },
+      { t: 'Подключение', d: 'Пробник — параллельно сигнальному проводу (прокол иглой или через переходник), масса пробника — на массу двигателя. Развёртка 10–20 мс/дел на холостых.', hl: ['part_sc_sensor'], spd: 1, ghost: true }
+    ]
+  });
+  const AE_FINAL_SCOPE = Object.assign({}, AE_SENSORS, {
+    title: 'Комплексная диагностика: сканер + осциллограф',
+    init: (ctx) => { Object.assign(ctx.state, { wave: 'ign', rpm: 900, fault: false }); },
+    tick: (ctx) => { const s = ctx.state; H(ctx).set && H(ctx).set({ wave: s.wave, rpm: s.rpm, fault: s.fault, duty: 0.35 }); },
+    readout: scopeReadout('Финальная проверка'),
+    controls: [
+      { type: 'buttons', label: 'Цепь', options: ['Зажигание', 'Генератор', 'CAN', 'LIN', 'ШИМ'], value: 0, on: (v, ctx) => { ctx.state.wave = ['ign', 'alt', 'can', 'lin', 'pwm'][v]; } },
+      { type: 'toggle', label: 'Неисправность', on: (v, ctx) => { ctx.state.fault = v; } }
+    ],
+    steps: [
+      { t: 'План диагностики', d: 'Жалоба клиента → сканер (коды, данные) → гипотеза → измерения мультиметром и осциллографом → ремонт → проверка → протокол.', spd: 1, cam: { dir: [0.4, 0.45, 1.2], zoom: 0.62 } },
+      { t: 'Вторичка зажигания', d: 'Линия искры: пробивное напряжение 6–12 кВ, горение 1–2 мс. Высокий пик и короткое горение — большой зазор или обрыв; низкий пик — пробой на массу.', hl: ['part_sc_scope'], spd: 1, ghost: true },
+      { t: 'Пульсации генератора', d: 'В режиме AC ровная «гребёнка» до 0,5 В. Провалы через равные промежутки — пробит диод моста.', spd: 1 },
+      { t: 'Шины CAN и LIN', d: 'CAN-H и CAN-L зеркальны относительно 2,5 В. LIN — прямоугольник 12 В ↔ 1 В. Включите неисправность и сравните.', spd: 1 },
+      { t: 'Сдача работы', d: 'Стереть коды, тест-драйв, повторное чтение, распечатка отчёта. В протоколе — что заменили, замеры до и после.', hl: ['part_sc_meter', 'part_sc_scope'], spd: 1, ghost: true }
+    ]
+  });
+
+  // 8. CAN / LIN
+  const AE_CAN = Object.assign({}, CAR, {
+    title: 'Мультиплексные сети: CAN-High, CAN-Low и LIN',
+    init: (ctx) => { Object.assign(ctx.state, { cut: false }); },
+    tick: (ctx) => {
+      const h = H(ctx);
+      if (h.setNet) { h.setNet('can', true, 2.4); h.setNet('lin', true, 0.6); h.setNet('pwr', false); h.setNet('lamp', false); }
+      if (h.setCanFault) h.setCanFault(ctx.state.cut);
+      ctx.tint('el_can', 0xef4444, ctx.state.cut ? 0.4 : 0);
+    },
+    readout: (ctx) => {
+      const c = ctx.state.cut;
+      return `<div class="l3d-ro-title">Замеры на OBD (пины 6 и 14)</div>
+        ${row('R между 6 и 14', c ? '120 Ом' : '60 Ом', c ? BAD : OK)}
+        ${row('CAN-H', c ? '3,4 В' : '2,6–3,5 В')}
+        ${row('CAN-L', c ? '0 В' : '1,5–2,4 В', c ? BAD : OK)}
+        ${row('Сканер', c ? 'U0100 — нет связи с ECM' : 'все блоки на связи', c ? BAD : OK)}`;
+    },
+    controls: [{ type: 'toggle', label: 'Обрыв CAN-L', on: (v, ctx) => { ctx.state.cut = v; } }],
+    steps: [
+      { t: 'Зачем шины', d: 'Вместо сотни проводов блоки обмениваются сообщениями по паре проводов. Жёлтый — CAN-High, зелёный — CAN-Low.', xray: true, hl: ['el_can'], spd: 1, ghost: true, cam: camSide },
+      { t: 'Узлы сети', d: 'ЭБУ двигателя, ABS, BCM, панель приборов и разъём OBD висят на одной паре. Каждое сообщение слышат все, принимает тот, кому оно нужно.', xray: true, hl: ['el_can', 'el_ecu', 'el_bcm', 'el_abs', 'el_obd'], spd: 1, ghost: true },
+      { t: 'Терминаторы', d: 'На концах шины по 120 Ом, параллельно — 60 Ом. Меряют на выключенном зажигании между пинами 6 и 14. 120 Ом — обрыв ветки или нет одного резистора.', xray: true, hl: ['el_obd', 'el_can'], spd: 1, ghost: true, cam: camCabin },
+      { t: 'Обрыв линии', d: 'Включите «Обрыв CAN-L»: блоки теряют связь, в памяти коды U0xxx. Сигналы смотрят осциллографом в двух каналах.', xray: true, hl: ['el_can'], spd: 1, ghost: true },
+      { t: 'Шина LIN', d: 'Фиолетовая — LIN: один провод, медленно, ведущий — BCM. На ней двери, зеркала, датчик дождя.', xray: true, hl: ['el_lin', 'el_bcm'], spd: 1, ghost: true }
+    ]
+  });
+
+  // 9. BCM и свет с ШИМ
+  const AE_BCM = Object.assign({}, CAR, {
+    title: 'Блок кузова (BCM): LED-оптика с ШИМ',
+    init: (ctx) => { Object.assign(ctx.state, { duty: 30, mode: 0, t: 0 }); },
+    tick: (ctx, dt) => {
+      const s = ctx.state;
+      s.t += dt;
+      const h = H(ctx);
+      if (h.setNet) { h.setNet('lamp', true, 0.4 + s.duty / 60); h.setNet('lin', true, 0.6); h.setNet('can', true, 1.6); h.setNet('pwr', true, 0.5); }
+      if (h.setLights) {
+        if (s.mode === 2) h.setLights((Math.sin(s.t * 9) > 0 ? 1 : 0), 'turn');
+        else if (s.mode === 3) h.setLights(1, 'brake');
+        else h.setLights(s.duty / 100);
+      }
+    },
+    readout: (ctx) => {
+      const s = ctx.state;
+      return `<div class="l3d-ro-title">BCM · выход на фары</div>
+        ${row('Режим', ['ДХО', 'Ближний', 'Поворотник', 'Стоп'][s.mode])}
+        ${row('Скважность ШИМ', s.mode === 2 ? '1,5 Гц мигание' : s.duty + ' %')}
+        ${row('Частота ШИМ', '200 Гц')}
+        ${row('Среднее напряжение', (s.duty / 100 * 13.8).toFixed(1) + ' В')}`;
+    },
+    controls: [
+      { type: 'buttons', label: 'Свет', options: ['ДХО', 'Ближний', 'Поворот', 'Стоп'], value: 0, on: (v, ctx) => { ctx.state.mode = v; if (v === 1) ctx.state.duty = 100; } },
+      { type: 'range', label: 'ШИМ, %', min: 0, max: 100, value: 30, on: (v, ctx) => { ctx.state.duty = v; } }
+    ],
+    steps: [
+      { t: 'Блок кузова', d: 'BCM управляет светом, дворниками, замками и стеклоподъёмниками по сигналам кнопок и шины CAN.', xray: true, hl: ['el_bcm'], spd: 1, ghost: true, cam: camCabin },
+      { t: 'ШИМ', d: 'Светодиоды включаются и выключаются 200 раз в секунду. Скважность — доля времени «включено». Двигайте ползунок — фары меняют яркость.', hl: ['car_lights'], spd: 1, ghost: true, cam: camFront },
+      { t: 'Измерение ШИМ', d: 'Мультиметр покажет среднее напряжение, а осциллограф — прямоугольник с нужной скважностью. Лампа вместо LED — блок может «увидеть» перегрузку и отключить канал.', hl: ['car_lights', 'el_harness'], spd: 1, ghost: true, xray: true },
+      { t: 'Поворотники и стоп', d: 'Нажмите «Поворот» и «Стоп». Перегорание одного светодиода блок определяет по току — частота мигания удваивается.', hl: ['car_lights'], spd: 1, ghost: true, cam: { dir: [-0.5, 0.8, -1.3], zoom: 0.62 } },
+      { t: 'Стеклоочистители и климат', d: 'Моторы дворников и заслонки климата — тоже через BCM и LIN. Перед заменой блока — адаптация/кодирование сканером.', xray: true, hl: ['el_bcm', 'el_lin'], spd: 1, ghost: true }
+    ]
+  });
+
+  // 10. Поиск короткого замыкания
+  const AE_SHORT = Object.assign({}, CAR, {
+    title: 'Поиск скрытого короткого замыкания и ремонт жгута',
+    init: (ctx) => { Object.assign(ctx.state, { short: true, step: 0 }); },
+    tick: (ctx) => {
+      const s = ctx.state;
+      const h = H(ctx);
+      if (h.setNet) { h.setNet('pwr', true, s.short ? 2.5 : 0.8); h.setNet('lamp', !s.short, 0.6); h.setNet('can', false); h.setNet('lin', false); }
+      if (h.flowColor) h.flowColor('pwr', s.short ? 0xff2d2d : 0xf87171);
+      ctx.tint('el_harness', 0xef4444, s.short ? 0.45 : 0);
+      ctx.tint('el_fuses', 0xef4444, s.short ? 0.5 : 0);
+    },
+    readout: (ctx) => {
+      const s = ctx.state;
+      return `<div class="l3d-ro-title">Контрольная лампа вместо предохранителя</div>
+        ${row('Лампа', s.short ? 'горит — КЗ есть' : 'не горит', s.short ? BAD : OK)}
+        ${row('Ток', s.short ? '4,8 А (через лампу)' : '0')}
+        ${row('Сопротивление на массу', s.short ? '0,3 Ом' : '∞', s.short ? BAD : OK)}`;
+    },
+    controls: [{ type: 'toggle', label: 'Отключить виновный разъём', on: (v, ctx) => { ctx.state.short = !v; } }],
+    steps: [
+      { t: 'Симптом', d: 'Предохранитель сгорает сразу при включении. Менять его на больший нельзя — сгорит проводка. Красным подсвечена цепь с замыканием.', xray: true, hl: ['el_harness', 'el_fuses'], spd: 1, ghost: true, cam: camSide },
+      { t: 'Лампа вместо предохранителя', d: 'Вставляем контрольную лампу 21 Вт (или тестер-размыкатель): она ограничит ток и будет гореть, пока замыкание есть.', xray: true, hl: ['el_fuses'], spd: 1, ghost: true, cam: camFront },
+      { t: 'Делим цепь', d: 'Отключаем разъёмы по схеме от блока к потребителю. Лампа погасла — замыкание в последнем отключённом участке. Нажмите «Отключить виновный разъём».', xray: true, hl: ['el_harness'], spd: 1, ghost: true },
+      { t: 'Где искать', d: 'Типичные места: перегибы в дверях и крышке багажника, проходы через кузов, крепёж жгута, следы ремонта и воды.', xray: true, hl: ['el_harness', 'car_trim'], spd: 1, ghost: true },
+      { t: 'Ремонт по стандарту', d: 'Повреждённый участок вырезают, вставку того же сечения соединяют гильзами с обжимом и термоусадкой с клеем, стыки разносят. Скрутки и изолента — недопустимы.', xray: true, hl: ['el_harness'], spd: 1, ghost: true }
+    ]
+  });
+
+  // 11, 17. SRS и ABS
+  const AE_SRS = Object.assign({}, CAR, {
+    title: 'Системы безопасности: SRS Airbag и датчики ABS/ESP',
+    init: (ctx) => { Object.assign(ctx.state, { t: 0, broken: false }); },
+    tick: (ctx, dt) => {
+      ctx.state.t += dt;
+      const h = H(ctx);
+      if (h.setNet) { h.setNet('can', true, 2); h.setNet('pwr', false); h.setNet('lamp', false); h.setNet('lin', false); }
+      ctx.tint('el_abs', 0xef4444, ctx.state.broken ? 0.4 : 0);
+    },
+    readout: (ctx) => {
+      const s = ctx.state;
+      const v = Math.round(52 + 3 * Math.sin(s.t));
+      return `<div class="l3d-ro-title">ABS · скорости колёс</div>
+        ${row('ЛП', s.broken ? '0 км/ч' : v + ' км/ч', s.broken ? BAD : OK)}
+        ${row('ПП', v + ' км/ч')}
+        ${row('ЛЗ', v + ' км/ч')}
+        ${row('ПЗ', v + ' км/ч')}
+        ${row('Лампы ABS/ESP', s.broken ? 'горят · C0035' : 'погасли', s.broken ? BAD : OK)}`;
+    },
+    controls: [{ type: 'toggle', label: 'Обрыв датчика ЛП', on: (v, ctx) => { ctx.state.broken = v; } }],
+    steps: [
+      { t: 'Подушки безопасности', d: 'Жёлтым — модули SRS: в руле, в панели перед пассажиром и блок SRS в тоннеле. Блок решает по датчикам удара, когда подрывать пиропатроны.', xray: true, hl: ['el_srs'], spd: 1, ghost: true, cam: camCabin },
+      { t: 'Безопасная работа', d: '«−» АКБ, подождать 1–2 минуты (конденсатор блока), заглушки на разъёмы. Пиропатроны не прозванивают мультиметром! Снятый модуль — подушкой вверх.', xray: true, hl: ['el_srs'], spd: 1, ghost: true },
+      { t: 'Датчики колёс', d: 'В каждой ступице — датчик скорости. ABS сравнивает скорости и не даёт колесу заблокироваться, ESP подтормаживает колёса в заносе.', xray: true, hl: ['el_abs', 'car_wheels'], spd: 1, ghost: true, cam: camSide },
+      { t: 'Неисправный датчик', d: 'Включите «Обрыв датчика ЛП»: колесо «стоит» на 0, загораются лампы ABS/ESP. Активный датчик — ток 7/14 мА, пассивный — 1–2 кОм и синусоида на осциллографе.', xray: true, hl: ['el_abs'], spd: 1, ghost: true },
+      { t: 'После ремонта', d: 'Стереть коды, проехать > 20 км/ч, проверить, что лампы погасли. Для SRS — тест блока сканером, никаких «перемычек» вместо пиропатронов.', xray: true, hl: ['el_srs', 'el_abs'], spd: 1, ghost: true }
+    ]
+  });
+
+  // 12. Комплексная дефектовка
+  const AE_OVERVIEW = Object.assign({}, CAR, {
+    title: 'Комплексная дефектовка электрооборудования',
+    init: () => {},
+    tick: (ctx) => {
+      const h = H(ctx);
+      if (h.setNet) { h.setNet('can', true, 2); h.setNet('pwr', true, 1); h.setNet('lamp', true, 0.8); h.setNet('lin', true, 0.6); }
+      if (h.setLights) h.setLights(1);
+    },
+    readout: () => `<div class="l3d-ro-title">Протокол дефектовки</div>
+      ${row('АКБ', '12,58 В · CCA 92 %', OK)}
+      ${row('Зарядка', '14,3 В под нагрузкой', OK)}
+      ${row('Утечка', '28 мА', OK)}
+      ${row('Сеть CAN', '60 Ом · все блоки', OK)}
+      ${row('Ошибки', 'B1318 — история', WARN)}`,
+    steps: [
+      { t: 'Питание', d: 'Начинаем с АКБ, клемм и массы: без нормального питания все остальные проверки врут.', xray: true, hl: ['el_battery', 'el_fuses'], spd: 1, ghost: true, cam: camFront },
+      { t: 'Блоки управления', d: 'ЭБУ двигателя, BCM, ABS, SRS — опрос сканером, коды текущие и в истории.', xray: true, hl: ['el_ecu', 'el_bcm', 'el_abs', 'el_srs'], spd: 1, ghost: true, cam: camSide },
+      { t: 'Сети', d: 'Сопротивление и сигналы CAN/LIN, связь со всеми блоками.', xray: true, hl: ['el_can', 'el_lin'], spd: 1, ghost: true },
+      { t: 'Потребители', d: 'Свет, сигналы, обогревы, стеклоподъёмники — внешний осмотр и работа под нагрузкой.', hl: ['car_lights'], spd: 1, ghost: true, cam: camFront },
+      { t: 'Протокол', d: 'В протокол — замеры с нормами, найденные коды, выводы и рекомендации клиенту. Это и есть результат аттестации.', xray: true, spd: 1 }
+    ]
+  });
+
+  // 14. Зажигание
+  const AE_IGNITION = {
+    model: 'ignition',
+    title: 'Катушки COP и свечи: искра по порядку 1-3-4-2',
+    zoom: 0.85,
+    flow: true,
+    init: (ctx) => { Object.assign(ctx.state, { rpm: 0.5, mis: 0, leak: false }); },
+    tick: (ctx) => {
+      const s = ctx.state;
+      H(ctx).set && H(ctx).set({ rpm: 0.3 + s.rpm * 1.6, misfire: s.mis - 1, leak: s.leak ? 2 : -1 });
+    },
+    readout: (ctx) => {
+      const s = ctx.state;
+      return `<div class="l3d-ro-title">Зажигание · ${Math.round(800 + s.rpm * 3200)} об/мин</div>
+        ${row('Порядок работы', '1-3-4-2')}
+        ${row('Пропуски', s.mis ? 'цилиндр ' + s.mis + ' (P030' + s.mis + ')' : 'нет', s.mis ? BAD : OK)}
+        ${row('Наконечник цил. 3', s.leak ? 'пробой на массу' : 'исправен', s.leak ? BAD : OK)}
+        ${row('Вторичная обмотка', '6–15 кОм')}`;
+    },
+    controls: [
+      { type: 'range', label: 'Обороты', min: 0, max: 100, value: 50, on: (v, ctx) => { ctx.state.rpm = v / 100; } },
+      { type: 'buttons', label: 'Пропуск', options: ['нет', '1', '2', '3', '4'], value: 0, on: (v, ctx) => { ctx.state.mis = v; } },
+      { type: 'toggle', label: 'Пробой наконечника', on: (v, ctx) => { ctx.state.leak = v; } }
+    ],
+    steps: [
+      { t: 'Система COP', d: 'Coil On Plug — своя катушка на каждую свечу. Искры видны в цилиндрах через «Рентген»: порядок 1-3-4-2.', xray: true, spd: 1 },
+      { t: 'Катушка', d: 'ЭБУ 2–4 мс накапливает ток в первичной обмотке и резко обрывает — во вторичной наводится 25–40 кВ.', xray: true, hl: ['part_ign_coil_1', 'part_ign_coil_2', 'part_ign_coil_3', 'part_ign_coil_4'], spd: 1, ghost: true },
+      { t: 'Свеча', d: 'Искра проскакивает между электродами в камере сгорания. Зазор 0,7–1,1 мм. Нагар многое говорит о смеси и состоянии мотора.', xray: true, hl: ['part_ign_plugs'], spd: 1, ghost: true },
+      { t: 'Пропуски зажигания', d: 'Выберите пропуск в цилиндре 2: искры нет, катушка подсвечена. Неисправную катушку проверяют перестановкой на соседний цилиндр — код «переезжает» за ней.', xray: true, hl: ['part_ign_coil_2', 'part_ign_plugs'], spd: 1, ghost: true },
+      { t: 'Пробой изоляции', d: 'Включите «Пробой наконечника»: искра уходит на массу по трещине. В темноте видно свечение, на свече — «дорожка».', xray: true, hl: ['part_ign_boots', 'part_ign_coil_3'], spd: 1, ghost: true },
+      { t: 'Замеры', d: 'Первичная обмотка 0,4–0,8 Ом, вторичная 6–15 кОм. Свечи выкручивают на холодном моторе, ставят с моментом 20–28 Н·м.', ex: 1, spd: 0.4 }
+    ]
+  };
+
+  // 15. LIN и FlexRay
+  const AE_LIN = Object.assign({}, CAR, {
+    title: 'Шины LIN и FlexRay: кузовные сети',
+    init: (ctx) => { Object.assign(ctx.state, { cut: false }); },
+    tick: (ctx) => {
+      const h = H(ctx);
+      if (h.setNet) { h.setNet('lin', !ctx.state.cut, 0.7); h.setNet('can', true, 1.6); h.setNet('pwr', false); h.setNet('lamp', false); }
+      ctx.tint('el_lin', 0xef4444, ctx.state.cut ? 0.45 : 0);
+    },
+    readout: (ctx) => {
+      const c = ctx.state.cut;
+      return `<div class="l3d-ro-title">LIN · BCM → двери</div>
+        ${row('Скорость', '19,2 кбит/с')}
+        ${row('Уровни', c ? '12 В постоянно' : '12 В ↔ ≈1 В', c ? BAD : OK)}
+        ${row('Стеклоподъёмник Л', c ? 'не отвечает · U1001' : 'OK', c ? BAD : OK)}
+        ${row('FlexRay', '10 Мбит/с · 2 канала')}`;
+    },
+    controls: [{ type: 'toggle', label: 'Обрыв LIN в левой двери', on: (v, ctx) => { ctx.state.cut = v; } }],
+    steps: [
+      { t: 'Где LIN', d: 'Фиолетовые провода — LIN от BCM к дверям: стеклоподъёмники, зеркала, замки. Одна линия + питание + масса.', xray: true, hl: ['el_lin', 'el_bcm'], spd: 1, ghost: true, cam: camSide },
+      { t: 'Ведущий и ведомые', d: 'BCM спрашивает по очереди, каждое устройство отвечает в своё окно. Дешевле CAN, но медленнее — для «неспешных» функций.', xray: true, hl: ['el_lin'], spd: 1, ghost: true },
+      { t: 'Обрыв LIN', d: 'Включите обрыв: дверь не отвечает, в BCM ошибка связи. Осциллограф покажет «ровные» 12 В вместо пакетов.', xray: true, hl: ['el_lin'], spd: 1, ghost: true },
+      { t: 'FlexRay', d: 'В дорогих машинах для шасси и активной подвески — FlexRay: 10 Мбит/с, два канала, строгое расписание. Терминаторы и витая пара, как у CAN.', xray: true, hl: ['el_can'], spd: 1, ghost: true },
+      { t: 'Стеклоподъёмник', d: 'После замены мотора или блока — обучение крайних положений (антизащемление): поднять до упора и держать 2–3 с.', xray: true, hl: ['el_lin', 'car_trim'], spd: 1, ghost: true }
+    ]
+  });
+
+  // 16. Топливные коррекции и лямбда — на выпускной системе
+  const AE_TRIMS = {
+    model: 'exhaust',
+    title: 'Топливные коррекции STFT/LTFT и лямбда-зонды',
+    zoom: 0.72,
+    omega: 0,
+    flow: true,
+    init: (ctx) => { Object.assign(ctx.state, { rpm: 0.3, leak: false, t: 0 }); },
+    tick: (ctx, dt) => {
+      const s = ctx.state;
+      s.t += dt;
+      ctx.flowSpeed = 0.3 + s.rpm;
+      ctx.tint('part_ex_manifold', 0x22d3ee, 0.15 + 0.15 * Math.sin(s.t * 4));
+      ctx.tint('part_ex_cat_core', 0xf59e0b, 0.2);
+    },
+    readout: (ctx) => {
+      const s = ctx.state;
+      const lean = s.leak ? 1 - s.rpm * 0.6 : 0;
+      const stft = Math.round(2 * Math.sin(s.t * 3) + lean * 12);
+      const ltft = Math.round(lean * 14);
+      const o2 = s.leak ? 0.15 + 0.1 * Math.sin(s.t * 2) : 0.45 + 0.4 * Math.sign(Math.sin(s.t * 6));
+      return `<div class="l3d-ro-title">Сканер · коррекции топлива</div>
+        ${row('STFT (быстрая)', (stft > 0 ? '+' : '') + stft + ' %', Math.abs(stft) > 10 ? WARN : OK)}
+        ${row('LTFT (долгая)', (ltft > 0 ? '+' : '') + ltft + ' %', ltft > 10 ? BAD : OK)}
+        ${row('Зонд 1 (до кат.)', o2.toFixed(2) + ' В')}
+        ${row('Зонд 2 (после)', '0,65 В · ровно')}
+        ${row('Код', ltft > 10 ? 'P0171 — бедная смесь' : '—', ltft > 10 ? BAD : OK)}`;
+    },
+    controls: [
+      { type: 'range', label: 'Нагрузка', min: 0, max: 100, value: 30, on: (v, ctx) => { ctx.state.rpm = v / 100; } },
+      { type: 'toggle', label: 'Подсос воздуха', on: (v, ctx) => { ctx.state.leak = v; } }
+    ],
+    steps: [
+      { t: 'Где стоят зонды', d: 'Первый зонд — в коллекторе до катализатора, он управляет смесью. Второй — после катализатора, он следит за катализатором.', hl: ['part_ex_manifold', 'part_ex_cat_shell'], spd: 1, ghost: true },
+      { t: 'Работа зонда', d: 'Циркониевый зонд скачет 0,1 ↔ 0,9 В: ЭБУ всё время чуть обогащает и обедняет смесь вокруг λ = 1. Широкополосный (AFR) даёт ток, пропорциональный λ.', hl: ['part_ex_manifold'], spd: 1, ghost: true },
+      { t: 'Коррекции STFT и LTFT', d: 'STFT — мгновенная поправка, LTFT — выученная. Норма суммарно ±10 %. Плюс — ЭБУ добавляет топливо (смесь бедная), минус — убавляет.', spd: 1 },
+      { t: 'Подсос воздуха', d: 'Включите «Подсос»: неучтённый воздух, коррекции растут в плюс, особенно на холостых, а на нагрузке уменьшаются. Ошибка P0171.', hl: ['part_ex_manifold'], spd: 1, ghost: true },
+      { t: 'Если на всех режимах плюс', d: 'Коррекции высокие и на ХХ, и под нагрузкой — ищите слабый бензонасос, забитый фильтр или грязный ДМРВ. Второй зонд ровный — катализатор работает.', hl: ['part_ex_cat_core'], spd: 1, ghost: true, xray: true }
+    ]
+  };
+
+  // 18. Иммобилайзер и Keyless
+  const AE_IMMO = Object.assign({}, CAR, {
+    title: 'Иммобилайзер и бесключевой доступ',
+    init: (ctx) => { Object.assign(ctx.state, { key: true, t: 0 }); },
+    tick: (ctx, dt) => {
+      const s = ctx.state;
+      s.t += dt;
+      const h = H(ctx);
+      if (h.setNet) { h.setNet('can', true, s.key ? 2 : 0.6); h.setNet('pwr', false); h.setNet('lamp', false); h.setNet('lin', false); }
+      ctx.tint('el_immo', s.key ? 0x22d3ee : 0xef4444, 0.3 + 0.25 * Math.sin(s.t * 6));
+    },
+    readout: (ctx) => {
+      const k = ctx.state.key;
+      return `<div class="l3d-ro-title">Иммобилайзер</div>
+        ${row('Ключ в салоне', k ? 'найден (125 кГц)' : 'не найден', k ? OK : BAD)}
+        ${row('Код транспондера', k ? 'принят' : '—', k ? OK : BAD)}
+        ${row('Запуск', k ? 'разрешён' : 'запрещён', k ? OK : BAD)}
+        ${row('Прописано ключей', '2 из 8')}`;
+    },
+    controls: [{ type: 'toggle', label: 'Ключ вне машины', on: (v, ctx) => { ctx.state.key = !v; } }],
+    steps: [
+      { t: 'Антенны', d: 'В салоне и дверях стоят антенны 125 кГц — они «будят» ключ. Ключ отвечает по радио 315/433 МГц.', xray: true, hl: ['el_immo'], spd: 1, ghost: true, cam: camCabin },
+      { t: 'Транспондер', d: 'В ключе чип с секретным кодом. Иммобилайзер обменивается с ним шифрованным запросом и только тогда даёт ЭБУ разрешение на запуск.', xray: true, hl: ['el_immo', 'el_ecu'], spd: 1, ghost: true, cam: camSide },
+      { t: 'Ключ не найден', d: 'Включите «Ключ вне машины»: мотор не запустится. Частая причина — севшая батарейка ключа: приложите ключ к аварийной метке у кнопки Start.', xray: true, hl: ['el_immo'], spd: 1, ghost: true },
+      { t: 'Прописка ключа', d: 'Новый ключ прописывают сканером с PIN-кодом или через дилерский сервер. При потере ключа старые удаляют из памяти.', xray: true, hl: ['el_immo', 'el_obd'], spd: 1, ghost: true, cam: camCabin }
+    ]
+  });
+
+  // 19. HV
+  const AE_HV = {
+    model: 'hv',
+    title: 'Электромобиль: батарея 400 В, инвертор и DC-DC',
+    zoom: 0.8,
+    flow: true,
+    init: (ctx) => { Object.assign(ctx.state, { mode: 0, off: false }); },
+    tick: (ctx) => {
+      const s = ctx.state;
+      H(ctx).set && H(ctx).set({ mode: ['drive', 'regen', 'charge'][s.mode], live: !s.off });
+      ctx.xf('part_hv_service').t.y = s.off ? 0.35 : 0;
+      ctx.tint('part_hv_cables', 0xf97316, s.off ? 0 : 0.25);
+    },
+    readout: (ctx) => {
+      const s = ctx.state;
+      return `<div class="l3d-ro-title">HV-система</div>
+        ${row('Режим', ['Движение', 'Рекуперация', 'Зарядка'][s.mode])}
+        ${row('Напряжение шины', s.off ? '0 В (проверено)' : '386 В DC', s.off ? OK : BAD)}
+        ${row('Ток', s.off ? '0' : ['+210 А', '−95 А', '−32 А'][s.mode])}
+        ${row('Изоляция', '> 500 МОм', OK)}
+        ${row('Работать можно', s.off ? 'да, после проверки' : 'НЕТ', s.off ? OK : BAD)}`;
+    },
+    controls: [
+      { type: 'buttons', label: 'Режим', options: ['Движение', 'Рекуперация', 'Зарядка'], value: 0, on: (v, ctx) => { ctx.state.mode = v; } },
+      { type: 'toggle', label: 'Снять сервисный разъём', on: (v, ctx) => { ctx.state.off = v; } }
+    ],
+    steps: [
+      { t: 'Тяговая батарея', d: 'Около сотни литий-ионных ячеек последовательно — 350–400 В. Этого достаточно, чтобы убить человека.', hl: ['part_hv_pack'], spd: 1, ghost: true },
+      { t: 'Оранжевые кабели', d: 'Всё оранжевое — высокое напряжение. Точки показывают, куда течёт энергия. Переключите «Рекуперация» — поток пойдёт обратно в батарею.', hl: ['part_hv_cables'], spd: 1, ghost: true },
+      { t: 'Инвертор', d: 'Делает из постоянного тока трёхфазный переменный для мотора. При торможении мотор становится генератором, инвертор заряжает батарею.', hl: ['part_hv_inverter'], spd: 1, ghost: true },
+      { t: 'PDU и DC-DC', d: 'PDU распределяет ток и стоит на предохранителях. DC-DC заменяет генератор: заряжает 12-вольтовую сеть.', hl: ['part_hv_pdu', 'part_hv_dcdc'], spd: 1, ghost: true },
+      { t: 'Обесточивание', d: 'Допуск по электробезопасности, перчатки на 1000 В, инструмент с изоляцией. Зажигание OFF → «−» 12 В → снять сервисный разъём → ждать 5–10 мин → проверить 0 В тестером CAT III. Включите «Снять сервисный разъём».', hl: ['part_hv_service'], spd: 1, ghost: true },
+      { t: 'Проверка изоляции', d: 'Мегаомметр 500/1000 В между HV-шиной и корпусом: сотни МОм. Низкая изоляция — машина сама запретит включение HV.', hl: ['part_hv_cables', 'part_hv_pack'], spd: 1, ghost: true }
+    ]
+  };
+
+  SCENES.autoelectric = {
+    1: AE_OHM, 2: AE_BATTERY, 3: AE_STARTER, 4: AE_CHARGING, 5: AE_RELAYS,
+    6: AE_OBD, 7: AE_SENSORS, 8: AE_CAN, 9: AE_BCM, 10: AE_SHORT,
+    11: AE_SRS, 12: AE_OVERVIEW, 13: AE_SYNC, 14: AE_IGNITION, 15: AE_LIN,
+    16: AE_TRIMS, 17: AE_SRS, 18: AE_IMMO, 19: AE_HV, 20: AE_FINAL_SCOPE
+  };
+
   // ───────────────────────── Вьюер ─────────────────────────
   const CSS = `
   .l3d{position:relative;border-radius:18px;overflow:hidden;border:1px solid rgba(148,163,184,.18);background:#0b1220}
@@ -545,6 +1175,7 @@
   .l3d-ro-title{font-weight:800;color:#67e8f9;margin-bottom:3px}
   .l3d-row{display:flex;justify-content:space-between;gap:10px;align-items:center}
   .l3d-row b{color:#f1f5f9;font-weight:800}
+  .l3d-note{margin-top:4px;font-size:11px;color:#94a3b8;line-height:1.35}
   .l3d-bar{flex:0 0 60px;height:6px;border-radius:4px;background:#1e293b;overflow:hidden;display:block}
   .l3d-bar u{display:block;height:100%;text-decoration:none}
   .l3d-legend{margin-top:5px;font-size:10.5px;color:#94a3b8}
@@ -697,6 +1328,7 @@
       const standMat = new T.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45, metalness: 0.7 });
       const plate = new T.Mesh(new T.CylinderGeometry(1.25, 1.35, 0.125, 48), standMat);
       plate.position.y = 0.0625;
+      plate.name = 'stand_plate';
       plate.receiveShadow = true;
       root.add(plate);
       const post = new T.Mesh(new T.CylinderGeometry(0.22, 0.28, 0.32, 32), standMat);
@@ -983,7 +1615,7 @@
           if (scene.tick) scene.tick(ctx, dt);
           if (scene.flow && ctl.update) ctl.update(dt, (ctx.flowSpeed === undefined ? 1 : ctx.flowSpeed) * spd);
           if (scene.manualSpin || ctx.manualSpin) {
-            ctl.spins.forEach((sp) => { sp.obj.rotation.x = sp.angle || 0; });
+            ctl.spins.forEach((sp) => { sp.obj.rotation[sp.axis || 'x'] = sp.angle || 0; });
             if (ctl.cyl.length) { ctl.theta += dt * ctx.omega; ctl.apply(); }
           } else {
             ctl.theta += dt * ctx.omega;
@@ -1004,7 +1636,7 @@
               m.transparent = tr || r.tr;
               m.opacity = tr ? op : r.op;
               m.depthWrite = tr ? false : r.dw;
-              if (m.emissive && !tinted[p.id] && !(r.piston && pistonTinted[p.id])) {
+              if (m.emissive && !tinted[p.id] && !(r.piston && pistonTinted[p.id]) && !(m.userData.live && !isHl)) {
                 if (isHl) { m.emissive.setHex(0x0ea5e9); m.emissiveIntensity = pulse; } else { m.emissive.copy(r.em); m.emissiveIntensity = r.ei; }
               }
             });

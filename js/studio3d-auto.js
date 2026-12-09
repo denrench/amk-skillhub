@@ -73,12 +73,18 @@
 
   const SUB_VIEWS = [
     { id: 'car', label: 'Corvette C8 (Авто)', glb: 'assets/models/real/corvette-c8.glb' },
-    { id: 'engine', label: 'ДВС 1.8 R4', glb: 'assets/models/mech-cylinder.glb', title: 'ДВС Toyota 1ZZ-FE 1.8 DOHC · Разборка', sub: 'Реальная CAD-модель: 209 деталей — блок, ГБЦ, ГРМ, КШМ, смазка, навесное и весь крепёж', switchLabel: 'Вращение КШМ и валов', sliderLabel: 'Обороты ДВС', hasXray: true },
-    { id: 'turbo', label: 'Турбина', glb: 'assets/models/mech-turbo.glb', title: 'Турбокомпрессор и впуск', sub: 'Горячая/холодная улитки, картридж CHRA, вестгейт и интеркулер', switchLabel: 'Вращение ротора CHRA', sliderLabel: 'Нагрузка / Наддув', hasXray: false },
-    { id: 'gearbox', label: 'КПП', glb: 'assets/models/mech-transmission.glb', title: '5-ст. МКПП и привод колеса · Разборка', sub: 'Реальная CAD-модель: валы, шестерни 1–5, синхронизаторы, вилки, дифференциал, ШРУСы, тормоз и стойка', switchLabel: 'Вращение валов КПП', sliderLabel: 'Передача / Скорость', hasXray: true },
-    { id: 'brakes', label: 'Тормоза', glb: 'assets/models/mech-brakes.glb', title: 'Дисковый тормоз и ступица · Разборка', sub: 'Реальная CAD-модель: диск со ступицей, суппорт с поршнем, 4 колодки и поворотный кулак (колесо снято)', switchLabel: 'Вращение диска', sliderLabel: 'Нажатие педали', hasXray: false },
-    { id: 'suspension', label: 'Подвеска', glb: 'assets/models/mech-suspension.glb', title: 'Передняя подвеска МакФерсон · Разборка', sub: 'Реальная CAD-модель: стойка с амортизатором, пружина, кулак, шаровая, ступица, тормоз и колесо', switchLabel: 'Тест хода стойки', sliderLabel: 'Нагрузка дороги', hasXray: false },
-    { id: 'exhaust', label: 'Выхлоп', glb: 'assets/models/real/exhaust-manifold-421.glb', title: 'Выпускная система · Разборка', sub: 'Реальные CAD-модели: коллектор 4-2-1, каталитический нейтрализатор с сотами, глушители и насадки', switchLabel: 'Поток выхлопных газов', sliderLabel: 'Обороты / расход газов', hasXray: true },
+    { id: 'engine', modes: ['automechanic'], label: 'ДВС 1.8 R4', glb: 'assets/models/mech-cylinder.glb', title: 'ДВС Toyota 1ZZ-FE 1.8 DOHC · Разборка', sub: 'Реальная CAD-модель: 209 деталей — блок, ГБЦ, ГРМ, КШМ, смазка, навесное и весь крепёж', switchLabel: 'Вращение КШМ и валов', sliderLabel: 'Обороты ДВС', hasXray: true },
+    { id: 'turbo', modes: ['automechanic'], label: 'Турбина', glb: 'assets/models/mech-turbo.glb', title: 'Турбокомпрессор и впуск', sub: 'Горячая/холодная улитки, картридж CHRA, вестгейт и интеркулер', switchLabel: 'Вращение ротора CHRA', sliderLabel: 'Нагрузка / Наддув', hasXray: false },
+    { id: 'gearbox', modes: ['automechanic'], label: 'КПП', glb: 'assets/models/mech-transmission.glb', title: '5-ст. МКПП и привод колеса · Разборка', sub: 'Реальная CAD-модель: валы, шестерни 1–5, синхронизаторы, вилки, дифференциал, ШРУСы, тормоз и стойка', switchLabel: 'Вращение валов КПП', sliderLabel: 'Передача / Скорость', hasXray: true },
+    { id: 'brakes', modes: ['automechanic'], label: 'Тормоза', glb: 'assets/models/mech-brakes.glb', title: 'Дисковый тормоз и ступица · Разборка', sub: 'Реальная CAD-модель: диск со ступицей, суппорт с поршнем, 4 колодки и поворотный кулак (колесо снято)', switchLabel: 'Вращение диска', sliderLabel: 'Нажатие педали', hasXray: false },
+    { id: 'suspension', modes: ['automechanic'], label: 'Подвеска', glb: 'assets/models/mech-suspension.glb', title: 'Передняя подвеска МакФерсон · Разборка', sub: 'Реальная CAD-модель: стойка с амортизатором, пружина, кулак, шаровая, ступица, тормоз и колесо', switchLabel: 'Тест хода стойки', sliderLabel: 'Нагрузка дороги', hasXray: false },
+    { id: 'exhaust', modes: ['automechanic'], label: 'Выхлоп', glb: 'assets/models/real/exhaust-manifold-421.glb', title: 'Выпускная система · Разборка', sub: 'Реальные CAD-модели: коллектор 4-2-1, каталитический нейтрализатор с сотами, глушители и насадки', switchLabel: 'Поток выхлопных газов', sliderLabel: 'Обороты / расход газов', hasXray: true },
+    { id: 'battery', modes: ['autoelectric'], label: 'АКБ', title: 'Аккумулятор 12 В в разрезе', sub: 'Банки, пластины PbO₂/Pb, сепараторы, электролит, клеммы и мультиметр на выводах', switchLabel: 'Ток в проводах', sliderLabel: 'Ток нагрузки', hasXray: true },
+    { id: 'starter', modes: ['autoelectric'], label: 'Стартер', title: 'Стартер 12 В · Разборка', sub: 'Реальная CAD-модель: втягивающее реле, бендикс, корпус привода, электродвигатель, щёточный узел', switchLabel: 'Прокрутка стартера', sliderLabel: 'Нагрузка (компрессия)', hasXray: true },
+    { id: 'alternator', modes: ['autoelectric'], label: 'Генератор', title: 'Генератор 14 В · Разборка', sub: 'Реальная CAD-модель: шкив, крышки, статор с обмотками, ротор с контактными кольцами, диодный мост и регулятор', switchLabel: 'Вращение ротора', sliderLabel: 'Обороты / нагрузка сети', hasXray: true },
+    { id: 'ignition', modes: ['autoelectric'], label: 'Зажигание', title: 'Зажигание COP: катушки и свечи', sub: '4 индивидуальные катушки, наконечники, свечи в разрезе ГБЦ · искра по порядку 1-3-4-2', switchLabel: 'Искрообразование', sliderLabel: 'Обороты', hasXray: true },
+    { id: 'scope', modes: ['autoelectric'], label: 'Осциллограф', title: 'Осциллограф, мультиметр и ДПКВ', sub: 'Живая осциллограмма датчика коленвала на экране · задающий диск 60-2', switchLabel: 'Вращение диска 60-2', sliderLabel: 'Обороты', hasXray: false },
+    { id: 'hv', modes: ['autoelectric'], label: 'HV 400 В', title: 'Высоковольтная система электромобиля', sub: 'Тяговая батарея, сервисный разъём, PDU, инвертор, DC-DC и оранжевые кабели', switchLabel: 'Поток энергии', sliderLabel: 'Мощность', hasXray: false },
   ];
 
   function createAutomotivePBR(T, preset) {
@@ -148,6 +154,7 @@
   }
 
   function buildAutoModule(mode) {
+    const VIEWS = SUB_VIEWS.filter((v) => !v.modes || v.modes.includes(mode));
     let apiRef = null;
     let viewMode = 'car';
     let paintId = 'rosso';
@@ -211,6 +218,34 @@
         const cat = motionOn ? Math.round(egt * 0.82) : 40;
         return { k1: 't° газов в коллекторе', v1: `${egt}°C`, k2: 'Катализатор', v2: `${cat}°C · ${cat >= 300 ? 'работает' : 'прогрев'}` };
       }
+      if (sv.id === 'battery') {
+        const amps = motionOn ? Math.round(5 + f * 195) : 0;
+        const volts = (12.65 - f * 1.9).toFixed(2);
+        return { k1: 'Ток нагрузки', v1: `${amps} А`, k2: 'Напряжение на клеммах', v2: `${volts} В` };
+      }
+      if (sv.id === 'ignition') {
+        const rpm = motionOn ? Math.round(800 + f * 5200) : 0;
+        return { k1: 'Обороты / порядок', v1: `${rpm} об/мин · 1-3-4-2`, k2: 'Вторичное напряжение', v2: `${Math.round(18 + f * 14)} кВ` };
+      }
+      if (sv.id === 'scope') {
+        const rpm = motionOn ? Math.round(300 + f * 5700) : 0;
+        return { k1: 'Сигнал ДПКВ', v1: `${(0.6 + f * 9).toFixed(1)} В пик · ${rpm} об/мин`, k2: 'Частота зубьев', v2: `${Math.round(rpm / 60 * 60)} Гц` };
+      }
+      if (sv.id === 'hv') {
+        const kw = motionOn ? Math.round(f * 150) : 0;
+        return { k1: 'Мощность / ток', v1: `${kw} кВт · ${Math.round(kw * 1000 / 380)} А`, k2: 'Напряжение HV', v2: '380 В DC · изоляция OK' };
+      }
+      if (sv.id === 'starter') {
+        const amps = motionOn ? Math.round(110 + f * 140) : 0;
+        const volts = motionOn ? (11.2 - f * 1.6).toFixed(1) : '12.6';
+        return { k1: 'Ток прокрутки', v1: `${amps} А`, k2: 'Напряжение АКБ', v2: `${volts} В · ${Number(volts) >= 9.6 ? 'норма' : 'просадка'}` };
+      }
+      if (sv.id === 'alternator') {
+        const rpm = motionOn ? Math.round(2000 + f * 12000) : 0;
+        const amps = motionOn ? Math.round(18 + f * 112) : 0;
+        const volts = motionOn ? (14.6 - f * 0.55).toFixed(1) : '12.4';
+        return { k1: 'Ротор / ток отдачи', v1: `${rpm} об/мин · ${amps} А`, k2: 'Напряжение сети', v2: `${volts} В · ${motionOn ? 'заряд' : 'АКБ'}` };
+      }
       if (sv.id === 'suspension') {
         const travel = Math.round(15 + f * 55);
         return { k1: 'Ход стойки', v1: `±${travel} мм · N₂`, k2: 'Развал / Схожд.', v2: '-0°45′ / +0°08′' };
@@ -219,7 +254,7 @@
     }
 
     function updateLiveTelemetryDOM() {
-      const sv = SUB_VIEWS.find(x => x.id === viewMode) || SUB_VIEWS[0];
+      const sv = VIEWS.find(x => x.id === viewMode) || SUB_VIEWS[0];
       if (sv.id === 'car') return;
       const tel = getLiveTelemetry(sv);
       const v1 = document.getElementById('s3d-tel-v1');
@@ -241,13 +276,13 @@
       const isCar = viewMode === 'car';
 
       const subTabsHtml = `
-        <div class="s3d-sec-label"><span>Стенд и агрегаты (6 CAD-моделей)</span></div>
+        <div class="s3d-sec-label"><span>Стенд и агрегаты (${VIEWS.length} 3D-моделей)</span></div>
         <div class="s3d-tray">
-          ${SUB_VIEWS.map(sv => `<button type="button" class="s3d-tray-btn ${viewMode === sv.id ? 'is-active' : ''}" data-cad-view="${sv.id}">${sv.label}</button>`).join('')}
+          ${VIEWS.map(sv => `<button type="button" class="s3d-tray-btn ${viewMode === sv.id ? 'is-active' : ''}" data-cad-view="${sv.id}">${sv.label}</button>`).join('')}
         </div>
       `;
 
-      const sv = SUB_VIEWS.find(x => x.id === viewMode) || SUB_VIEWS[0];
+      const sv = VIEWS.find(x => x.id === viewMode) || SUB_VIEWS[0];
       const tel = getLiveTelemetry(sv);
 
       const ctrlHtml = isCar ? `
@@ -498,7 +533,7 @@
       const root = api.root;
       let disposed = false;
 
-      api.setBadge(`Автомеханика · CAD-Стенд: ${subView.title || subView.label}`);
+      api.setBadge(`${mode === 'autoelectric' ? 'Автоэлектрика' : 'Автомеханика'} · CAD-Стенд: ${subView.title || subView.label}`);
       api.setPanelHeader(
         subView.title || `3D CAD · ${subView.label}`,
         subView.sub || 'Интерактивная разборка узла по деталям'
@@ -692,7 +727,7 @@
       realCtl = null;
       showCurrent = mode === 'autoelectric';
 
-      const sv = SUB_VIEWS.find(x => x.id === viewMode) || SUB_VIEWS[0];
+      const sv = VIEWS.find(x => x.id === viewMode) || SUB_VIEWS[0];
       if (sv.id === 'car') cleanupFn = mountFullCar(api);
       else cleanupFn = mountCadAssembly(api, sv);
 
@@ -707,6 +742,7 @@
           const speedMult = viewMode === 'brakes'
             ? Math.max(0.05, 1.3 - loadFactor * 1.25) // Pressing brake pedal slows the rotor!
             : (0.45 + loadFactor * 2.1);
+          if (realCtl && realCtl.hooks && realCtl.hooks.studio) realCtl.hooks.studio(loadFactor, motionOn);
           if (realCtl) realCtl.update(dt, speedMult);
           rotatingObjects.forEach(r => {
             r.obj.rotation[r.axis] -= dt * r.baseSpeed * speedMult;

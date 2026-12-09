@@ -300,7 +300,104 @@
       exp: [0, -0.3, 0] }
   };
 
-  const CONFIGS = { engine: ENGINE, gearbox: GEARBOX, brakes: BRAKES, suspension: SUSPENSION, exhaust: EXHAUST };
+  /*
+   * Генератор переменного тока — «Alternator» by Rickoseptian (Sketchfab, CC BY 4.0).
+   * Ось вала — X модели (y ≈ 1.07, z ≈ 0). Слева шкив, справа задняя крышка с регулятором.
+   */
+  const ALTERNATOR = {
+    url: 'assets/models/real/alternator.glb',
+    credit: '3D-модель: Rickoseptian · Sketchfab · CC BY 4.0',
+    fit: 2.3,
+    speed: [0.8, 9],
+    view: [[2.6, 0.9, 2.9], [0, 0, 0]],
+    // В исходной модели узлы разнесены вдоль оси — собираем генератор (сдвиги в единицах модели)
+    moves: [
+      [/^Cylinder\.?006$/, [0.66, 0, 0]],
+      [/^Cylinder\.?000$/, [0.49, 0, 0]],
+      [/^Cylinder\.?001$/, [0.23, 0, 0]],
+      [/^Cylinder\.?00[25]$/, [-0.62, 0, 0]],
+      [/^Cylinder$/, [-0.33, 0, 0]],
+      [/^Cylinder\.?004$/, [-1.94, 0, 0]],
+      [/^Cylinder\.?013$/, [-2.6, 0, 0]],
+      [/^Cube$/, [-2.55, 0.35, -0.3]],
+      [/^Cylinder\.?007$/, [-2.55, 0.35, -0.95]]
+    ],
+    groups: [
+      { id: 'part_alt_pulley', re: /^Cylinder\.?00[06]$/, name: 'Шкив и гайка вала', cat: 'Привод',
+        spec: 'Ручьевой шкив под поликлиновой ремень · Гайка 80 Н·м',
+        desc: 'Ремень от коленвала крутит генератор примерно в 2,5–3 раза быстрее двигателя. На многих машинах стоит обгонная муфта шкива — она гасит рывки ремня.',
+        exp: [-0.95, 0, 0], spin: [1.073, 0.001], paint: [0x3f4650, 0.75, 0.35] },
+      { id: 'part_alt_front', re: /^Cylinder\.?001$/, name: 'Передняя крышка с подшипником', cat: 'Корпус',
+        spec: 'Алюминиевый сплав · Шариковый подшипник 6203',
+        desc: 'Держит передний подшипник вала и крепёжные лапы. Через окна прогоняется воздух крыльчаткой — генератору нужно охлаждение.',
+        exp: [-0.6, 0, 0], shell: true, paint: [0xc3c9d1, 0.82, 0.34] },
+      { id: 'part_alt_stator', re: /^Cylinder\.?003$/, name: 'Статор с тремя обмотками', cat: 'Электрическая часть',
+        spec: '3 фазы · Соединение «звезда» или «треугольник» · Пакет стальных пластин',
+        desc: 'Неподвижные обмотки. Вращающийся магнит ротора наводит в них переменный ток — три фазы со сдвигом 120°. Проверка: сопротивление между фазами одинаковое, на корпус — бесконечность.',
+        exp: [0, 0.62, 0] },
+      { id: 'part_alt_rotor', re: /^Cylinder\.?00[25]$/, name: 'Ротор (когтеобразный магнит) и контактные кольца', cat: 'Электрическая часть',
+        spec: 'Обмотка возбуждения 2–4 Ом · Ток 3–5 А · Контактные кольца',
+        desc: 'Через щётки и контактные кольца на обмотку ротора подаётся ток возбуждения — ротор становится электромагнитом. Регулятор меняет этот ток и так держит 13,8–14,7 В.',
+        exp: [-0.15, -0.62, 0], spin: [1.073, 0.001] },
+      { id: 'part_alt_bridge', re: /^Cylinder$/, name: 'Диодный мост (выпрямитель)', cat: 'Электрическая часть',
+        spec: '6 силовых диодов (+3 дополнительных) · Радиатор',
+        desc: 'Превращает переменный ток трёх фаз в постоянный для АКБ. Пробитый диод даёт пульсации и разряд АКБ на стоянке — на осциллографе видно как «провал» в гребёнке напряжения.',
+        exp: [0.7, 0.42, 0] },
+      { id: 'part_alt_rear', re: /^Cylinder\.?004$/, name: 'Задняя крышка', cat: 'Корпус',
+        spec: 'Алюминиевый сплав · Задний подшипник',
+        desc: 'Задняя опора вала. На ней крепятся щёточный узел, диодный мост и регулятор.',
+        exp: [0.5, 0, 0], shell: true, paint: [0xc3c9d1, 0.82, 0.34] },
+      { id: 'part_alt_bolts', re: /^Cylinder\.?013$/, name: 'Стяжные болты корпуса', cat: 'Крепёж',
+        spec: '4 шт. · М5 · 5–6 Н·м',
+        desc: 'Стягивают переднюю и заднюю крышки со статором между ними. При разборке их выкручивают первыми.',
+        exp: [1.0, 0.3, 0], paint: [0xd6dbe1, 0.9, 0.25] },
+      { id: 'part_alt_regulator', re: /^(Cube|Cylinder\.?007)$/, name: 'Реле-регулятор со щётками и разъём', cat: 'Электрическая часть',
+        spec: 'Выводы B+, D+/L, S, DFM/LIN · 14,4 В',
+        desc: 'Регулятор следит за напряжением сети и меняет ток возбуждения. Клемма B+ — силовой выход на АКБ, L — лампа заряда, на новых машинах управление идёт по LIN.',
+        exp: [0.9, -0.25, 0.5], paint: [0x2b3038, 0.15, 0.55] }
+    ]
+  };
+
+  /*
+   * Стартер — «ELECTRIC STARTER MOTOR + ANIMATED» by menarzuw (Sketchfab, CC BY 4.0).
+   * Сетка упрощена (1,37 млн → 81 тыс. треугольников) и разложена на узлы по положению.
+   * Ось вала — Z, шестерня бендикса впереди (+Z), тяговое реле сверху (+Y).
+   */
+  const STARTER = {
+    url: 'assets/models/real/starter-motor.glb',
+    credit: '3D-модель: menarzuw · Sketchfab · CC BY 4.0',
+    fit: 2.4,
+    speed: [0.6, 14],
+    view: [[2.7, 0.9, 2.6], [0, 0, 0]],
+    groups: [
+      { id: 'part_st_solenoid', re: /^solenoid_/, name: 'Втягивающее реле (соленоид)', cat: 'Электрическая часть',
+        spec: 'Клеммы 30 (+АКБ), 50 (управление), M (на мотор) · 2 обмотки',
+        desc: 'При повороте ключа ток идёт на клемму 50. Реле толкает бендикс к венцу маховика и мощным контактом замыкает +АКБ на мотор. Щелчок без вращения — подгорели контакты реле или просела АКБ.',
+        exp: [0, 0.7, 0.1] },
+      { id: 'part_st_nose', re: /^nose_/, name: 'Передняя крышка (корпус привода)', cat: 'Корпус',
+        spec: 'Алюминий · Фланец крепления к картеру сцепления',
+        desc: 'Крепится к коробке передач. Внутри — рычаг (вилка) привода, через окно шестерня бендикса входит в зацепление с маховиком.',
+        exp: [0, 0, 0.75], shell: true },
+      { id: 'part_st_pinion', re: /^(pinion_|Cylinder\.?007|Gear)/, name: 'Бендикс: обгонная муфта и шестерня', cat: 'Привод',
+        spec: '9–11 зубьев · Роликовая обгонная муфта',
+        desc: 'Шестерня выдвигается и крутит венец маховика. Когда двигатель завёлся, обгонная муфта не даёт маховику раскрутить стартер. Изношенные зубья — визг и проскальзывание при пуске.',
+        exp: [0, -0.15, 1.3], spinZ: [0, 0] },
+      { id: 'part_st_yoke', re: /^yoke_/, name: 'Корпус электродвигателя (статор)', cat: 'Электрическая часть',
+        spec: 'Постоянные магниты или обмотки возбуждения · 1,2–2,2 кВт',
+        desc: 'Внутри — якорь с коллектором. На прокрутке мотор берёт 120–250 А, поэтому падение напряжения на АКБ при пуске не должно уходить ниже 9,6 В.',
+        exp: [0, -0.45, 0] },
+      { id: 'part_st_endcap', re: /^endcap_/, name: 'Задняя крышка и щёточный узел', cat: 'Электрическая часть',
+        spec: 'Графитовые щётки · Втулка вала',
+        desc: 'Держит щётки, которые подают ток на коллектор якоря. Стёртые щётки — стартер крутит вяло или «через раз».',
+        exp: [0, 0, -0.8], shell: true },
+      { id: 'part_st_bolts', re: /^bolts_/, name: 'Стяжные шпильки', cat: 'Крепёж',
+        spec: '2 шт. · М5',
+        desc: 'Стягивают крышки и корпус двигателя. Откручиваются первыми при разборке.',
+        exp: [0.7, -0.3, 0], paint: [0xd6dbe1, 0.9, 0.25] }
+    ]
+  };
+
+  const CONFIGS = { engine: ENGINE, gearbox: GEARBOX, brakes: BRAKES, suspension: SUSPENSION, exhaust: EXHAUST, alternator: ALTERNATOR, starter: STARTER };
 
   // Сборка стенда из нескольких отдельных моделей
   function mountAssembly(api, cfg, isDisposed) {
@@ -559,6 +656,20 @@
       if (isDisposed() || !api.root) return null;
       const root = api.root;
 
+      // Сдвиги узлов в координатах модели (для моделей, разложенных «взрывом»)
+      if (cfg.moves) {
+        model.updateMatrixWorld(true);
+        const todo = [];
+        model.traverse((n) => {
+          const mv = cfg.moves.find((m) => m[0].test(n.name || ''));
+          if (mv && n.parent) todo.push([n, mv[1]]);
+        });
+        todo.forEach(([n, d]) => {
+          const wp = n.getWorldPosition(new T.Vector3()).add(new T.Vector3(...d));
+          n.position.copy(n.parent.worldToLocal(wp));
+        });
+        model.updateMatrixWorld(true);
+      }
       // Каждую сетку относим к группе по ближайшему предку, чьё имя подходит под шаблон
       const byGroup = new Map(cfg.groups.map((g) => [g.id, { meshes: [], items: new Set() }]));
       const leftovers = new Set();
@@ -633,7 +744,14 @@
           o.material = matCopies.get(src);
         });
 
-        if (def.spin) {
+        if (def.spinZ) {
+          const pivot = new T.Group();
+          pivot.position.copy(W(def.spinZ[0], def.spinZ[1], 0));
+          pivot.position.z = 0;
+          g.add(pivot);
+          slot.meshes.forEach((m) => pivot.attach(m));
+          ctl.spins.push({ obj: pivot, ratio: def.ratio || 1, axis: 'z' });
+        } else if (def.spin) {
           const pivot = new T.Group();
           pivot.position.copy(W(0, def.spin[0], def.spin[1]));
           // Ось X модели в мировых координатах (модель не повёрнута, но считаем честно)
@@ -678,7 +796,7 @@
       const pinHeight = (a) => r * Math.cos(a) + Math.sqrt(L * L - (r * Math.sin(a)) ** 2);
       ctl.apply = () => {
         const th = ctl.theta;
-        ctl.spins.forEach((sp) => { sp.obj.rotation.x = th * sp.ratio; });
+        ctl.spins.forEach((sp) => { sp.obj.rotation[sp.axis || 'x'] = th * sp.ratio; });
         ctl.cyl.forEach((c) => {
           const a = th + c.ph;
           const dy = (pinHeight(a) - pinHeight(c.ph)) * S;
@@ -708,7 +826,11 @@
     mount: (api, id, isDisposed) => {
       const cfg = CONFIGS[id];
       if (!cfg) return Promise.resolve(null);
-      return (cfg.assembly ? mountAssembly : mountModel)(api, cfg, isDisposed || (() => false));
-    }
+      const dis = isDisposed || (() => false);
+      if (cfg.custom) return cfg.custom(api, cfg, dis);
+      return (cfg.assembly ? mountAssembly : mountModel)(api, cfg, dis);
+    },
+    // Дополнительные стенды из других модулей (js/studio3d-elec.js): { custom(api, cfg, isDisposed) → Promise<ctl> }
+    register: (id, cfg) => { CONFIGS[id] = cfg; }
   };
 })();
