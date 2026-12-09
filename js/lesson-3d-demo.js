@@ -15,7 +15,7 @@
     'js/vendor/OrbitControls.js',
     'js/vendor/RGBELoader.js',
     'js/vendor/GLTFLoader.js',
-    'js/studio3d-mech-real.js?v=12'
+    'js/studio3d-mech-real.js?v=17'
   ];
   let depsPromise = null;
   function loadDeps() {
@@ -481,12 +481,53 @@
     ]
   };
 
+  // ── Выпуск ──
+  const EXHAUST = {
+    model: 'exhaust',
+    title: 'Выпускная система: коллектор, катализатор, глушители',
+    zoom: 0.72,
+    omega: 0,
+    flow: true,
+    init: (ctx) => { Object.assign(ctx.state, { rpm: 0.35, clog: false }); },
+    tick: (ctx) => {
+      const s = ctx.state;
+      // Забитый катализатор: газы идут медленнее, коллектор перегревается
+      ctx.flowSpeed = s.rpm * (s.clog ? 0.35 : 1);
+      const egt = 380 + s.rpm * 520 + (s.clog ? 140 : 0);
+      ctx.tint('part_ex_manifold', 0xff4d00, Math.max(0, (egt - 520) / 600));
+      ctx.tint('part_ex_cat_core', s.clog ? 0x7c2d12 : 0xf59e0b, s.clog ? 0.6 : 0.15 + s.rpm * 0.35);
+      s.egt = egt;
+    },
+    readout: (ctx) => {
+      const s = ctx.state;
+      const back = s.clog ? 0.55 + s.rpm * 0.6 : 0.05 + s.rpm * 0.12;
+      return `<div class="l3d-ro-title">Выхлоп · ${Math.round(900 + s.rpm * 5600)} об/мин</div>
+        <div class="l3d-row"><span>t° в коллекторе</span><b style="color:${s.egt > 800 ? '#f87171' : '#f1f5f9'}">${Math.round(s.egt)} °C</b></div>
+        <div class="l3d-row"><span>Катализатор</span><b>${Math.round(s.egt * 0.82)} °C</b></div>
+        <div class="l3d-row"><span>Противодавление</span><b style="color:${back > 0.4 ? '#f87171' : '#34d399'}">${back.toFixed(2)} бар</b></div>
+        <div class="l3d-row"><span>Лямбда после кат.</span><b>${s.clog ? 'колеблется' : 'ровная ~0.7 В'}</b></div>`;
+    },
+    controls: [
+      { type: 'range', label: 'Обороты', min: 0, max: 100, value: 35, on: (v, ctx) => { ctx.state.rpm = v / 100; } },
+      { type: 'toggle', label: 'Забитый катализатор', on: (v, ctx) => { ctx.state.clog = v; } }
+    ],
+    steps: [
+      { t: 'Путь выхлопных газов', d: 'Газы выходят из цилиндров в коллектор, проходят катализатор, резонатор и глушители и выходят через насадки. Точки — поток газа: горячий оранжевый, остывший голубой.', spd: 1 },
+      { t: 'Коллектор 4-2-1', d: 'Трубы цилиндров 1+4 и 2+3 сводятся попарно, потом в одну. Импульсы газов не мешают друг другу, цилиндры лучше очищаются. Коллектор раскаляется докрасна — добавьте обороты.', hl: ['part_ex_manifold'], spd: 1, ghost: true },
+      { t: 'Каталитический нейтрализатор', d: 'Внутри — керамические соты с платиной, палладием и родием. При 400–800 °C CO и CH догорают до CO₂ и воды, NOx превращается в азот.', xray: true, hl: ['part_ex_cat_core', 'part_ex_cat_shell'], spd: 1, ghost: true },
+      { t: 'Диагностика катализатора', d: 'Включите «Забитый катализатор»: растёт противодавление, коллектор перегревается, машина теряет мощность. Проверка — манометром вместо первого лямбда-зонда (норма до 0.1 бар на ХХ) и по сигналу второго зонда.', xray: true, hl: ['part_ex_cat_core'], spd: 1, ghost: true },
+      { t: 'Сажевый фильтр (DPF)', d: 'У дизелей после катализатора стоит DPF: соты с глухими каналами задерживают сажу, а при регенерации она выжигается при 600 °C. Перепад давления на фильтре контролирует датчик.', xray: true, hl: ['part_ex_cat_shell'], spd: 1, ghost: true },
+      { t: 'Глушители и подвесы', d: 'Камеры и перфорированные трубы гасят звук. Система висит на резиновых подушках — порванная подушка даёт стук и трещины труб.', hl: ['part_ex_rear'], spd: 1, ghost: true },
+      { t: 'Разборка выпуска', d: 'Гайки коллектора 37 Н·м с новой прокладкой, хомуты и фланцы — с новыми уплотнительными кольцами. Перед откручиванием — проникающая смазка.', ex: 1, spd: 0.4 }
+    ]
+  };
+
   const SCENES = {
     automechanic: {
       1: ENGINE_COMPRESSION, 2: ENGINE_TIMING, 3: ENGINE_CPG, 4: ENGINE_OIL, 5: GEARBOX,
       6: SUSP_BOUNCE, 7: SUSP_ALIGN, 8: BRAKES, 9: SUSP_WHEEL, 10: ENGINE_SERVICE,
       11: SUSP_STEER, 12: ENGINE_OVERHAUL, 13: ENGINE_AIR, 14: ENGINE_IGNITION, 15: GEARBOX_AUTO,
-      16: SUSP_ALIGN, 17: ENGINE_ENDOSCOPE, 18: ENGINE_OIL, 19: ENGINE_AIR, 20: ENGINE_OVERHAUL
+      16: SUSP_ALIGN, 17: ENGINE_ENDOSCOPE, 18: ENGINE_OIL, 19: EXHAUST, 20: ENGINE_OVERHAUL
     }
   };
   // Первые уроки знакомят с циклом двигателя
@@ -896,7 +937,7 @@
         const frame = (now) => {
           if (disposed) return;
           raf = requestAnimationFrame(frame);
-          const dt = Math.min(0.05, (now - last) / 1000);
+          const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
           last = now;
           if (!visible || document.hidden) return;
 
@@ -913,6 +954,7 @@
           const spd = s.spd === undefined ? 1 : s.spd;
           ctx.omega = (scene.omega || 0) * spd;
           if (scene.tick) scene.tick(ctx, dt);
+          if (scene.flow && ctl.update) ctl.update(dt, (ctx.flowSpeed === undefined ? 1 : ctx.flowSpeed) * spd);
           if (scene.manualSpin || ctx.manualSpin) {
             ctl.spins.forEach((sp) => { sp.obj.rotation.x = sp.angle || 0; });
             if (ctl.cyl.length) { ctl.theta += dt * ctx.omega; ctl.apply(); }

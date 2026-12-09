@@ -252,7 +252,174 @@
     })
   };
 
-  const CONFIGS = { engine: ENGINE, gearbox: GEARBOX, brakes: BRAKES, suspension: SUSPENSION };
+  /*
+   * Выпускная система — собрана из трёх моделей (Sketchfab, CC BY 4.0):
+   *  «B series exhaust manifold 4 2 1» by erfet,
+   *  «Catalytic Converter» by kerouac9,
+   *  «Valvetronic Quad Exhaust System» by Silver10211.
+   * Газы идут слева направо: коллектор → катализатор → резонатор и глушители → насадки.
+   */
+  const EXHAUST = {
+    assembly: true,
+    credit: '3D-модели: erfet, kerouac9, Silver10211 · Sketchfab · CC BY 4.0',
+    speed: [0.25, 1.1],
+    base: 0.125,
+    view: [[4.3, 1.35, 3.2], [0, -0.1, 0]],
+    items: [
+      { url: 'assets/models/real/exhaust-manifold-421.glb', size: 0.95, pos: [0, 0.25, -1.45], rot: [0, 0, 0],
+        parts: [{ id: 'part_ex_manifold', name: 'Выпускной коллектор 4-2-1 («паук»)', cat: 'Выпуск',
+          spec: 'Нержавеющая сталь · Фланец ГБЦ · Гайки 37 Н·м',
+          desc: 'Четыре трубы от цилиндров сводятся попарно (1+4 и 2+3), а потом в одну. Так импульсы газов не мешают друг другу и цилиндры лучше очищаются.',
+          exp: [-0.45, 0.35, 0], paint: [0x9a8f86, 0.85, 0.42] }] },
+      { url: 'assets/models/real/catalytic-converter.glb', size: 1.0, pos: [0, 0, -0.15], rot: [0, 0, 0],
+        parts: [
+          { id: 'part_ex_cat_shell', re: /^honeycomb\.?000/, name: 'Корпус каталитического нейтрализатора', cat: 'Нейтрализация',
+            spec: 'Нержавеющая сталь · Теплоизоляционный мат',
+            desc: 'Металлический корпус с конусами на входе и выходе. Включите «Рентген», чтобы увидеть соты внутри.',
+            exp: [0, 0.45, 0], shell: true },
+          { id: 'part_ex_cat_core', re: /^honeycomb\.?00[13]/, name: 'Керамические соты катализатора', cat: 'Нейтрализация',
+            spec: 'Платина, палладий, родий · Рабочая t° 400–800 °C',
+            desc: 'Тонкие каналы покрыты драгметаллами: CO и CH догорают до CO₂ и воды, NOx восстанавливается до азота. Лямбда-зонды до и после следят за его работой.',
+            exp: [0, -0.32, 0.35] }
+        ] },
+      { url: 'assets/models/real/exhaust-rear-quad.glb', size: 1.55, pos: [0, -0.05, 1.3], rot: [0, 0, 0],
+        parts: [{ id: 'part_ex_rear', name: 'Резонатор, глушители и насадки', cat: 'Глушение шума',
+          spec: 'Два глушителя · 4 насадки · Подвесы на резине',
+          desc: 'Камеры и перфорированные трубы гасят звуковые волны. Подвешивается на резиновых подушках — проверяйте их при осмотре снизу.',
+          exp: [0.55, 0, 0] }] }
+    ],
+    // Путь газов в координатах сборки (до посадки на стенд): общая труба и две ветки к глушителям
+    flows: [
+      [[0, 0.72, -1.72], [0, 0.3, -1.6], [0, -0.12, -1.25], [0, 0, -0.85], [0, 0, 0.45], [0, -0.05, 0.92], [0.32, -0.05, 1.2], [0.55, -0.05, 1.8]],
+      [[0, 0.72, -1.72], [0, 0.3, -1.6], [0, -0.12, -1.25], [0, 0, -0.85], [0, 0, 0.45], [0, -0.05, 0.92], [-0.32, -0.05, 1.2], [-0.55, -0.05, 1.8]]
+    ]
+  };
+
+  const CONFIGS = { engine: ENGINE, gearbox: GEARBOX, brakes: BRAKES, suspension: SUSPENSION, exhaust: EXHAUST };
+
+  // Сборка стенда из нескольких отдельных моделей
+  function mountAssembly(api, cfg, isDisposed) {
+    const T = api.THREE;
+    return Promise.all(cfg.items.map((it) => api.loadGLB(it.url))).then((models) => {
+      if (isDisposed() || !api.root) return null;
+      const root = api.root;
+      const rig = new T.Group();
+      models.forEach((m, i) => {
+        const it = cfg.items[i];
+        const holder = new T.Group();
+        holder.add(m);
+        m.rotation.set(...(it.rot || [0, 0, 0]));
+        m.updateMatrixWorld(true);
+        const sz = new T.Box3().setFromObject(m).getSize(new T.Vector3());
+        m.scale.setScalar(it.size / Math.max(sz.x, sz.y, sz.z, 1e-6));
+        m.updateMatrixWorld(true);
+        const c = new T.Box3().setFromObject(m).getCenter(new T.Vector3());
+        m.position.sub(c);
+        holder.position.set(...it.pos);
+        rig.add(holder);
+      });
+      rig.updateMatrixWorld(true);
+      const rb = new T.Box3().setFromObject(rig);
+      const rc = rb.getCenter(new T.Vector3());
+      const STAND_TOP = cfg.base !== undefined ? cfg.base : 0.44;
+      const LIFT = 0.16;
+      rig.position.set(-rc.x, STAND_TOP + LIFT - rb.min.y, -rc.z);
+      root.add(rig);
+      rig.updateMatrixWorld(true);
+      if (STAND_TOP < 0.4) {
+        const post = root.getObjectByName('stand_post');
+        if (post) post.visible = false;
+      }
+      // Опорные стойки под каждым узлом
+      const supMat = new T.MeshStandardMaterial({ color: 0x334155, metalness: 0.7, roughness: 0.4 });
+      rig.children.forEach((h) => {
+        const hb = new T.Box3().setFromObject(h);
+        const hc = hb.getCenter(new T.Vector3());
+        const hgt = Math.max(0.02, hb.min.y - STAND_TOP);
+        const rod = new T.Mesh(new T.CylinderGeometry(0.022, 0.03, hgt, 16), supMat);
+        rod.position.set(hc.x, STAND_TOP + hgt / 2, hc.z);
+        const foot = new T.Mesh(new T.CylinderGeometry(0.09, 0.11, 0.025, 24), supMat);
+        foot.position.set(hc.x, STAND_TOP + 0.0125, hc.z);
+        root.add(rod, foot);
+      });
+
+      models.forEach((m, i) => {
+        const it = cfg.items[i];
+        it.parts.forEach((def) => {
+          const g = new T.Group();
+          g.name = def.id;
+          root.add(g);
+          const list = [];
+          m.traverse((o) => {
+            if (!o.isMesh) return;
+            if (def.re) {
+              let hit = false;
+              for (let n = o; n && n !== m && !hit; n = n.parent) hit = def.re.test(n.name || '');
+              if (!hit) return;
+            }
+            list.push(o);
+          });
+          const copies = new Map();
+          list.forEach((o) => {
+            if (o.material && !copies.has(o.material)) {
+              const c = o.material.clone();
+              c.envMapIntensity = 1.2;
+              if (def.paint && c.color) {
+                c.color.setHex(def.paint[0]);
+                c.metalness = def.paint[1];
+                c.roughness = def.paint[2];
+              }
+              copies.set(o.material, c);
+            }
+            if (o.material) o.material = copies.get(o.material);
+            o.castShadow = true;
+            g.attach(o);
+          });
+          api.registerPart({
+            id: def.id, name: def.name, category: def.cat, spec: def.spec, desc: def.desc,
+            group: g, explodeVec: def.exp, isShell: !!def.shell
+          });
+        });
+      });
+      root.remove(rig);
+
+      // Поток газов: светящиеся частицы остывают от оранжевого к серо-голубому
+      const curves = cfg.flows.map((path) => new T.CatmullRomCurve3(path.map((p) => new T.Vector3(...p).add(rig.position))));
+      const flowG = new T.Group();
+      flowG.name = 'exhaust_flow';
+      root.add(flowG);
+      const geo = new T.SphereGeometry(0.028, 10, 8);
+      const hot = new T.Color(0xff6a1a);
+      const cold = new T.Color(0x93c5fd);
+      const dots = [];
+      for (let k = 0; k < 34; k++) {
+        const mat = new T.MeshBasicMaterial({ color: 0xff6a1a, transparent: true, opacity: 0.85, depthWrite: false });
+        const d = new T.Mesh(geo, mat);
+        flowG.add(d);
+        dots.push({ d, u: (k >> 1) / 17, c: curves[k % curves.length], j: (Math.random() - 0.5) * 0.04 });
+      }
+      const ctl = { cyl: [], spins: [], theta: 0, S: 1, credit: cfg.credit || '' };
+      const sp = cfg.speed || [0.3, 1];
+      ctl.apply = () => {};
+      ctl.update = (dt, speedMult) => {
+        const v = dt * (sp[0] + speedMult * sp[1]) * 0.25;
+        dots.forEach((p) => {
+          p.u = (((p.u + v) % 1) + 1) % 1;
+          p.c.getPointAt(p.u, p.d.position);
+          p.d.position.y += p.j;
+          p.d.position.z += p.j * 0.6;
+          p.d.material.color.copy(hot).lerp(cold, Math.min(1, Math.max(0, (p.u - 0.35) / 0.45)));
+          p.d.scale.setScalar(1 + p.u * 0.6);
+        });
+        flowG.visible = speedMult > 0.001 || sp[0] > 0;
+      };
+      ctl.update(0, 0);
+      const midY = STAND_TOP + LIFT + (rb.max.y - rb.min.y) / 2;
+      const vv = cfg.view;
+      ctl.view = [[vv[0][0], midY + vv[0][1], vv[0][2]], [vv[1][0], midY + vv[1][1], vv[1][2]]];
+      return ctl;
+    });
+  }
 
   function mountModel(api, cfg, isDisposed) {
     const T = api.THREE;
@@ -409,7 +576,7 @@
     mount: (api, id, isDisposed) => {
       const cfg = CONFIGS[id];
       if (!cfg) return Promise.resolve(null);
-      return mountModel(api, cfg, isDisposed || (() => false));
+      return (cfg.assembly ? mountAssembly : mountModel)(api, cfg, isDisposed || (() => false));
     }
   };
 })();

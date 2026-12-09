@@ -16,9 +16,13 @@
 | Flask & Werkzeug (Backend) | Python virtualenv | BSD-3-Clause License (© Pallets Projects) |
 
 ## 3. Third-Party 3D Models (Creative Commons Attribution 4.0)
-Models are used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Node grouping, part descriptions, materials tweaks and crank/shaft kinematics were added in `js/studio3d-mech-real.js`.
+Models are used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Node grouping, part descriptions, materials tweaks and crank/shaft kinematics were added in `js/studio3d-mech-real.js`; the Corvette is regrouped and repainted in `js/studio3d-auto.js`; lesson scenarios live in `js/lesson-3d-demo.js`.
 
 | Model | Author | Path | Source |
 |---|---|---|---|
 | Car Engine 4 Cylinder - Toyota 1ZZ-FE | zarrarabbas73 (Zarrar Abbas) | `assets/models/real/engine-1zz-fe.glb` | https://sketchfab.com/3d-models/car-engine-4-cylinder-toyota-1zz-fe-3442d69b82b6416389eff8e961dfe333 |
 | Manual Transmission Gearbox With Differential | avredu | `assets/models/real/gearbox-differential.glb` | https://sketchfab.com/3d-models/manual-transmission-gearbox-with-differential-d48d46543d844857b31475e56f941410 |
+| 2019 Chevrolet Corvette C8 Stingray | Haris3D (Hari Prasath R) | `assets/models/real/corvette-c8.glb` | https://sketchfab.com/3d-models/2019-chevrolet-corvette-c8-stingray-790c40ccff6843eab0b7b4bd18421ff8 |
+| B series exhaust manifold 4 2 1 | erfet | `assets/models/real/exhaust-manifold-421.glb` | https://sketchfab.com/3d-models/b-series-exhaust-manifold-4-2-1-44a4d14b5b524719b1fe479991b6844f |
+| Catalytic Converter | kerouac9 | `assets/models/real/catalytic-converter.glb` | https://sketchfab.com/3d-models/catalytic-converter-3bd3f7d5fd21417bbb290792fbabc2b9 |
+| Valvetronic Quad Exhaust System | Silver10211 | `assets/models/real/exhaust-rear-quad.glb` | https://sketchfab.com/3d-models/valvetronic-quad-exhaust-system-bb6be6106fce465698548917732c4b13 |

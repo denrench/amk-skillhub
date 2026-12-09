@@ -2,9 +2,8 @@
  * AMK SkillHub × NyVor · 3D Studio: World-Class High-Poly CAD Automotive & Powertrain Lab
  * 6 interactive showroom-grade 3D CAD benches with studio PBR materials, concentric kinematics,
  * live RPM/Boost/Brake-pressure telemetry, and full step-by-step disassembly:
- *  1) "Audi RS (Авто)": 30,562-poly sculpted Audi RS with clearcoat PBR paint, toggleable LED optics,
- *     X-Ray chassis toggle, removable Body, Glass, Cabin, Wheels, Brakes, Suspension + CAD Engine,
- *     CAD Turbocharger, CAD Quattro Gearbox, dual RS exhaust & live 12V/CAN wiring harness!
+ *  1) "Corvette C8 (Авто)": real CAD Corvette C8 (Haris3D, CC BY 4.0) — clearcoat paint, LED optics, doors, lids,
+ *     cabin, mid-mounted V8 bay, wheels, brakes, suspension and live 12V/CAN wiring harness.
  *  2) "ДВС (19 дет.)": 19-part CAD Engine (mech-cylinder.glb) — concentric rotating crankshaft/cams,
  *     reciprocating pistons, live RPM throttle (850–6500 об/мин), oil pressure & torque specs.
  *  3) "Турбина": 6-part CAD Turbocharger & Intercooler (mech-turbo.glb) — 160k RPM rotor spin,
@@ -58,7 +57,7 @@
     part_wheel_hub: { name: 'Ступица колеса с подшипником', cat: 'Ходовая', spec: '5×112 мм · Болт ступицы 200 Н·м + 180°', desc: 'Опорный узел вращения колеса на поворотном кулаке с магнитным энкодером ABS.', exp: [-0.75, 0, 0], mat: 'machined_steel' },
     part_brake_rotor: { name: 'Вентилируемый тормозной диск RS', cat: 'Тормоза', spec: 'Ø 380 мм · Биение ≤ 0.05 мм · Мин. толщина 34 мм', desc: 'Перфорированный чугунный диск с направленной вентиляцией, рассеивающий энергию торможения в тепло.', exp: [0, 0, 0], mat: 'machined_steel' },
     part_brake_pads: { name: 'Тормозные колодки (Фрикционные)', cat: 'Тормоза', spec: 'Мин. остаток 3 мм · Датчик износа 12В', desc: 'Прижимаются поршнями суппорта к диску, создавая тормозной момент без фейдинга до 600°C.', exp: [0.35, 0.55, 0.35], mat: 'anodized_dark' },
-    part_caliper_body: { name: '6-поршневой суппорт Audi RS', cat: 'Тормоза', spec: '6 поршней · DOT-4 · Давление до 120 бар', desc: 'Моноблочный алюминиевый суппорт преобразует давление жидкости в равномерный прижим колодок.', exp: [0.65, 0.45, 0.2], mat: 'rs_red' },
+    part_caliper_body: { name: '6-поршневой суппорт', cat: 'Тормоза', spec: '6 поршней · DOT-4 · Давление до 120 бар', desc: 'Моноблочный алюминиевый суппорт преобразует давление жидкости в равномерный прижим колодок.', exp: [0.65, 0.45, 0.2], mat: 'rs_red' },
     part_caliper_bolts: { name: 'Направляющие и болты крепления суппорта', cat: 'Крепёж', spec: 'Момент 115 Н·м · Синий фиксатор резьбы', desc: 'Надёжно фиксируют скобу и корпус суппорта на поворотном кулаке.', exp: [0.95, 0.65, 0.3], mat: 'bright_alum' },
     part_abs_line: { name: 'Армированный шланг и датчик ABS', cat: 'Гидравлика / ABS', spec: 'Тефлон PTFE · Импульсный датчик Холла', desc: 'Подаёт тормозную жидкость без раздутия шланга и считывает скорость колеса для ABS/ESP.', exp: [0.55, 0.85, -0.45], mat: 'anodized_blue' },
     part_master_cylinder: { name: 'Главный тормозной цилиндр (ГТЦ)', cat: 'Гидравлика', spec: 'Двухконтурная диагональная схема · DOT-4', desc: 'Создаёт давление в обоих контурах тормозной системы при нажатии педали тормоза.', exp: [-0.55, 0.85, -0.55], mat: 'cast_alum' },
@@ -73,12 +72,13 @@
   };
 
   const SUB_VIEWS = [
-    { id: 'car', label: 'Audi RS (Авто)', glb: 'assets/photoreal/audi_rs/audi_rs.glb' },
+    { id: 'car', label: 'Corvette C8 (Авто)', glb: 'assets/models/real/corvette-c8.glb' },
     { id: 'engine', label: 'ДВС 1.8 R4', glb: 'assets/models/mech-cylinder.glb', title: 'ДВС Toyota 1ZZ-FE 1.8 DOHC · Разборка', sub: 'Реальная CAD-модель: 209 деталей — блок, ГБЦ, ГРМ, КШМ, смазка, навесное и весь крепёж', switchLabel: 'Вращение КШМ и валов', sliderLabel: 'Обороты ДВС', hasXray: true },
     { id: 'turbo', label: 'Турбина', glb: 'assets/models/mech-turbo.glb', title: 'Турбокомпрессор и впуск', sub: 'Горячая/холодная улитки, картридж CHRA, вестгейт и интеркулер', switchLabel: 'Вращение ротора CHRA', sliderLabel: 'Нагрузка / Наддув', hasXray: false },
     { id: 'gearbox', label: 'КПП', glb: 'assets/models/mech-transmission.glb', title: '5-ст. МКПП и привод колеса · Разборка', sub: 'Реальная CAD-модель: валы, шестерни 1–5, синхронизаторы, вилки, дифференциал, ШРУСы, тормоз и стойка', switchLabel: 'Вращение валов КПП', sliderLabel: 'Передача / Скорость', hasXray: true },
     { id: 'brakes', label: 'Тормоза', glb: 'assets/models/mech-brakes.glb', title: 'Дисковый тормоз и ступица · Разборка', sub: 'Реальная CAD-модель: диск со ступицей, суппорт с поршнем, 4 колодки и поворотный кулак (колесо снято)', switchLabel: 'Вращение диска', sliderLabel: 'Нажатие педали', hasXray: false },
-    { id: 'suspension', label: 'Подвеска', glb: 'assets/models/mech-suspension.glb', title: 'Передняя подвеска МакФерсон · Разборка', sub: 'Реальная CAD-модель: стойка с амортизатором, пружина, кулак, шаровая, ступица, тормоз и колесо', switchLabel: 'Тест хода стойки', sliderLabel: 'Нагрузка дороги', hasXray: false }
+    { id: 'suspension', label: 'Подвеска', glb: 'assets/models/mech-suspension.glb', title: 'Передняя подвеска МакФерсон · Разборка', sub: 'Реальная CAD-модель: стойка с амортизатором, пружина, кулак, шаровая, ступица, тормоз и колесо', switchLabel: 'Тест хода стойки', sliderLabel: 'Нагрузка дороги', hasXray: false },
+    { id: 'exhaust', label: 'Выхлоп', glb: 'assets/models/real/exhaust-manifold-421.glb', title: 'Выпускная система · Разборка', sub: 'Реальные CAD-модели: коллектор 4-2-1, каталитический нейтрализатор с сотами, глушители и насадки', switchLabel: 'Поток выхлопных газов', sliderLabel: 'Обороты / расход газов', hasXray: true },
   ];
 
   function createAutomotivePBR(T, preset) {
@@ -150,7 +150,7 @@
   function buildAutoModule(mode) {
     let apiRef = null;
     let viewMode = 'car';
-    let paintId = 'nardo';
+    let paintId = 'rosso';
     let showCurrent = mode === 'autoelectric';
     let lightsOn = true;
     let motionOn = true;
@@ -206,11 +206,16 @@
         const temp = Math.round(65 + f * 360);
         return { k1: 'Давление DOT-4', v1: `${bar} бар · 6 поршн.`, k2: 't° диска Ø380', v2: `${temp}°C · ABS OK` };
       }
+      if (sv.id === 'exhaust') {
+        const egt = motionOn ? Math.round(380 + f * 520) : 40;
+        const cat = motionOn ? Math.round(egt * 0.82) : 40;
+        return { k1: 't° газов в коллекторе', v1: `${egt}°C`, k2: 'Катализатор', v2: `${cat}°C · ${cat >= 300 ? 'работает' : 'прогрев'}` };
+      }
       if (sv.id === 'suspension') {
         const travel = Math.round(15 + f * 55);
         return { k1: 'Ход стойки', v1: `±${travel} мм · N₂`, k2: 'Развал / Схожд.', v2: '-0°45′ / +0°08′' };
       }
-      return { k1: 'Платформа', v1: 'Audi RS · Quattro', k2: 'Сетка 3D', v2: '30 562 полиг.' };
+      return { k1: 'Платформа', v1: 'Corvette C8 · V8 6.2', k2: 'Сетка 3D', v2: '263 683 полиг.' };
     }
 
     function updateLiveTelemetryDOM() {
@@ -254,8 +259,8 @@
             </div>
           </div>
           <div class="s3d-ctrl-row">
-            <span>Оптика Audi LED / DRL</span>
-            <button type="button" class="s3d-switch ${lightsOn ? 'is-on' : ''}" id="s3d-cad-lights" role="switch" aria-checked="${lightsOn}" aria-label="Фары Audi LED"></button>
+            <span>Оптика LED / ДХО</span>
+            <button type="button" class="s3d-switch ${lightsOn ? 'is-on' : ''}" id="s3d-cad-lights" role="switch" aria-checked="${lightsOn}" aria-label="Фары LED"></button>
           </div>
           <div class="s3d-ctrl-row">
             <span>Поток тока 12В / CAN</span>
@@ -355,26 +360,24 @@
       let disposed = false;
 
       api.setBadge(mode === 'autoelectric'
-        ? 'Автоэлектрика · Showroom 3D Audi RS · Жгуты 12В & CAN'
-        : 'Автомеханика · Showroom 3D Audi RS · Полная разборка');
+        ? 'Автоэлектрика · Showroom 3D Corvette C8 · Жгуты 12В и CAN'
+        : 'Автомеханика · Showroom 3D Corvette C8 · Полная разборка');
       api.setPanelHeader(
-        mode === 'autoelectric' ? 'Audi RS · Автоэлектрика' : 'Audi RS · Автомеханика',
-        'Кузов Clearcoat PBR, оптика LED, ДВС, турбина, КПП Quattro и проводка'
+        mode === 'autoelectric' ? 'Corvette C8 · Автоэлектрика' : 'Corvette C8 · Автомеханика',
+        '3D-модель: Haris3D, Sketchfab · CC BY 4.0 · Кузов, двери, салон, мотор V8 за сиденьями, колёса, тормоза и проводка'
       );
 
-      // Smooth 3D Exhaust, Fuel/Coolant Pipes & 12V/CAN Wiring Harness inside the Audi RS chassis
+      // Жгуты 12В / CAN под кузовом (наглядный ток для автоэлектрики)
       const pipesGrp = new T.Group();
       const cableDefs = [
-        { pts: [[0.42, 0.56, 1.48], [0.46, 0.34, 0.25], [0.22, 0.48, -1.35]], r: 0.014, col: 0xef4444, em: 0xdc2626 }, // +12V Power
-        { pts: [[-0.42, 0.56, 1.48], [-0.46, 0.34, 0.25], [-0.22, 0.48, -1.35]], r: 0.012, col: 0x38bdf8, em: 0x0284c7 }, // CAN Bus
-        { pts: [[0.42, 0.56, 1.48], [0, 0.54, 1.9], [-0.42, 0.56, 1.48]], r: 0.011, col: 0x22c55e, em: 0x16a34a }, // Front Lighting/Fuel
-        { pts: [[0.24, 0.48, 1.25], [0.26, 0.24, 0.3], [0.48, 0.28, -1.85], [0.54, 0.32, -2.18]], r: 0.032, col: 0xdbe4ee, em: 0x000000 }, // RS Exhaust R
-        { pts: [[-0.24, 0.48, 1.25], [-0.26, 0.24, 0.3], [-0.48, 0.28, -1.85], [-0.54, 0.32, -2.18]], r: 0.032, col: 0xdbe4ee, em: 0x000000 } // RS Exhaust L
+        { pts: [[0.42, 0.42, 1.95], [0.5, 0.3, 0.25], [0.3, 0.55, -1.9]], r: 0.014, col: 0xef4444, em: 0xdc2626 }, // +12V
+        { pts: [[-0.42, 0.42, 1.95], [-0.5, 0.3, 0.25], [-0.3, 0.55, -1.9]], r: 0.012, col: 0x38bdf8, em: 0x0284c7 }, // CAN
+        { pts: [[0.55, 0.62, 2.05], [0, 0.5, 2.15], [-0.55, 0.62, 2.05]], r: 0.011, col: 0x22c55e, em: 0x16a34a } // фары
       ];
-      cableDefs.forEach((cd, idx) => {
+      cableDefs.forEach((cd) => {
         const res = makeTube(T, cd.pts, cd.r, cd.col, cd.em);
         pipesGrp.add(res.mesh);
-        if (idx < 3) currentCurves.push({ curve: res.curve, color: cd.col });
+        currentCurves.push({ curve: res.curve, color: cd.col });
       });
       currentCurves.forEach((cc, idx) => {
         const mGeo = new T.SphereGeometry(0.028, 10, 10);
@@ -388,19 +391,21 @@
       });
       root.add(pipesGrp);
       api.registerPart({
-        id: 'cad_pipes_wiring', name: 'Выхлоп RS, топливные трубки и жгуты 12В / CAN', category: 'Магистрали и проводка',
-        spec: 'Двойной тракт Ø70 мм · +12В · CAN 500 кбит/с',
-        desc: 'Проходит от переднего моторного отсека Audi RS под всем днищем до задних насадок и фонарей.',
+        id: 'cad_pipes_wiring', name: 'Жгуты 12 В и шина CAN', category: 'Автоэлектрика · Проводка',
+        spec: '+12 В · CAN 500 кбит/с · Жгут фар',
+        desc: 'Силовой провод и шина CAN идут вдоль днища от передних фар и блока предохранителей к заднему моторному отсеку.',
         group: pipesGrp, explodeVec: [0, -0.55, -0.35]
       });
 
-      // Load REAL high-poly 30,562-poly sculpted Audi RS GLB with showroom clearcoat PBR!
-      api.loadGLB('assets/photoreal/audi_rs/audi_rs.glb').then((gltfScene) => {
+      // «2019 Chevrolet Corvette C8 Stingray» by Hari Prasath R (Haris3D), Sketchfab, CC BY 4.0
+      api.loadGLB('assets/models/real/corvette-c8.glb').then((gltfScene) => {
         if (disposed || !api.root) return;
+        // В модели нос смотрит в −Z, в студии — в +Z
+        gltfScene.rotation.y = Math.PI;
         gltfScene.updateMatrixWorld(true);
         const b0 = new T.Box3().setFromObject(gltfScene);
         const sz = b0.getSize(new T.Vector3());
-        const scale = 4.65 / Math.max(sz.x, sz.y, sz.z, 0.01);
+        const scale = 4.63 / Math.max(sz.x, sz.y, sz.z, 0.01);
         gltfScene.scale.setScalar(scale);
         gltfScene.updateMatrixWorld(true);
         const b1 = new T.Box3().setFromObject(gltfScene);
@@ -408,147 +413,82 @@
         gltfScene.position.set(-c1.x, -b1.min.y, -c1.z);
         gltfScene.updateMatrixWorld(true);
 
-        const groups = {
-          body: new T.Group(),
-          glass: new T.Group(),
-          lights: new T.Group(),
-          trim: new T.Group(),
-          cabin: new T.Group(),
-          wheels: new T.Group(),
-          brakes: new T.Group(),
-          suspension: new T.Group()
-        };
-        Object.values(groups).forEach(g => root.add(g));
+        const G = {};
+        ['body', 'glass', 'lights', 'trim', 'cabin', 'wheels', 'brakes', 'suspension', 'engine', 'frunk', 'engine_lid', 'door_l', 'door_r']
+          .forEach((k) => { G[k] = new T.Group(); root.add(G[k]); });
+
+        const paint = new T.MeshPhysicalMaterial({ color: 0x717985, metalness: 0.62, roughness: 0.2, clearcoat: 1.0, clearcoatRoughness: 0.06 });
+        bodyPaintMats.push(paint);
 
         const meshes = [];
-        gltfScene.traverse(obj => { if (obj.isMesh) meshes.push(obj); });
+        gltfScene.traverse((o) => { if (o.isMesh) meshes.push(o); });
+        // Имена узлов GLTFLoader приводит к виду с «_» вместо пробелов
+        const nameOf = (o) => (o.name || '').replace(/_/g, ' ').toLowerCase();
+        meshes.forEach((mesh) => {
+          const n = nameOf(mesh);
+          const chain = [];
+          for (let p = mesh; p && p !== gltfScene; p = p.parent) chain.push(nameOf(p));
+          const has = (re) => chain.some((x) => re.test(x));
+          let g;
+          if (/glass|windshield/.test(n)) g = /door glass/.test(n) ? (/^left/.test(n) ? G.door_l : G.door_r) : (/trunk glass/.test(n) ? G.engine_lid : G.glass);
+          else if (has(/^right door|^right indicator \[?mirror/)) g = G.door_r;
+          else if (has(/^left door|^left indicator \[?mirror/)) g = G.door_l;
+          else if (/light|indicator/.test(n)) g = G.lights;
+          else if (/brake caliper|brake disc/.test(n)) g = G.brakes;
+          else if (has(/wheel$/) && !/steering/.test(n)) g = G.wheels;
+          else if (/^frunk/.test(n)) g = G.frunk;
+          else if (/^trunk/.test(n)) g = G.engine_lid;
+          else if (/^6 ?2l|engine bay/.test(n)) g = G.engine;
+          else if (/suspension/.test(n)) g = G.suspension;
+          else if (/^interior|^steering wheel|^speedo|^roof interior/.test(n)) g = G.cabin;
+          else if (/body color/.test(n)) g = G.body;
+          else g = G.trim;
 
-        meshes.forEach(mesh => {
-          const matName = ((mesh.material && mesh.material.name) || '').toUpperCase();
-          if (matName.includes('CAR_BODY_PAINT') || matName.includes('BODY_NUMBER')) {
-            if (matName.includes('CAR_BODY_PAINT') && mesh.material) {
-              const phys = new T.MeshPhysicalMaterial({
-                color: 0x717985,
-                metalness: 0.62,
-                roughness: 0.18,
-                clearcoat: 1.0,
-                clearcoatRoughness: 0.07
-              });
-              mesh.material = phys;
-              bodyPaintMats.push(phys);
-            }
-            groups.body.attach(mesh);
-          } else if (matName.includes('WINDOW_GLASS')) {
-            if (mesh.material) {
-              mesh.material = mesh.material.clone();
-              mesh.material.roughness = 0.06;
-              mesh.material.metalness = 0.15;
-            }
-            groups.glass.attach(mesh);
-          } else if (matName.includes('LIGHTS')) {
-            if (mesh.material) {
-              mesh.material = mesh.material.clone();
-              mesh.material.emissive = new T.Color(matName.includes('REAR') || matName.includes('RED') ? 0xef4444 : 0xe0f2fe);
-              mesh.material.emissiveIntensity = lightsOn ? 1.45 : 0.05;
-              lightMats.push(mesh.material);
-            }
-            groups.lights.attach(mesh);
-          } else if (matName.includes('CABIN')) {
-            groups.cabin.attach(mesh);
-          } else if (matName.includes('TARMAC_')) {
-            groups.wheels.attach(mesh);
-          } else if (matName.includes('DISCS') || matName.includes('CALIPER')) {
-            if (matName.includes('CALIPER')) {
-              mesh.material = createAutomotivePBR(T, 'rs_red');
-            } else {
-              mesh.material = createAutomotivePBR(T, 'machined_steel');
-            }
-            groups.brakes.attach(mesh);
-          } else if (matName.includes('SUSPENSION')) {
-            groups.suspension.attach(mesh);
-          } else {
-            groups.trim.attach(mesh);
+          if (/body color/.test(n)) {
+            mesh.material = paint;
+          } else if (g === G.lights && mesh.material) {
+            mesh.material = mesh.material.clone();
+            const red = /tail|brake light/.test(n);
+            const amber = /indicator|turnlight/.test(n);
+            mesh.material.emissive = new T.Color(red ? 0xef4444 : (amber ? 0xf59e0b : 0xe0f2fe));
+            mesh.material.emissiveIntensity = lightsOn ? 1.45 : 0.05;
+            lightMats.push(mesh.material);
+          } else if (/brake caliper/.test(n)) {
+            mesh.material = createAutomotivePBR(T, 'rs_red');
           }
+          mesh.castShadow = true;
+          g.attach(mesh);
         });
 
         applyPaint(paintId);
         applyLights();
 
-        api.registerPart({ id: 'audi_body', name: 'Кузов Audi RS (Clearcoat PBR)', category: 'Кузов (Экстерьер)', spec: '4.65 м · Лаковый Clearcoat · 5 цветов RS', desc: 'Высокополигональный скульптурный кузов Audi RS. Снимите кузов или включите «Рентген», чтобы увидеть салон, двигатель, турбину, КПП и проводку.', group: groups.body, explodeVec: [0, 1.55, 0], isShell: true });
-        api.registerPart({ id: 'audi_glass', name: 'Остекление Audi RS (Лобовое, боковые, заднее)', category: 'Кузов · Стёкла', spec: 'Триплекс · Тонировка UV', desc: 'Реальное изогнутое остекление кузова Audi.', group: groups.glass, explodeVec: [0, 1.95, 0.15], isShell: true });
-        api.registerPart({ id: 'audi_lights', name: 'Передняя и задняя оптика Audi LED', category: 'Автоэлектрика · Оптика', spec: '12 В · Matrix LED + DRL', desc: 'Фирменные передние фары и задние фонари Audi RS с управлением включения.', group: groups.lights, explodeVec: [0, 0.6, 1.35] });
-        api.registerPart({ id: 'audi_trim', name: 'Решётка Singleframe, кольца Audi, обвес и днище', category: 'Аэродинамика', spec: 'Хром + матовый диффузор RS', desc: 'Решётка радиатора, шильдики, молдинги, выхлопные насадки и защита днища.', group: groups.trim, explodeVec: [0, 0.45, 0.95], isShell: true });
-        api.registerPart({ id: 'audi_cabin', name: 'Салон Audi RS (Спортивные сиденья, торпедо, руль)', category: 'Интерьер', spec: 'Кожа · Кокпит Audi RS', desc: 'Детализированный салон, полностью видимый при снятии кузова или в режиме «Рентген».', group: groups.cabin, explodeVec: [0, 0.95, 0.15] });
-        api.registerPart({ id: 'audi_wheels', name: 'Колёса и шины Audi RS (4 шт. в сборе)', category: 'Колёса и шины', spec: 'Кованые диски RS · Затяжка 120 Н·м', desc: 'Снимите колёса, чтобы открыть прямой доступ к тормозным дискам, суппортам и подвеске.', group: groups.wheels, explodeVec: [0, -0.35, 0.65] });
-        api.registerPart({ id: 'audi_brakes', name: 'Тормозные диски и красные суппорты RS', category: 'Автомеханика · Тормоза', spec: 'Перфорированные диски · 6-поршн. суппорты', desc: 'Тормозные механизмы всех четырёх колёс (подробная разборка до колодок — во вкладке «Тормоза»).', group: groups.brakes, explodeVec: [0, -0.15, 0.35] });
-        api.registerPart({ id: 'audi_suspension', name: 'Подвеска, амортизаторы и рычаги Audi RS', category: 'Автомеханика · Ходовая', spec: 'Многорычажная подвеска RS Sport', desc: 'Элементы передней и задней подвески (разборка по деталям — во вкладке «Подвеска»).', group: groups.suspension, explodeVec: [0, -0.45, 0.15] });
+        // Двери раздвигаем в свою сторону
+        const sideOf = (grp) => Math.sign(new T.Box3().setFromObject(grp).getCenter(new T.Vector3()).x) || 1;
+        const reg = (id, grp, name, category, spec, desc, explodeVec, isShell) => {
+          if (!grp.children.length) return;
+          api.registerPart({ id, name, category, spec, desc, group: grp, explodeVec, isShell: !!isShell });
+        };
+        reg('c8_body', G.body, 'Кузов Corvette C8 (Clearcoat PBR)', 'Кузов (Экстерьер)', '4.63 м · Стеклопластик и углепластик · Лак Clearcoat', 'Кузов среднемоторного спорткара. Снимите его или включите «Рентген», чтобы увидеть салон, мотор за спинками сидений и подвеску.', [0, 1.55, 0], true);
+        reg('c8_door_l', G.door_l, 'Левая дверь', 'Кузов · Двери', 'Бескаркасное стекло · Электрозамок', 'Дверь с зеркалом, обивкой и стеклом. Электрический замок открывается кнопкой — без механической ручки.', [sideOf(G.door_l) * 1.05, 0.15, 0], true);
+        reg('c8_door_r', G.door_r, 'Правая дверь', 'Кузов · Двери', 'Бескаркасное стекло · Электрозамок', 'Дверь с зеркалом, обивкой и стеклом.', [sideOf(G.door_r) * 1.05, 0.15, 0], true);
+        reg('c8_frunk', G.frunk, 'Крышка переднего багажника (frunk)', 'Кузов · Крышки', 'Спереди нет мотора — там багажник', 'У среднемоторной машины спереди багажник, а не двигатель.', [0, 0.85, 0.55], true);
+        reg('c8_engine_lid', G.engine_lid, 'Крышка моторного отсека со стеклом', 'Кузов · Крышки', 'Стекло — двигатель видно снаружи', 'Задняя крышка открывает моторный отсек и багажник за ним.', [0, 1.05, -0.65], true);
+        reg('c8_glass', G.glass, 'Остекление (лобовое и заднее)', 'Кузов · Стёкла', 'Триплекс', 'Лобовое и заднее стёкла.', [0, 1.95, 0.15], true);
+        reg('c8_lights', G.lights, 'Фары, ДХО, поворотники и фонари', 'Автоэлектрика · Оптика', '12 В · LED', 'Головной свет, дневные огни, указатели поворота, стоп-сигналы и свет заднего хода. Включаются переключателем «Оптика».', [0, 0.6, 1.35]);
+        reg('c8_trim', G.trim, 'Обвес, решётки, днище и эмблемы', 'Аэродинамика', 'Сплиттер, диффузор, воздухозаборники', 'Решётки радиаторов, боковые воздухозаборники охлаждения мотора, зеркала, днище и эмблемы.', [0, 0.45, 0.95], true);
+        reg('c8_cabin', G.cabin, 'Салон: сиденья, торпедо, руль, приборы', 'Интерьер', 'Цифровая панель приборов', 'Двухместный салон с рулём, приборной панелью и сиденьями.', [0, 0.95, 0.15]);
+        reg('c8_engine', G.engine, 'Двигатель 6.2 V8 LT2 и моторный отсек', 'Автомеханика · Двигатель', '495 л.с. · 637 Н·м · Сухой картер', 'Двигатель стоит за спинками сидений, перед задней осью — среднемоторная компоновка. Устройство ДВС по деталям — во вкладке «ДВС».', [0, 1.3, -0.55]);
+        reg('c8_wheels', G.wheels, 'Колёса и шины (4 шт.)', 'Колёса и шины', 'Спереди 245/35 R19 · Сзади 305/30 R20', 'Колёса разного размера: задние шире — они ведущие. Снимите колёса, чтобы увидеть тормоза.', [0, -0.35, 0.65]);
+        reg('c8_brakes', G.brakes, 'Тормозные диски и суппорты', 'Автомеханика · Тормоза', 'Брембо · 4 поршня спереди', 'Тормозные механизмы четырёх колёс (разборка до колодок — во вкладке «Тормоза»).', [0, -0.15, 0.35]);
+        reg('c8_suspension', G.suspension, 'Подвеска и рычаги', 'Автомеханика · Ходовая', 'Двойные поперечные рычаги', 'Рычаги и амортизаторы передней и задней подвески (разборка — во вкладке «Подвеска»).', [0, -0.45, 0.15]);
 
         if (mode === 'autoelectric') {
           xrayLocal = true;
           api.setXRay(true);
         }
         renderPanel();
-      }).catch(() => {});
-
-      // Mount REAL CAD Engine under the FRONT hood of Audi RS!
-      api.loadGLB('assets/models/mech-cylinder.glb').then((engScene) => {
-        if (disposed || !api.root) return;
-        const b = new T.Box3().setFromObject(engScene);
-        const s = 0.88 / Math.max(b.getSize(new T.Vector3()).length(), 0.01);
-        engScene.scale.setScalar(s);
-        const c = new T.Box3().setFromObject(engScene).getCenter(new T.Vector3());
-        engScene.position.set(-c.x, 0.62 - c.y, 1.38 - c.z);
-        const wrap = new T.Group();
-        wrap.add(engScene);
-        root.add(wrap);
-        api.registerPart({
-          id: 'cad_car_engine', name: 'Двигатель ДВС под капотом Audi RS (CAD)', category: 'Автомеханика · Двигатель',
-          spec: 'Откройте вкладку «ДВС (19 дет.)» для разборки до поршней и болтов!',
-          desc: 'Настоящая CAD-сборка двигателя в переднем моторном отсеке Audi RS.',
-          group: wrap, explodeVec: [0, 1.15, 0.65]
-        });
-        renderPanel();
-      }).catch(() => {});
-
-      // Mount REAL CAD Turbocharger next to the Engine under the hood!
-      api.loadGLB('assets/models/mech-turbo.glb').then((tbScene) => {
-        if (disposed || !api.root) return;
-        const b = new T.Box3().setFromObject(tbScene);
-        const s = 0.44 / Math.max(b.getSize(new T.Vector3()).length(), 0.01);
-        tbScene.scale.setScalar(s);
-        const c = new T.Box3().setFromObject(tbScene).getCenter(new T.Vector3());
-        tbScene.position.set(0.36 - c.x, 0.64 - c.y, 1.48 - c.z);
-        const wrap = new T.Group();
-        wrap.add(tbScene);
-        root.add(wrap);
-        api.registerPart({
-          id: 'cad_car_turbo', name: 'Турбокомпрессор и интеркулер Audi RS (CAD)', category: 'Автомеханика · Наддув',
-          spec: 'Наддув до 1.45 бар · Детальная разборка во вкладке «Турбина»',
-          desc: 'Турбонаддув в моторном отсеке Audi RS с горячей/холодной улитками и охлаждением заряда.',
-          group: wrap, explodeVec: [0.85, 1.05, 0.75]
-        });
-        renderPanel();
-      }).catch(() => {});
-
-      // Mount REAL CAD Quattro Gearbox behind the Engine!
-      api.loadGLB('assets/models/mech-transmission.glb').then((gbScene) => {
-        if (disposed || !api.root) return;
-        const b = new T.Box3().setFromObject(gbScene);
-        const s = 0.68 / Math.max(b.getSize(new T.Vector3()).length(), 0.01);
-        gbScene.scale.setScalar(s);
-        const c = new T.Box3().setFromObject(gbScene).getCenter(new T.Vector3());
-        gbScene.position.set(-c.x, 0.44 - c.y, 0.55 - c.z);
-        const wrap = new T.Group();
-        wrap.add(gbScene);
-        root.add(wrap);
-        api.registerPart({
-          id: 'cad_car_gearbox', name: 'КПП Quattro (Реальная CAD-модель)', category: 'Автомеханика · Трансмиссия',
-          spec: 'Откройте вкладку «КПП» для разборки валов и синхронизаторов!',
-          desc: 'Реальная 3D CAD-модель коробки передач за двигателем Audi RS.',
-          group: wrap, explodeVec: [0, -0.45, 0.25]
-        });
-        renderPanel();
-      }).catch(() => {});
+      }).catch((e) => console.warn('[studio3d-auto] Corvette C8:', e));
 
       api.setCameraView([4.3, 2.15, 4.3], [0, 0.65, 0]);
       return () => { disposed = true; };
