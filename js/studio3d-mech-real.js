@@ -266,12 +266,15 @@
     base: 0.125,
     view: [[4.3, 1.35, 3.2], [0, -0.1, 0]],
     items: [
-      { url: 'assets/models/real/exhaust-manifold-421.glb', size: 0.95, pos: [0, 0.25, -1.45], rot: [0, 0, 0],
+      // Выходной фланец коллектора в модели смотрит в −X; поворачиваем его к катализатору (+Z)
+      { url: 'assets/models/real/exhaust-manifold-421.glb', size: 0.95, pos: [0, 0, -1.45], rot: [0, Math.PI / 2, 0],
+        ports: { out: ['z', 1] },
         parts: [{ id: 'part_ex_manifold', name: 'Выпускной коллектор 4-2-1 («паук»)', cat: 'Выпуск',
           spec: 'Нержавеющая сталь · Фланец ГБЦ · Гайки 37 Н·м',
           desc: 'Четыре трубы от цилиндров сводятся попарно (1+4 и 2+3), а потом в одну. Так импульсы газов не мешают друг другу и цилиндры лучше очищаются.',
           exp: [-0.45, 0.35, 0], paint: [0x9a8f86, 0.85, 0.42] }] },
       { url: 'assets/models/real/catalytic-converter.glb', size: 1.0, pos: [0, 0, -0.15], rot: [0, 0, 0],
+        ports: { in: ['z', -1], out: ['z', 1] },
         parts: [
           { id: 'part_ex_cat_shell', re: /^honeycomb\.?000/, name: 'Корпус каталитического нейтрализатора', cat: 'Нейтрализация',
             spec: 'Нержавеющая сталь · Теплоизоляционный мат',
@@ -283,16 +286,18 @@
             exp: [0, -0.32, 0.35] }
         ] },
       { url: 'assets/models/real/exhaust-rear-quad.glb', size: 1.55, pos: [0, -0.05, 1.3], rot: [0, 0, 0],
+        ports: { in: ['z', -1], tips: ['z', 1] },
         parts: [{ id: 'part_ex_rear', name: 'Резонатор, глушители и насадки', cat: 'Глушение шума',
           spec: 'Два глушителя · 4 насадки · Подвесы на резине',
           desc: 'Камеры и перфорированные трубы гасят звуковые волны. Подвешивается на резиновых подушках — проверяйте их при осмотре снизу.',
           exp: [0.55, 0, 0] }] }
     ],
-    // Путь газов в координатах сборки (до посадки на стенд): общая труба и две ветки к глушителям
-    flows: [
-      [[0, 0.72, -1.72], [0, 0.3, -1.6], [0, -0.12, -1.25], [0, 0, -0.85], [0, 0, 0.45], [0, -0.05, 0.92], [0.32, -0.05, 1.2], [0.55, -0.05, 1.8]],
-      [[0, 0.72, -1.72], [0, 0.3, -1.6], [0, -0.12, -1.25], [0, 0, -0.85], [0, 0, 0.45], [0, -0.05, 0.92], [-0.32, -0.05, 1.2], [-0.55, -0.05, 1.8]]
-    ]
+    // Узлы выстраиваются соосно по патрубкам и соединяются трубами с фланцами
+    gap: 0.3,
+    pipe: { id: 'part_ex_pipes', name: 'Соединительные трубы и фланцы', cat: 'Выпуск',
+      spec: 'Нержавеющая сталь Ø50 мм · Фланцы с прокладками · Гайки 40–50 Н·м',
+      desc: 'Приёмная труба соединяет коллектор с катализатором, промежуточная — катализатор с глушителями. На стыках — фланцы с прокладками или кольцами; при замене кольца и гайки ставят новые.',
+      exp: [0, -0.3, 0] }
   };
 
   const CONFIGS = { engine: ENGINE, gearbox: GEARBOX, brakes: BRAKES, suspension: SUSPENSION, exhaust: EXHAUST };
@@ -304,6 +309,7 @@
       if (isDisposed() || !api.root) return null;
       const root = api.root;
       const rig = new T.Group();
+      const holders = [];
       models.forEach((m, i) => {
         const it = cfg.items[i];
         const holder = new T.Group();
@@ -317,7 +323,50 @@
         m.position.sub(c);
         holder.position.set(...it.pos);
         rig.add(holder);
+        holders.push(holder);
       });
+
+      // Патрубок: центр торца детали вдоль оси и его радиус (по вершинам сетки)
+      const portOf = (obj, axis, sign, side) => {
+        rig.updateMatrixWorld(true);
+        const pts = [];
+        const v = new T.Vector3();
+        obj.traverse((o) => {
+          if (!o.isMesh) return;
+          const pos = o.geometry.attributes.position;
+          const step = Math.max(1, Math.floor(pos.count / 30000));
+          for (let k = 0; k < pos.count; k += step) pts.push(v.fromBufferAttribute(pos, k).applyMatrix4(o.matrixWorld).clone());
+        });
+        const use = side ? pts.filter((q) => Math.sign(q.x) === side) : pts;
+        let ext = sign > 0 ? -Infinity : Infinity;
+        use.forEach((q) => { ext = sign > 0 ? Math.max(ext, q[axis]) : Math.min(ext, q[axis]); });
+        const sel = use.filter((q) => Math.abs(q[axis] - ext) < 0.03);
+        const c = new T.Vector3();
+        sel.forEach((q) => c.add(q));
+        c.divideScalar(Math.max(1, sel.length));
+        const o2 = ['x', 'y', 'z'].filter((a) => a !== axis);
+        let r = 0;
+        sel.forEach((q) => { r = Math.max(r, Math.hypot(q[o2[0]] - c[o2[0]], q[o2[1]] - c[o2[1]])); });
+        return { p: c, r, axis, sign };
+      };
+      // Цепочка: каждый следующий узел встаёт входом напротив выхода предыдущего
+      const ports = cfg.items.map(() => ({}));
+      const gap = cfg.gap || 0.3;
+      cfg.items.forEach((it, i) => {
+        const P = it.ports || {};
+        if (i > 0 && P.in && ports[i - 1].out) {
+          const pin = portOf(holders[i], ...P.in);
+          const prev = ports[i - 1].out.p;
+          holders[i].position.add(new T.Vector3(prev.x - pin.p.x, prev.y - pin.p.y, prev.z + gap - pin.p.z));
+        }
+        if (P.in) ports[i].in = portOf(holders[i], ...P.in);
+        if (P.out) ports[i].out = portOf(holders[i], ...P.out);
+        if (P.tips) {
+          ports[i].tipL = portOf(holders[i], P.tips[0], P.tips[1], -1);
+          ports[i].tipR = portOf(holders[i], P.tips[0], P.tips[1], 1);
+        }
+      });
+
       rig.updateMatrixWorld(true);
       const rb = new T.Box3().setFromObject(rig);
       const rc = rb.getCenter(new T.Vector3());
@@ -330,6 +379,53 @@
         const post = root.getObjectByName('stand_post');
         if (post) post.visible = false;
       }
+      // Соединительные трубы с фланцами между патрубками
+      const W = (port) => port.p.clone().add(rig.position);
+      const pipeG = new T.Group();
+      pipeG.name = cfg.pipe ? cfg.pipe.id : 'pipes';
+      const steel = new T.MeshStandardMaterial({ color: 0xb8bec6, metalness: 0.9, roughness: 0.28, envMapIntensity: 1.2 });
+      const flangeMat = new T.MeshStandardMaterial({ color: 0x8a8f96, metalness: 0.85, roughness: 0.4 });
+      const joints = [];
+      for (let i = 1; i < cfg.items.length; i++) {
+        const a = ports[i - 1].out;
+        const b = ports[i].in;
+        if (!a || !b) continue;
+        const pa = W(a);
+        const pb = W(b);
+        const r = Math.min(0.055, Math.max(0.03, Math.min(a.r, b.r) * 0.9));
+        // Труба заходит внутрь патрубков, чтобы стык выглядел сплошным
+        const p0 = pa.clone().add(new T.Vector3(0, 0, -0.05));
+        const p1 = pb.clone().add(new T.Vector3(0, 0, 0.05));
+        const len = p0.distanceTo(p1);
+        const tube = new T.Mesh(new T.CylinderGeometry(r, r, len, 32, 1, true), steel);
+        tube.position.copy(p0).add(p1).multiplyScalar(0.5);
+        tube.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), p1.clone().sub(p0).normalize());
+        tube.castShadow = true;
+        pipeG.add(tube);
+        joints.push(pa, pb);
+        // Фланцевый стык посередине трубы
+        [-0.012, 0.012].forEach((dz) => {
+          const fl = new T.Mesh(new T.CylinderGeometry(r * 1.75, r * 1.75, 0.018, 32), flangeMat);
+          fl.position.copy(tube.position).add(new T.Vector3(0, 0, dz));
+          fl.rotation.x = Math.PI / 2;
+          fl.castShadow = true;
+          pipeG.add(fl);
+        });
+      }
+      // Хомуты на стыках трубы с узлами
+      joints.forEach((pt, k) => {
+        const cl = new T.Mesh(new T.TorusGeometry(0.058, 0.011, 10, 32), flangeMat);
+        cl.position.copy(pt).add(new T.Vector3(0, 0, k % 2 ? -0.02 : 0.02));
+        pipeG.add(cl);
+      });
+      root.add(pipeG);
+      if (cfg.pipe) {
+        api.registerPart({
+          id: cfg.pipe.id, name: cfg.pipe.name, category: cfg.pipe.cat, spec: cfg.pipe.spec, desc: cfg.pipe.desc,
+          group: pipeG, explodeVec: cfg.pipe.exp, isShell: false
+        });
+      }
+
       // Опорные стойки под каждым узлом
       const supMat = new T.MeshStandardMaterial({ color: 0x334155, metalness: 0.7, roughness: 0.4 });
       rig.children.forEach((h) => {
@@ -384,11 +480,47 @@
       root.remove(rig);
 
       // Поток газов: светящиеся частицы остывают от оранжевого к серо-голубому
-      const curves = cfg.flows.map((path) => new T.CatmullRomCurve3(path.map((p) => new T.Vector3(...p).add(rig.position))));
+      const pts0 = [];
+      const mb = new T.Box3().setFromObject(holders[0]);
+      const head = new T.Vector3((mb.min.x + mb.max.x) / 2, mb.max.y - 0.05, (mb.min.z + mb.max.z) / 2).add(rig.position);
+      pts0.push(head);
+      const add = (port, dz) => { if (port) pts0.push(W(port).add(new T.Vector3(0, 0, dz || 0))); };
+      add(ports[0].out, -0.12);
+      add(ports[0].out);
+      for (let i = 1; i < ports.length; i++) {
+        add(ports[i].in);
+        if (ports[i].out) {
+          const mid = W(ports[i].in).add(W(ports[i].out)).multiplyScalar(0.5);
+          pts0.push(mid);
+          add(ports[i].out);
+        }
+      }
+      const last = ports[ports.length - 1];
+      const branch = (tip) => {
+        const inP = W(last.in);
+        const t = W(tip);
+        return new T.CatmullRomCurve3(pts0.concat([
+          inP.clone().add(new T.Vector3(0, 0, 0.12)),
+          new T.Vector3(t.x * 0.7, (inP.y + t.y) / 2, (inP.z + t.z) / 2),
+          t.clone().add(new T.Vector3(0, 0, 0.12))
+        ]));
+      };
+      const curves = ((last.tipL && last.tipR) ? [branch(last.tipL), branch(last.tipR)] : [new T.CatmullRomCurve3(pts0)])
+        .map((cv) => {
+          // Без повторов и пустых точек, иначе сплайн даёт NaN
+          const clean = [];
+          cv.points.forEach((q) => {
+            if (![q.x, q.y, q.z].every(Number.isFinite)) return;
+            if (clean.length && clean[clean.length - 1].distanceTo(q) < 1e-3) return;
+            clean.push(q);
+          });
+          if (window.AMK_DEBUG_FLOW) console.log('[exhaust flow]', clean.map((q) => q.toArray().map((x) => +x.toFixed(2))));
+          return new T.CatmullRomCurve3(clean, false, 'catmullrom', 0.5);
+        });
       const flowG = new T.Group();
       flowG.name = 'exhaust_flow';
       root.add(flowG);
-      const geo = new T.SphereGeometry(0.028, 10, 8);
+      const geo = new T.SphereGeometry(0.022, 10, 8);
       const hot = new T.Color(0xff6a1a);
       const cold = new T.Color(0x93c5fd);
       const dots = [];
@@ -396,7 +528,7 @@
         const mat = new T.MeshBasicMaterial({ color: 0xff6a1a, transparent: true, opacity: 0.85, depthWrite: false });
         const d = new T.Mesh(geo, mat);
         flowG.add(d);
-        dots.push({ d, u: (k >> 1) / 17, c: curves[k % curves.length], j: (Math.random() - 0.5) * 0.04 });
+        dots.push({ d, u: (k >> 1) / 17, c: curves[k % curves.length], j: (Math.random() - 0.5) * 0.02 });
       }
       const ctl = { cyl: [], spins: [], theta: 0, S: 1, credit: cfg.credit || '' };
       const sp = cfg.speed || [0.3, 1];

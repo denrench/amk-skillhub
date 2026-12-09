@@ -15,7 +15,7 @@
     'js/vendor/OrbitControls.js',
     'js/vendor/RGBELoader.js',
     'js/vendor/GLTFLoader.js',
-    'js/studio3d-mech-real.js?v=17'
+    'js/studio3d-mech-real.js?v=19'
   ];
   let depsPromise = null;
   function loadDeps() {
