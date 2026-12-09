@@ -47,8 +47,14 @@
   <link rel="stylesheet" href="css/workshop.css">
   <script src="js/prism-fx.js" defer></script>
   <script src="js/theme.js?v=22"></script>
+  <script src="js/skilly.js?v=1"></script>
   <script src="js/i18n.js?v=15"></script>
   <link rel="stylesheet" href="css/photoreal-tools.css?v=26">
+  <style>
+    .lp-skilly-ava { display: block; width: 100%; height: 100%; }
+    .lp-skilly-ava .skl { width: 100%; height: 100%; }
+    .lp-ai-ava { background-color: rgba(47, 111, 219, 0.18) !important; padding: 1px; overflow: hidden; }
+  </style>
   <link rel="stylesheet" href="css/calm.css?v=4">
 </head>
 <body class="workshop h-full flex flex-col overflow-x-hidden bg-slate-950 text-slate-100">
@@ -167,7 +173,7 @@
         <!-- Drawer Header -->
         <div class="h-14 px-5 border-b border-white/10 flex items-center justify-between bg-dark-950/60">
           <div class="flex items-center gap-3">
-            <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-cyan-500 flex items-center justify-center text-white shadow-glow-indigo">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-cyan-500 flex items-center justify-center text-white shadow-glow-indigo overflow-hidden" data-skilly="ai">
               <span class="material-symbols-outlined text-[20px]">smart_toy</span>
             </div>
             <div>
@@ -196,7 +202,7 @@
         <div id="ai-tutor-messages" class="max-h-64 overflow-y-auto p-4 space-y-3.5 text-xs">
           <div id="lp-ai-blocked-banner" class="hidden p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs leading-relaxed"></div>
           <div class="flex items-start gap-2.5">
-            <div class="w-7 h-7 rounded-lg bg-indigo-600/30 border border-indigo-500/40 flex-shrink-0 flex items-center justify-center text-indigo-300">
+            <div class="w-7 h-7 rounded-lg bg-indigo-600/30 border border-indigo-500/40 flex-shrink-0 flex items-center justify-center text-indigo-300 lp-ai-ava" data-skilly="hello">
               <span class="material-symbols-outlined text-[16px]">smart_toy</span>
             </div>
             <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 text-slate-300 max-w-[85%] leading-relaxed">
@@ -749,10 +755,43 @@
     }
 
     // ---------- Помощник-талисман в нижней панели ----------
-    let lpBuddySvg = null, lpBuddyTimer = 0;
+    let lpBuddySvg = null, lpBuddyTimer = 0, lpSkilly = null;
+    // Аватар Скилли «по пояс» (js/skilly.js); без него — прежний значок робота
+    function lpSkillyAvatar(mood, sizeCls) {
+      if (!window.AMKSkilly) return `<span class="material-symbols-outlined ${sizeCls || 'text-[16px]'}">smart_toy</span>`;
+      return `<span class="lp-skilly-ava">${window.AMKSkilly.svg(mood || 'ai', { bust: true, label: 'Скилли — ИИ-наставник' })}</span>`;
+    }
+    function lpSkillyFillStatic() {
+      if (!window.AMKSkilly) return;
+      document.querySelectorAll('[data-skilly]').forEach((el) => {
+        if (el.dataset.skillyDone) return;
+        el.dataset.skillyDone = '1';
+        el.classList.add('lp-ai-ava');
+        el.innerHTML = lpSkillyAvatar(el.dataset.skilly);
+      });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', lpSkillyFillStatic);
+    else lpSkillyFillStatic();
     function lpBuddy(mood, text, ms) {
       const host = document.getElementById('lp-buddy');
-      if (!host || !window.AMKMascot) return;
+      if (!host) return;
+      if (window.AMKSkilly) {
+        const moodMap = { happy: 'happy', sad: 'oops', think: 'think' };
+        if (!lpSkilly) lpSkilly = window.AMKSkilly.mount(host.querySelector('.lp-buddy-face'), { mood: 'hello', bust: true });
+        lpSkilly.setMood(moodMap[mood] || 'idle');
+        const bubble = host.querySelector('.lp-buddy-bubble');
+        if (text && bubble) {
+          bubble.textContent = text;
+          bubble.classList.add('is-on');
+          clearTimeout(lpBuddyTimer);
+          lpBuddyTimer = setTimeout(() => {
+            bubble.classList.remove('is-on');
+            lpSkilly.setMood('idle');
+          }, ms || 4200);
+        }
+        return;
+      }
+      if (!window.AMKMascot) return;
       if (!lpBuddySvg) {
         lpBuddySvg = window.AMKMascot.create(36);
         host.querySelector('.lp-buddy-face').appendChild(lpBuddySvg);
@@ -2924,11 +2963,8 @@
       const wrap = document.createElement('div');
       wrap.className = 'flex items-start gap-2.5 animate-fade-in';
       const iconBox = document.createElement('div');
-      iconBox.className = 'w-7 h-7 rounded-lg bg-indigo-600/30 border border-indigo-500/40 flex-shrink-0 flex items-center justify-center text-indigo-300';
-      const icon = document.createElement('span');
-      icon.className = 'material-symbols-outlined text-[16px]';
-      icon.textContent = 'smart_toy';
-      iconBox.appendChild(icon);
+      iconBox.className = 'w-7 h-7 rounded-lg bg-indigo-600/30 border border-indigo-500/40 flex-shrink-0 flex items-center justify-center text-indigo-300 lp-ai-ava';
+      iconBox.innerHTML = lpSkillyAvatar(String(text || '').startsWith('[BLOCKED]') ? 'oops' : 'ai');
       const bubble = document.createElement('div');
       bubble.className = 'p-3.5 rounded-2xl bg-white/5 border border-white/10 text-slate-200 max-w-[85%] leading-relaxed';
       const msgBody = document.createElement('div');
@@ -2971,8 +3007,8 @@
       loadWrap.id = loadingId;
       loadWrap.className = 'flex items-start gap-2.5';
       loadWrap.innerHTML = `
-        <div class="w-7 h-7 rounded-lg bg-indigo-600/30 border border-indigo-500/40 flex-shrink-0 flex items-center justify-center text-indigo-300">
-          <span class="material-symbols-outlined text-[16px]">smart_toy</span>
+        <div class="w-7 h-7 rounded-lg bg-indigo-600/30 border border-indigo-500/40 flex-shrink-0 flex items-center justify-center text-indigo-300 lp-ai-ava">
+          ${lpSkillyAvatar('loading')}
         </div>
         <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 text-slate-400 text-xs italic">
           AI Тьютор формирует ответ...
