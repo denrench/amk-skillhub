@@ -26,6 +26,9 @@ window.AMKStudio3D = (function () {
   let pointer = null;
   let rafId = 0;
   let clock = null;
+  // Адаптивное качество: при просадке кадров снижаем разрешение рендера
+  const quality = { ratio: 1, max: 1, min: 0.8, acc: 0, frames: 0, timer: 0, frame: 0 };
+  let viewportVisible = true;
   let activeKey = null;
   let activeModule = null;
   let activeParts = []; // { id, name, category, spec, desc, group, basePos, explodeVec, detached, isShell, onToggle }
@@ -131,10 +134,16 @@ window.AMKStudio3D = (function () {
     camera.position.set(4.5, 2.7, 5.2);
 
     renderer = new T.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    quality.max = Math.min(window.devicePixelRatio || 1, 1.5);
+    quality.ratio = quality.max;
+    renderer.setPixelRatio(quality.ratio);
     renderer.setSize(w, h);
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = T.PCFSoftShadowMap;
+    // Обычный PCF заметно дешевле мягкого на встроенной графике; карта теней
+    // пересчитывается не каждый кадр (см. animate)
+    renderer.shadowMap.type = T.PCFShadowMap;
+    renderer.shadowMap.autoUpdate = false;
+    renderer.shadowMap.needsUpdate = true;
     if (T.ACESFilmicToneMapping) {
       renderer.toneMapping = T.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.08;
@@ -218,6 +227,10 @@ window.AMKStudio3D = (function () {
 
     bindViewportEvents(wrap);
     window.addEventListener('resize', onResize);
+    // Не рисуем, пока студия вне экрана
+    if (window.IntersectionObserver) {
+      new IntersectionObserver((es) => { viewportVisible = es[0].isIntersecting; }).observe(wrap);
+    }
     animate();
     return true;
   }
@@ -269,12 +282,21 @@ window.AMKStudio3D = (function () {
       pointerDownPos = { x: e.clientX, y: e.clientY };
     });
 
-    let lastHoverTs = 0;
+    // Подсветка под курсором: луч пускаем, когда мышь остановилась, и не во время вращения
+    let hoverTimer = 0;
+    let lastMove = null;
     dom.addEventListener('pointermove', (e) => {
       if (!activeParts.length) return;
-      const now = performance.now();
-      if (now - lastHoverTs < 36) return;
-      lastHoverTs = now;
+      if (e.buttons) {
+        if (tooltip) tooltip.style.display = 'none';
+        return;
+      }
+      lastMove = { clientX: e.clientX, clientY: e.clientY };
+      clearTimeout(hoverTimer);
+      hoverTimer = setTimeout(() => hoverPick(lastMove), 70);
+    });
+    function hoverPick(e) {
+      if (!e || !activeParts.length) return;
       const rect = dom.getBoundingClientRect();
       pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
@@ -303,9 +325,10 @@ window.AMKStudio3D = (function () {
         dom.style.cursor = 'grab';
         if (tooltip) tooltip.style.display = 'none';
       }
-    });
+    }
 
     dom.addEventListener('pointerleave', () => {
+      clearTimeout(hoverTimer);
       if (hoveredPartId !== null) {
         hoveredPartId = null;
         refreshHighlights();
@@ -379,7 +402,7 @@ window.AMKStudio3D = (function () {
       obj.userData.partId = partDef.id;
       if (obj.isMesh) {
         obj.castShadow = true;
-        obj.receiveShadow = true;
+        obj.receiveShadow = false;
         if (obj.material && !obj.userData._origMatState) {
           obj.userData._origMatState = {
             transparent: !!obj.material.transparent,
@@ -560,8 +583,11 @@ window.AMKStudio3D = (function () {
 
   function animate() {
     rafId = requestAnimationFrame(animate);
-    const dt = Math.min(clock.getDelta(), 0.05);
+    const rawDt = clock.getDelta();
+    const dt = Math.min(rawDt, 0.05);
     const elapsed = clock.getElapsedTime();
+    if (!viewportVisible || document.hidden) return;
+    adaptQuality(rawDt);
 
     // Smoothly interpolate each part position (Exploded View + Individual Detach)
     for (let i = 0; i < activeParts.length; i++) {
@@ -589,7 +615,30 @@ window.AMKStudio3D = (function () {
       animCallbacks[j](dt, elapsed);
     }
 
+    // Тени двигаются медленно — пересчитываем их через кадр, а при разборке/вращении камеры чаще не нужно
+    quality.frame++;
+    if (quality.frame % 3 === 0) renderer.shadowMap.needsUpdate = true;
     renderer.render(scene, camera);
+  }
+
+  function adaptQuality(rawDt) {
+    if (rawDt > 0.25) return; // вкладка была неактивна
+    quality.acc += rawDt;
+    quality.frames++;
+    quality.timer += rawDt;
+    if (quality.timer < 1.5) return;
+    const avg = quality.acc / quality.frames;
+    quality.acc = 0;
+    quality.frames = 0;
+    quality.timer = 0;
+    let next = quality.ratio;
+    if (avg > 1 / 40 && quality.ratio > quality.min) next = Math.max(quality.min, quality.ratio - 0.15);
+    else if (avg < 1 / 57 && quality.ratio < quality.max) next = Math.min(quality.max, quality.ratio + 0.1);
+    if (Math.abs(next - quality.ratio) > 0.01) {
+      quality.ratio = next;
+      renderer.setPixelRatio(next);
+      onResize();
+    }
   }
 
   function renderDefaultInspector(panelBody, opts) {

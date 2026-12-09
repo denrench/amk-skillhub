@@ -639,12 +639,16 @@
       const w0 = stageEl.clientWidth || 800;
       const h0 = stageEl.clientHeight || 420;
       const renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      const quality = { max: Math.min(window.devicePixelRatio || 1, 1.5), min: 0.8, acc: 0, n: 0, t: 0, frame: 0 };
+      quality.ratio = quality.max;
+      renderer.setPixelRatio(quality.ratio);
       renderer.setSize(w0, h0);
       renderer.toneMapping = T.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.05;
       renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = T.PCFSoftShadowMap;
+      renderer.shadowMap.type = T.PCFShadowMap;
+      renderer.shadowMap.autoUpdate = false;
+      renderer.shadowMap.needsUpdate = true;
       stageEl.insertBefore(renderer.domElement, stageEl.firstChild);
 
       const sc = new T.Scene();
@@ -736,7 +740,9 @@
         if (disposed || !ctl) return;
         q('.l3d-load').remove();
         q('.l3d-credit').textContent = ctl.credit;
-        root.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+        // Детали отбрасывают тень на стенд, но сами её не принимают — так дешевле для встроенной графики
+        root.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = false; } });
+        plate.receiveShadow = true;
         run(T, ctl);
       }).catch((e) => {
         q('.l3d-load').textContent = 'Не удалось загрузить модель: ' + (e && e.message || e);
@@ -937,9 +943,30 @@
         const frame = (now) => {
           if (disposed) return;
           raf = requestAnimationFrame(frame);
-          const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
+          const raw = Math.max(0, (now - last) / 1000);
+          const dt = Math.min(0.05, raw);
           last = now;
           if (!visible || document.hidden) return;
+          // Адаптивное разрешение при просадке кадров
+          if (raw < 0.25) {
+            quality.acc += raw;
+            quality.n++;
+            quality.t += raw;
+            if (quality.t > 1.5) {
+              const avg = quality.acc / quality.n;
+              let next = quality.ratio;
+              if (avg > 1 / 40 && next > quality.min) next = Math.max(quality.min, next - 0.15);
+              else if (avg < 1 / 57 && next < quality.max) next = Math.min(quality.max, next + 0.1);
+              if (Math.abs(next - quality.ratio) > 0.01) {
+                quality.ratio = next;
+                renderer.setPixelRatio(next);
+                onResize();
+              }
+              quality.acc = 0;
+              quality.n = 0;
+              quality.t = 0;
+            }
+          }
 
           const s = steps[idx];
           if (playing) {
@@ -1008,6 +1035,8 @@
             if (camGoal.t > 2.5) camGoal.pos = null;
           }
           controls.update();
+          quality.frame++;
+          if (quality.frame % 3 === 0) renderer.shadowMap.needsUpdate = true;
           renderer.render(sc, camera);
 
           roTimer -= dt;
