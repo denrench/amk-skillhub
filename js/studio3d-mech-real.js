@@ -1,0 +1,415 @@
+/**
+ * AMK SkillHub — реальные CAD-модели для 3D-студии автомеханика.
+ *
+ * Двигатель: «Car Engine 4 Cylinder - Toyota 1ZZ-FE» by zarrarabbas73 (Sketchfab, CC BY 4.0),
+ * https://sketchfab.com/3d-models/car-engine-4-cylinder-toyota-1zz-fe-3442d69b82b6416389eff8e961dfe333
+ *
+ * Модель хранит каждую деталь отдельным узлом (209 шт.: блок, ГБЦ, ГРМ, КШМ, навесное и весь
+ * крепёж). Здесь узлы собираются в учебные группы, а коленвал, шатуны, поршни и распредвалы
+ * получают настоящую кинематику кривошипно-шатунного механизма.
+ *
+ * API: window.AMKMechReal = { has(id), mount(api, id, isDisposed) → Promise<ctl|null> }
+ *   ctl = { view: [camPos, target], update(dt, speedMult), rpm(speedMult) }
+ */
+(function () {
+  'use strict';
+
+  // Геометрия КШМ 1ZZ-FE в единицах модели (метры): ход 91.5 мм, шатун 147.5 мм
+  const ENGINE = {
+    credit: '3D-модель: zarrarabbas73, Sketchfab · CC BY 4.0',
+    fit: 2.0,
+    speed: [1.2, 5.2],
+    view: [[3.9, 1.45, 4.5], [0, 0.3, 0]],
+    url: 'assets/models/real/engine-1zz-fe.glb',
+    crankAxis: [0.178, 0.024],          // [y, z] оси коленвала
+    r: 0.0455,
+    L: 0.1475,
+    // Порядок работы 1-3-4-2: 1 и 4 в ВМТ, 2 и 3 в НМТ
+    phase: { 1: 0, 2: Math.PI, 3: Math.PI, 4: 0 },
+    groups: [
+      { id: 'part_block', re: /^block/, name: 'Блок цилиндров 1ZZ-FE', cat: 'Остов ДВС',
+        spec: 'Алюминий, чугунные гильзы Ø79 мм · Эллипсность ≤ 0.02 мм',
+        desc: 'Лёгкий алюминиевый блок с залитыми гильзами. Включите «Рентген», чтобы увидеть работу поршней и коленвала внутри.',
+        exp: [0, 0, 0], shell: true },
+      { id: 'part_head', re: /^cylinder_head/, name: 'Головка блока цилиндров (ГБЦ) 16V', cat: 'ГБЦ',
+        spec: 'Алюминий · Неплоскостность ≤ 0.05 мм',
+        desc: 'Головка с 16 клапанами, камерами сгорания и рубашкой охлаждения. Снимается после крышки, распредвалов и болтов ГБЦ.',
+        exp: [0, 0.34, 0], shell: true },
+      { id: 'part_head_bolts', re: /^head_bolt_/, name: 'Болты ГБЦ', cat: 'Крепёж ГБЦ',
+        spec: '49 Н·м → +90° → +90° · Затяжка от центра «улиткой»',
+        desc: 'Болты растяжения, крепящие головку к блоку. Откручиваются от краёв к центру, затягиваются от центра к краям; повторно не используются.',
+        exp: [0, 1.15, 0] },
+      { id: 'part_head_gasket', re: /^head_gasket/, name: 'Прокладка ГБЦ (MLS)', cat: 'ГБЦ',
+        spec: 'Многослойная сталь · Одноразовая',
+        desc: 'Герметизирует камеры сгорания, масляные и водяные каналы между блоком и головкой.',
+        exp: [0, 0.2, 0] },
+      { id: 'part_cam_intake', re: /^camshaft_intake/, name: 'Впускной распредвал с VVT-i', cat: 'ГРМ',
+        spec: 'Вращается в 2 раза медленнее коленвала · Зазор 0.15–0.25 мм',
+        desc: 'Открывает впускные клапаны. Муфта VVT-i меняет фазы газораспределения в зависимости от оборотов.',
+        exp: [0, 0.72, -0.55], spin: [0.508, -0.034], ratio: 0.5 },
+      { id: 'part_cam_exhaust', re: /^camshaft_exhaust/, name: 'Выпускной распредвал', cat: 'ГРМ',
+        spec: 'Вращается в 2 раза медленнее коленвала · Зазор 0.25–0.35 мм',
+        desc: 'Открывает выпускные клапаны и выпускает отработавшие газы в коллектор.',
+        exp: [0, 0.72, 0.55], spin: [0.508, 0.082], ratio: 0.5 },
+      { id: 'part_cam_caps', re: /^cam_cap/, name: 'Крышки постелей распредвалов с болтами', cat: 'ГРМ',
+        spec: '13 Н·м · Не путать местами (маркировка I/E)',
+        desc: 'Прижимают распредвалы к постелям ГБЦ. Каждая крышка имеет своё место: E — выпуск, I — впуск.',
+        exp: [0, 0.92, 0] },
+      { id: 'part_lifters', re: /^lifter_/, name: 'Толкатели клапанов', cat: 'ГРМ',
+        spec: 'Регулировка зазора подбором толкателя',
+        desc: 'Передают усилие от кулачков распредвалов на клапаны. Зазоры проверяются щупом на холодном двигателе.',
+        exp: [0, 0.58, 0] },
+      { id: 'part_head_cover', re: /^head_cover|^oil_filler_cap/, name: 'Клапанная крышка с прокладкой', cat: 'ГБЦ',
+        spec: '10 Н·м · Резиновая прокладка',
+        desc: 'Закрывает распредвалы сверху. В крышке — горловина для заливки масла.',
+        exp: [0, 1.25, 0], shell: true },
+      { id: 'part_coils', re: /^ignition_coil_|^coil_bolt_/, name: 'Катушки зажигания (4 шт.)', cat: 'Зажигание',
+        spec: 'Индивидуальные катушки · 9 Н·м',
+        desc: 'Каждая катушка даёт высокое напряжение на свою свечу — без высоковольтных проводов.',
+        exp: [0, 1.55, 0] },
+      { id: 'part_spark_plugs', re: /^spark_plug_/, name: 'Свечи зажигания (4 шт.)', cat: 'Зажигание',
+        spec: 'Зазор 1.0–1.1 мм · 25 Н·м',
+        desc: 'Поджигают топливовоздушную смесь в конце такта сжатия.',
+        exp: [0, 1.3, 0.8] },
+      { id: 'part_crankshaft', re: /^crankshaft|^crank_pulley|^crank_sprocket|^crank_sensor_plate/, name: 'Коленвал со шкивом и звёздочкой', cat: 'КШМ',
+        spec: 'Кованая сталь · 5 коренных опор · Шкив 138 Н·м',
+        desc: 'Преобразует движение поршней во вращение. Спереди — звёздочка цепи ГРМ, шкив привода навесного и задающий диск датчика положения.',
+        exp: [0, -0.22, 0], spin: [0.178, 0.024], ratio: 1 },
+      { id: 'part_ladder', re: /^bearing_cap_ladder|^ladder_bolt_|^main_cap_bolt_/, name: 'Постель коленвала («лестница») с болтами', cat: 'КШМ',
+        spec: 'Коренные болты 22 Н·м + 90°',
+        desc: 'Цельная рамка коренных крышек — держит коленвал и добавляет жёсткости нижней части блока.',
+        exp: [0, -0.4, 0] },
+      { id: 'part_cyl_1', re: /^(piston|connecting_rod|rod_cap)_1$|^rod_cap_bolt_1_/, cyl: 1, name: 'Поршень №1 с шатуном', cat: 'КШМ',
+        spec: 'Ø79 мм · Шатунные болты 20 Н·м + 90°',
+        desc: 'Поршень с кольцами, шатун и крышка шатуна. Цилиндр №1 — со стороны цепи ГРМ.',
+        exp: [0, 0.25, 1.0] },
+      { id: 'part_cyl_2', re: /^(piston|connecting_rod|rod_cap)_2$|^rod_cap_bolt_2_/, cyl: 2, name: 'Поршень №2 с шатуном', cat: 'КШМ',
+        spec: 'Ø79 мм · Шатунные болты 20 Н·м + 90°',
+        desc: 'Работает в противофазе с цилиндрами 1 и 4. Порядок работы 1-3-4-2.',
+        exp: [0, 0.25, 1.0] },
+      { id: 'part_cyl_3', re: /^(piston|connecting_rod|rod_cap)_3$|^rod_cap_bolt_3_/, cyl: 3, name: 'Поршень №3 с шатуном', cat: 'КШМ',
+        spec: 'Ø79 мм · Шатунные болты 20 Н·м + 90°',
+        desc: 'Движется вместе с поршнем №2, но рабочий ход у них разнесён на один оборот.',
+        exp: [0, 0.25, 1.0] },
+      { id: 'part_cyl_4', re: /^(piston|connecting_rod|rod_cap)_4$|^rod_cap_bolt_4_/, cyl: 4, name: 'Поршень №4 с шатуном', cat: 'КШМ',
+        spec: 'Ø79 мм · Шатунные болты 20 Н·м + 90°',
+        desc: 'Движется вместе с поршнем №1. Цилиндр №4 — со стороны коробки передач.',
+        exp: [0, 0.25, 1.0] },
+      { id: 'part_timing_chain', re: /^timing_chain|^chain_|^damper_bolt_|^slipper_bolt_|^tensioner_nut_/, name: 'Цепь ГРМ, успокоитель, башмак и натяжитель', cat: 'ГРМ',
+        spec: 'Однорядная цепь · Гидронатяжитель',
+        desc: 'Связывает коленвал с распредвалами. Перед снятием выставляют метки ВМТ цилиндра №1.',
+        exp: [0.6, 0.05, 0] },
+      { id: 'part_timing_cover', re: /^timing_cover/, name: 'Крышка цепи ГРМ', cat: 'ГРМ',
+        spec: 'Герметик + болты 11–24 Н·м',
+        desc: 'Закрывает привод ГРМ спереди; в ней установлены сальник коленвала и помпа.',
+        exp: [1.05, 0.05, 0], shell: true },
+      { id: 'part_water_pump', re: /^water_pump/, name: 'Водяной насос (помпа)', cat: 'Охлаждение',
+        spec: '11 Н·м · Привод ремнём',
+        desc: 'Прокачивает охлаждающую жидкость через блок, головку и радиатор.',
+        exp: [1.45, 0.25, -0.35] },
+      { id: 'part_oil_pump', re: /^oil_pump/, name: 'Масляный насос', cat: 'Смазка',
+        spec: 'Шестерённый, на носке коленвала · 9 Н·м',
+        desc: 'Подаёт масло под давлением к коренным и шатунным подшипникам, распредвалам и VVT-i.',
+        exp: [0.85, -0.3, 0.25] },
+      { id: 'part_crank_sensor', re: /^crank_position_sensor|^crank_sensor_bolt_/, name: 'Датчик положения коленвала', cat: 'Датчики',
+        spec: 'Индуктивный · Зазор 0.5–1.5 мм',
+        desc: 'Считывает зубья задающего диска: по нему ЭБУ определяет обороты и момент зажигания.',
+        exp: [0.95, -0.35, 0.7] },
+      { id: 'part_oil_pan', re: /^oil_pan|^drain_plug/, name: 'Масляный поддон с пробкой', cat: 'Смазка',
+        spec: 'Пробка 37 Н·м · Масло 3.7 л 5W-30',
+        desc: 'Резервуар для масла. Сливная пробка — при каждой замене масла с новой шайбой.',
+        exp: [-1.55, -0.25, 0], shell: true },
+      { id: 'part_oil_strainer', re: /^oil_strainer|^strainer_nut_/, name: 'Маслоприёмник с сеткой', cat: 'Смазка',
+        spec: 'Сетка грубой очистки · 9 Н·м',
+        desc: 'Забирает масло со дна поддона и отсекает крупные частицы.',
+        exp: [-1.0, -0.2, 0] },
+      { id: 'part_oil_filter', re: /^oil_filter/, name: 'Масляный фильтр', cat: 'Смазка',
+        spec: 'Полнопоточный · Затяжка рукой + ¾ оборота',
+        desc: 'Очищает масло после насоса. Меняется при каждой замене масла.',
+        exp: [0.2, -0.1, -0.8] },
+      { id: 'part_intake', re: /^intake_manifold/, name: 'Впускной коллектор', cat: 'Впуск',
+        spec: 'Пластик · Гайки 30 Н·м',
+        desc: 'Распределяет воздух по четырём цилиндрам.',
+        exp: [0, 0.3, -1.0], shell: true },
+      { id: 'part_exhaust', re: /^exhaust_manifold/, name: 'Выпускной коллектор', cat: 'Выпуск',
+        spec: 'Сталь · Гайки 37 Н·м · Новая прокладка',
+        desc: 'Собирает горячие отработавшие газы из цилиндров и направляет их в выпускную систему.',
+        exp: [0, 0.3, 1.55], shell: true }
+    ]
+  };
+
+  /*
+   * КПП: «Manual Transmission Gearbox With Differential» by avredu (Sketchfab, CC BY 4.0),
+   * https://sketchfab.com/3d-models/manual-transmission-gearbox-with-differential-d48d46543d844857b31475e56f941410
+   * Открытая 5-ступенчатая механика без картера + дифференциал, привод, ступица, тормоз и стойка.
+   * Все валы вращаются вокруг оси X; оси заданы как [y, z] в координатах модели.
+   */
+  const GEARBOX = {
+    credit: '3D-модель: avredu, Sketchfab · CC BY 4.0',
+    fit: 2.9,
+    speed: [1.0, 5.0],
+    view: [[-2.0, 1.25, 4.9], [0.35, -0.2, 0]],
+    base: 0.125,
+    url: 'assets/models/real/gearbox-differential.glb',
+    groups: [
+      { id: 'part_input_shaft', re: /^Clutch[ _]Shaft|^Input[ _]Shaft|^Bearing\.?001/, name: 'Первичный вал КПП', cat: 'КПП',
+        spec: 'Шлицы под диск сцепления · Подшипники качения',
+        desc: 'Получает крутящий момент от двигателя через сцепление и вращает шестерни вторичного вала.',
+        exp: [0, 0.34, 0.34], spin: [9.412, 11.427], ratio: 1 },
+      { id: 'part_gears', re: /^(1ST|2ND|3RD|4TH|5TH)-A/, name: 'Шестерни 1–5 передач', cat: 'КПП',
+        spec: 'Косозубые · Постоянное зацепление',
+        desc: 'Пары шестерён разного диаметра дают пять передаточных чисел: от 1-й (большое усилие) до 5-й (высокая скорость).',
+        exp: [0, 0.19, 0.59], spin: [7.407, 9.953], ratio: -0.78 },
+      { id: 'part_synchros', re: /^SYNC/, name: 'Синхронизаторы и муфты включения', cat: 'КПП',
+        spec: 'Латунные блокирующие кольца · 3 муфты',
+        desc: 'Выравнивают скорости вала и шестерни перед включением, чтобы передача входила без удара и хруста.',
+        exp: [0, 0.53, 0.43], spin: [7.407, 9.953], ratio: -0.78 },
+      { id: 'part_main_shaft', re: /^MAIN[ _]SHAFT|^BEARING(-2)?_|^Gear[ _]Shaft/, name: 'Вторичный вал с подшипниками', cat: 'КПП',
+        spec: 'Шлицевые посадки муфт · Масло 75W-90 GL-4',
+        desc: 'Несёт шестерни передач и синхронизаторы; через ведущую шестерню главной пары передаёт момент на дифференциал.',
+        exp: [0, -0.09, 0.53], spin: [7.407, 9.953], ratio: -0.78 },
+      { id: 'part_reverse', re: /^Reverse/, name: 'Блок заднего хода', cat: 'КПП',
+        spec: 'Промежуточная шестерня на своей оси',
+        desc: 'Промежуточная шестерня меняет направление вращения вторичного вала — так получается задний ход.',
+        exp: [0, 0.68, 0.22] },
+      { id: 'part_shift_forks', re: /^YOLK|^Yolk[ _]Shift/, name: 'Вилки и штоки переключения', cat: 'Привод КПП',
+        spec: 'Стальные вилки · Фиксаторы штоков',
+        desc: 'Перемещают муфты синхронизаторов вдоль вала, включая выбранную передачу.',
+        exp: [0, 0.84, 0.03] },
+      { id: 'part_shift_linkage', re: /^GEAR[ _]CHANGE|^Gear[ _]Change/, name: 'Кулиса и тяга переключения', cat: 'Привод КПП',
+        spec: 'Тяга от рычага в салоне',
+        desc: 'Передаёт движение рычага КПП из салона на штоки переключения.',
+        exp: [0, -0.06, -0.43] },
+      { id: 'part_differential', re: /^Ring[ _]Gear|^DIFF_|^Housing|^Pinion|^Differ|^Bolts_|^Bearing_10/, name: 'Дифференциал с главной парой', cat: 'Привод',
+        spec: 'Ведомая шестерня главной пары · 2 сателлита',
+        desc: 'Делит момент между колёсами и позволяет им вращаться с разной скоростью в повороте.',
+        exp: [0, 0.22, -0.22], spin: [8.371, 6.544], ratio: 0.2 },
+      { id: 'part_axles', re: /Axle[ _]Shaft|^CV-JOINT|^D-SHAFT/, name: 'Полуоси и ШРУСы', cat: 'Привод',
+        spec: 'Шарниры равных угловых скоростей · Пыльники',
+        desc: 'Передают вращение от дифференциала к колёсам при любом ходе подвески и угле поворота.',
+        exp: [0, -0.22, -0.34], spin: [8.378, 6.531], ratio: 0.2 },
+      { id: 'part_wheel', re: /^Wheel_\d+$|^TYRE|^WHEEL|^WH-|^VALVE|^NUT-1-/, name: 'Колесо с шиной', cat: 'Колесо',
+        spec: 'Колёсные гайки — крест-накрест',
+        desc: 'Диск, шина, вентиль и колёсные гайки. Снимите колесо, чтобы открыть тормоз и ступицу.',
+        exp: [0.81, 0, 0], spin: [8.378, 6.531], ratio: 0.2, shell: true },
+      { id: 'part_brake_disc', re: /^DISK-|^HUB-LH/, name: 'Тормозной диск и ступица', cat: 'Тормоза',
+        spec: 'Биение диска ≤ 0.05 мм',
+        desc: 'Ступица вращает колесо, диск зажимается колодками при торможении.',
+        paint: [0x8b939c, 0.82, 0.38], exp: [0.46, 0, 0], spin: [8.378, 6.531], ratio: 0.2 },
+      { id: 'part_caliper', re: /^CALIP|^CYLIN|^NUT-4/, name: 'Суппорт с поршнем', cat: 'Тормоза',
+        spec: 'Плавающая скоба · Жидкость DOT-4',
+        desc: 'Давление тормозной жидкости выдвигает поршень и прижимает колодки к диску.',
+        exp: [0.37, 0.34, 0.22] },
+      { id: 'part_pads', re: /^PAD-/, name: 'Тормозные колодки', cat: 'Тормоза',
+        spec: 'Минимальная толщина накладки 2 мм',
+        desc: 'Фрикционные накладки, которые трутся о диск и замедляют колесо.',
+        exp: [0.28, 0.53, 0.31] },
+      { id: 'part_knuckle', re: /^HUB[ _]CAR|^BALL-J|^NUT-3/, name: 'Поворотный кулак и шаровая опора', cat: 'Подвеска',
+        spec: 'Люфт шаровой — не допускается',
+        desc: 'Кулак держит ступицу и поворачивается рулём; шаровая опора связывает его с рычагом.',
+        paint: [0x5b6470, 0.6, 0.5], exp: [0.22, -0.28, 0.28] },
+      { id: 'part_strut', re: /^MAC-|^ROD-|^NUT-2/, name: 'Амортизаторная стойка МакФерсон', cat: 'Подвеска',
+        spec: 'Масляный/газовый амортизатор · Верхняя опора',
+        desc: 'Гасит колебания кузова и одновременно служит осью поворота колеса.',
+        paint: [0x374151, 0.55, 0.42], exp: [0.06, 0.34, 0.34] },
+      { id: 'part_spring', re: /^SPRING-/, name: 'Пружина и чашки стойки', cat: 'Подвеска',
+        spec: 'Сжимать только стяжкой!',
+        desc: 'Держит вес автомобиля. Снимается только со стяжкой пружин — иначе опасно.',
+        exp: [0.15, 0.59, 0.5] }
+    ]
+  };
+
+  // Тормоза и подвеска — угол автомобиля из той же модели: показываем только нужные детали
+  const pick = (ids, over) => ids.map((id) => Object.assign({}, GEARBOX.groups.find((g) => g.id === id), over[id] || {}));
+  // Колесо снято — как на подъёмнике: виден диск, суппорт, колодки и кулак
+  const BRAKES = {
+    fit: 1.9, subset: true,
+    speed: [1.0, 5.0],
+    view: [[3.9, 1.35, 3.5], [0, 0.05, 0]],
+    url: GEARBOX.url,
+    credit: GEARBOX.credit,
+    groups: pick(['part_brake_disc', 'part_caliper', 'part_pads', 'part_knuckle'], {
+      part_brake_disc: { exp: [0.6, 0, 0], ratio: 1 },
+      part_caliper: { exp: [0.2, 0.1, 0.62] },
+      part_pads: { exp: [0.4, 0.35, 0.95] },
+      part_knuckle: { exp: [-0.55, 0, 0] }
+    })
+  };
+  const SUSPENSION = {
+    fit: 2.7, base: 0.125, subset: true,
+    speed: [1.0, 5.0],
+    view: [[-3.4, 1.45, 3.4], [0.25, 0.1, 0]],
+    url: GEARBOX.url,
+    credit: GEARBOX.credit,
+    groups: pick(['part_spring', 'part_strut', 'part_knuckle', 'part_brake_disc', 'part_caliper', 'part_pads', 'part_wheel'], {
+      part_strut: { exp: [0, 0.35, -0.55] },
+      part_spring: { exp: [0, 0.3, 0.85] },
+      part_knuckle: { exp: [-0.35, -0.05, 0.55] },
+      part_wheel: { exp: [1.3, 0, 0], ratio: 1 },
+      part_brake_disc: { exp: [0.7, 0, 0], ratio: 1 },
+      part_caliper: { exp: [0.45, 0.55, 0.5] },
+      part_pads: { exp: [0.3, 0.9, 0.7] }
+    })
+  };
+
+  const CONFIGS = { engine: ENGINE, gearbox: GEARBOX, brakes: BRAKES, suspension: SUSPENSION };
+
+  function mountModel(api, cfg, isDisposed) {
+    const T = api.THREE;
+    return api.loadGLB(cfg.url).then((model) => {
+      if (isDisposed() || !api.root) return null;
+      const root = api.root;
+
+      // Каждую сетку относим к группе по ближайшему предку, чьё имя подходит под шаблон
+      const byGroup = new Map(cfg.groups.map((g) => [g.id, { meshes: [], items: new Set() }]));
+      const leftovers = new Set();
+      const meshes = [];
+      model.traverse((o) => { if (o.isMesh) meshes.push(o); });
+      meshes.forEach((m) => {
+        let n = m;
+        let hit = null;
+        while (n && n !== model && !hit) {
+          const nm = n.name || '';
+          const def = cfg.groups.find((g) => g.re.test(nm));
+          if (def) hit = { def, node: n };
+          n = n.parent;
+        }
+        if (!hit) { leftovers.add((m.parent && m.parent.name) || m.name); return; }
+        const slot = byGroup.get(hit.def.id);
+        slot.meshes.push(m);
+        slot.items.add(hit.node);
+      });
+      if (leftovers.size && !cfg.subset) console.warn('[AMKMechReal] не распределены:', [...leftovers]);
+
+      // Масштаб под стенд и посадка на постамент
+      // Габарит считаем только по показываемым деталям (стенд может брать часть модели)
+      const boxOf = () => {
+        model.updateMatrixWorld(true);
+        const b = new T.Box3();
+        byGroup.forEach((slot) => slot.meshes.forEach((m) => b.expandByObject(m)));
+        return b;
+      };
+      const b0 = boxOf();
+      const sz = b0.getSize(new T.Vector3());
+      const S = (cfg.fit || 2.0) / Math.max(sz.x, sz.y, sz.z, 0.01);
+      model.scale.setScalar(S);
+      const b1 = boxOf();
+      const c1 = b1.getCenter(new T.Vector3());
+      // base — высота опоры: верх стойки постамента (0.44) или его платформа (0.125),
+      // если узел стоит колесом; тогда центральную стойку прячем
+      const STAND_TOP = cfg.base !== undefined ? cfg.base : 0.44;
+      if (STAND_TOP < 0.4) {
+        const post = root.getObjectByName('stand_post');
+        if (post) post.visible = false;
+      }
+      model.position.set(-c1.x, STAND_TOP - b1.min.y, -c1.z);
+      model.updateMatrixWorld(true);
+      const W = (x, y, z) => model.localToWorld(new T.Vector3(x, y, z));
+
+      const ctl = { cyl: [], spins: [], theta: 0, S };
+
+      cfg.groups.forEach((def) => {
+        const slot = byGroup.get(def.id);
+        if (!slot.meshes.length) return;
+        const g = new T.Group();
+        g.name = def.id;
+        root.add(g);
+
+        // Свои копии материалов, чтобы «Рентген» и подсветка касались только этой детали
+        const matCopies = new Map();
+        slot.meshes.forEach((o) => {
+          if (!o.material) return;
+          const src = o.material;
+          if (!matCopies.has(src)) {
+            const c = src.clone();
+            if (c.metalness !== undefined) c.envMapIntensity = 1.15;
+            // paint: [цвет, металличность, шероховатость] — для деталей, у которых в модели «пластиковая» заливка
+            if (def.paint && c.color) {
+              c.color.setHex(def.paint[0]);
+              c.metalness = def.paint[1];
+              c.roughness = def.paint[2];
+            }
+            matCopies.set(src, c);
+          }
+          o.material = matCopies.get(src);
+        });
+
+        if (def.spin) {
+          const pivot = new T.Group();
+          pivot.position.copy(W(0, def.spin[0], def.spin[1]));
+          // Ось X модели в мировых координатах (модель не повёрнута, но считаем честно)
+          g.add(pivot);
+          slot.meshes.forEach((m) => pivot.attach(m));
+          ctl.spins.push({ obj: pivot, ratio: def.ratio || 1 });
+        } else if (def.cyl) {
+          const pistonG = new T.Group();
+          g.add(pistonG);
+          const piston = slot.meshes.filter((m) => /^piston_/.test(m.name) || /^piston_/.test((m.parent && m.parent.name) || ''));
+          const rest = slot.meshes.filter((m) => !piston.includes(m));
+          piston.forEach((m) => pistonG.attach(m));
+          // Ось поршневого пальца ≈ центр поршня (в ВМТ: r + L над осью коленвала)
+          const ph = cfg.phase[def.cyl] || 0;
+          const pinY = cfg.crankAxis[0] + cfg.r * Math.cos(ph) + cfg.L;
+          let pinX = 0;
+          if (piston.length) {
+            const pb = new T.Box3();
+            piston.forEach((m) => pb.expandByObject(m));
+            pinX = model.worldToLocal(pb.getCenter(new T.Vector3())).x;
+          }
+          const rodPivot = new T.Group();
+          rodPivot.position.copy(W(pinX, pinY, cfg.crankAxis[1]));
+          g.add(rodPivot);
+          rest.forEach((m) => rodPivot.attach(m));
+          ctl.cyl.push({ ph, pistonG, rodPivot, rodBase: rodPivot.position.clone() });
+        } else {
+          slot.meshes.forEach((m) => g.attach(m));
+        }
+
+        const count = slot.items.size;
+        const name = def.id === 'part_head_bolts' ? `${def.name} (${count} шт.)` : def.name;
+        api.registerPart({
+          id: def.id, name, category: def.cat, spec: def.spec, desc: def.desc,
+          group: g, explodeVec: def.exp, isShell: !!def.shell
+        });
+      });
+
+      // Кинематика КШМ: x = r·cosθ + √(L² − r²·sin²θ), угол шатуна β = asin(−r·sinθ / L)
+      const r = cfg.r || 0;
+      const L = cfg.L || 1;
+      const pinHeight = (a) => r * Math.cos(a) + Math.sqrt(L * L - (r * Math.sin(a)) ** 2);
+      ctl.apply = () => {
+        const th = ctl.theta;
+        ctl.spins.forEach((sp) => { sp.obj.rotation.x = th * sp.ratio; });
+        ctl.cyl.forEach((c) => {
+          const a = th + c.ph;
+          const dy = (pinHeight(a) - pinHeight(c.ph)) * S;
+          c.pistonG.position.y = dy;
+          c.rodPivot.position.y = c.rodBase.y + dy;
+          c.rodPivot.rotation.x = Math.asin((-r * Math.sin(a)) / L);
+        });
+      };
+      const sp = cfg.speed || [1.2, 5.2];
+      ctl.update = (dt, speedMult) => {
+        // Визуально замедлено: на экране видно каждое движение
+        ctl.theta += dt * (sp[0] + speedMult * sp[1]);
+        ctl.apply();
+      };
+      ctl.apply();
+
+      const midY = STAND_TOP + (b1.max.y - b1.min.y) / 2;
+      const v = cfg.view || [[3.9, 1.45, 4.5], [0, 0.3, 0]];
+      ctl.credit = cfg.credit || '';
+      ctl.view = [[v[0][0], midY + v[0][1], v[0][2]], [v[1][0], midY + v[1][1], v[1][2]]];
+      return ctl;
+    });
+  }
+
+  window.AMKMechReal = {
+    has: (id) => Object.prototype.hasOwnProperty.call(CONFIGS, id),
+    mount: (api, id, isDisposed) => {
+      const cfg = CONFIGS[id];
+      if (!cfg) return Promise.resolve(null);
+      return mountModel(api, cfg, isDisposed || (() => false));
+    }
+  };
+})();

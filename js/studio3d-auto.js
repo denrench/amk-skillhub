@@ -74,11 +74,11 @@
 
   const SUB_VIEWS = [
     { id: 'car', label: 'Audi RS (Авто)', glb: 'assets/photoreal/audi_rs/audi_rs.glb' },
-    { id: 'engine', label: 'ДВС 2.0 R4', glb: 'assets/models/mech-cylinder.glb', title: 'ДВС 2.0L DOHC · Разборка', sub: 'Блок, ГБЦ, 2 распредвала, 4 поршня с шатунами, коленвал и 10 болтов', switchLabel: 'Вращение КШМ и валов', sliderLabel: 'Обороты ДВС', hasXray: true },
+    { id: 'engine', label: 'ДВС 1.8 R4', glb: 'assets/models/mech-cylinder.glb', title: 'ДВС Toyota 1ZZ-FE 1.8 DOHC · Разборка', sub: 'Реальная CAD-модель: 209 деталей — блок, ГБЦ, ГРМ, КШМ, смазка, навесное и весь крепёж', switchLabel: 'Вращение КШМ и валов', sliderLabel: 'Обороты ДВС', hasXray: true },
     { id: 'turbo', label: 'Турбина', glb: 'assets/models/mech-turbo.glb', title: 'Турбокомпрессор и впуск', sub: 'Горячая/холодная улитки, картридж CHRA, вестгейт и интеркулер', switchLabel: 'Вращение ротора CHRA', sliderLabel: 'Нагрузка / Наддув', hasXray: false },
-    { id: 'gearbox', label: 'КПП', glb: 'assets/models/mech-transmission.glb', title: 'КПП и дифференциал Quattro', sub: 'Колокол, первичный/вторичный валы, синхронизатор и дифференциал', switchLabel: 'Вращение валов КПП', sliderLabel: 'Передача / Скорость', hasXray: true },
-    { id: 'brakes', label: 'Тормоза', glb: 'assets/models/mech-brakes.glb', title: 'Тормозной узел RS и ABS', sub: 'Ступица, перфорированный диск, колодки, 6-поршн. суппорт и ABS', switchLabel: 'Вращение диска', sliderLabel: 'Нажатие педали', hasXray: false },
-    { id: 'suspension', label: 'Подвеска', glb: 'assets/models/mech-suspension.glb', title: 'Подвеска и рулевое ЭУР', sub: 'Опора стойки, пружина, амортизатор, рычаг, шаровая и рейка ЭУР', switchLabel: 'Тест хода стойки', sliderLabel: 'Нагрузка дороги', hasXray: false }
+    { id: 'gearbox', label: 'КПП', glb: 'assets/models/mech-transmission.glb', title: '5-ст. МКПП и привод колеса · Разборка', sub: 'Реальная CAD-модель: валы, шестерни 1–5, синхронизаторы, вилки, дифференциал, ШРУСы, тормоз и стойка', switchLabel: 'Вращение валов КПП', sliderLabel: 'Передача / Скорость', hasXray: true },
+    { id: 'brakes', label: 'Тормоза', glb: 'assets/models/mech-brakes.glb', title: 'Дисковый тормоз и ступица · Разборка', sub: 'Реальная CAD-модель: диск со ступицей, суппорт с поршнем, 4 колодки и поворотный кулак (колесо снято)', switchLabel: 'Вращение диска', sliderLabel: 'Нажатие педали', hasXray: false },
+    { id: 'suspension', label: 'Подвеска', glb: 'assets/models/mech-suspension.glb', title: 'Передняя подвеска МакФерсон · Разборка', sub: 'Реальная CAD-модель: стойка с амортизатором, пружина, кулак, шаровая, ступица, тормоз и колесо', switchLabel: 'Тест хода стойки', sliderLabel: 'Нагрузка дороги', hasXray: false }
   ];
 
   function createAutomotivePBR(T, preset) {
@@ -141,6 +141,7 @@
       new T.MeshStandardMaterial({ color: 0x475569, metalness: 0.85, roughness: 0.25 })
     );
     post.position.set(0, 0.26, 0);
+    post.name = 'stand_post';
     stand.add(post);
     root.add(stand);
     return stand;
@@ -164,6 +165,7 @@
     let rotatingObjects = [];
     let bouncingObjects = [];
     let lastCadView = null; // камера, наведённая на текущую CAD-сборку
+    let realCtl = null; // кинематика реальной CAD-модели (AMKMechReal)
 
     function applyPaint(id) {
       paintId = id;
@@ -566,6 +568,30 @@
       // Studio brushed-steel workshop pedestal
       makeStandPedestal(T, root);
 
+      // 1) Реальная CAD-модель с поузловой разборкой (js/studio3d-mech-real.js)
+      if (window.AMKMechReal && window.AMKMechReal.has(subView.id)) {
+        window.AMKMechReal.mount(api, subView.id, () => disposed).then((ctl) => {
+          if (!ctl || disposed) return;
+          realCtl = ctl;
+          lastCadView = ctl.view;
+          if (ctl.credit) api.setPanelHeader(subView.title || subView.label, `${subView.sub || ''} · ${ctl.credit}`);
+          api.setCameraView(ctl.view[0], ctl.view[1]);
+          updateLiveTelemetryDOM();
+          if (api.parts.length) api.selectPart(api.parts[0].id, false);
+          renderPanel();
+        }).catch((err) => {
+          console.warn('[AMK 3D] реальная модель не загрузилась, показываю процедурную', err);
+          if (!disposed) mountProcedural();
+        });
+        api.setCameraView([3.0, 2.1, 3.25], [0, 1.2, 0]);
+        return () => { disposed = true; };
+      }
+
+      mountProcedural();
+      api.setCameraView([3.0, 2.1, 3.25], [0, 1.2, 0]);
+      return () => { disposed = true; };
+
+      function mountProcedural() {
       // Детальная процедурная CAD-сборка (js/studio3d-mech-cad.js); GLB — запасной вариант
       const procScene = window.AMKMechCAD ? window.AMKMechCAD.build(T, subView.id) : null;
       const source = procScene ? Promise.resolve(procScene) : api.loadGLB(subView.glb);
@@ -708,9 +734,7 @@
         if (api.parts.length) api.selectPart(api.parts[0].id, false);
         renderPanel();
       }).catch(() => {});
-
-      api.setCameraView([3.0, 2.1, 3.25], [0, 1.2, 0]);
-      return () => { disposed = true; };
+      }
     }
 
     let cleanupFn = null;
@@ -726,6 +750,7 @@
       rotatingObjects = [];
       bouncingObjects = [];
       lastCadView = null;
+      realCtl = null;
       showCurrent = mode === 'autoelectric';
 
       const sv = SUB_VIEWS.find(x => x.id === viewMode) || SUB_VIEWS[0];
@@ -743,6 +768,7 @@
           const speedMult = viewMode === 'brakes'
             ? Math.max(0.05, 1.3 - loadFactor * 1.25) // Pressing brake pedal slows the rotor!
             : (0.45 + loadFactor * 2.1);
+          if (realCtl) realCtl.update(dt, speedMult);
           rotatingObjects.forEach(r => {
             r.obj.rotation[r.axis] -= dt * r.baseSpeed * speedMult;
           });
