@@ -40,6 +40,7 @@
   <script src="js/starter-lesson.js"></script>
   <script src="js/pro-workshop-25.js?v=14"></script>
   <script src="js/workshop-models.js?v=14"></script>
+  <script src="js/lesson-3d-demo.js?v=6"></script>
   <script src="js/lesson-interactives.js"></script>
   <script src="js/anti-cheat.js"></script>
   <script src="js/learning-path.js?v=1"></script>
@@ -1236,7 +1237,24 @@
           disposeLessonModel?.();
           disposeLessonModel = null;
           setActiveTabBtn(t3d);
-          if (model && window.WorkshopModels) {
+          if (window.AMKLesson3D?.has(specSlug, orderNum)) {
+            stage.innerHTML = '';
+            const host = document.createElement('div');
+            stage.appendChild(host);
+            const disposeDemo = window.AMKLesson3D.mount(host, specSlug, orderNum);
+            const more = document.createElement('div');
+            more.className = 'mt-3 flex flex-wrap items-center gap-3 text-xs text-slate-400';
+            more.innerHTML = '<span>Реальная CAD-модель: шаги идут сами, их можно листать, вращать модель мышью и включать «Рентген» и «Разобрать».</span>' +
+              (model && window.WorkshopModels ? '<button type="button" class="px-3 py-1.5 rounded-lg border border-white/15 text-slate-200 hover:bg-white/10 font-bold">Другие 3D-модели курса →</button>' : '');
+            stage.appendChild(more);
+            disposeLessonModel = disposeDemo;
+            const btn = more.querySelector('button');
+            if (btn) btn.onclick = () => {
+              disposeLessonModel?.();
+              stage.innerHTML = '';
+              disposeLessonModel = window.WorkshopModels.show(stage, model, { courseSlug: specSlug, allowModelSwitch: true });
+            };
+          } else if (model && window.WorkshopModels) {
             disposeLessonModel = window.WorkshopModels.show(stage, model, { courseSlug: specSlug, allowModelSwitch: true });
             if (window.LessonInteractives?.mentorCard) {
               const note = document.createElement('div');
