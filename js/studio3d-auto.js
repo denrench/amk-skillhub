@@ -371,8 +371,7 @@
       const pipesGrp = new T.Group();
       const cableDefs = [
         { pts: [[0.42, 0.42, 1.95], [0.5, 0.3, 0.25], [0.3, 0.55, -1.9]], r: 0.014, col: 0xef4444, em: 0xdc2626 }, // +12V
-        { pts: [[-0.42, 0.42, 1.95], [-0.5, 0.3, 0.25], [-0.3, 0.55, -1.9]], r: 0.012, col: 0x38bdf8, em: 0x0284c7 }, // CAN
-        { pts: [[0.55, 0.62, 2.05], [0, 0.5, 2.15], [-0.55, 0.62, 2.05]], r: 0.011, col: 0x22c55e, em: 0x16a34a } // фары
+        { pts: [[-0.42, 0.42, 1.95], [-0.5, 0.3, 0.25], [-0.3, 0.55, -1.9]], r: 0.012, col: 0x38bdf8, em: 0x0284c7 } // CAN
       ];
       cableDefs.forEach((cd) => {
         const res = makeTube(T, cd.pts, cd.r, cd.col, cd.em);
@@ -392,7 +391,7 @@
       root.add(pipesGrp);
       api.registerPart({
         id: 'cad_pipes_wiring', name: 'Жгуты 12 В и шина CAN', category: 'Автоэлектрика · Проводка',
-        spec: '+12 В · CAN 500 кбит/с · Жгут фар',
+        spec: '+12 В · CAN 500 кбит/с',
         desc: 'Силовой провод и шина CAN идут вдоль днища от передних фар и блока предохранителей к заднему моторному отсеку.',
         group: pipesGrp, explodeVec: [0, -0.55, -0.35]
       });
