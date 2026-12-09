@@ -34,6 +34,7 @@
 
   var _audioCtx = null;
   function playUiSfx(kind) {
+    try { document.dispatchEvent(new CustomEvent('amk:sfx', { detail: { kind: kind } })); } catch (e) {}
     if (!isSoundEnabled()) return;
     try {
       var AC = window.AudioContext || window.webkitAudioContext;
@@ -618,18 +619,30 @@
     }
   }
 
+  // Талисман-помощник «Скилли» в углу страницы (js/mascot.js)
+  function loadSkilly() {
+    if (window.AMKSkilly || document.getElementById('amk-skilly-js')) return;
+    var sc = document.createElement('script');
+    sc.id = 'amk-skilly-js';
+    sc.src = 'js/mascot.js?v=3';
+    sc.defer = true;
+    document.head.appendChild(sc);
+  }
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function () {
       buildSwitcher();
       initInteractivePolish();
       ensureGlobalFooter();
       initMascot();
+      loadSkilly();
     });
   } else {
     buildSwitcher();
     initInteractivePolish();
     ensureGlobalFooter();
     initMascot();
+    loadSkilly();
   }
 
   window.AMKTheme = {
