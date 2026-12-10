@@ -15,6 +15,20 @@
   let compressorOn = true;
   let spinningFans = [];
   let flowParticles = [];
+  // Процедурные стенды (js/studio3d-cold.js через AMKMechReal)
+  const BENCHES = [
+    { id: 'cycle', label: 'Цикл p–h', title: 'Холодильный цикл и диаграмма p–h', sub: 'Компрессор, конденсатор, фильтр-осушитель, ЭРВ, испаритель, манометры и живая диаграмма', sw: 'Компрессор', sl: 'Температура улицы 15…40 °C' },
+    { id: 'compressor', label: 'Компрессор', title: 'Мотор-компрессор: обмотки, пуск, инвертор', sub: 'Обмотки C/S/R, пусковое реле PTC, клицон, мультиметр · справа — инверторный BLDC с платой IPM', sw: 'Питание', sl: 'Слева однофазный · справа инвертор и частота' },
+    { id: 'service', label: 'Сервис', title: 'Пайка, опрессовка, вакуум, заправка, эвакуация', sub: 'Коллектор, азот с редуктором, двухступенчатый насос, весы, станция эвакуации и горелка', sw: 'Процесс идёт', sl: 'Операция: пайка → опрессовка → вакуум → заправка → эвакуация' },
+    { id: 'nofrost', label: 'No Frost', title: 'Оттайка No Frost: таймер и контроллер', sub: 'Испаритель с инеем, ТЭН, дефрост-термостат, термопредохранитель, вентилятор, таймер или контроллер камеры', sw: 'Работа', sl: 'Слева таймер, справа контроллер · интервал оттайки' },
+    { id: 'heatpump', label: 'Тепловой насос', title: 'Сплит-система, тепловой насос и чиллер', sub: 'Наружный блок с 4-ходовым клапаном, внутренний блок · справа — гидромодуль и фанкойл', sw: 'Обогрев (выкл — охлаждение)', sl: 'Улица −15…+35 °C · справа — вода (чиллер)' }
+  ];
+  const benchOf = (id) => BENCHES.find((b) => b.id === id) || null;
+  let benchCtl = null;
+  let benchOn = true;
+  let benchF = 0.4;
+  let benchXray = false;
+  let benchDisposed = null;
 
   function makeCoilTube(T, pts, radius, color, emissive) {
     const curve = new T.CatmullRomCurve3(pts.map(p => new T.Vector3(p[0], p[1], p[2])));
@@ -75,15 +89,80 @@
     return g;
   }
 
+  function trayHtml() {
+    const all = [{ id: 'fridge', label: 'Холодильник' }, { id: 'kkb', label: 'Агрегат ККБ' }].concat(BENCHES);
+    return `
+      <div class="s3d-sec-label"><span>Модели и стенды (${all.length})</span></div>
+      <div class="s3d-tray">
+        ${all.map((b) => `<button type="button" class="s3d-tray-btn ${activeModel === b.id ? 'is-active' : ''}" data-hvac-model="${b.id}">${b.label}</button>`).join('')}
+      </div>`;
+  }
+  function bindTray(body) {
+    body.querySelectorAll('[data-hvac-model]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const next = btn.getAttribute('data-hvac-model');
+        if (next !== activeModel) {
+          activeModel = next;
+          benchXray = false;
+          apiRef.loadProfession('hvac');
+        }
+      });
+    });
+  }
+  function benchTele() {
+    const t = benchCtl && benchCtl.hooks.tele ? benchCtl.hooks.tele() : { k1: 'Стенд', v1: 'загрузка…', k2: '', v2: '' };
+    return t;
+  }
+  function updateBenchTele() {
+    const t = benchTele();
+    const a = document.getElementById('s3d-hvac-v1');
+    const b = document.getElementById('s3d-hvac-v2');
+    const ka = document.getElementById('s3d-hvac-k1');
+    const kb = document.getElementById('s3d-hvac-k2');
+    if (a) a.textContent = t.v1;
+    if (b) b.textContent = t.v2;
+    if (ka) ka.textContent = t.k1;
+    if (kb) kb.textContent = t.k2;
+  }
+  function renderBenchPanel(bench) {
+    const body = apiRef.getPanelBody();
+    const t = benchTele();
+    const topHtml = trayHtml() + `
+      <div class="s3d-telemetry-grid">
+        <div class="s3d-tel-box"><span class="s3d-tel-k" id="s3d-hvac-k1">${t.k1}</span><span class="s3d-tel-v" id="s3d-hvac-v1">${t.v1}</span></div>
+        <div class="s3d-tel-box"><span class="s3d-tel-k" id="s3d-hvac-k2">${t.k2}</span><span class="s3d-tel-v" id="s3d-hvac-v2">${t.v2}</span></div>
+      </div>
+      <div class="s3d-ctrl-card">
+        <div class="s3d-ctrl-row">
+          <span>${bench.sw}</span>
+          <button type="button" class="s3d-switch ${benchOn ? 'is-on' : ''}" id="s3d-hvac-bon" role="switch" aria-checked="${benchOn}" aria-label="${bench.sw}"></button>
+        </div>
+        <div class="s3d-ctrl-row" style="gap:0.75rem;">
+          <span style="white-space:nowrap;">${bench.sl}</span>
+          <input type="range" id="s3d-hvac-bf" min="0" max="100" value="${Math.round(benchF * 100)}" style="flex:1;accent-color:#10b981;cursor:pointer;" aria-label="${bench.sl}">
+        </div>
+        <div class="s3d-ctrl-row">
+          <span>Прозрачный корпус (Рентген)</span>
+          <button type="button" class="s3d-switch ${benchXray ? 'is-on' : ''}" id="s3d-hvac-bx" role="switch" aria-checked="${benchXray}" aria-label="Рентген"></button>
+        </div>
+      </div>`;
+    apiRef.renderDefaultInspector(body, { topHtml });
+    bindTray(body);
+    const on = document.getElementById('s3d-hvac-bon');
+    if (on) on.addEventListener('click', () => { benchOn = !benchOn; renderPanel(); });
+    const f = document.getElementById('s3d-hvac-bf');
+    if (f) f.addEventListener('input', () => { benchF = Number(f.value) / 100; });
+    const x = document.getElementById('s3d-hvac-bx');
+    if (x) x.addEventListener('click', () => { benchXray = !benchXray; apiRef.setXRay(benchXray); renderPanel(); });
+  }
+
   function renderPanel() {
     if (!apiRef) return;
+    const bench = benchOf(activeModel);
+    if (bench) { renderBenchPanel(bench); return; }
     const body = apiRef.getPanelBody();
     const isFridge = activeModel === 'fridge';
-    const topHtml = `
-      <div class="s3d-seg" role="group" aria-label="Выбор холодильной установки">
-        <button type="button" class="${isFridge ? 'is-active' : ''}" data-hvac-model="fridge">Холодильник No Frost</button>
-        <button type="button" class="${!isFridge ? 'is-active' : ''}" data-hvac-model="kkb">Холод. агрегат ККБ</button>
-      </div>
+    const topHtml = trayHtml() + `
       <div class="s3d-telemetry-grid">
         <div class="s3d-tel-box">
           <span class="s3d-tel-k">${isFridge ? 'Хладагент / Камеры' : 'Хладагент / HP'}</span>
@@ -106,16 +185,7 @@
       </div>
     `;
     apiRef.renderDefaultInspector(body, { topHtml });
-
-    body.querySelectorAll('[data-hvac-model]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const next = btn.getAttribute('data-hvac-model');
-        if (next !== activeModel) {
-          activeModel = next;
-          apiRef.loadProfession('hvac');
-        }
-      });
-    });
+    bindTray(body);
     const cBtn = document.getElementById('s3d-hvac-comp');
     if (cBtn) cBtn.addEventListener('click', () => { compressorOn = !compressorOn; renderPanel(); });
     const fBtn = document.getElementById('s3d-hvac-cycle');
@@ -686,10 +756,56 @@
     api.selectPart('kkb_compressor', false);
   }
 
+  function mountBench(api, bench) {
+    const T = api.THREE;
+    const root = api.root;
+    const flag = { disposed: false };
+    benchDisposed = flag;
+    benchCtl = null;
+    api.setBadge('HVAC · Стенд: ' + bench.title);
+    api.setPanelHeader(bench.title, bench.sub);
+    const stand = new T.Group();
+    const base = new T.Mesh(new T.CylinderGeometry(1.18, 1.32, 0.12, 48), new T.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.75, roughness: 0.3 }));
+    base.position.y = 0.06;
+    base.receiveShadow = true;
+    stand.add(base);
+    const rim = new T.Mesh(new T.TorusGeometry(1.18, 0.015, 10, 48), new T.MeshStandardMaterial({ color: 0x34d399, emissive: 0x059669, emissiveIntensity: 0.85, roughness: 0.2 }));
+    rim.rotation.x = Math.PI / 2;
+    rim.position.y = 0.122;
+    stand.add(rim);
+    root.add(stand);
+    api.setCameraView([2.6, 1.9, 2.8], [0, 0.45, 0]);
+    if (!window.AMKMechReal || !window.AMKMechReal.has(bench.id)) return;
+    window.AMKMechReal.mount(api, bench.id, () => flag.disposed).then((ctl) => {
+      if (!ctl || flag.disposed) return;
+      benchCtl = ctl;
+      if (ctl.credit) api.setPanelHeader(bench.title, `${bench.sub} · ${ctl.credit}`);
+      api.setCameraView(ctl.view[0], ctl.view[1]);
+      if (api.parts.length) api.selectPart(api.parts[0].id, false);
+      renderPanel();
+    }).catch((e) => console.warn('[studio3d-hvac] стенд', bench.id, e));
+  }
+
   function mount(api) {
     apiRef = api;
     spinningFans = [];
     flowParticles = [];
+    if (benchDisposed) benchDisposed.disposed = true;
+    benchCtl = null;
+    const bench = benchOf(activeModel);
+    if (bench) {
+      mountBench(api, bench);
+      let tAcc = 0;
+      api.addAnimCallback((dt) => {
+        if (!benchCtl) return;
+        if (benchCtl.hooks.studio) benchCtl.hooks.studio(benchF, benchOn);
+        benchCtl.update(dt, benchOn ? 1 : 0);
+        tAcc += dt;
+        if (tAcc > 0.4) { tAcc = 0; updateBenchTele(); }
+      });
+      renderPanel();
+      return;
+    }
     if (activeModel === 'fridge') buildNoFrostFridge(api);
     else buildKKBUnit(api);
 
@@ -714,9 +830,14 @@
   if (window.AMKStudio3D) {
     window.AMKStudio3D.registerModule('hvac', {
       mount,
+      dispose: () => { if (benchDisposed) benchDisposed.disposed = true; benchCtl = null; },
       onSelectPart: () => renderPanel(),
       onPartsChanged: () => renderPanel(),
-      resetCamera: () => apiRef && apiRef.setCameraView([3.2, 2.0, 3.2], [0, 0.95, 0])
+      resetCamera: () => {
+        if (!apiRef) return;
+        if (benchCtl && benchCtl.view) apiRef.setCameraView(benchCtl.view[0], benchCtl.view[1]);
+        else apiRef.setCameraView([3.2, 2.0, 3.2], [0, 0.95, 0]);
+      }
     });
   }
 })();

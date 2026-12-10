@@ -2390,6 +2390,9 @@
     });
   }
 
+  // Помощники для стендов других специальностей (js/studio3d-cold.js)
+  window.AMKBenchKit = { BASE, hidePost, fit, place, std, mesh, tube, canvasLabel, makeParts, makeFlow, baseCtl, viewAround, procedural, decal, twisted, makeWaves, screen, gridBg };
+
   const reg = window.AMKMechReal.register;
   reg('battery', { custom: mountBattery, credit: '3D: мультиметр — Mathieu Godard · Sketchfab · CC BY 4.0; АКБ — процедурная модель' });
   reg('ignition', { custom: mountIgnition, credit: '3D: свечи — JiggleSticks · Sketchfab · CC BY 4.0; катушки и ГБЦ — процедурные' });

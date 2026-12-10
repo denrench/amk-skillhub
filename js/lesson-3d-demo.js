@@ -1,5 +1,5 @@
 /**
- * AMK SkillHub — наглядные 3D-демонстрации в уроках автомеханика.
+ * AMK SkillHub — наглядные 3D-демонстрации в уроках автомеханика, автоэлектрика и холодильщика.
  *
  * Берёт реальные CAD-модели из 3D-студии (AMKMechReal: двигатель 1ZZ-FE, КПП с приводом,
  * тормоз, подвеска) и проигрывает по теме урока сценарий: шаги с подсказками, подсветка
@@ -16,7 +16,8 @@
     'js/vendor/RGBELoader.js',
     'js/vendor/GLTFLoader.js',
     'js/studio3d-mech-real.js?v=23',
-    'js/studio3d-elec.js?v=11'
+    'js/studio3d-elec.js?v=12',
+    'js/studio3d-cold.js?v=2'
   ];
   let depsPromise = null;
   function loadDeps() {
@@ -35,6 +36,7 @@
     if (!T.GLTFLoader) need.push(VENDOR[2]);
     if (!window.AMKMechReal) need.push(VENDOR[3]);
     if (!window.AMKMechReal || !window.AMKMechReal.has('battery')) need.push(VENDOR[4]);
+    if (!window.AMKMechReal || !window.AMKMechReal.has('cycle')) need.push(VENDOR[5]);
     depsPromise = need.reduce((p, src) => p.then(() => load(src)), Promise.resolve())
       .catch((e) => { depsPromise = null; throw e; });
     return depsPromise;
@@ -1227,6 +1229,442 @@
     6: AE_OBD, 7: AE_SENSORS, 8: AE_CAN, 9: AE_BCM, 10: AE_SHORT,
     11: AE_ABS, 12: AE_OVERVIEW, 13: AE_SYNC, 14: AE_IGNITION, 15: AE_LIN,
     16: AE_TRIMS, 17: AE_SRS, 18: AE_IMMO, 19: AE_HV, 20: AE_FINAL_SCOPE
+  };
+
+  // ───────────────────────── Холодильщик (HVAC) ─────────────────────────
+  const set = (ctx, o) => { const h = H(ctx); if (h.set) h.set(o); };
+  const calcOf = (ctx) => { const h = H(ctx); return h.calc ? h.calc() : null; };
+  const f1 = (v) => (v === undefined || v === null || isNaN(v) ? '—' : Number(v).toFixed(1));
+
+  // Холодильный цикл (стенд cycle)
+  const CY = { model: 'cycle', zoom: 0.78, flow: true };
+  const camEvap = { dir: [-0.1, 0.45, 1.2], zoom: 0.5 };
+  const camCond = { dir: [0.5, 0.6, 1.0], zoom: 0.55 };
+  const camGauges = { dir: [-0.45, 0.45, 1.1], zoom: 0.45 };
+  const camPh = { dir: [-0.15, 0.35, 1.2], zoom: 0.55 };
+  const cyTick = (ctx) => { const s = ctx.state; set(ctx, { ref: s.ref, amb: s.amb, fault: s.fault, eev: s.eev === undefined ? null : s.eev, on: s.on }); };
+  const cyInit = (o) => (ctx) => { Object.assign(ctx.state, { ref: 'R600a', amb: 25, fault: 'none', on: true }, o); };
+  const shColor = (sh) => (sh >= 4 && sh <= 10 ? OK : (sh < 2 || sh > 15 ? BAD : WARN));
+  const cyReadout = (title, extra) => (ctx) => {
+    const k = calcOf(ctx);
+    if (!k) return '';
+    return `<div class="l3d-ro-title">${title}</div>
+      ${row('Pо / Tо', k.on ? `${k.Pe.toFixed(2)} бар · ${Math.round(k.Te)} °C` : `${k.Pe.toFixed(1)} бар · стоянка`, '#60a5fa')}
+      ${row('Pк / Tк', k.on ? `${k.Pc.toFixed(1)} бар · ${Math.round(k.Tc)} °C` : '—', '#f87171')}
+      ${row('Перегрев SH', k.on ? f1(k.SH) + ' K' : '—', k.on ? shColor(k.SH) : '')}
+      ${row('Переохлаждение SC', k.on ? f1(k.SC) + ' K' : '—', k.on ? (k.SC >= 3 && k.SC <= 8 ? OK : WARN) : '')}
+      ${extra ? extra(ctx, k) : row('COP', k.on ? k.cop.toFixed(1) : '—')}`;
+  };
+  const REFS = ['R600a', 'R134a', 'R404A', 'R410A'];
+  const faultBtns = (opts, keys) => ({ type: 'buttons', label: 'Состояние', options: opts, value: 0, on: (v, ctx) => { ctx.state.fault = keys[v]; } });
+
+  const HV_CYCLE = Object.assign({}, CY, {
+    title: 'Парокомпрессионный холодильный цикл',
+    init: cyInit({}),
+    tick: cyTick,
+    readout: cyReadout('Цикл · R600a'),
+    controls: [
+      { type: 'toggle', label: 'Компрессор', value: true, on: (v, ctx) => { ctx.state.on = v; } },
+      { type: 'range', label: 'Улица, °C', min: 15, max: 40, value: 25, on: (v, ctx) => { ctx.state.amb = v; } }
+    ],
+    steps: [
+      { t: 'Четыре узла', d: 'Компрессор, конденсатор, дросселирующее устройство и испаритель. Хладагент бегает по кругу и переносит тепло из камеры на улицу.', hl: ['part_cy_comp', 'part_cy_cond', 'part_cy_eev', 'part_cy_evap'], spd: 1, ghost: true },
+      { t: 'Испаритель: кипение', d: 'При низком давлении R600a кипит при −25 °C. Чтобы кипеть, ему нужно тепло — он забирает его у воздуха камеры. Голубые точки — кипящая смесь и холодный пар.', hl: ['part_cy_evap'], spd: 1, ghost: true, cam: camEvap },
+      { t: 'Компрессор: сжатие', d: 'Компрессор всасывает холодный пар и сжимает его. Температура пара растёт до 70–90 °C — красные точки на нагнетании.', hl: ['part_cy_comp', 'part_cy_pipes'], spd: 1, ghost: true },
+      { t: 'Конденсатор: отдача тепла', d: 'Горячий пар отдаёт тепло воздуху и конденсируется — превращается в жидкость. Поднимите температуру улицы: растут давление и температура конденсации.', hl: ['part_cy_cond'], spd: 1, ghost: true, cam: camCond },
+      { t: 'Дросселирование', d: 'Жидкость проходит фильтр-осушитель и ЭРВ (в бытовых — капилляр). Давление резко падает, часть жидкости вскипает, и смесь охлаждается до температуры кипения.', hl: ['part_cy_eev', 'part_cy_drier'], spd: 1, ghost: true },
+      { t: 'Диаграмма p–h', d: 'Цикл на диаграмме: 1→2 сжатие, 2→3 конденсация, 3→4 дросселирование, 4→1 кипение. Выключите компрессор — давления выравниваются и цикл пропадает.', hl: ['part_cy_screen'], spd: 1, ghost: true, cam: camPh }
+    ]
+  });
+
+  const HV_REFRIG = Object.assign({}, CY, {
+    title: 'Хладагенты и холодильные масла',
+    init: cyInit({}),
+    tick: cyTick,
+    readout: cyReadout('Хладагент', (ctx, k) => `${row('Масло', k.R.oil)}${row('Класс', k.R.safety, ctx.state.ref === 'R600a' ? WARN : '')}${row('GWP', String(k.R.gwp))}`),
+    controls: [
+      { type: 'buttons', label: 'Хладагент', options: REFS, value: 0, on: (v, ctx) => { ctx.state.ref = REFS[v]; } }
+    ],
+    steps: [
+      { t: 'Хладагент и давление', d: 'Каждый хладагент кипит при своём давлении. Переключайте хладагенты: манометр показывает разное давление при тех же температурах.', hl: ['part_cy_manifold'], spd: 1, ghost: true, cam: camGauges },
+      { t: 'R600a — изобутан', d: 'Бытовые холодильники. Отличная энергоэффективность, GWP = 3, но горючий (класс A3). Заправка — десятки граммов, давление кипения ниже атмосферного. Пайка только после удаления хладагента и продувки азотом, без искр.', hl: ['part_cy_comp', 'part_cy_evap'], spd: 1, ghost: true },
+      { t: 'R134a', d: 'Однокомпонентный, негорючий. Холодильники прошлых лет, автокондиционеры, чиллеры. Работает с полиэфирным маслом POE.', hl: ['part_cy_manifold', 'part_cy_screen'], spd: 1, ghost: true },
+      { t: 'R404A — смесь', d: 'Торговые витрины и камеры. Это смесь нескольких хладагентов: при утечке состав меняется, поэтому после утечки контур освобождают и заправляют заново — только жидкостью.', hl: ['part_cy_eev', 'part_cy_drier'], spd: 1, ghost: true },
+      { t: 'R410A — высокое давление', d: 'Сплит-системы. Давление в 1,6 раза выше, чем у R22: нужен свой коллектор, шланги и вальцовка. Сейчас его заменяет R32.', hl: ['part_cy_cond', 'part_cy_manifold'], spd: 1, ghost: true, cam: camCond },
+      { t: 'Масла: минеральное и POE', d: 'R600a — минеральное масло, R134a/R404A/R410A — POE. POE жадно впитывает влагу из воздуха: контур не держат открытым, банку масла плотно закрывают. Масла разных типов не смешивают.', hl: ['part_cy_comp'], spd: 1, ghost: true, xray: true }
+    ]
+  });
+
+  const HV_GAUGES = Object.assign({}, CY, {
+    title: 'Манометрический коллектор: перегрев и переохлаждение',
+    init: cyInit({ ref: 'R134a' }),
+    tick: cyTick,
+    readout: cyReadout('Диагностика · R134a', (ctx, k) => row('Вывод', { none: 'норма', under: 'недозаправка / утечка', over: 'перезаправка', block: 'засор фильтра / капилляра' }[ctx.state.fault], ctx.state.fault === 'none' ? OK : BAD)),
+    controls: [faultBtns(['Норма', 'Недозаправка', 'Перезаправка', 'Засор'], ['none', 'under', 'over', 'block'])],
+    steps: [
+      { t: 'Подключение', d: 'Синий шланг — к порту всасывания, красный — к нагнетанию или жидкостной линии. Перед подключением шланги продувают, чтобы не загнать воздух в контур.', hl: ['part_cy_manifold', 'part_cy_pipes'], spd: 1, ghost: true, cam: camGauges },
+      { t: 'Перегрев (Superheat)', d: 'Tо берём со шкалы манометра LP, температуру всасывающей трубы — термощупом. Перегрев = Tвсас − Tо. Норма для ТРВ — 5–7 K.', hl: ['part_cy_probes', 'part_cy_manifold'], spd: 1, ghost: true, cam: camGauges },
+      { t: 'Переохлаждение (Subcooling)', d: 'Tк — по манометру HP, температура жидкостной линии — термощупом. Переохлаждение = Tк − Tжидк. Норма — 3–8 K: значит, в конденсаторе есть запас жидкости.', hl: ['part_cy_probes', 'part_cy_cond'], spd: 1, ghost: true },
+      { t: 'Недозаправка', d: 'Нажмите «Недозаправка»: низкое давление кипения, большой перегрев, переохлаждение около нуля. Испаритель обмерзает только на первых витках. Сначала ищут утечку!', hl: ['part_cy_evap', 'part_cy_manifold'], spd: 1, ghost: true },
+      { t: 'Перезаправка', d: '«Перезаправка»: давление конденсации высокое, переохлаждение большое, перегрев почти ноль — всасывающая труба в инее до компрессора. Риск гидроудара.', hl: ['part_cy_pipes', 'part_cy_comp'], spd: 1, ghost: true },
+      { t: 'Засор', d: '«Засор»: глубокий вакуум на всасывании, огромный перегрев, но переохлаждение большое — жидкость застряла в конденсаторе. Фильтр холодный и в инее.', hl: ['part_cy_drier'], spd: 1, ghost: true, cam: camCond }
+    ]
+  });
+
+  const HV_SHOWCASE = Object.assign({}, CY, {
+    title: 'Сервисный кейс: витрина не держит температуру',
+    init: cyInit({ ref: 'R404A', amb: 30, fault: 'cond' }),
+    tick: cyTick,
+    readout: cyReadout('Витрина · R404A', (ctx, k) => `${row('Ток', k.amps.toFixed(1) + ' А', k.amps > 6.5 ? BAD : OK)}${row('COP', k.on ? k.cop.toFixed(1) : '—')}`),
+    controls: [faultBtns(['Грязный конденсатор', 'Недозаправка', 'Засор фильтра', 'После ремонта'], ['cond', 'under', 'block', 'none'])],
+    steps: [
+      { t: 'Жалоба клиента', d: 'Витрина на R404A летом не держит +2…+4 °C, компрессор работает без остановки. Начинаем с осмотра, а не с манометров.', hl: ['part_cy_comp', 'part_cy_evap'], spd: 1, ghost: true },
+      { t: 'Осмотр конденсатора', d: 'Рёбра забиты пылью, вентилятор стоит. Давление конденсации 26+ бар, Tк выше 55 °C, ток компрессора вырос — он перегревается.', hl: ['part_cy_cond'], spd: 1, ghost: true, cam: camCond },
+      { t: 'Замеры', d: 'Переключайте варианты неисправности и сравнивайте четыре цифры: Pо, Pк, перегрев, переохлаждение. Каждая неисправность даёт свой «почерк».', hl: ['part_cy_manifold', 'part_cy_probes'], spd: 1, ghost: true, cam: camGauges },
+      { t: 'Ремонт', d: 'Мойка конденсатора, замена мотора вентилятора. Если была утечка — поиск, пайка, новый фильтр, вакуум и заправка R404A жидкостью по весу.', hl: ['part_cy_cond', 'part_cy_drier'], spd: 1, ghost: true },
+      { t: 'Сдача в эксплуатацию', d: 'Выберите «После ремонта»: перегрев 6 K, переохлаждение 5 K, давления в норме, ток в норме. Записываем замеры в акт и паспорт оборудования.', hl: ['part_cy_screen', 'part_cy_manifold'], spd: 1, ghost: true, cam: camPh }
+    ]
+  });
+
+  const HV_COMMISSION = Object.assign({}, CY, {
+    title: 'Пусконаладка холодильной камеры и паспорт',
+    init: cyInit({ ref: 'R404A' }),
+    tick: cyTick,
+    readout: cyReadout('Пусконаладка · R404A', (ctx, k) => `${row('Ток', k.on ? k.amps.toFixed(1) + ' А' : '0 А')}${row('COP', k.on ? k.cop.toFixed(1) : '—')}`),
+    controls: [
+      { type: 'toggle', label: 'Компрессор', value: true, on: (v, ctx) => { ctx.state.on = v; } },
+      { type: 'range', label: 'Улица, °C', min: 15, max: 40, value: 25, on: (v, ctx) => { ctx.state.amb = v; } }
+    ],
+    steps: [
+      { t: 'Перед пуском', d: 'Проверить затяжку и изоляцию, удержание вакуума, напряжение сети и направление вращения вентиляторов. Компрессор выключен — давления равны.', hl: ['part_cy_comp', 'part_cy_cond'], spd: 1, ghost: true },
+      { t: 'Пуск', d: 'Включите компрессор: давления расходятся, пар на нагнетании горячий, ток выходит на номинал.', hl: ['part_cy_comp', 'part_cy_pipes'], spd: 1, ghost: true },
+      { t: 'Давления и температуры', d: 'Записываем Pо/Tо и Pк/Tк. Двигайте температуру улицы: конденсация следует за ней, кипение почти не меняется.', hl: ['part_cy_manifold'], spd: 1, ghost: true, cam: camGauges },
+      { t: 'Перегрев и переохлаждение', d: 'Перегрев 5–7 K и переохлаждение 3–8 K подтверждают правильную заправку и работу ТРВ.', hl: ['part_cy_probes'], spd: 1, ghost: true },
+      { t: 'Паспорт ГТО', d: 'В паспорт: модель, хладагент и масса заправки, давления, температуры, ток, перегрев, переохлаждение, проверка на утечки, дата и подпись мастера.', hl: ['part_cy_screen'], spd: 1, ghost: true, cam: camPh }
+    ]
+  });
+
+  const HV_EEV = Object.assign({}, CY, {
+    title: 'Электронный расширительный вентиль (ЭРВ)',
+    init: cyInit({ ref: 'R404A', eev: 45 }),
+    tick: cyTick,
+    readout: cyReadout('ЭРВ · R404A', (ctx, k) => `${row('Открытие ЭРВ', ctx.state.eev + ' %')}${row('Состояние', k.SH < 2 ? 'жидкость в компрессор!' : (k.SH > 12 ? 'испаритель голодает' : 'оптимально'), shColor(k.SH))}`),
+    controls: [{ type: 'range', label: 'Открытие ЭРВ, %', min: 10, max: 90, value: 45, on: (v, ctx) => { ctx.state.eev = v; } }],
+    steps: [
+      { t: 'Устройство ЭРВ', d: 'Шаговый двигатель (до 480–2500 шагов) двигает иглу в седле. Контроллер точно дозирует хладагент в испаритель.', hl: ['part_cy_eev'], spd: 1, ghost: true, xray: true },
+      { t: 'Датчики', d: 'На выходе испарителя — датчик давления (по нему Tо) и датчик температуры трубы. Их разница — перегрев, который держит контроллер.', hl: ['part_cy_probes', 'part_cy_evap'], spd: 1, ghost: true, cam: camEvap },
+      { t: 'Мало открыт', d: 'Сдвиньте ползунок влево: хладагента мало, перегрев растёт, испаритель «голодает» — холода меньше, компрессор греется.', hl: ['part_cy_evap'], spd: 1, ghost: true, cam: camEvap },
+      { t: 'Слишком открыт', d: 'Ползунок вправо: перегрев падает к нулю, жидкость доходит до компрессора, всасывание в инее. Это риск гидроудара.', hl: ['part_cy_pipes', 'part_cy_comp'], spd: 1, ghost: true },
+      { t: 'Цель — 5–7 K', d: 'Контроллер (ПИД-регулятор) сам двигает вентиль, чтобы держать перегрев 5–7 K при любой нагрузке. Это и даёт экономию энергии.', hl: ['part_cy_eev', 'part_cy_screen'], spd: 1, ghost: true, cam: camPh }
+    ]
+  });
+
+  const HV_COP = Object.assign({}, CY, {
+    title: 'Комплексная пусконаладка и энергоэффективность (COP)',
+    init: cyInit({ ref: 'R410A' }),
+    tick: cyTick,
+    readout: cyReadout('COP · R410A', (ctx, k) => `${row('COP', k.on ? k.cop.toFixed(2) : '—', k.cop > 3 ? OK : WARN)}${row('Ток', k.on ? k.amps.toFixed(1) + ' А' : '—')}`),
+    controls: [
+      { type: 'range', label: 'Улица, °C', min: 15, max: 40, value: 25, on: (v, ctx) => { ctx.state.amb = v; } },
+      { type: 'toggle', label: 'Грязный конденсатор', on: (v, ctx) => { ctx.state.fault = v ? 'cond' : 'none'; } }
+    ],
+    steps: [
+      { t: 'Что такое COP', d: 'COP = холодопроизводительность / потребляемая мощность. COP 3 — на 1 кВт электричества 3 кВт холода.', hl: ['part_cy_screen'], spd: 1, ghost: true, cam: camPh },
+      { t: 'Разница температур', d: 'Чем ближе Tк к Tо, тем легче работать компрессору. Поднимите температуру улицы — растёт Tк, и COP падает.', hl: ['part_cy_cond', 'part_cy_evap'], spd: 1, ghost: true },
+      { t: 'Грязный конденсатор', d: 'Включите «Грязный конденсатор»: Tк +16 °C, ток вырос, COP упал почти вдвое. Мойка теплообменников — самое дешёвое энергосбережение.', hl: ['part_cy_cond'], spd: 1, ghost: true, cam: camCond },
+      { t: 'Правильный перегрев', d: 'Недозаправка и неверный перегрев тоже снижают COP. Поэтому пусконаладку заканчивают замером всех параметров.', hl: ['part_cy_manifold', 'part_cy_probes'], spd: 1, ghost: true, cam: camGauges },
+      { t: 'Паспорт и итог', d: 'Итог пусконаладки: замеры, расчёт COP, масса заправки, проверка автоматики и защит — всё в паспорт объекта.', hl: ['part_cy_comp', 'part_cy_screen'], spd: 1, ghost: true }
+    ]
+  });
+
+  // Мотор-компрессор (стенд compressor)
+  const CP = { model: 'compressor', zoom: 0.75, flow: true };
+  const camTerm = { dir: [0.35, 0.3, 1.2], zoom: 0.42 };
+  const camBoard = { dir: [0.6, 0.8, 0.9], zoom: 0.55 };
+  const cpTick = (ctx) => { const s = ctx.state; set(ctx, { inv: s.inv, pair: s.pair, fault: s.fault, on: s.on, hz: s.hz }); };
+  const cpReadout = (ctx) => {
+    const k = calcOf(ctx);
+    if (!k) return '';
+    return `<div class="l3d-ro-title">${ctx.state.inv ? 'Инверторный BLDC' : 'Однофазный компрессор'}</div>
+      ${row('Мультиметр', k.reading, /OL/.test(k.reading) && !/корпус/.test(k.reading) ? BAD : (/МОм/.test(k.reading) ? BAD : OK))}
+      ${row('Ток', k.amps.toFixed(1) + ' А', k.amps > 3 && (!ctx.state.inv) && k.status.indexOf('пуск') < 0 ? BAD : '')}
+      ${row('Состояние', k.status || '—', /стоп|ошибка|не стартует|автомат|клицон|перегрев|выше/.test(k.status) ? BAD : OK)}`;
+  };
+  const faultCp = { type: 'buttons', label: 'Неисправность', options: ['Нет', 'Обрыв обмотки', 'Витковое КЗ', 'Пробой на корпус'], value: 0, on: (v, ctx) => { ctx.state.fault = ['none', 'openS', 'short', 'ground'][v]; } };
+  const HV_MOTOR = Object.assign({}, CP, {
+    title: 'Мотор-компрессор: обмотки C, S, R и пусковое реле',
+    init: (ctx) => { Object.assign(ctx.state, { inv: false, pair: 0, fault: 'none', on: true, hz: 60 }); },
+    tick: cpTick,
+    readout: cpReadout,
+    controls: [
+      { type: 'buttons', label: 'Щупы', options: ['C–R', 'C–S', 'R–S', 'C–корпус'], value: 0, on: (v, ctx) => { ctx.state.pair = v; } },
+      faultCp,
+      { type: 'toggle', label: 'Питание', value: true, on: (v, ctx) => { ctx.state.on = v; } }
+    ],
+    steps: [
+      { t: 'Внутри кожуха', d: 'Включите «Рентген»: электродвигатель сверху, поршневой насос снизу, всё в одном герметичном кожухе.', hl: ['part_cp_stator', 'part_cp_rotor', 'part_cp_pump'], spd: 1, ghost: true, xray: true },
+      { t: 'Две обмотки', d: 'Рабочая обмотка (медная) работает всё время, пусковая (красная) — только при пуске.', hl: ['part_cp_run', 'part_cp_start'], spd: 1, ghost: true, xray: true },
+      { t: 'Клеммы C, S, R', d: 'Меряйте пары щупами: C–R ≈ 12 Ом, C–S ≈ 18,5 Ом, R–S ≈ 30,5 Ом = сумма. Наибольшее — между S и R, оставшаяся клемма — общая C.', hl: ['part_cp_terminals', 'part_cp_meter'], spd: 1, ghost: true, cam: camTerm },
+      { t: 'Пусковое реле PTC', d: 'Включите и выключите питание: при пуске бросок тока 5 А, позистор разогревается (светится) и отключает пусковую обмотку, ток падает до 0,9 А.', hl: ['part_cp_relay', 'part_cp_screen'], spd: 1, ghost: true },
+      { t: 'Клицон', d: 'Выберите «Обрыв обмотки»: компрессор гудит, не стартует, ток 5,6 А, и через пару секунд клицон размыкает цепь (светится красным).', hl: ['part_cp_overload', 'part_cp_start'], spd: 1, ghost: true, cam: camTerm },
+      { t: 'Пробой на корпус', d: '«Пробой на корпус»: щупы C–корпус показывают 0,15 МОм вместо OL. Выбивает автомат или УЗО. Такой компрессор меняют.', hl: ['part_cp_shell', 'part_cp_meter'], spd: 1, ghost: true }
+    ]
+  });
+  const HV_INVERTER = Object.assign({}, CP, {
+    title: 'Инверторные компрессоры (BLDC) и плата управления',
+    init: (ctx) => { Object.assign(ctx.state, { inv: true, pair: 0, fault: 'none', on: true, hz: 60 }); },
+    tick: cpTick,
+    readout: cpReadout,
+    controls: [
+      { type: 'range', label: 'Частота, Гц', min: 30, max: 120, value: 60, on: (v, ctx) => { ctx.state.hz = v; } },
+      faultCp
+    ],
+    steps: [
+      { t: 'Нет пускового реле', d: 'BLDC-компрессор питается от платы, а не от сети. Пусковой обмотки, реле и клицона нет — три одинаковые фазы U, V, W.', hl: ['part_cp_terminals', 'part_cp_run'], spd: 1, ghost: true, xray: true, cam: camTerm },
+      { t: 'Плата инвертора', d: 'Сеть 220 В выпрямляется до 310 В постоянного, конденсаторы сглаживают, модуль IPM собирает три фазы ШИМ.', hl: ['part_cp_ipm'], spd: 1, ghost: true, cam: camBoard },
+      { t: 'Частота = производительность', d: 'Двигайте частоту: растут обороты и ток, фазные синусоиды на экране сжимаются. Инвертор плавно подстраивает холод под нагрузку.', hl: ['part_cp_screen', 'part_cp_rotor'], spd: 1, ghost: true },
+      { t: 'Ошибки платы', d: 'Обрыв фазы, перегрузка, утечка на корпус — плата сама останавливает компрессор и выдаёт код ошибки на табло.', hl: ['part_cp_ipm'], spd: 1, ghost: true, cam: camBoard },
+      { t: 'Безопасность', d: 'После отключения конденсаторы платы держат 310 В несколько минут. Перед ремонтом — ждать и проверить напряжение на шине.', hl: ['part_cp_ipm'], spd: 1, ghost: true }
+    ]
+  });
+  const HV_IPM = Object.assign({}, CP, {
+    title: 'BLDC и платы IPM: диагностика обмоток и датчиков',
+    init: (ctx) => { Object.assign(ctx.state, { inv: true, pair: 0, fault: 'none', on: true, hz: 60 }); },
+    tick: cpTick,
+    readout: cpReadout,
+    controls: [
+      { type: 'buttons', label: 'Щупы', options: ['U–V', 'V–W', 'U–W', 'Фаза–корпус'], value: 0, on: (v, ctx) => { ctx.state.pair = v; } },
+      faultCp
+    ],
+    steps: [
+      { t: 'Три одинаковые фазы', d: 'U–V, V–W, U–W — около 2 Ом каждая. Разница больше 5 % — подозрение на межвитковое замыкание.', hl: ['part_cp_terminals', 'part_cp_meter'], spd: 1, ghost: true, cam: camTerm },
+      { t: 'Обрыв фазы', d: 'Выберите «Обрыв обмотки»: две пары с фазой U показывают OL. Плата пишет ошибку и не запускает компрессор.', hl: ['part_cp_terminals', 'part_cp_meter'], spd: 1, ghost: true, cam: camTerm },
+      { t: 'Изоляция', d: 'Щупы «Фаза–корпус» и «Пробой»: сопротивление упало до 0,15 МОм. Изоляцию меряют мегаомметром 500 В, норма — больше 2 МОм.', hl: ['part_cp_shell', 'part_cp_meter'], spd: 1, ghost: true },
+      { t: 'Проверка IPM', d: 'Модуль IPM проверяют в режиме диода: от шины P и N к каждой фазе — около 0,3–0,5 В в одну сторону и OL в другую. Ноль — пробой транзистора.', hl: ['part_cp_ipm'], spd: 1, ghost: true, cam: camBoard },
+      { t: 'Датчики', d: 'Плата следит за током фаз, температурой нагнетания и радиатора. Обрыв датчика — тоже ошибка и остановка, поэтому датчики проверяют по таблице сопротивлений.', hl: ['part_cp_ipm', 'part_cp_screen'], spd: 1, ghost: true }
+    ]
+  });
+
+  // Сервисный стенд (service)
+  const SVS = { model: 'service', zoom: 0.78, flow: true };
+  const camJoint = { dir: [-0.2, 0.5, 1.1], zoom: 0.38 };
+  const camVac = { dir: [0.45, 0.6, 1.0], zoom: 0.55 };
+  const camScale = { dir: [0.4, 0.5, 1.1], zoom: 0.45 };
+  const svTick = (ctx) => { const s = ctx.state; set(ctx, { mode: s.mode, leak: !!s.leak, wet: !!s.wet, n2: s.n2 !== false }); };
+  const svReadout = (title) => (ctx) => {
+    const k = calcOf(ctx);
+    if (!k || !k.k) return '';
+    const m = ctx.state.mode;
+    let extra = '';
+    if (m === 0) extra = row('Продувка азотом', k.n2 ? '3 л/мин' : 'нет — окалина!', k.n2 ? OK : BAD) + row('Готовность', k.done ? 'подавать припой' : 'прогрев', k.done ? OK : WARN);
+    if (m === 1) extra = row('Выдержка', k.holding ? (k.drop > 0.2 ? 'давление падает' : 'держит') : 'набор', k.holding ? (k.drop > 0.2 ? BAD : OK) : WARN);
+    if (m === 2) extra = row('Цель', '< 500 мкм') + row('Тест удержания', k.iso ? (k.mic > 1000 ? 'не держит' : 'держит') : 'насос работает', k.iso ? (k.mic > 1000 ? BAD : OK) : WARN);
+    if (m === 3) extra = row('Весы', k.scale + ' г') + row('Статус', k.done ? 'готово' : 'заправка', k.done ? OK : WARN);
+    if (m === 4) extra = row('Давление в контуре', f1(k.p) + ' бар') + row('Статус', k.done ? 'контур пуст' : 'откачка', k.done ? OK : WARN);
+    return `<div class="l3d-ro-title">${title}</div>${row(k.k, k.v)}${extra}`;
+  };
+  const HV_BRAZE = Object.assign({}, SVS, {
+    title: 'Пайка меди с продувкой азотом',
+    init: (ctx) => { Object.assign(ctx.state, { mode: 0, n2: true }); },
+    tick: svTick,
+    readout: svReadout('Пайка'),
+    controls: [{ type: 'toggle', label: 'Продувка азотом', value: true, on: (v, ctx) => { ctx.state.n2 = v; } }],
+    steps: [
+      { t: 'Подготовка', d: 'Трубу режут труборезом, снимают заусенцы, зачищают. Одну трубу расширяют раструбом: зазор 0,05–0,2 мм, нахлёст не меньше 8 мм.', hl: ['part_sv_joint', 'part_sv_contour'], spd: 1, ghost: true, cam: camJoint },
+      { t: 'Азот внутри', d: 'Через контур пускают азот 2–5 л/мин. Выключите продувку: внутри трубы образуется окалина, она забьёт капилляр и фильтр.', hl: ['part_sv_n2', 'part_sv_hoses'], spd: 1, ghost: true },
+      { t: 'Нагрев', d: 'Горелкой греют весь стык до вишнёво-красного цвета (≈ 700–750 °C) — следите за экраном и цветом шва.', hl: ['part_sv_torch', 'part_sv_joint'], spd: 1, ghost: true, cam: camJoint },
+      { t: 'Припой', d: 'Медь–медь — медно-фосфорный припой (0–5 % серебра) без флюса. Медь–латунь или сталь — серебряный 30–45 % с флюсом. Припой затягивается в зазор сам.', hl: ['part_sv_joint'], spd: 1, ghost: true, cam: camJoint },
+      { t: 'Фильтр и безопасность', d: 'Фильтр-осушитель при пайке обматывают мокрой тканью. На R600a паять только после удаления хладагента. Огнетушитель рядом.', hl: ['part_sv_drier', 'part_sv_torch'], spd: 1, ghost: true }
+    ]
+  });
+  const HV_PRESS = Object.assign({}, SVS, {
+    title: 'Опрессовка азотом и поиск утечек',
+    init: (ctx) => { Object.assign(ctx.state, { mode: 1, leak: false }); },
+    tick: svTick,
+    readout: svReadout('Опрессовка'),
+    controls: [{ type: 'toggle', label: 'Утечка в шве', on: (v, ctx) => { ctx.state.leak = v; } }],
+    steps: [
+      { t: 'Только азот', d: 'Опрессовка — сухим азотом через редуктор. Кислород с маслом взрывоопасен, воздух несёт влагу.', hl: ['part_sv_n2', 'part_sv_manifold'], spd: 1, ghost: true },
+      { t: 'Давление', d: 'Бытовые системы — 10–15 бар, на R410A — до 40 бар по паспорту. Давление набирают ступенями и выдерживают.', hl: ['part_sv_manifold', 'part_sv_screen'], spd: 1, ghost: true },
+      { t: 'Выдержка', d: 'Кран закрыт, смотрим на манометр. Включите «Утечку»: давление падает — контур не герметичен.', hl: ['part_sv_screen'], spd: 1, ghost: true },
+      { t: 'Мыльная пена', d: 'Пену наносят на соединения: где утечка — растут пузыри. Так же работают электронный течеискатель (по хладагенту) и УФ-краситель с фонарём.', hl: ['part_sv_joint'], spd: 1, ghost: true, cam: camJoint },
+      { t: 'Устранение', d: 'Азот стравливают, шов перепаивают с продувкой и повторяют опрессовку. Микротрещины на испарителях из алюминия — специальным припоем или заменой участка.', hl: ['part_sv_joint', 'part_sv_torch'], spd: 1, ghost: true, cam: camJoint }
+    ]
+  });
+  const HV_VACUUM = Object.assign({}, SVS, {
+    title: 'Глубокое вакуумирование и тест удержания',
+    init: (ctx) => { Object.assign(ctx.state, { mode: 2, leak: false, wet: false }); },
+    tick: svTick,
+    readout: svReadout('Вакуумирование'),
+    controls: [
+      { type: 'toggle', label: 'Утечка', on: (v, ctx) => { ctx.state.leak = v; } },
+      { type: 'toggle', label: 'Влага в контуре', on: (v, ctx) => { ctx.state.wet = v; } }
+    ],
+    steps: [
+      { t: 'Зачем вакуум', d: 'Вакуум удаляет воздух и влагу. Влага + POE-масло = кислота и лёд в капилляре.', hl: ['part_sv_contour', 'part_sv_pump'], spd: 1, ghost: true },
+      { t: 'Насос и вакуумметр', d: 'Двухступенчатый насос, короткие толстые шланги. Вакуум меряют в микронах: манометр коллектора на таких значениях ничего не покажет.', hl: ['part_sv_pump', 'part_sv_hoses'], spd: 1, ghost: true, cam: camVac },
+      { t: 'Цель — ниже 500 мкм', d: 'Смотрите на график: давление падает логарифмически. Включите «Влагу»: на 1500–2000 мкм плато — вода кипит в контуре.', hl: ['part_sv_screen'], spd: 1, ghost: true },
+      { t: 'Тест удержания', d: 'Насос отсекают и ждут. Держит ниже 500–600 мкм — всё хорошо. Рост и плато — влага (продолжить вакуум). Непрерывный рост — утечка.', hl: ['part_sv_screen', 'part_sv_manifold'], spd: 1, ghost: true },
+      { t: 'Масло насоса', d: 'Мутное масло насоса не даёт глубокий вакуум. Его меняют после каждой влажной системы.', hl: ['part_sv_pump'], spd: 1, ghost: true, cam: camVac }
+    ]
+  });
+  const HV_CHARGE = Object.assign({}, SVS, {
+    title: 'Заправка по весам и замена фильтра-осушителя',
+    init: (ctx) => { Object.assign(ctx.state, { mode: 3 }); },
+    tick: svTick,
+    readout: svReadout('Заправка'),
+    controls: [],
+    steps: [
+      { t: 'Новый фильтр', d: 'При каждом вскрытии контура фильтр-осушитель меняют. Пробки снимают прямо перед пайкой.', hl: ['part_sv_drier'], spd: 1, ghost: true, cam: camJoint },
+      { t: 'Масса с шильдика', d: 'На шильдике указана масса хладагента в граммах. Для R600a ошибка 5 г уже меняет работу холодильника.', hl: ['part_sv_scale', 'part_sv_cylinder'], spd: 1, ghost: true, cam: camScale },
+      { t: 'Весы', d: 'Баллон стоит на весах, показание обнуляют. Открывают кран — масса баллона уменьшается ровно на столько, сколько ушло в контур.', hl: ['part_sv_scale'], spd: 1, ghost: true, cam: camScale },
+      { t: 'Пар или жидкость', d: 'R134a и R600a можно заправлять паром. Смеси R404A и R407C — только жидкостью, иначе изменится состав.', hl: ['part_sv_cylinder', 'part_sv_hoses'], spd: 1, ghost: true },
+      { t: 'Проверка', d: 'После заправки — пуск, замер перегрева и переохлаждения, проверка порта на утечку. Пережатую трубку заваривают.', hl: ['part_sv_manifold', 'part_sv_screen'], spd: 1, ghost: true }
+    ]
+  });
+  const HV_RECOVERY = Object.assign({}, SVS, {
+    title: 'Эвакуация и регенерация хладагента',
+    init: (ctx) => { Object.assign(ctx.state, { mode: 4 }); },
+    tick: svTick,
+    readout: svReadout('Эвакуация'),
+    controls: [],
+    steps: [
+      { t: 'Нельзя в атмосферу', d: 'Фреоны разрушают озон или создают парниковый эффект. Перед вскрытием контура хладагент собирают станцией эвакуации.', hl: ['part_sv_recovery'], spd: 1, ghost: true },
+      { t: 'Подключение', d: 'Коллектор — к контуру, жёлтый шланг — на вход станции, выход станции — к баллону рекуперации.', hl: ['part_sv_hoses', 'part_sv_manifold'], spd: 1, ghost: true },
+      { t: 'Откачка', d: 'Станция сжимает пар и гонит в баллон. Давление в контуре падает до небольшого вакуума.', hl: ['part_sv_recovery', 'part_sv_screen'], spd: 1, ghost: true },
+      { t: 'Баллон рекуперации', d: 'Серый с жёлтым верхом. Заполнять не больше 80 % по массе — весы обязательны. Разные хладагенты в один баллон не смешивают.', hl: ['part_sv_recovery'], spd: 1, ghost: true },
+      { t: 'Регенерация', d: 'Собранный хладагент сдают на регенерацию или утилизацию. Количество записывают в журнал учёта хладагента.', hl: ['part_sv_screen'], spd: 1, ghost: true }
+    ]
+  });
+
+  // No Frost (стенд nofrost)
+  const NF = { model: 'nofrost', zoom: 0.78, flow: true };
+  const camEvapNf = { dir: [0.0, 0.25, 1.2], zoom: 0.5 };
+  const camCtrl = { dir: [-0.5, 0.35, 1.1], zoom: 0.4 };
+  const nfTick = (ctx) => { const s = ctx.state; set(ctx, { mode: s.mode, fault: s.fault, sp: s.sp, diff: s.diff, interval: s.interval }); };
+  const nfReadout = (title) => (ctx) => {
+    const k = calcOf(ctx);
+    if (!k || k.T === undefined) return '';
+    return `<div class="l3d-ro-title">${title}</div>
+      ${row('Режим', k.phaseName, k.phase === 'cool' ? OK : WARN)}
+      ${row('Камера', f1(k.T) + ' °C')}
+      ${row('Испаритель', Math.round(k.evT) + ' °C')}
+      ${row('Иней', Math.round(k.frost * 100) + ' %', k.frost > 0.6 ? BAD : (k.frost > 0.35 ? WARN : OK))}
+      ${row('Ток ТЭНа', k.heaterA ? k.heaterA + ' А' : '0 А')}
+      ${row('До оттайки', k.phase === 'cool' ? Math.round(k.left / 60 * 10) / 10 + ' ч' : '—')}`;
+  };
+  const defrostBtn = { type: 'buttons', label: 'Оттайка', options: ['Запустить сейчас'], value: -1, on: (v, ctx) => { const h = H(ctx); if (h.defrost) h.defrost(); } };
+  const HV_NOFROST = Object.assign({}, NF, {
+    title: 'No Frost: таймер оттайки, ТЭН, термостат, термопредохранитель',
+    init: (ctx) => { Object.assign(ctx.state, { mode: 'timer', fault: 'none', sp: -18, diff: 3, interval: 4 }); },
+    tick: nfTick,
+    readout: nfReadout('No Frost · таймер'),
+    controls: [
+      defrostBtn,
+      { type: 'buttons', label: 'Неисправность', options: ['Нет', 'Термопредохранитель', 'Дефрост-термостат', 'Таймер'], value: 0, on: (v, ctx) => { ctx.state.fault = ['none', 'fuse', 'thermo', 'timer'][v]; } }
+    ],
+    steps: [
+      { t: 'Принцип No Frost', d: 'Вентилятор гонит воздух через испаритель за задней панелью. Иней растёт только на испарителе, поэтому его нужно регулярно оттаивать.', hl: ['part_nf_evap', 'part_nf_fan'], spd: 1, ghost: true, cam: camEvapNf },
+      { t: 'Таймер оттайки', d: 'Кулачок таймера несколько часов держит компрессор, затем 20–30 минут — ТЭН. Нажмите «Запустить сейчас».', hl: ['part_nf_timer', 'part_nf_wires'], spd: 1, ghost: true, cam: camCtrl },
+      { t: 'ТЭН и вода', d: 'ТЭН светится, иней тает, вода стекает в поддон и по дренажу к компрессору. Компрессор и вентилятор в это время стоят.', hl: ['part_nf_heater', 'part_nf_drain'], spd: 1, ghost: true, cam: camEvapNf },
+      { t: 'Дефрост-термостат', d: 'Замкнут, пока испаритель холодный. Когда испаритель нагреется до +8…+10 °C, термостат размыкается и ТЭН выключается.', hl: ['part_nf_dthermo'], spd: 1, ghost: true, cam: camEvapNf },
+      { t: 'Термопредохранитель', d: 'Одноразовая защита от перегрева (около 72 °C). Выберите «Термопредохранитель»: ТЭН не греет, иней копится оттайка за оттайкой.', hl: ['part_nf_fuse', 'part_nf_heater'], spd: 1, ghost: true },
+      { t: 'Диагностика «шубы»', d: 'Шуба на испарителе и тёплая камера — проверяем цепь: таймер → предохранитель → ТЭН → термостат. Термостат проверяют только охлаждённым.', hl: ['part_nf_wires', 'part_nf_screen'], spd: 1, ghost: true }
+    ]
+  });
+  const HV_CTRL = Object.assign({}, NF, {
+    title: 'Холодильная камера: контроллер Eliwell / Dixell',
+    init: (ctx) => { Object.assign(ctx.state, { mode: 'ctrl', fault: 'none', sp: 2, diff: 2, interval: 6 }); },
+    tick: nfTick,
+    readout: nfReadout('Контроллер камеры'),
+    controls: [
+      { type: 'range', label: 'SEt, °C', min: -20, max: 6, value: 2, on: (v, ctx) => { ctx.state.sp = v; } },
+      { type: 'range', label: 'Hy (дифференциал), K', min: 1, max: 6, value: 2, on: (v, ctx) => { ctx.state.diff = v; } },
+      { type: 'range', label: 'IdF (интервал), ч', min: 2, max: 8, value: 6, on: (v, ctx) => { ctx.state.interval = v; } },
+      defrostBtn
+    ],
+    steps: [
+      { t: 'Датчики', d: 'Pb1 — воздух камеры, по нему работает компрессор. Pb2 — на испарителе, по нему завершается оттайка.', hl: ['part_nf_ctrl', 'part_nf_evap'], spd: 1, ghost: true, cam: camCtrl },
+      { t: 'SEt и Hy', d: 'Компрессор выключается при SEt и включается при SEt + Hy. Увеличьте Hy — «пила» на графике становится шире, пусков меньше.', hl: ['part_nf_screen', 'part_nf_comp'], spd: 1, ghost: true },
+      { t: 'IdF, dEt, MdF', d: 'IdF — интервал между оттайками, dEt — температура испарителя, при которой оттайка заканчивается, MdF — её максимальная длительность.', hl: ['part_nf_ctrl', 'part_nf_heater'], spd: 1, ghost: true, cam: camCtrl },
+      { t: 'Оттайка', d: 'Нажмите «Запустить сейчас»: на табло dEF, горит значок оттайки, ТЭН греет. Камера немного теплеет — красные участки на графике.', hl: ['part_nf_heater', 'part_nf_screen'], spd: 1, ghost: true },
+      { t: 'Fdt и вентиляторы', d: 'После оттайки — время стекания воды (Fdt), вентиляторы включаются с задержкой, чтобы не разбрызгать капли и не гнать тепло в камеру.', hl: ['part_nf_fan', 'part_nf_drain'], spd: 1, ghost: true },
+      { t: 'Аварии', d: 'P1/P2 — обрыв датчиков, HA/LA — высокая и низкая температура камеры. Параметры записывают в паспорт камеры.', hl: ['part_nf_ctrl'], spd: 1, ghost: true, cam: camCtrl }
+    ]
+  });
+
+  // Сплит / тепловой насос / чиллер (стенд heatpump)
+  const HP = { model: 'heatpump', zoom: 0.78, flow: true };
+  const camOut = { dir: [0.55, 0.5, 1.0], zoom: 0.5 };
+  const camIn = { dir: [-0.4, 0.35, 1.1], zoom: 0.5 };
+  const hpTick = (ctx) => { const s = ctx.state; set(ctx, { variant: s.variant, mode: s.mode, amb: s.amb, defrost: !!s.defrost, noflow: !!s.noflow }); };
+  const hpReadout = (ctx) => {
+    const k = calcOf(ctx);
+    if (!k || k.Te === undefined) return '';
+    const s = ctx.state;
+    return `<div class="l3d-ro-title">${s.variant === 'water' ? 'Воздух–вода' : 'Сплит-система'} · R410A</div>
+      ${row('Режим', k.defrost ? 'оттайка' : (k.heat ? 'обогрев' : 'охлаждение'), k.defrost ? WARN : OK)}
+      ${row('Улица', s.amb + ' °C')}
+      ${row('Tкип / Tконд', `${Math.round(k.Te)} / ${Math.round(k.Tc)} °C`)}
+      ${k.water ? row('Вода выход / вход', `${k.wOut} / ${k.wIn} °C`) : row('Иней на наружном', Math.round(k.frost * 100) + ' %', k.frost > 0.6 ? BAD : '')}
+      ${row('COP', k.cop ? k.cop.toFixed(1) : '—', k.cop > 2.5 ? OK : WARN)}
+      ${k.alarm ? row('Авария', k.alarm, BAD) : ''}`;
+  };
+  const HV_SPLIT = Object.assign({}, HP, {
+    title: 'Сплит-системы, VRF и расчёт трасс',
+    init: (ctx) => { Object.assign(ctx.state, { variant: 'split', mode: 'cool', amb: 30 }); },
+    tick: hpTick,
+    readout: hpReadout,
+    controls: [
+      { type: 'buttons', label: 'Режим', options: ['Охлаждение', 'Обогрев'], value: 0, on: (v, ctx) => { ctx.state.mode = v ? 'heat' : 'cool'; } },
+      { type: 'range', label: 'Улица, °C', min: -15, max: 35, value: 30, on: (v, ctx) => { ctx.state.amb = v; } }
+    ],
+    steps: [
+      { t: 'Наружный блок', d: 'Компрессор, теплообменник, вентилятор, 4-ходовой клапан и сервисные вентили. Включите «Рентген», чтобы заглянуть внутрь.', hl: ['part_hp_comp', 'part_hp_ocoil', 'part_hp_4way'], spd: 1, ghost: true, xray: true, cam: camOut },
+      { t: 'Внутренний блок', d: 'Испаритель и тангенциальный вентилятор. Голубые точки — охлаждённый воздух в комнату.', hl: ['part_hp_icoil', 'part_hp_ifan'], spd: 1, ghost: true, xray: true, cam: camIn },
+      { t: 'Трасса', d: 'Тонкая труба — жидкость, толстая — газ. Обе в изоляции. На каждые метры сверх 5–7 м — дозаправка по паспорту (например, 20 г/м).', hl: ['part_hp_lines', 'part_hp_valves'], spd: 1, ghost: true },
+      { t: 'Монтаж', d: 'Трассу и внутренний блок опрессовывают азотом, вакуумируют через порт газового вентиля и только потом открывают вентили наружного блока.', hl: ['part_hp_valves', 'part_hp_lines'], spd: 1, ghost: true, cam: camOut },
+      { t: 'Режимы', d: 'Переключите «Обогрев»: потоки меняют направление, внутренний блок становится конденсатором и дует тёплым воздухом.', hl: ['part_hp_4way', 'part_hp_icoil'], spd: 1, ghost: true, xray: true },
+      { t: 'VRF/VRV', d: 'Мультизональные системы: один наружный блок и десятки внутренних на одной трассе с рефнетами. В каждом внутреннем блоке — свой ЭРВ.', hl: ['part_hp_case', 'part_hp_indoor'], spd: 1, ghost: true }
+    ]
+  });
+  const HV_CHILLER = Object.assign({}, HP, {
+    title: 'Чиллеры и фанкойлы: гидравлика и защита от замерзания',
+    init: (ctx) => { Object.assign(ctx.state, { variant: 'water', mode: 'cool', amb: 30, noflow: false }); },
+    tick: hpTick,
+    readout: hpReadout,
+    controls: [{ type: 'toggle', label: 'Засор фильтра воды', on: (v, ctx) => { ctx.state.noflow = v; } }],
+    steps: [
+      { t: 'Чиллер', d: 'Холодильная машина охлаждает не воздух, а воду или гликоль — обычно 7 °C на выходе и 12 °C на возврате.', hl: ['part_hp_case', 'part_hp_hydro'], spd: 1, ghost: true },
+      { t: 'Пластинчатый теплообменник', d: 'Хладагент кипит с одной стороны пластин, вода течёт с другой. Компактно, но очень чувствительно к замерзанию.', hl: ['part_hp_hydro'], spd: 1, ghost: true, cam: camIn },
+      { t: 'Насос и бак', d: 'Насос гонит воду к фанкойлам, расширительный бак держит давление. В контуре — фильтр и реле протока.', hl: ['part_hp_hydro'], spd: 1, ghost: true, cam: camIn },
+      { t: 'Нет протока', d: 'Включите «Засор фильтра»: вода стоит, температура кипения уходит ниже нуля — автоматика останавливает компрессор, иначе лёд разорвёт пластины.', hl: ['part_hp_hydro'], spd: 1, ghost: true, cam: camIn },
+      { t: 'Гликоль', d: 'Для работы на улице зимой в контур заливают раствор гликоля 30–40 %. Концентрацию проверяют рефрактометром.', hl: ['part_hp_hydro', 'part_hp_case'], spd: 1, ghost: true }
+    ]
+  });
+  const HV_HEATPUMP = Object.assign({}, HP, {
+    title: 'Тепловой насос воздух–вода и четырёхходовой клапан',
+    init: (ctx) => { Object.assign(ctx.state, { variant: 'water', mode: 'heat', amb: 0, defrost: false }); },
+    tick: hpTick,
+    readout: hpReadout,
+    controls: [
+      { type: 'range', label: 'Улица, °C', min: -15, max: 15, value: 0, on: (v, ctx) => { ctx.state.amb = v; } },
+      { type: 'toggle', label: 'Оттайка', on: (v, ctx) => { ctx.state.defrost = v; } }
+    ],
+    steps: [
+      { t: 'Тепло с улицы', d: 'В обогреве наружный теплообменник — испаритель: хладагент кипит при температуре ниже уличной и забирает тепло даже из морозного воздуха.', hl: ['part_hp_ocoil', 'part_hp_case'], spd: 1, ghost: true, xray: true, cam: camOut },
+      { t: 'Четырёхходовой клапан', d: 'Катушка под напряжением, золотник (красный) сдвинут: горячий газ идёт в пластинчатый теплообменник и греет воду до 35–45 °C.', hl: ['part_hp_4way'], spd: 1, ghost: true, xray: true, cam: camOut },
+      { t: 'Иней', d: 'Около 0 °C на наружном теплообменнике нарастает иней — он белеет, COP падает. Опустите температуру улицы и посмотрите на COP.', hl: ['part_hp_ocoil'], spd: 1, ghost: true, xray: true, cam: camOut },
+      { t: 'Оттайка', d: 'Включите «Оттайку»: клапан переключается в охлаждение, вентилятор стоит, горячий газ идёт в наружный теплообменник и растапливает лёд.', hl: ['part_hp_4way', 'part_hp_fan'], spd: 1, ghost: true, xray: true, cam: camOut },
+      { t: 'COP и мороз', d: 'Чем холоднее на улице, тем ниже COP. При −15 °C тепловой насос всё равно выгоднее электрокотла, но нужен расчёт мощности и резервный нагреватель.', hl: ['part_hp_hydro', 'part_hp_comp'], spd: 1, ghost: true }
+    ]
+  });
+
+  SCENES.hvac = {
+    1: HV_CYCLE, 2: HV_REFRIG, 3: HV_GAUGES, 4: HV_MOTOR, 5: HV_BRAZE,
+    6: HV_PRESS, 7: HV_VACUUM, 8: HV_CHARGE, 9: HV_NOFROST, 10: HV_SHOWCASE,
+    11: HV_INVERTER, 12: HV_COMMISSION, 13: HV_SPLIT, 14: HV_IPM, 15: HV_EEV,
+    16: HV_CHILLER, 17: HV_HEATPUMP, 18: HV_CTRL, 19: HV_RECOVERY, 20: HV_COP
   };
 
   // ───────────────────────── Вьюер ─────────────────────────
