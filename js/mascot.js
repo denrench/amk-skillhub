@@ -1,7 +1,9 @@
 /**
  * AMK SkillHub — талисман сайта «Скилли» (книжка-помощник).
  *
- * Живёт в углу каждой страницы (подключается из js/theme.js):
+ * Живёт в углу каждой страницы (подключается из js/theme.js вместе с js/skilly.js).
+ * Рисует персонажа общей библиотекой AMKSkilly.mount из js/skilly.js; на главной (там свой Скилли-гид)
+ * и на странице 404 не показывается:
  *   • следит глазами за курсором, моргает, покачивается, машет при встрече;
  *   • приветствует по времени суток и считает дни подряд на сайте;
  *   • по клику — меню: совет к странице, факт, шутка, вопрос-викторина, мини-игра «Поймай гайки»;
@@ -9,13 +11,14 @@
  *   • засыпает без дела, от быстрой прокрутки кружится голова, от 5 быстрых кликов — щекотно;
  *   • радуется правильным ответам в уроках и подбадривает при ошибке (событие amk:sfx);
  *   • одевается по странице: каска в 3D-студии и тренажёре, шапочка выпускника в учебнике и уроках,
- *     колпак Деда Мороза в декабре–январе;
+ *     колпак Деда Мороза в декабре–январе, значок специальности в 3D-студии и тренажёре;
  *   • секрет: код ↑↑↓↓←→←→BA или слово «skilly» — вечеринка с конфетти.
- * API: window.AMKSkilly = { say(text, ms), mood(name), hide(), show(), party() }
+ * API: window.AMKSkillyHelper = { say(text, ms), mood(name), hide(), show(), party(), game() }
+ *   (window.AMKSkilly — это библиотека рисования из js/skilly.js, не путать)
  */
 (function () {
   'use strict';
-  if (window.AMKSkilly || window.top !== window) return;
+  if (window.AMKSkillyHelper || window.top !== window) return;
 
   var LS = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -138,83 +141,34 @@
   ];
 
   // ───────────── Внешний вид ─────────────
-  var SVG = ''
-    + '<svg class="sk-svg" viewBox="0 0 100 124" aria-hidden="true" focusable="false">'
-    + '<ellipse class="sk-shadow" cx="50" cy="118" rx="24" ry="4.5"/>'
-    + '<g class="sk-all">'
-    + '<g class="sk-legs"><rect x="36" y="94" width="8" height="16" rx="4"/><rect x="56" y="94" width="8" height="16" rx="4"/>'
-    + '<ellipse class="sk-shoe" cx="39" cy="111" rx="7" ry="4"/><ellipse class="sk-shoe" cx="61" cy="111" rx="7" ry="4"/></g>'
-    + '<g class="sk-arm-l"><path d="M20 62 Q8 68 9 80" class="sk-limb"/><circle cx="9" cy="81" r="5" class="sk-hand"/></g>'
-    + '<g class="sk-arm-r"><path d="M80 62 Q92 56 92 44" class="sk-limb"/><circle cx="92" cy="43" r="5" class="sk-hand"/>'
-    + '<g class="sk-wrench"><path d="M92 43 L100 24" stroke="#94a3b8" stroke-width="3.2" stroke-linecap="round"/><path d="M97 22 a5 5 0 1 0 7 1 l-3 2 -3 -2z" fill="#94a3b8"/></g></g>'
-    + '<g class="sk-body">'
-    + '<rect x="16" y="20" width="68" height="78" rx="12" class="sk-cover"/>'
-    + '<rect x="16" y="20" width="68" height="78" rx="12" fill="url(#skShine)"/>'
-    + '<rect x="23" y="26" width="54" height="59" rx="8" fill="#fff"/>'
-    + '<path d="M50 26 V85" stroke="#dbe4f3" stroke-width="1.6"/>'
-    + '<path class="sk-page" d="M50 26 H69 a8 8 0 0 1 8 8 V77 a8 8 0 0 1 -8 8 H50z" fill="#EAF1FF"/>'
-    + '<text x="50" y="94.5" text-anchor="middle" font-size="7.5" font-weight="900" letter-spacing="1.5" fill="#fff" font-family="Inter,system-ui,sans-serif">AMK</text>'
-    + '<g class="sk-face">'
-    + '<g class="sk-eyes"><circle cx="39" cy="50" r="8" fill="#fff" stroke="#1B2B4D" stroke-width="1.4"/><circle cx="61" cy="50" r="8" fill="#fff" stroke="#1B2B4D" stroke-width="1.4"/>'
-    + '<circle class="sk-pupil" data-cx="39" cx="39" cy="50" r="4" fill="#1B2B4D"/><circle class="sk-pupil" data-cx="61" cx="61" cy="50" r="4" fill="#1B2B4D"/>'
-    + '<circle class="sk-glint" cx="41" cy="47.5" r="1.4" fill="#fff"/><circle class="sk-glint" cx="63" cy="47.5" r="1.4" fill="#fff"/>'
-    + '<rect class="sk-lid" x="30.5" y="41.5" width="17" height="17" rx="8.5" fill="#fff"/><rect class="sk-lid" x="52.5" y="41.5" width="17" height="17" rx="8.5" fill="#EAF1FF"/></g>'
-    + '<path class="sk-eyes-happy" d="M32 52 q7 -8 14 0 M54 52 q7 -8 14 0" fill="none" stroke="#1B2B4D" stroke-width="2.6" stroke-linecap="round"/>'
-    + '<path class="sk-eyes-sleep" d="M32 51 q7 5 14 0 M54 51 q7 5 14 0" fill="none" stroke="#1B2B4D" stroke-width="2.4" stroke-linecap="round"/>'
-    + '<g class="sk-eyes-dizzy" fill="none" stroke="#1B2B4D" stroke-width="1.8" stroke-linecap="round"><path d="M39 50 m-1 0 a1 1 0 1 1 2 0 a3 3 0 1 1 -5 0 a5 5 0 1 1 9 0"/><path d="M61 50 m-1 0 a1 1 0 1 1 2 0 a3 3 0 1 1 -5 0 a5 5 0 1 1 9 0"/></g>'
-    + '<g class="sk-eyes-love" fill="#ef4444"><path d="M39 56 l-7 -7 a4 4 0 0 1 7 -4 a4 4 0 0 1 7 4z"/><path d="M61 56 l-7 -7 a4 4 0 0 1 7 -4 a4 4 0 0 1 7 4z"/></g>'
-    + '<circle cx="31" cy="63" r="4" fill="#fda4af" opacity=".55"/><circle cx="69" cy="63" r="4" fill="#fda4af" opacity=".55"/>'
-    + '<path class="sk-mouth" d="M43 66 q7 6 14 0" fill="none" stroke="#e8613c" stroke-width="2.4" stroke-linecap="round"/>'
-    + '<ellipse class="sk-mouth-o" cx="50" cy="68" rx="3.6" ry="4.4" fill="#7c2d12"/>'
-    + '<path class="sk-mouth-big" d="M41 64 q9 12 18 0z" fill="#7c2d12"/>'
-    + '<path class="sk-sweat" d="M74 36 q3 5 0 8 q-3 -3 0 -8z" fill="#7dd3fc"/>'
-    + '</g>'
-    + '<g class="sk-glasses" fill="none" stroke="#0f172a" stroke-width="2"><circle cx="39" cy="50" r="10"/><circle cx="61" cy="50" r="10"/><path d="M49 50 h2"/></g>'
-    + '</g>'
-    + '<g class="sk-hat sk-hat-hard"><path d="M20 26 q30 -30 60 0z" fill="#facc15"/><rect x="14" y="24" width="72" height="6" rx="3" fill="#eab308"/><rect x="46" y="4" width="8" height="18" rx="3" fill="#fde047"/></g>'
-    + '<g class="sk-hat sk-hat-grad"><path d="M50 4 L88 16 L50 28 L12 16z" fill="#1e293b"/><rect x="34" y="19" width="32" height="9" rx="2" fill="#0f172a"/><path d="M86 16 V32" stroke="#facc15" stroke-width="2"/><circle cx="86" cy="33" r="3" fill="#facc15"/></g>'
-    + '<g class="sk-hat sk-hat-santa"><path d="M22 24 Q40 -4 74 6 Q84 10 86 22z" fill="#dc2626"/><rect x="16" y="20" width="68" height="9" rx="4.5" fill="#fff"/><circle cx="87" cy="23" r="5.5" fill="#fff"/></g>'
-    + '</g>'
-    + '<g class="sk-zzz" fill="#93c5fd" font-weight="800" font-family="system-ui,sans-serif"><text x="78" y="20" font-size="12">z</text><text x="86" y="10" font-size="9">z</text><text x="92" y="3" font-size="7">z</text></g>'
-    + '<defs><linearGradient id="skShine" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>'
-    + '</svg>';
+  // Сам персонаж рисуется общей библиотекой js/skilly.js (AMKSkilly.mount) — тот же Скилли,
+  // что на 404 и в ИИ-наставнике урока. Здесь — только шляпы, «zzz» и анимации всей фигуры.
+  // Шляпы нарисованы под книжку 68×78 (верх y=20, центр x=50) и пересчитаны под книжку skilly.js (x 18…102, верх ≈40).
+  var HATS = {
+    hard: '<path d="M20 26 q30 -30 60 0z" fill="#facc15"/><rect x="14" y="24" width="72" height="6" rx="3" fill="#eab308"/><rect x="46" y="4" width="8" height="18" rx="3" fill="#fde047"/>',
+    grad: '<path d="M50 4 L88 16 L50 28 L12 16z" fill="#1e293b"/><rect x="34" y="19" width="32" height="9" rx="2" fill="#0f172a"/><path d="M86 16 V32" stroke="#facc15" stroke-width="2"/><circle cx="86" cy="33" r="3" fill="#facc15"/>',
+    santa: '<path d="M22 24 Q40 -4 74 6 Q84 10 86 22z" fill="#dc2626"/><rect x="16" y="20" width="68" height="9" rx="4.5" fill="#fff"/><circle cx="87" cy="23" r="5.5" fill="#fff"/>'
+  };
+  var ZZZ = '<g class="sk-zzz" fill="#93c5fd" font-weight="800" font-family="system-ui,sans-serif"><text x="96" y="34" font-size="13">z</text><text x="104" y="22" font-size="10">z</text><text x="110" y="13" font-size="8">z</text></g>';
+  // наши настроения → настроения skilly.js (idle | hello | think | happy | oops | loading | ai)
+  var FIG_MOOD = { happy: 'happy', love: 'happy', sad: 'oops', dizzy: 'oops', surprised: 'think', sleep: 'idle' };
 
   var CSS = ''
-    + '.sk-root{position:fixed;z-index:9000;width:84px;height:104px;left:16px;bottom:16px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;--sk-cover:var(--accent,#2F6FDB);--sk-limb:#cbd5e1}'
-    + '[data-theme=light] .sk-root{--sk-limb:#1B2B4D}'
+    + '.sk-root{position:fixed;z-index:9000;width:84px;height:98px;left:16px;bottom:16px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}'
     + '.sk-root.is-drag{cursor:grabbing}'
     + '.sk-root:focus-visible{outline:3px solid var(--accent,#38bdf8);outline-offset:4px;border-radius:16px}'
-    + '.sk-svg{width:100%;height:100%;overflow:visible;display:block;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}'
-    + '.sk-shadow{fill:rgba(0,0,0,.22);transform-origin:50px 118px;animation:skShadow 3.2s ease-in-out infinite}'
-    + '.sk-all{transform-origin:50px 110px;animation:skBob 3.2s ease-in-out infinite}'
-    + '.sk-cover{fill:var(--sk-cover)}'
-    + ''
-    + '.sk-legs rect{fill:var(--sk-limb)}.sk-shoe{fill:var(--sk-cover);stroke:var(--sk-limb);stroke-width:1.2}'
-    + '.sk-limb{fill:none;stroke:var(--sk-limb);stroke-width:4;stroke-linecap:round}.sk-hand{fill:#fff;stroke:var(--sk-limb);stroke-width:1.6}'
-    + '.sk-arm-r{transform-origin:80px 62px;transform:rotate(55deg);transition:transform .4s}'
-    + '.sk-arm-l{transform-origin:20px 62px}'
-    + '.sk-lid{transform-box:fill-box;transform-origin:center;transform:scaleY(0);animation:skBlink 5s infinite}'
-    + '.sk-page{transform-origin:50px 58px;transform-box:view-box}'
-    + '.sk-eyes-happy,.sk-eyes-sleep,.sk-eyes-dizzy,.sk-eyes-love,.sk-mouth-o,.sk-mouth-big,.sk-sweat,.sk-zzz,.sk-hat,.sk-glasses,.sk-wrench{display:none}'
-    + '.sk-root.hat-hard .sk-hat-hard,.sk-root.hat-grad .sk-hat-grad,.sk-root.hat-santa .sk-hat-santa,.sk-root.has-glasses .sk-glasses,.sk-root.has-wrench .sk-wrench{display:inline}'
-    + '.sk-root.is-wave .sk-arm-r{animation:skWave .5s ease-in-out 3}'
-    + '.sk-root.is-happy .sk-eyes,.sk-root.is-sleep .sk-eyes,.sk-root.is-dizzy .sk-eyes,.sk-root.is-love .sk-eyes{display:none}'
-    + '.sk-root.is-happy .sk-eyes-happy,.sk-root.is-sleep .sk-eyes-sleep,.sk-root.is-dizzy .sk-eyes-dizzy,.sk-root.is-love .sk-eyes-love{display:inline}'
-    + '.sk-root.is-happy .sk-mouth,.sk-root.is-love .sk-mouth{display:none}.sk-root.is-happy .sk-mouth-big,.sk-root.is-love .sk-mouth-big{display:inline}'
-    + '.sk-root.is-sad .sk-mouth{d:path("M43 69 q7 -6 14 0")}.sk-root.is-sad .sk-sweat{display:inline}'
-    + '.sk-root.is-surprised .sk-mouth,.sk-root.is-sleep .sk-mouth{display:none}.sk-root.is-surprised .sk-mouth-o,.sk-root.is-sleep .sk-mouth-o{display:inline}'
-    + '.sk-root.is-sleep .sk-mouth-o{transform-box:fill-box;transform-origin:center;transform:scale(.6)}'
+    + '.sk-fig{display:block;width:100%;transform-origin:50% 86%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}'
+    + '.sk-fig .skl-say{display:none}'
+    + '.sk-zzz{display:none}'
     + '.sk-root.is-sleep .sk-zzz{display:inline;animation:skZ 2.4s ease-in-out infinite}'
-    + '.sk-root.is-sleep .sk-all{animation:skBreath 3.6s ease-in-out infinite}'
-    + '.sk-root.is-dizzy .sk-eyes-dizzy{transform-origin:50px 50px;animation:skSpin 1s linear infinite}'
-    + '.sk-root.is-dizzy .sk-all{animation:skWobble .6s ease-in-out infinite}'
-    + '.sk-root.is-talk .sk-mouth{animation:skTalk .22s ease-in-out infinite alternate}'
-    + '.sk-root.is-jump .sk-all{animation:skJump .6s cubic-bezier(.3,1.5,.5,1)}'
-    + '.sk-root.is-flip .sk-all{animation:skFlip .8s cubic-bezier(.4,0,.2,1)}'
-    + '.sk-root.is-flip .sk-page{animation:skPage .8s ease}'
-    + '.sk-root.is-giggle .sk-all{animation:skGiggle .12s linear 8}'
-    + '.sk-root.is-party .sk-cover{animation:skDisco .5s steps(1) infinite}'
-    + '.sk-root.is-party .sk-all{animation:skDance .5s ease-in-out infinite alternate}'
+    + '.sk-root.is-sleep .skl-lid{animation:none!important;transform:scaleY(1)}'
+    + '.sk-root.is-sleep .sk-fig{animation:skBreath 3.6s ease-in-out infinite}'
+    + '.sk-root.is-dizzy .sk-fig{animation:skWobble .6s ease-in-out infinite}'
+    + '.sk-root.is-jump .sk-fig{animation:skJump .6s cubic-bezier(.3,1.5,.5,1)}'
+    + '.sk-root.is-flip .sk-fig{transform-origin:50% 50%;animation:skFlip .8s cubic-bezier(.4,0,.2,1)}'
+    + '.sk-root.is-giggle .sk-fig{animation:skGiggle .12s linear 8}'
+    + '.sk-root.is-party .skl-book>rect:first-child{animation:skDisco .5s steps(1) infinite}'
+    + '.sk-root.is-party .sk-fig{animation:skDance .5s ease-in-out infinite alternate}'
     + '.sk-root.is-hidden{transform:translateY(160%);pointer-events:none;transition:transform .45s cubic-bezier(.5,-0.4,.6,1)}'
     + '.sk-root{transition:transform .5s cubic-bezier(.3,1.4,.5,1)}'
     + '.sk-bubble{position:fixed;z-index:9001;max-width:min(300px,calc(100vw - 24px));background:var(--surface-solid,#0f172a);color:var(--ink,#f1f5f9);border:1px solid rgba(148,163,184,.35);border-radius:16px;padding:11px 13px;font:500 14px/1.4 Inter,system-ui,sans-serif;box-shadow:0 14px 40px rgba(0,0,0,.35);opacity:0;transform:translateY(8px) scale(.96);transition:opacity .2s,transform .2s;pointer-events:none}'
@@ -236,18 +190,12 @@
     + '.sk-hud{position:fixed;z-index:9003;top:76px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,.9);color:#fff;border-radius:999px;padding:7px 16px;font:800 15px Inter,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.35)}'
     + '.sk-confetti{position:fixed;z-index:9004;top:-12px;width:9px;height:14px;border-radius:2px;pointer-events:none;animation:skConf linear forwards}'
     + '.sk-heart{position:fixed;z-index:9001;pointer-events:none;font-size:18px;animation:skHeart 1.1s ease-out forwards}'
-    + '@keyframes skBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}'
-    + '@keyframes skShadow{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.86)}}'
     + '@keyframes skBreath{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.97)}}'
-    + '@keyframes skBlink{0%,92%,100%{transform:scaleY(0)}95%{transform:scaleY(1)}}'
-    + '@keyframes skWave{0%,100%{transform:rotate(0)}50%{transform:rotate(-28deg)}}'
     + '@keyframes skZ{0%,100%{opacity:.4;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}}'
     + '@keyframes skSpin{to{transform:rotate(360deg)}}'
     + '@keyframes skWobble{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}'
-    + '@keyframes skTalk{to{d:path("M43 65 q7 10 14 0")}}'
     + '@keyframes skJump{0%,100%{transform:none}40%{transform:translateY(-22px) scaleY(1.05)}70%{transform:translateY(0) scaleY(.92)}}'
     + '@keyframes skFlip{0%{transform:none}50%{transform:translateY(-30px) rotate(180deg)}100%{transform:rotate(360deg)}}'
-    + '@keyframes skPage{0%,100%{transform:none}50%{transform:scaleX(-1)}}'
     + '@keyframes skGiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}'
     + '@keyframes skDisco{0%{fill:#f43f5e}25%{fill:#f59e0b}50%{fill:#22c55e}75%{fill:#8b5cf6}}'
     + '@keyframes skDance{from{transform:rotate(-8deg) translateY(0)}to{transform:rotate(8deg) translateY(-8px)}}'
@@ -255,21 +203,21 @@
     + '@keyframes skPop{to{transform:scale(1.8);opacity:0}}'
     + '@keyframes skConf{to{transform:translate(var(--dx),calc(100vh + 30px)) rotate(var(--rot));opacity:.9}}'
     + '@keyframes skHeart{0%{opacity:1;transform:translateY(0) scale(.6)}100%{opacity:0;transform:translateY(-50px) scale(1.3)}}'
-    + '@media (max-width:640px){.sk-root{width:62px;height:77px}}'
-    + '@media (prefers-reduced-motion:reduce){.sk-all,.sk-shadow,.sk-lid,.sk-zzz{animation:none!important}}'
+    + '@media (max-width:640px){.sk-root{width:62px;height:72px}}'
+    + '@media (prefers-reduced-motion:reduce){.sk-fig,.sk-zzz{animation:none!important}}'
     + '@media print{.sk-root,.sk-bubble,.sk-peek{display:none!important}}';
 
   var NUT = '<svg viewBox="0 0 40 40"><path d="M20 2 L36 11 V29 L20 38 L4 29 V11z" fill="#94a3b8" stroke="#475569" stroke-width="2"/><circle cx="20" cy="20" r="7.5" fill="#1e293b"/><circle cx="20" cy="20" r="7.5" fill="none" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="2 2"/></svg>';
 
   // ───────────── Сборка ─────────────
-  var root, bubble, peek, bubbleTimer = 0, moodTimer = 0;
+  var root, bubble, peek, fig, bubbleTimer = 0, moodTimer = 0, hat = null;
   var state = { mood: null, sleeping: false, busy: false, lastInput: Date.now(), clicks: [], quiz: LS.get('amk.skilly.quiz', { r: 0, t: 0 }) };
 
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
 
   function build() {
     var st = el('style'); st.id = 'sk-css'; st.textContent = CSS; document.head.appendChild(st);
-    root = el('div', 'sk-root', SVG);
+    root = el('div', 'sk-root', '<span class="sk-fig"></span>');
     root.setAttribute('role', 'button');
     root.setAttribute('tabindex', '0');
     root.setAttribute('aria-label', tr('name') + ' — ' + tr('tip'));
@@ -281,6 +229,7 @@
     document.body.appendChild(root);
     document.body.appendChild(bubble);
     document.body.appendChild(peek);
+    fig = window.AMKSkilly.mount(root.querySelector('.sk-fig'), { mood: 'idle', label: tr('name') });
     peek.onclick = function () { show(); say(pick(tr('wake'))); };
     dress();
     place(LS.get('amk.skilly.pos', null));
@@ -290,11 +239,21 @@
   // Наряд по странице и сезону
   function dress() {
     var m = new Date().getMonth();
-    if (m === 11 || m === 0) root.classList.add('hat-santa');
-    else if (/3d-studio|simulator|student-workspace/.test(page)) root.classList.add('hat-hard');
-    else if (/learn|lesson_player|gradebook|verify/.test(page)) root.classList.add('hat-grad');
-    if (/lesson_player|learn|tasks/.test(page)) root.classList.add('has-glasses');
-    if (/3d-studio|simulator|tools|tasks/.test(page)) root.classList.add('has-wrench');
+    if (m === 11 || m === 0) hat = 'santa';
+    else if (/3d-studio|simulator|student-workspace/.test(page)) hat = 'hard';
+    else if (/learn|lesson_player|gradebook|verify/.test(page)) hat = 'grad';
+    if (/3d-studio|simulator|tools/.test(page)) fig.setProp('auto');
+    figMood(null);
+  }
+  // Перерисовать фигуру в нужном настроении и снова надеть шляпу (skilly.js пересобирает SVG целиком)
+  function figMood(name) {
+    var m = FIG_MOOD[name] || (name === 'hello' ? 'hello' : 'idle');
+    if (fig.mood !== m) fig.setMood(m);
+    var body = root.querySelector('svg.skl .skl-body');
+    if (body && !body.querySelector('.sk-hat')) {
+      var extra = (hat ? '<g class="sk-hat" transform="translate(60 40) scale(1.2) translate(-50 -21)">' + HATS[hat] + '</g>' : '') + ZZZ;
+      try { body.insertAdjacentHTML('beforeend', extra); } catch (e) {}
+    }
   }
 
   // Позиция (доли экрана), отступ над нижней панелью урока
@@ -329,15 +288,14 @@
     bubble.querySelector('.sk-x').onclick = hush;
     bubble.classList.add('on');
     positionBubble();
-    root.classList.add('is-talk');
     var talk = Math.min(2600, 600 + String(html).replace(/<[^>]+>/g, '').length * 35);
-    setTimeout(function () { root.classList.remove('is-talk'); }, talk);
     if (!keep) bubbleTimer = setTimeout(hush, ms || Math.max(4500, talk + 3000));
   }
-  function hush() { clearTimeout(bubbleTimer); bubble.classList.remove('on'); root.classList.remove('is-talk'); state.busy = false; }
+  function hush() { clearTimeout(bubbleTimer); bubble.classList.remove('on'); state.busy = false; }
   function mood(name, ms) {
     ['is-happy', 'is-sad', 'is-surprised', 'is-dizzy', 'is-love', 'is-sleep'].forEach(function (c) { root.classList.remove(c); });
     clearTimeout(moodTimer);
+    figMood(name);
     if (name) {
       root.classList.add('is-' + name);
       if (ms !== 0) moodTimer = setTimeout(function () { mood(null); }, ms || 2400);
@@ -511,25 +469,9 @@
     setTimeout(function () { root.classList.remove('is-party'); }, 5200);
   }
 
-  // ───────────── Глаза ─────────────
-  var look = null, lookRaf = 0;
-  function updateEyes() {
-    lookRaf = 0;
-    var r = root.getBoundingClientRect();
-    if (!r.width) return;
-    var k = r.width / 100;
-    Array.prototype.forEach.call(root.querySelectorAll('.sk-pupil'), function (p) {
-      var cx = +p.getAttribute('data-cx'), dx = 0, dy = 0;
-      if (look) {
-        var vx = look.x - (r.left + cx * k), vy = look.y - (r.top + 50 * k);
-        var d = Math.sqrt(vx * vx + vy * vy) || 1, m = Math.min(3.2, d / 40);
-        dx = vx / d * m; dy = vy / d * m;
-      }
-      p.setAttribute('cx', (cx + dx).toFixed(2));
-      p.setAttribute('cy', (50 + dy).toFixed(2));
-    });
-  }
-  function lookAt(x, y) { look = x == null ? null : { x: x, y: y }; if (!lookRaf) lookRaf = requestAnimationFrame(updateEyes); }
+  // Глаза за курсором ведёт сама библиотека skilly.js (mount с track)
+  var look = null;
+  function lookAt() {}
 
   // ───────────── Взаимодействие ─────────────
   function wakeIfSleeping() {
@@ -613,7 +555,6 @@
     // Сон без дела
     setInterval(function () {
       if (!state.sleeping && !state.busy && !state.game && Date.now() - state.lastInput > 45000 && !root.classList.contains('is-hidden')) { hush(); mood('sleep', 0); }
-      if (window.matchMedia('(hover: none)').matches && !state.sleeping) lookAt(Math.random() * innerWidth, Math.random() * innerHeight * 0.7);
     }, 4000);
 
     // Реакция на ответы в уроках
@@ -651,8 +592,7 @@
     try { seenThisSession = sessionStorage.getItem('amk.skilly.hi') === '1'; sessionStorage.setItem('amk.skilly.hi', '1'); } catch (e) {}
     if (root.classList.contains('is-hidden') || seenThisSession) return;
     setTimeout(function () {
-      anim('is-wave', 1600);
-      mood('happy', 2500);
+      if (!reduced) { figMood('hello'); clearTimeout(moodTimer); moodTimer = setTimeout(function () { mood(null); }, 2200); }
       var msg = greetingLine();
       if (first && v.streak >= 2) msg = tr('streak')(v.streak);
       say(msg, 6000);
@@ -660,15 +600,17 @@
   }
 
   function init() {
-    if (document.getElementById('sk-css') || !document.body || /^admin$/.test(page)) return;
+    if (document.getElementById('sk-css') || !document.body || /^(admin|404)$/.test(page)) return;
+    if (!window.AMKSkilly || !window.AMKSkilly.mount) return; // нет js/skilly.js — нечем рисовать
+    // на главной уже живёт Скилли-гид (js/skilly-guide.js) — второй Скилли там лишний
+    if (document.getElementById('skg') || document.querySelector('script[src*="skilly-guide"]')) return;
     build();
     bindPointer();
     bindWorld();
     greet();
-    updateEyes();
   }
 
-  window.AMKSkilly = {
+  window.AMKSkillyHelper = {
     say: function (t, ms) { say(t, ms); },
     mood: function (m, ms) { mood(m, ms); },
     hide: hide, show: show, party: party, game: game

@@ -619,14 +619,19 @@
     }
   }
 
-  // Талисман-помощник «Скилли» в углу страницы (js/mascot.js)
+  // Талисман-помощник «Скилли» в углу страницы (js/mascot.js).
+  // Рисует его общая библиотека js/skilly.js — подгружаем её первой, если страница не подключила сама.
   function loadSkilly() {
-    if (window.AMKSkilly || document.getElementById('amk-skilly-js')) return;
-    var sc = document.createElement('script');
-    sc.id = 'amk-skilly-js';
-    sc.src = 'js/mascot.js?v=3';
-    sc.defer = true;
-    document.head.appendChild(sc);
+    if (window.AMKSkillyHelper || document.getElementById('amk-skilly-js')) return;
+    function add(id, src) {
+      var sc = document.createElement('script');
+      sc.id = id;
+      sc.src = src;
+      sc.async = false; // выполнить строго по порядку: сначала skilly.js, потом mascot.js
+      document.head.appendChild(sc);
+    }
+    if (!window.AMKSkilly && !document.querySelector('script[src*="js/skilly.js"]')) add('amk-skilly-lib', 'js/skilly.js?v=1');
+    add('amk-skilly-js', 'js/mascot.js?v=4');
   }
 
   if (document.readyState === 'loading') {

@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#070B14">
   <title>404 · Страница не найдена · AMK SkillHub × NyVor</title>
   <link rel="icon" type="image/svg+xml" href="assets/eduspace-logo.svg?v=2">
-  <script src="js/theme.js?v=25"></script>
+  <script src="js/theme.js?v=26"></script>
   <script src="js/i18n.js?v=9"></script>
   <link rel="stylesheet" href="css/academy.css">
   <link rel="stylesheet" href="css/photoreal-tools.css?v=26">
@@ -37,6 +37,11 @@
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
+    .e404-skilly {
+      width: 150px;
+      margin: 3.2rem auto 0.25rem;
+      cursor: pointer;
+    }
     .e404-actions {
       display: flex;
       flex-wrap: wrap;
@@ -46,6 +51,7 @@
     }
   </style>
   <link rel="stylesheet" href="css/calm.css?v=4">
+  <link rel="stylesheet" href="css/mobile.css?v=1">
 </head>
 <body>
   <header class="topbar">
@@ -66,10 +72,11 @@
 
   <main class="e404-wrap">
     <div class="e404-card">
+      <div id="e404-skilly" class="e404-skilly" title="Нажми на Скилли"></div>
       <p class="eyebrow">AMK SKILLHUB × NYVOR</p>
       <h1 class="e404-code">404</h1>
       <h2 style="margin:0 0 0.5rem;">Страница не найдена</h2>
-      <p class="muted" style="margin:0;">Возможно, ссылка устарела или была введена с ошибкой. Выберите нужный раздел платформы ниже:</p>
+      <p class="muted" style="margin:0;">Скилли перелистал весь учебник, но такой страницы в нём нет. Возможно, ссылка устарела или введена с ошибкой. Выберите раздел ниже:</p>
       <div class="e404-actions">
         <a class="button primary" href="index.html">На главную</a>
         <a class="button" href="3d-studio.html">3D-Студия</a>
@@ -96,5 +103,20 @@
       </div>
     </div>
   </footer>
+  <script src="js/skilly.js?v=1"></script>
+  <script>
+    (function () {
+      var host = document.getElementById('e404-skilly');
+      if (!host || !window.AMKSkilly) return;
+      var skilly = window.AMKSkilly.mount(host, { mood: 'think', label: 'Скилли ищет страницу' });
+      setTimeout(function () { skilly.say('Хм… такой страницы нет', 3200); }, 600);
+      var lines = [['oops', 'Ой! Ссылка сломалась'], ['hello', 'Давай вернёмся на главную?'], ['think', 'Может, она в учебнике?']];
+      var i = 0;
+      host.addEventListener('click', function () {
+        var l = lines[i++ % lines.length];
+        skilly.setMood(l[0]).say(l[1], 2600);
+      });
+    })();
+  </script>
 </body>
 </html>
