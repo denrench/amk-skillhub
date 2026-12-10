@@ -16,7 +16,7 @@
     'js/vendor/RGBELoader.js',
     'js/vendor/GLTFLoader.js',
     'js/studio3d-mech-real.js?v=23',
-    'js/studio3d-elec.js?v=6'
+    'js/studio3d-elec.js?v=8'
   ];
   let depsPromise = null;
   function loadDeps() {
@@ -714,42 +714,57 @@
   const camFront = { dir: [0.35, 0.9, 1.25], zoom: 0.62 };
   const camCabin = { dir: [0.9, 1.4, 0.6], zoom: 0.5 };
 
-  // 5. Схемы, реле, предохранители
-  const AE_RELAYS = Object.assign({}, CAR, {
+  // 5. Схемы, реле, предохранители — стенд «Реле»
+  const RL = { model: 'relays', zoom: 0.8, flow: true };
+  const camRelay = { dir: [0.35, 0.55, 1.0], zoom: 0.42 };
+  const camBox = { dir: [-0.2, 1.2, 0.8], zoom: 0.5 };
+  const AE_RELAYS = Object.assign({}, RL, {
     title: 'Электросхемы, реле и предохранители',
-    init: (ctx) => { Object.assign(ctx.state, { short: false }); },
+    init: (ctx) => { Object.assign(ctx.state, { on: true, short: false, burnt: false }); },
     tick: (ctx) => {
       const s = ctx.state;
-      const h = H(ctx);
-      if (h.setNet) { h.setNet('pwr', !s.short, 1); h.setNet('lamp', !s.short, 0.8); h.setNet('can', true, 2.2); h.setNet('lin', true, 0.6); }
-      if (h.setLights) h.setLights(s.short ? 0 : 1);
-      ctx.tint('el_fuses', 0xef4444, s.short ? 0.6 : 0);
+      H(ctx).set && H(ctx).set({ on: s.on, short: s.short, testLamp: false, weakContact: s.burnt, bright: 1 });
     },
-    readout: (ctx) => `<div class="l3d-ro-title">Реле фар · DIN 72552</div>
-      ${row('30', '+12 В от АКБ (постоянно)')}
-      ${row('15', '+12 В с замка зажигания')}
-      ${row('31', 'Масса')}
-      ${row('85/86', 'Обмотка реле, ≈ 70–90 Ом')}
-      ${row('87', 'Выход на потребитель')}
-      ${row('Предохранитель F12', ctx.state.short ? 'сгорел' : 'цел', ctx.state.short ? BAD : OK)}`,
-    controls: [{ type: 'toggle', label: 'Замыкание в цепи фар', on: (v, ctx) => { ctx.state.short = v; } }],
+    readout: (ctx) => {
+      const s = ctx.state;
+      const on = s.on && !s.short;
+      const drop = on ? (s.burnt ? 1.9 : 0.08) : 0;
+      const coil = s.on;
+      return `<div class="l3d-ro-title">Реле фар · DIN 72552</div>
+        ${row('Выключатель', s.on ? 'ВКЛ' : 'выкл')}
+        ${row('Обмотка 85–86', coil ? '12 В · 0,16 А' : '0 В', coil ? OK : '#f1f5f9')}
+        ${row('Падение 30 → 87', drop.toFixed(2) + ' В', drop > 0.2 ? BAD : OK)}
+        ${row('Ток фары', on ? (s.burnt ? '2,9 А' : '4,2 А') : '0 А')}
+        ${row('Предохранитель F12', s.short ? 'сгорел' : 'цел', s.short ? BAD : OK)}`;
+    },
+    controls: [
+      { type: 'toggle', label: 'Выключатель фар', value: true, on: (v, ctx) => { ctx.state.on = v; } },
+      { type: 'toggle', label: 'Подгоревшие контакты', on: (v, ctx) => { ctx.state.burnt = v; } },
+      { type: 'toggle', label: 'Замыкание в цепи фары', on: (v, ctx) => { ctx.state.short = v; } }
+    ],
     steps: [
-      { t: 'Бортовая сеть', d: 'От АКБ через блок предохранителей ток расходится по потребителям. Включён «Рентген» — кузов прозрачный.', xray: true, spd: 1, cam: camSide },
-      { t: 'Блок предохранителей и реле', d: 'Реле — выключатель, которым управляет слабый ток: обмотка 85–86 замыкает мощный контакт 30–87. Так кнопка в салоне включает фары, не пропуская через себя 15 А.', xray: true, hl: ['el_fuses', 'el_battery'], spd: 1, ghost: true, cam: camFront },
-      { t: 'Обозначения DIN 72552', d: '30 — постоянный плюс, 15 — плюс после замка зажигания, 31 — масса, 50 — стартер, 85/86/87 — реле. Цвета проводов и номера клемм читаются по схеме слева направо.', xray: true, hl: ['el_fuses', 'el_harness'], spd: 1, ghost: true },
-      { t: 'Цепь фар', d: 'От реле — к фарам, назад по массе. Включите «Замыкание»: предохранитель сгорает и защищает проводку от пожара.', xray: true, hl: ['el_harness', 'car_lights'], spd: 1, ghost: true, cam: camFront },
-      { t: 'Проверка реле', d: 'Обмотка 85–86 — 70–90 Ом. Подайте 12 В на 85–86 — должен быть щелчок и 0 Ом между 30 и 87. Предохранитель меняют только на тот же номинал.', xray: true, hl: ['el_fuses'], spd: 1, ghost: true }
+      { t: 'Цепь целиком', d: 'АКБ → предохранитель F12 → реле → фара → масса. Красные точки — силовой ток, зелёные — слабый ток управления от выключателя.', spd: 1 },
+      { t: 'Монтажный блок', d: 'Каждая цепь идёт через свой предохранитель, мощные — ещё и через реле. Цвет предохранителя = номинал: 10 А красный, 15 синий, 20 жёлтый. Жёлтая метка — F12, наша цепь фары.', hl: ['part_rl_fuses', 'part_rl_box', 'part_rl_minirelays'], spd: 1, ghost: true, cam: camBox },
+      { t: 'Реле в разрезе', d: 'Кожух прозрачный: внутри обмотка на сердечнике, якорь и силовые контакты. Выключите и включите «Выключатель фар» — якорь щёлкает, контакты 30 → 87 замыкаются.', xray: true, hl: ['part_rl_coil', 'part_rl_armature', 'part_rl_contacts'], spd: 1, ghost: true, cam: camRelay },
+      { t: 'Обозначения DIN 72552', d: '30 — постоянный плюс, 15 — плюс после замка, 31 — масса, 85/86 — обмотка реле, 87 — выход на потребитель. Номера нарисованы на основании реле.', xray: true, hl: ['part_rl_base', 'part_rl_socket'], spd: 1, ghost: true, cam: camRelay },
+      { t: 'Зачем реле', d: 'Через выключатель в салоне идёт 0,16 А на обмотку, а 4–20 А фары — по короткому толстому проводу под капотом. Кнопка не греется, провода в салоне тонкие.', hl: ['part_rl_switch', 'part_rl_wires'], spd: 1, ghost: true },
+      { t: 'Проверка реле', d: 'Обмотка 85–86 — 70–90 Ом. Подаём 12 В на 85–86: щелчок и 0 Ом между 30 и 87. Под нагрузкой падение 30 → 87 — не больше 0,2 В. Включите «Подгоревшие контакты» — фара тускнеет.', xray: true, hl: ['part_rl_contacts', 'part_rl_coil'], spd: 1, ghost: true, cam: camRelay },
+      { t: 'Предохранитель защищает провод', d: 'Включите «Замыкание»: вставка F12 перегорает и разрывает цепь раньше, чем загорится проводка. Ставят только тот же номинал — «жучок» или больший ампераж приводят к пожару.', hl: ['part_rl_fuses'], spd: 1, ghost: true, cam: camBox }
     ]
   });
 
-  // 6. OBD-II
-  const AE_OBD = Object.assign({}, CAR, {
+  // 6. OBD-II — стенд «CAN / OBD»
+  const CANB = { model: 'can', zoom: 0.8, flow: true };
+  const camObd = { dir: [0.45, 0.75, 1.1], zoom: 0.42 };
+  const camBus = { dir: [0.05, 1.3, 0.9], zoom: 0.72 };
+  const camLin = { dir: [1.0, 0.9, 1.1], zoom: 0.66 };
+  const AE_OBD = Object.assign({}, CANB, {
     title: 'Компьютерная диагностика по OBD-II',
-    init: (ctx) => { Object.assign(ctx.state, { t: 0, misfire: false }); },
+    init: (ctx) => { Object.assign(ctx.state, { t: 0, misfire: false, screen: 'obd' }); },
     tick: (ctx, dt) => {
-      ctx.state.t += dt;
-      const h = H(ctx);
-      if (h.setNet) { h.setNet('can', true, 2.4); h.setNet('pwr', true, 0.6); h.setNet('lamp', false); h.setNet('lin', false); }
+      const s = ctx.state;
+      s.t += dt;
+      H(ctx).set && H(ctx).set({ fault: 'none', dtc: s.misfire, screen: s.screen, lin: false });
     },
     readout: (ctx) => {
       const s = ctx.state;
@@ -757,17 +772,20 @@
       return `<div class="l3d-ro-title">Сканер · ECM (CAN 500k)</div>
         ${row('DTC', s.misfire ? 'P0302 — пропуски, цил. 2' : 'Нет ошибок', s.misfire ? BAD : OK)}
         ${row('Обороты', rpm + ' об/мин')}
-        ${row('t° ОЖ', '91 °C')}
         ${row('STFT / LTFT', s.misfire ? '+9 % / +6 %' : '+1 % / −2 %', s.misfire ? WARN : OK)}
         ${row('Freeze Frame', s.misfire ? '2140 об/мин · 38 км/ч' : '—')}`;
     },
-    controls: [{ type: 'toggle', label: 'Ошибка P0302', on: (v, ctx) => { ctx.state.misfire = v; } }],
+    controls: [
+      { type: 'buttons', label: 'Экран сканера', options: ['Коды', 'Данные'], value: 0, on: (v, ctx) => { ctx.state.screen = v ? 'live' : 'obd'; } },
+      { type: 'toggle', label: 'Ошибка P0302', on: (v, ctx) => { ctx.state.misfire = v; } }
+    ],
     steps: [
-      { t: 'Разъём OBD-II', d: '16-контактный разъём под рулём. Пины 4/5 — масса, 16 — +12 В, 6 и 14 — CAN-H и CAN-L, 7 — K-Line у старых машин.', xray: true, hl: ['el_obd'], spd: 1, ghost: true, cam: camCabin },
-      { t: 'Шина до блоков', d: 'Сканер через шлюз обращается к ЭБУ двигателя, ABS, SRS, BCM. Жёлто-зелёные точки — сообщения CAN.', xray: true, hl: ['el_can', 'el_obd', 'el_ecu'], spd: 1, ghost: true, cam: camSide },
-      { t: 'Коды DTC', d: 'Буква — система: P двигатель/КПП, C шасси, B кузов, U сеть. P0xxx — общие для всех марок, P1xxx — заводские. Включите «Ошибка P0302».', xray: true, hl: ['el_ecu'], spd: 1, ghost: true },
-      { t: 'Freeze Frame и Live Data', d: 'Стоп-кадр показывает условия, при которых записалась ошибка. Текущие данные — обороты, температуры, коррекции топлива — смотрят в динамике.', xray: true, hl: ['el_ecu', 'car_engine'], spd: 1, ghost: true },
-      { t: 'Порядок работы', d: 'Прочитать и записать коды → не стирать сразу → проверить причину по данным и измерениям → устранить → стереть → тест-драйв → повторное чтение.', xray: true, hl: ['el_obd', 'el_ecu'], spd: 1, ghost: true }
+      { t: 'Разъём OBD-II', d: '16 контактов, под рулём. Задействованные пины — золотые: 4/5 масса, 16 — +12 В, 6 и 14 — CAN-H и CAN-L, 7 — K-Line у старых машин.', hl: ['part_can_obd'], spd: 1, ghost: true, cam: camObd },
+      { t: 'Сканер', d: 'Сканер подключается к разъёму и через шину CAN «разговаривает» с блоками. Экран на стенде живой — переключайте «Коды» и «Данные».', hl: ['part_can_scanner', 'part_can_obd'], spd: 1, ghost: true, cam: camObd },
+      { t: 'Путь до блоков', d: 'От разъёма витая пара идёт на общую магистраль, к ней подключены ЭБУ двигателя, ABS, BCM и панель приборов. Жёлтые и зелёные точки — сообщения CAN.', hl: ['part_can_pair', 'part_can_ecm', 'part_can_obd'], spd: 1, ghost: true, cam: camBus },
+      { t: 'Коды DTC', d: 'Буква — система: P двигатель/КПП, C шасси, B кузов, U сеть. P0xxx — общие для всех марок, P1xxx — заводские. Включите «Ошибка P0302» — на панели загорится CHECK.', hl: ['part_can_ecm', 'part_can_ipc'], spd: 1, ghost: true },
+      { t: 'Freeze Frame и Live Data', d: 'Стоп-кадр показывает условия, при которых записалась ошибка. Текущие данные — обороты, температуры, коррекции — смотрят в динамике: выберите «Данные».', hl: ['part_can_scanner'], spd: 1, ghost: true, cam: camObd },
+      { t: 'Порядок работы', d: 'Прочитать и записать коды → не стирать сразу → проверить причину по данным и замерам → устранить → стереть → тест-драйв → прочитать ещё раз.', hl: ['part_can_scanner', 'part_can_ecm'], spd: 1, ghost: true }
     ]
   });
 
@@ -843,31 +861,36 @@
     ]
   });
 
-  // 8. CAN / LIN
-  const AE_CAN = Object.assign({}, CAR, {
+  // 8. CAN — стенд «CAN / OBD»
+  const AE_CAN = Object.assign({}, CANB, {
     title: 'Мультиплексные сети: CAN-High, CAN-Low и LIN',
-    init: (ctx) => { Object.assign(ctx.state, { cut: false }); },
+    init: (ctx) => { Object.assign(ctx.state, { fault: 'none' }); },
     tick: (ctx) => {
-      const h = H(ctx);
-      if (h.setNet) { h.setNet('can', true, 2.4); h.setNet('lin', true, 0.6); h.setNet('pwr', false); h.setNet('lamp', false); }
-      if (h.setCanFault) h.setCanFault(ctx.state.cut);
-      ctx.tint('el_can', 0xef4444, ctx.state.cut ? 0.4 : 0);
+      const s = ctx.state;
+      H(ctx).set && H(ctx).set({ fault: s.fault, screen: 'scope', dtc: false, lin: true, linCut: false });
+      ctx.tint('part_can_pair', 0xef4444, s.fault === 'none' ? 0 : 0.35);
+      ctx.tint('part_can_term', 0xef4444, s.fault === 'noTerm' ? 0.5 : 0);
     },
     readout: (ctx) => {
-      const c = ctx.state.cut;
+      const f = ctx.state.fault;
+      const R = { none: '60 Ом', cutL: '60 Ом*', noTerm: '120 Ом', shortHL: '0,2 Ом' }[f];
       return `<div class="l3d-ro-title">Замеры на OBD (пины 6 и 14)</div>
-        ${row('R между 6 и 14', c ? '120 Ом' : '60 Ом', c ? BAD : OK)}
-        ${row('CAN-H', c ? '3,4 В' : '2,6–3,5 В')}
-        ${row('CAN-L', c ? '0 В' : '1,5–2,4 В', c ? BAD : OK)}
-        ${row('Сканер', c ? 'U0100 — нет связи с ECM' : 'все блоки на связи', c ? BAD : OK)}`;
+        ${row('R между 6 и 14', R, f === 'none' || f === 'cutL' ? OK : BAD)}
+        ${row('CAN-H', f === 'shortHL' ? '2,5 В' : '2,6–3,5 В', f === 'shortHL' ? BAD : OK)}
+        ${row('CAN-L', f === 'cutL' ? '0 В' : (f === 'shortHL' ? '2,5 В' : '1,5–2,4 В'), f === 'cutL' || f === 'shortHL' ? BAD : OK)}
+        ${row('Сканер', f === 'none' ? 'все блоки на связи' : 'U0100, U0121 — нет связи', f === 'none' ? OK : BAD)}
+        ${f === 'cutL' ? '<div class="l3d-note">* обрыв ветки за блоком сопротивление может не изменить — смотрите осциллографом</div>' : ''}`;
     },
-    controls: [{ type: 'toggle', label: 'Обрыв CAN-L', on: (v, ctx) => { ctx.state.cut = v; } }],
+    controls: [
+      { type: 'buttons', label: 'Неисправность', options: ['Нет', 'Обрыв CAN-L', 'Нет терминатора', 'КЗ H на L'], value: 0, on: (v, ctx) => { ctx.state.fault = ['none', 'cutL', 'noTerm', 'shortHL'][v]; } }
+    ],
     steps: [
-      { t: 'Зачем шины', d: 'Вместо сотни проводов блоки обмениваются сообщениями по паре проводов. Жёлтый — CAN-High, зелёный — CAN-Low.', xray: true, hl: ['el_can'], spd: 1, ghost: true, cam: camSide },
-      { t: 'Узлы сети', d: 'ЭБУ двигателя, ABS, BCM, панель приборов и разъём OBD висят на одной паре. Каждое сообщение слышат все, принимает тот, кому оно нужно.', xray: true, hl: ['el_can', 'el_ecu', 'el_bcm', 'el_abs', 'el_obd'], spd: 1, ghost: true },
-      { t: 'Терминаторы', d: 'На концах шины по 120 Ом, параллельно — 60 Ом. Меряют на выключенном зажигании между пинами 6 и 14. 120 Ом — обрыв ветки или нет одного резистора.', xray: true, hl: ['el_obd', 'el_can'], spd: 1, ghost: true, cam: camCabin },
-      { t: 'Обрыв линии', d: 'Включите «Обрыв CAN-L»: блоки теряют связь, в памяти коды U0xxx. Сигналы смотрят осциллографом в двух каналах.', xray: true, hl: ['el_can'], spd: 1, ghost: true },
-      { t: 'Шина LIN', d: 'Фиолетовая — LIN: один провод, медленно, ведущий — BCM. На ней двери, зеркала, датчик дождя.', xray: true, hl: ['el_lin', 'el_bcm'], spd: 1, ghost: true }
+      { t: 'Зачем шины', d: 'Вместо сотни проводов блоки обмениваются сообщениями по одной паре. Жёлтый провод — CAN-High, зелёный — CAN-Low, они скручены в витую пару.', hl: ['part_can_pair'], spd: 1, ghost: true, cam: camBus },
+      { t: 'Узлы сети', d: 'ЭБУ двигателя, ABS, BCM и панель приборов висят на одной паре. Каждое сообщение слышат все, принимает тот, кому оно нужно. Панель сама ничего не меряет — обороты ей присылает ECM.', hl: ['part_can_ecm', 'part_can_abs', 'part_can_bcm', 'part_can_ipc'], spd: 1, ghost: true, cam: camBus },
+      { t: 'Дифференциальный сигнал', d: 'На экране сканера два канала: CAN-H поднимается до 3,5 В, CAN-L опускается до 1,5 В — зеркально. Приёмник смотрит на разницу, поэтому помеха, одинаковая на обоих проводах, ему не мешает.', hl: ['part_can_scanner'], spd: 1, ghost: true, cam: camObd },
+      { t: 'Терминаторы 120 Ом', d: 'На обоих концах шины по резистору 120 Ом (коричневый-красный-коричневый). Параллельно — 60 Ом. Меряют на выключенном зажигании между пинами 6 и 14 OBD.', hl: ['part_can_term', 'part_can_obd'], spd: 1, ghost: true, cam: camBus },
+      { t: 'Неисправности', d: 'Выберите неисправность и сравните экран сканера и замеры: обрыв CAN-L — линия «лежит» на нуле; нет терминатора — 120 Ом и «звон» на фронтах; КЗ H на L — оба провода на 2,5 В, обмена нет.', hl: ['part_can_pair', 'part_can_scanner'], spd: 1, ghost: true, cam: camObd },
+      { t: 'Шина LIN', d: 'Фиолетовый провод — LIN: одна линия от BCM к модулю двери. Медленно и дёшево — для стеклоподъёмников, зеркал, замков.', hl: ['part_can_lin', 'part_can_bcm', 'part_can_door'], spd: 1, ghost: true, cam: camLin }
     ]
   });
 
@@ -907,32 +930,32 @@
     ]
   });
 
-  // 10. Поиск короткого замыкания
-  const AE_SHORT = Object.assign({}, CAR, {
+  // 10. Поиск короткого замыкания — стенд «Реле» с контрольной лампой
+  const AE_SHORT = Object.assign({}, RL, {
     title: 'Поиск скрытого короткого замыкания и ремонт жгута',
-    init: (ctx) => { Object.assign(ctx.state, { short: true, step: 0 }); },
+    init: (ctx) => { Object.assign(ctx.state, { short: true, lamp: true }); },
     tick: (ctx) => {
       const s = ctx.state;
-      const h = H(ctx);
-      if (h.setNet) { h.setNet('pwr', true, s.short ? 2.5 : 0.8); h.setNet('lamp', !s.short, 0.6); h.setNet('can', false); h.setNet('lin', false); }
-      if (h.flowColor) h.flowColor('pwr', s.short ? 0xff2d2d : 0xf87171);
-      ctx.tint('el_harness', 0xef4444, s.short ? 0.45 : 0);
-      ctx.tint('el_fuses', 0xef4444, s.short ? 0.5 : 0);
+      H(ctx).set && H(ctx).set({ on: true, short: s.short, testLamp: s.lamp, weakContact: false, bright: 1 });
+      ctx.tint('part_rl_wires', 0xef4444, s.short ? 0.3 : 0);
     },
     readout: (ctx) => {
       const s = ctx.state;
-      return `<div class="l3d-ro-title">Контрольная лампа вместо предохранителя</div>
-        ${row('Лампа', s.short ? 'горит — КЗ есть' : 'не горит', s.short ? BAD : OK)}
-        ${row('Ток', s.short ? '4,8 А (через лампу)' : '0')}
+      return `<div class="l3d-ro-title">Контрольная лампа вместо F12</div>
+        ${row('Лампа', s.lamp ? (s.short ? 'горит — КЗ есть' : 'не горит') : 'не установлена', s.short && s.lamp ? BAD : OK)}
+        ${row('Ток', s.short ? (s.lamp ? '1,7 А (ограничен лампой)' : 'сотни ампер → F12 сгорел') : '0')}
         ${row('Сопротивление на массу', s.short ? '0,3 Ом' : '∞', s.short ? BAD : OK)}`;
     },
-    controls: [{ type: 'toggle', label: 'Отключить виновный разъём', on: (v, ctx) => { ctx.state.short = !v; } }],
+    controls: [
+      { type: 'toggle', label: 'Контрольная лампа в гнезде F12', value: true, on: (v, ctx) => { ctx.state.lamp = v; } },
+      { type: 'toggle', label: 'Отключить виновный разъём', on: (v, ctx) => { ctx.state.short = !v; } }
+    ],
     steps: [
-      { t: 'Симптом', d: 'Предохранитель сгорает сразу при включении. Менять его на больший нельзя — сгорит проводка. Красным подсвечена цепь с замыканием.', xray: true, hl: ['el_harness', 'el_fuses'], spd: 1, ghost: true, cam: camSide },
-      { t: 'Лампа вместо предохранителя', d: 'Вставляем контрольную лампу 21 Вт (или тестер-размыкатель): она ограничит ток и будет гореть, пока замыкание есть.', xray: true, hl: ['el_fuses'], spd: 1, ghost: true, cam: camFront },
-      { t: 'Делим цепь', d: 'Отключаем разъёмы по схеме от блока к потребителю. Лампа погасла — замыкание в последнем отключённом участке. Нажмите «Отключить виновный разъём».', xray: true, hl: ['el_harness'], spd: 1, ghost: true },
-      { t: 'Где искать', d: 'Типичные места: перегибы в дверях и крышке багажника, проходы через кузов, крепёж жгута, следы ремонта и воды.', xray: true, hl: ['el_harness', 'car_trim'], spd: 1, ghost: true },
-      { t: 'Ремонт по стандарту', d: 'Повреждённый участок вырезают, вставку того же сечения соединяют гильзами с обжимом и термоусадкой с клеем, стыки разносят. Скрутки и изолента — недопустимы.', xray: true, hl: ['el_harness'], spd: 1, ghost: true }
+      { t: 'Симптом', d: 'Предохранитель F12 сгорает сразу при включении фар. Ставить больший номинал нельзя — сгорит проводка. Красным подсвечена цепь с замыканием.', hl: ['part_rl_fuses', 'part_rl_wires'], spd: 1, ghost: true, cam: camBox },
+      { t: 'Лампа вместо предохранителя', d: 'В гнездо F12 вставляем контрольную лампу 21 Вт: она ограничит ток примерно до 1,7 А и будет гореть, пока замыкание есть. Проводка при этом не греется.', hl: ['part_rl_testlamp', 'part_rl_fuses'], spd: 1, ghost: true, cam: camBox },
+      { t: 'Делим цепь', d: 'По схеме отключаем разъёмы от блока к потребителю. Погасла лампа — замыкание в последнем отключённом участке. Нажмите «Отключить виновный разъём».', hl: ['part_rl_wires', 'part_rl_testlamp'], spd: 1, ghost: true },
+      { t: 'Где искать', d: 'Типичные места: перегибы в дверях и крышке багажника, проходы через кузов, крепёж жгута у острых кромок, следы прошлых ремонтов и воды.', hl: ['part_rl_wires'], spd: 1, ghost: true },
+      { t: 'Ремонт по стандарту', d: 'Повреждённый участок вырезают, вставку того же сечения соединяют гильзами с обжимом и термоусадкой с клеем, стыки разносят. Скрутки и изолента — недопустимы. После ремонта — новый F12 того же номинала.', hl: ['part_rl_wires', 'part_rl_fuses'], spd: 1, ghost: true }
     ]
   });
 
@@ -1025,29 +1048,33 @@
   };
 
   // 15. LIN и FlexRay
-  const AE_LIN = Object.assign({}, CAR, {
+  const AE_LIN = Object.assign({}, CANB, {
     title: 'Шины LIN и FlexRay: кузовные сети',
-    init: (ctx) => { Object.assign(ctx.state, { cut: false }); },
+    init: (ctx) => { Object.assign(ctx.state, { cut: false, scope: true }); },
     tick: (ctx) => {
-      const h = H(ctx);
-      if (h.setNet) { h.setNet('lin', !ctx.state.cut, 0.7); h.setNet('can', true, 1.6); h.setNet('pwr', false); h.setNet('lamp', false); }
-      ctx.tint('el_lin', 0xef4444, ctx.state.cut ? 0.45 : 0);
+      const s = ctx.state;
+      H(ctx).set && H(ctx).set({ fault: 'none', screen: s.scope ? 'lin' : 'scope', lin: true, linCut: s.cut, dtc: false });
+      ctx.tint('part_can_lin', 0xef4444, s.cut ? 0.45 : 0);
+      ctx.tint('part_can_door', 0xef4444, s.cut ? 0.3 : 0);
     },
     readout: (ctx) => {
       const c = ctx.state.cut;
-      return `<div class="l3d-ro-title">LIN · BCM → двери</div>
+      return `<div class="l3d-ro-title">LIN · BCM → дверь</div>
         ${row('Скорость', '19,2 кбит/с')}
         ${row('Уровни', c ? '12 В постоянно' : '12 В ↔ ≈1 В', c ? BAD : OK)}
         ${row('Стеклоподъёмник Л', c ? 'не отвечает · U1001' : 'OK', c ? BAD : OK)}
         ${row('FlexRay', '10 Мбит/с · 2 канала')}`;
     },
-    controls: [{ type: 'toggle', label: 'Обрыв LIN в левой двери', on: (v, ctx) => { ctx.state.cut = v; } }],
+    controls: [
+      { type: 'buttons', label: 'Экран сканера', options: ['LIN', 'CAN'], value: 0, on: (v, ctx) => { ctx.state.scope = !v; } },
+      { type: 'toggle', label: 'Обрыв LIN в двери', on: (v, ctx) => { ctx.state.cut = v; } }
+    ],
     steps: [
-      { t: 'Где LIN', d: 'Фиолетовые провода — LIN от BCM к дверям: стеклоподъёмники, зеркала, замки. Одна линия + питание + масса.', xray: true, hl: ['el_lin', 'el_bcm'], spd: 1, ghost: true, cam: camSide },
-      { t: 'Ведущий и ведомые', d: 'BCM спрашивает по очереди, каждое устройство отвечает в своё окно. Дешевле CAN, но медленнее — для «неспешных» функций.', xray: true, hl: ['el_lin'], spd: 1, ghost: true },
-      { t: 'Обрыв LIN', d: 'Включите обрыв: дверь не отвечает, в BCM ошибка связи. Осциллограф покажет «ровные» 12 В вместо пакетов.', xray: true, hl: ['el_lin'], spd: 1, ghost: true },
-      { t: 'FlexRay', d: 'В дорогих машинах для шасси и активной подвески — FlexRay: 10 Мбит/с, два канала, строгое расписание. Терминаторы и витая пара, как у CAN.', xray: true, hl: ['el_can'], spd: 1, ghost: true },
-      { t: 'Стеклоподъёмник', d: 'После замены мотора или блока — обучение крайних положений (антизащемление): поднять до упора и держать 2–3 с.', xray: true, hl: ['el_lin', 'car_trim'], spd: 1, ghost: true }
+      { t: 'Где LIN', d: 'Фиолетовый провод — LIN от BCM к модулю двери: стеклоподъёмник, зеркало, замок. Одна линия плюс питание и масса.', hl: ['part_can_lin', 'part_can_bcm', 'part_can_door'], spd: 1, ghost: true, cam: camLin },
+      { t: 'Ведущий и ведомые', d: 'BCM по очереди опрашивает устройства, каждое отвечает в своё окно. На экране сканера — пакеты: 12 В в покое, около 1 В — передача.', hl: ['part_can_scanner', 'part_can_bcm'], spd: 1, ghost: true, cam: camObd },
+      { t: 'Обрыв LIN', d: 'Включите обрыв: дверь не отвечает, мотор стеклоподъёмника встал, в BCM — ошибка связи. Осциллограф показывает ровные 12 В вместо пакетов.', hl: ['part_can_lin', 'part_can_door'], spd: 1, ghost: true, cam: camLin },
+      { t: 'FlexRay', d: 'В дорогих машинах для шасси и активной подвески — FlexRay: 10 Мбит/с, два канала, строгое расписание. Как и у CAN — витая пара и терминаторы.', hl: ['part_can_pair', 'part_can_term'], spd: 1, ghost: true, cam: camBus },
+      { t: 'Стеклоподъёмник', d: 'После замены мотора или блока — обучение крайних положений (антизащемление): поднять стекло до упора и держать кнопку 2–3 с.', hl: ['part_can_door'], spd: 1, ghost: true, cam: camLin }
     ]
   });
 
@@ -1538,7 +1565,8 @@
           } else if (c.type === 'toggle') {
             el.innerHTML = `<button type="button" class="l3d-btn">${c.label}</button>`;
             const b = el.querySelector('button');
-            let v = false;
+            let v = !!c.value;
+            b.classList.toggle('on', v);
             b.onclick = () => { v = !v; b.classList.toggle('on', v); c.on(v, ctx); };
           } else if (c.type === 'buttons') {
             el.innerHTML = `<span>${c.label}</span><div class="l3d-seg"></div>`;

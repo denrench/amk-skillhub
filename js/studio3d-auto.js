@@ -84,6 +84,8 @@
     { id: 'alternator', modes: ['autoelectric'], label: 'Генератор', title: 'Генератор 14 В · Разборка', sub: 'Реальная CAD-модель: шкив, крышки, статор с обмотками, ротор с контактными кольцами, диодный мост и регулятор', switchLabel: 'Вращение ротора', sliderLabel: 'Обороты / нагрузка сети', hasXray: true },
     { id: 'ignition', modes: ['autoelectric'], label: 'Зажигание', title: 'Зажигание COP: катушки и свечи', sub: '4 индивидуальные катушки, наконечники, свечи в разрезе ГБЦ · искра по порядку 1-3-4-2', switchLabel: 'Искрообразование', sliderLabel: 'Обороты', hasXray: true },
     { id: 'scope', modes: ['autoelectric'], label: 'Осциллограф', title: 'Осциллограф, мультиметр и ДПКВ', sub: 'Живая осциллограмма датчика коленвала на экране · задающий диск 60-2', switchLabel: 'Вращение диска 60-2', sliderLabel: 'Обороты', hasXray: false },
+    { id: 'relays', modes: ['autoelectric'], label: 'Реле', title: 'Реле, предохранители и цепь фары', sub: 'Монтажный блок, реле ISO в разрезе (30 · 85 · 86 · 87), предохранитель F12, фара H7 и контрольная лампа', switchLabel: 'Выключатель фар', sliderLabel: 'Яркость / ток нагрузки', hasXray: true },
+    { id: 'can', modes: ['autoelectric'], label: 'CAN / OBD', title: 'Шина CAN, разъём OBD-II и LIN', sub: 'ECM, ABS, BCM и панель приборов на витой паре · терминаторы 120 Ом · сканер с живым экраном · LIN к двери', switchLabel: 'Команды по LIN', sliderLabel: 'Экран сканера: коды → CAN → LIN', hasXray: false },
     { id: 'hv', modes: ['autoelectric'], label: 'HV 400 В', title: 'Высоковольтная система электромобиля', sub: 'Тяговая батарея, сервисный разъём, PDU, инвертор, DC-DC и оранжевые кабели', switchLabel: 'Поток энергии', sliderLabel: 'Мощность', hasXray: false },
   ];
 
@@ -230,6 +232,14 @@
       if (sv.id === 'scope') {
         const rpm = motionOn ? Math.round(300 + f * 5700) : 0;
         return { k1: 'Сигнал ДПКВ', v1: `${(0.6 + f * 9).toFixed(1)} В пик · ${rpm} об/мин`, k2: 'Частота зубьев', v2: `${Math.round(rpm / 60 * 60)} Гц` };
+      }
+      if (sv.id === 'relays') {
+        const amps = motionOn ? (4.2 * (0.3 + f * 0.7)).toFixed(1) : '0.0';
+        return { k1: 'Ток через 30 → 87', v1: `${amps} А · F12 15 А`, k2: 'Обмотка 85–86', v2: motionOn ? '0,16 А · реле ВКЛ' : 'обесточена' };
+      }
+      if (sv.id === 'can') {
+        const scr = f < 0.34 ? 'коды и данные' : (f < 0.67 ? 'CAN-H / CAN-L' : 'LIN');
+        return { k1: 'Шина CAN', v1: '500 кбит/с · 60 Ом', k2: 'Экран сканера', v2: `${scr}${motionOn ? ' · LIN активна' : ''}` };
       }
       if (sv.id === 'hv') {
         const kw = motionOn ? Math.round(f * 150) : 0;

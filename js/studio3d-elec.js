@@ -6,6 +6,8 @@
  *   ignition — индивидуальные катушки (COP) и свечи в разрезе ГБЦ, искра по порядку 1-3-4-2;
  *   hv       — высоковольтная часть электромобиля: батарея, сервисный разъём, PDU, инвертор, DC-DC;
  *   scope    — осциллограф и мультиметр, задающий диск 60-2 с датчиком, живые осциллограммы на экране;
+ *   relays   — монтажный блок, реле в разрезе (30/85/86/87), предохранитель F12, фара, контрольная лампа;
+ *   can      — шина CAN (витая пара, терминаторы 120 Ом), OBD-II со сканером, панель приборов, LIN к двери;
  *   car_elec — Corvette C8 с электрикой: АКБ, предохранители, ЭБУ, BCM, CAN/LIN, ABS, SRS, OBD, иммобилайзер.
  *
  * Модели: «Spark Plug» by JiggleSticks, «Power Distribution Unit (PDU)» by mkonstadakis,
@@ -916,10 +918,771 @@
     });
   }
 
+  // Пустой «промис» для процедурных стендов — тот же интерфейс, что у стендов с GLB
+  function procedural(isDisposed, api, build) {
+    return Promise.resolve().then(() => (isDisposed() || !api.root ? null : build()));
+  }
+  // Подпись на плоскости (наклейка, маркировка)
+  function decal(T, w, h, px, draw, x, y, z, rx, ry) {
+    const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshStandardMaterial({ map: canvasLabel(T, px, Math.round(px * h / w), draw), roughness: 0.6, transparent: true }));
+    m.position.set(x, y, z);
+    m.rotation.set(rx || 0, ry || 0, 0);
+    return m;
+  }
+  // Витая пара: две спирали вокруг общей оси (точки оси — массив [x,y,z])
+  function twisted(T, axisPts, r, pitch, matA, matB, wireR) {
+    const axis = new T.CatmullRomCurve3(axisPts.map((p) => new T.Vector3(...p)), false, 'catmullrom', 0.3);
+    const len = axis.getLength();
+    const n = Math.max(24, Math.round(len / pitch * 8));
+    const a = [];
+    const b = [];
+    const up = new T.Vector3(0, 1, 0);
+    for (let i = 0; i <= n; i++) {
+      const u = i / n;
+      const p = axis.getPointAt(u);
+      const tg = axis.getTangentAt(u);
+      let side = new T.Vector3().crossVectors(tg, up);
+      if (side.lengthSq() < 1e-6) side.set(1, 0, 0);
+      side.normalize();
+      const nrm = new T.Vector3().crossVectors(side, tg).normalize();
+      const ang = (u * len / pitch) * PI * 2;
+      const off = side.clone().multiplyScalar(Math.cos(ang) * r).addScaledVector(nrm, Math.sin(ang) * r);
+      a.push(p.clone().add(off));
+      b.push(p.clone().sub(off));
+    }
+    const mk = (pts, mat) => {
+      const curve = new T.CatmullRomCurve3(pts, false, 'catmullrom', 0.5);
+      const m = new T.Mesh(new T.TubeGeometry(curve, pts.length * 2, wireR || 0.008, 8, false), mat);
+      m.castShadow = true;
+      return { mesh: m, curve };
+    };
+    return { a: mk(a, matA), b: mk(b, matB), axis };
+  }
+
+  // ───────────── Реле, предохранители и цепь фары ─────────────
+  // Цепь: АКБ → предохранитель F12 → клемма 30 реле → контакт 87 → фара → масса.
+  // Управление: выключатель в салоне → 86, обмотка, 85 → масса. Реле показано в разрезе и крупно.
+  function mountRelays(api, cfg, isDisposed) {
+    const T = api.THREE;
+    return procedural(isDisposed, api, () => {
+      const root = api.root;
+      hidePost(root);
+      const P = makeParts(api);
+      const y0 = BASE;
+      const blackPl = std(T, 0x111827, 0.05, 0.55);
+      const greyPl = std(T, 0x374151, 0.05, 0.6);
+      const copper = std(T, 0xb45309, 0.9, 0.32);
+      const brass = std(T, 0xd4a017, 0.85, 0.3);
+      const steel = std(T, 0xaab4bf, 0.85, 0.32);
+      const silver = std(T, 0xe5e7eb, 0.95, 0.2);
+      const red = std(T, 0xdc2626, 0.1, 0.45);
+      const blk = std(T, 0x0b0f17, 0.1, 0.5);
+      const ylw = std(T, 0xeab308, 0.1, 0.5);
+      const glass = () => new T.MeshPhysicalMaterial({ color: 0xe2e8f0, metalness: 0, roughness: 0.05, transmission: 0.6, transparent: true, opacity: 0.28, depthWrite: false });
+
+      // ── АКБ (компактная) ──
+      const batG = P.g('part_rl_battery');
+      const bx = -1.18;
+      const bz = -0.42;
+      batG.add(mesh(T, new T.BoxGeometry(0.42, 0.28, 0.26), std(T, 0x1f2937, 0.05, 0.55), bx, y0 + 0.14, bz));
+      batG.add(mesh(T, new T.BoxGeometry(0.44, 0.03, 0.28), blackPl, bx, y0 + 0.295, bz));
+      batG.add(mesh(T, new T.CylinderGeometry(0.025, 0.03, 0.05, 16), red, bx + 0.14, y0 + 0.33, bz + 0.05));
+      batG.add(mesh(T, new T.CylinderGeometry(0.022, 0.027, 0.05, 16), blk, bx - 0.14, y0 + 0.33, bz + 0.05));
+      batG.add(decal(T, 0.34, 0.12, 256, (c, w, h) => {
+        c.fillStyle = '#1e3a8a'; c.fillRect(0, 0, w, h);
+        c.fillStyle = '#f8fafc'; c.font = '800 34px system-ui,sans-serif'; c.fillText('12V 60Ah', 20, 54);
+        c.fillStyle = '#facc15'; c.fillRect(0, h - 14, w, 14);
+      }, bx, y0 + 0.15, bz + 0.131));
+      P.def({ id: 'part_rl_battery', name: 'АКБ 12 В — источник', cat: 'Питание', spec: 'Клемма 30 — постоянный «плюс» · 31 — масса', desc: 'Отсюда начинается любая цепь: «плюс» через предохранитель к потребителю, назад — через массу кузова к «минусу» АКБ.', exp: [-0.3, 0.2, -0.2] });
+
+      // ── Монтажный блок: предохранители и реле ──
+      const boxG = P.g('part_rl_box');
+      const fbx = -0.5;
+      const fbz = -0.25;
+      const fbW = 0.74;
+      const fbD = 0.5;
+      boxG.add(mesh(T, new T.BoxGeometry(fbW, 0.12, fbD), blackPl, fbx, y0 + 0.06, fbz));
+      boxG.add(mesh(T, new T.BoxGeometry(fbW - 0.04, 0.012, fbD - 0.04), greyPl, fbx, y0 + 0.124, fbz));
+      boxG.add(decal(T, 0.5, 0.06, 512, (c, w, h) => {
+        c.fillStyle = '#0b0f17'; c.fillRect(0, 0, w, h);
+        c.fillStyle = '#e2e8f0'; c.font = '800 34px system-ui,sans-serif'; c.fillText('МОНТАЖНЫЙ БЛОК · F1–F18 · K1–K3', 12, 44);
+      }, fbx, y0 + 0.06, fbz + fbD / 2 + 0.002));
+      P.def({ id: 'part_rl_box', name: 'Монтажный блок (блок предохранителей и реле)', cat: 'Защита', spec: 'Под капотом и в салоне · Схема — на крышке', desc: 'Все силовые цепи проходят через блок: каждая — через свой предохранитель, мощные потребители — ещё и через реле. Номер и номинал каждого гнезда напечатаны на крышке.', exp: [0, 0, 0] });
+
+      const lidG = P.g('part_rl_lid');
+      const lid = mesh(T, new T.BoxGeometry(fbW + 0.03, 0.17, fbD + 0.03), glass(), fbx, y0 + 0.2, fbz);
+      lid.castShadow = false;
+      lidG.add(lid);
+      P.def({ id: 'part_rl_lid', name: 'Крышка блока', cat: 'Защита', spec: 'На обороте — схема гнёзд и пинцет', desc: 'Крышку защёлкивают плотно: влага в блоке — окисление клемм и «плавающие» неисправности.', exp: [0, 0.5, 0], shell: true });
+
+      // Предохранители: 3 ряда по 6, цвет = номинал
+      const fuseG = P.g('part_rl_fuses');
+      const RATES = [[5, 0xd6b38a], [7.5, 0x8b5a2b], [10, 0xdc2626], [15, 0x2563eb], [20, 0xfacc15], [25, 0xe5e7eb], [30, 0x16a34a]];
+      const fuseBody = new T.BoxGeometry(0.046, 0.07, 0.018);
+      const fuseCap = new T.BoxGeometry(0.05, 0.014, 0.022);
+      const fuseLeg = new T.BoxGeometry(0.01, 0.03, 0.006);
+      let f12 = null;
+      for (let r = 0; r < 3; r++) {
+        for (let k = 0; k < 6; k++) {
+          const idx = r * 6 + k;
+          const rate = RATES[(idx * 3 + r) % RATES.length];
+          const x = fbx - fbW / 2 + 0.07 + k * 0.066;
+          const z = fbz - fbD / 2 + 0.09 + r * 0.075;
+          const fg = new T.Group();
+          fg.position.set(x, y0 + 0.165, z);
+          const body = new T.Mesh(fuseBody, new T.MeshStandardMaterial({ color: rate[1], roughness: 0.35, transparent: true, opacity: 0.85 }));
+          fg.add(body);
+          fg.add(mesh(T, fuseCap, new T.MeshStandardMaterial({ color: rate[1], roughness: 0.45 }), 0, 0.04, 0));
+          fg.add(mesh(T, fuseLeg, silver, -0.014, -0.045, 0), mesh(T, fuseLeg, silver, 0.014, -0.045, 0));
+          // плавкая вставка — видна сквозь корпус
+          const el = mesh(T, new T.BoxGeometry(0.026, 0.006, 0.004), silver.clone(), 0, 0.012, 0);
+          fg.add(el);
+          fuseG.add(fg);
+          if (r === 1 && k === 2) f12 = { g: fg, el, body };
+        }
+      }
+      fuseG.add(decal(T, 0.06, 0.022, 128, (c, w, h) => { c.fillStyle = '#facc15'; c.fillRect(0, 0, w, h); c.fillStyle = '#111'; c.font = '900 30px system-ui'; c.fillText('F12', 30, 34); }, f12.g.position.x, y0 + 0.131, f12.g.position.z + 0.032, -PI / 2));
+      P.def({ id: 'part_rl_fuses', name: 'Плоские предохранители (Mini/ATO)', cat: 'Защита', spec: '5 А бежевый · 7,5 коричн. · 10 красный · 15 синий · 20 жёлтый · 25 белый · 30 зелёный', desc: 'Предохранитель защищает провод, а не потребитель: номинал подобран под сечение проводки. Целость проверяют, не вынимая, — щупами в «окошки» на верхней грани: на обеих сторонах должно быть 12 В. Жёлтая метка — F12 (цепь фар на стенде).', exp: [0, 0.35, 0] });
+
+      // Маленькие реле в блоке (K1–K3)
+      const kG = P.g('part_rl_minirelays');
+      for (let i = 0; i < 3; i++) {
+        const x = fbx + fbW / 2 - 0.1;
+        const z = fbz - fbD / 2 + 0.1 + i * 0.15;
+        kG.add(mesh(T, new T.BoxGeometry(0.12, 0.12, 0.12), blackPl, x, y0 + 0.19, z));
+        kG.add(decal(T, 0.1, 0.1, 128, (c, w, h) => {
+          c.fillStyle = '#111827'; c.fillRect(0, 0, w, h);
+          c.strokeStyle = '#cbd5e1'; c.lineWidth = 3; c.strokeRect(8, 8, w - 16, h - 16);
+          c.fillStyle = '#e2e8f0'; c.font = '800 26px system-ui'; c.fillText('K' + (i + 1), 44, 42);
+          c.font = '600 18px system-ui'; c.fillText('12V 40A', 28, 92);
+        }, x, y0 + 0.251, z, -PI / 2));
+      }
+      P.def({ id: 'part_rl_minirelays', name: 'Реле в блоке K1–K3', cat: 'Реле', spec: 'ISO Mini · 12 В · 20/40 А', desc: 'Такие же реле, как крупное на стенде: вентилятор, насос, обогрев стекла. Неисправное реле проверяют перестановкой с соседним таким же — если неисправность «переехала», виновато реле.', exp: [0.15, 0.4, 0] });
+
+      // ── Крупное реле в разрезе ──
+      const rx = 0.32;
+      const rz = 0.0;
+      const S = 1; // масштаб «в 4 раза крупнее реального»
+      const sockG = P.g('part_rl_socket');
+      sockG.add(mesh(T, new T.BoxGeometry(0.5, 0.06, 0.5), greyPl, rx, y0 + 0.03, rz));
+      P.def({ id: 'part_rl_socket', name: 'Колодка реле', cat: 'Реле', spec: 'Гнёзда 30 · 85 · 86 · 87', desc: 'Контакты колодки со временем ослабевают и окисляются: реле щёлкает, а ток не проходит. Проверка — падение напряжения 30→87 под нагрузкой, норма до 0,2 В.', exp: [0, -0.1, 0] });
+
+      const baseG = P.g('part_rl_base');
+      const relY = y0 + 0.06;
+      baseG.add(mesh(T, new T.BoxGeometry(0.44, 0.05, 0.44), blackPl, rx, relY + 0.025, rz));
+      const PIN = { '30': [rx - 0.13, rz + 0.12], '87': [rx + 0.13, rz + 0.12], '85': [rx - 0.13, rz - 0.12], '86': [rx + 0.13, rz - 0.12] };
+      Object.keys(PIN).forEach((k) => {
+        const [x, z] = PIN[k];
+        const wide = k === '30' || k === '87';
+        baseG.add(mesh(T, new T.BoxGeometry(wide ? 0.06 : 0.045, 0.07, 0.012), brass, x, relY - 0.01, z));
+      });
+      baseG.add(decal(T, 0.4, 0.4, 256, (c, w, h) => {
+        c.fillStyle = '#111827'; c.fillRect(0, 0, w, h);
+        c.fillStyle = '#facc15'; c.font = '900 40px system-ui';
+        c.fillText('30', 18, 236); c.fillText('87', 190, 236); c.fillText('85', 18, 52); c.fillText('86', 190, 52);
+        c.strokeStyle = '#64748b'; c.lineWidth = 3;
+        c.strokeRect(96, 80, 64, 96);
+        c.beginPath(); c.moveTo(60, 40); c.lineTo(96, 100); c.moveTo(196, 40); c.lineTo(160, 100); c.stroke();
+      }, rx, relY + 0.0505, rz, -PI / 2));
+      P.def({ id: 'part_rl_base', name: 'Основание реле и выводы', cat: 'Реле', spec: 'DIN 72552: 30 вход · 87 выход · 85/86 обмотка', desc: 'Силовые выводы 30 и 87 шире управляющих 85 и 86. Схема и номера нарисованы на корпусе реле — сверяйтесь с ней, а не с «похожим» реле.', exp: [0, -0.18, 0] });
+
+      // Магнитопровод (ярмо) и сердечник
+      const coilX = rx - 0.07;
+      const yokeG = P.g('part_rl_yoke');
+      yokeG.add(mesh(T, new T.BoxGeometry(0.2, 0.02, 0.12), steel, coilX - 0.01, relY + 0.06, rz));
+      yokeG.add(mesh(T, new T.BoxGeometry(0.02, 0.3, 0.12), steel, coilX - 0.11, relY + 0.2, rz));
+      const core = mesh(T, new T.CylinderGeometry(0.028, 0.028, 0.26, 20), steel, coilX, relY + 0.19, rz);
+      yokeG.add(core);
+      yokeG.add(mesh(T, new T.CylinderGeometry(0.04, 0.04, 0.012, 20), steel, coilX, relY + 0.325, rz));
+      P.def({ id: 'part_rl_yoke', name: 'Сердечник и магнитопровод (ярмо)', cat: 'Реле', spec: 'Магнитомягкая сталь', desc: 'Когда по обмотке течёт ток, сердечник становится электромагнитом и притягивает якорь. Ярмо замыкает магнитный поток — чтобы хватило небольшого тока обмотки.', exp: [-0.18, 0.1, 0] });
+
+      // Обмотка: катушка с витками
+      const coilG = P.g('part_rl_coil');
+      coilG.add(mesh(T, new T.CylinderGeometry(0.075, 0.075, 0.012, 28), greyPl, coilX, relY + 0.085, rz));
+      coilG.add(mesh(T, new T.CylinderGeometry(0.075, 0.075, 0.012, 28), greyPl, coilX, relY + 0.305, rz));
+      const coilMat = copper.clone();
+      coilMat.userData.live = true;
+      const winding = new T.Mesh(new T.CylinderGeometry(0.066, 0.066, 0.205, 28, 1, true), coilMat);
+      winding.position.set(coilX, relY + 0.195, rz);
+      coilG.add(winding);
+      // витки — тонкие кольца для фактуры
+      const ringGeo = new T.TorusGeometry(0.067, 0.0035, 6, 32);
+      const rings = new T.InstancedMesh(ringGeo, coilMat, 28);
+      const dm = new T.Object3D();
+      for (let i = 0; i < 28; i++) {
+        dm.position.set(coilX, relY + 0.098 + i * 0.0072, rz);
+        dm.rotation.set(PI / 2, 0, 0);
+        dm.updateMatrix();
+        rings.setMatrixAt(i, dm.matrix);
+      }
+      rings.instanceMatrix.needsUpdate = true;
+      coilG.add(rings);
+      P.def({ id: 'part_rl_coil', name: 'Обмотка реле (85–86)', cat: 'Реле', spec: '≈ 70–90 Ом · ток ≈ 0,15 А · часто с диодом/резистором', desc: 'Слабый ток от кнопки течёт только через обмотку. Проверка: между 85 и 86 — 70–90 Ом; «OL» — обрыв обмотки. Диод внутри ставят от выброса напряжения при отключении — у таких реле важна полярность.', exp: [-0.12, 0.25, 0.12] });
+
+      // Якорь — качается на ярме
+      const armG = P.g('part_rl_armature');
+      const armPivot = new T.Group();
+      armPivot.position.set(coilX - 0.11, relY + 0.355, rz);
+      armG.add(armPivot);
+      armPivot.add(mesh(T, new T.BoxGeometry(0.2, 0.014, 0.1), steel, 0.1, 0, 0));
+      armPivot.add(mesh(T, new T.BoxGeometry(0.016, 0.05, 0.1), steel, 0.005, -0.02, 0));
+      // толкатель к подвижному контакту
+      armPivot.add(mesh(T, new T.BoxGeometry(0.06, 0.012, 0.03), greyPl, 0.22, 0, 0));
+      P.def({ id: 'part_rl_armature', name: 'Якорь', cat: 'Реле', spec: 'Ход ≈ 0,5 мм (на стенде увеличен)', desc: 'Притягивается к сердечнику и толкает подвижный контакт. Когда ток обмотки пропадает, возвратная пружина отводит якорь — контакт размыкается. Отсюда и щелчок реле.', exp: [0, 0.3, 0] });
+
+      // Контакты: подвижная пластина от 30, неподвижный контакт 87
+      const conG = P.g('part_rl_contacts');
+      conG.add(mesh(T, new T.BoxGeometry(0.02, 0.24, 0.06), brass, rx + 0.17, relY + 0.17, rz + 0.07)); // стойка 87
+      const fixedC = mesh(T, new T.CylinderGeometry(0.016, 0.016, 0.012, 16), silver.clone(), rx + 0.118, relY + 0.277, rz + 0.07);
+      conG.add(mesh(T, new T.BoxGeometry(0.05, 0.016, 0.03), brass, rx + 0.148, relY + 0.277, rz + 0.07)); // кронштейн 87
+      fixedC.rotation.z = PI / 2;
+      conG.add(fixedC);
+      conG.add(mesh(T, new T.BoxGeometry(0.02, 0.28, 0.06), brass, rx + 0.07, relY + 0.19, rz + 0.07)); // стойка 30
+      const bladePivot = new T.Group();
+      bladePivot.position.set(rx + 0.07, relY + 0.33, rz + 0.07);
+      conG.add(bladePivot);
+      bladePivot.add(mesh(T, new T.BoxGeometry(0.008, 0.08, 0.05), brass, 0.01, -0.04, 0));
+      const movC = mesh(T, new T.CylinderGeometry(0.016, 0.016, 0.012, 16), silver.clone(), 0.022, -0.06, 0);
+      movC.rotation.z = PI / 2;
+      bladePivot.add(movC);
+      const contactMat = movC.material;
+      contactMat.userData.live = true;
+      fixedC.material.userData.live = true;
+      P.def({ id: 'part_rl_contacts', name: 'Силовые контакты 30 → 87', cat: 'Реле', spec: 'Серебряный сплав · до 40 А', desc: 'Через них идёт ток потребителя. Подгоревшие контакты дают падение напряжения: фара светит тускло, хотя реле щёлкает. Замер — вольтметр между 30 и 87 при включённой нагрузке.', exp: [0.18, 0.2, 0.1] });
+
+      // Прозрачный кожух
+      const covG = P.g('part_rl_cover');
+      const cov = mesh(T, new T.BoxGeometry(0.44, 0.36, 0.44), glass(), rx, relY + 0.05 + 0.18, rz);
+      cov.castShadow = false;
+      covG.add(cov);
+      P.def({ id: 'part_rl_cover', name: 'Кожух реле', cat: 'Реле', spec: 'На кожухе — схема и номера выводов', desc: 'Реле неразборное: при неисправности его меняют целиком. Кожух на стенде прозрачный, чтобы было видно, как работает механизм.', exp: [0, 0.6, 0], shell: true });
+
+      // ── Фара ──
+      const lampG = P.g('part_rl_lamp');
+      const lx = 1.12;
+      const lz = 0.0;
+      const ly = y0 + 0.32;
+      const housing = mesh(T, new T.CylinderGeometry(0.2, 0.15, 0.24, 32, 1, true), std(T, 0x1f2937, 0.4, 0.5, { side: T.DoubleSide }), lx, ly, lz);
+      housing.rotation.x = PI / 2;
+      lampG.add(housing);
+      const refl = mesh(T, new T.SphereGeometry(0.19, 32, 16, 0, PI * 2, 0, PI / 2), std(T, 0xf1f5f9, 1, 0.08, { side: T.DoubleSide }), lx, ly, lz - 0.02);
+      refl.rotation.x = -PI / 2;
+      lampG.add(refl);
+      const bulbMat = new T.MeshStandardMaterial({ color: 0xfff7d6, emissive: 0xffe08a, emissiveIntensity: 0, roughness: 0.2, transparent: true, opacity: 0.9 });
+      bulbMat.userData.live = true;
+      lampG.add(mesh(T, new T.SphereGeometry(0.045, 20, 14), bulbMat, lx, ly, lz + 0.06));
+      lampG.add(mesh(T, new T.CylinderGeometry(0.03, 0.03, 0.08, 16), silver, lx, ly, lz - 0.01).rotateX(PI / 2));
+      const lensMat = new T.MeshPhysicalMaterial({ color: 0xf8fafc, roughness: 0.04, transmission: 0.7, transparent: true, opacity: 0.35, emissive: 0xfff3c4, emissiveIntensity: 0, depthWrite: false });
+      lensMat.userData.live = true;
+      const lens = mesh(T, new T.CircleGeometry(0.2, 40), lensMat, lx, ly, lz + 0.121);
+      lens.castShadow = false;
+      lampG.add(lens);
+      lampG.add(mesh(T, new T.BoxGeometry(0.06, 0.2, 0.06), steel, lx, y0 + 0.1, lz - 0.05));
+      const beam = new T.PointLight(0xffe7a3, 0, 2.2, 2);
+      beam.position.set(lx, ly, lz + 0.35);
+      lampG.add(beam);
+      P.def({ id: 'part_rl_lamp', name: 'Фара (лампа H7, 55 Вт)', cat: 'Потребитель', spec: '55 Вт / 13,2 В ≈ 4,2 А · сопротивление нити ≈ 0,3 Ом в холодном', desc: 'Потребитель, ради которого собрана цепь. Тусклый свет при щелчке реле — падение напряжения на контактах, разъёмах или плохая масса фары.', exp: [0.3, 0.1, 0.1] });
+
+      // ── Выключатель в салоне ──
+      const swG = P.g('part_rl_switch');
+      const sx = -0.42;
+      const sz = 0.55;
+      swG.add(mesh(T, new T.BoxGeometry(0.3, 0.08, 0.2), std(T, 0x1e293b, 0.2, 0.5), sx, y0 + 0.04, sz));
+      swG.add(decal(T, 0.26, 0.16, 256, (c, w, h) => {
+        c.fillStyle = '#0f172a'; c.fillRect(0, 0, w, h);
+        c.fillStyle = '#94a3b8'; c.font = '700 22px system-ui'; c.fillText('ФАРЫ', 18, 34);
+        c.fillStyle = '#e2e8f0'; c.font = '800 26px system-ui'; c.fillText('0', 40, 140); c.fillText('I', 200, 140);
+      }, sx, y0 + 0.0805, sz, -PI / 2));
+      const lever = new T.Group();
+      lever.position.set(sx, y0 + 0.085, sz + 0.01);
+      lever.add(mesh(T, new T.CylinderGeometry(0.012, 0.016, 0.12, 14), silver, 0, 0.06, 0));
+      lever.add(mesh(T, new T.SphereGeometry(0.022, 14, 10), std(T, 0x0f172a, 0.2, 0.4), 0, 0.125, 0));
+      swG.add(lever);
+      P.def({ id: 'part_rl_switch', name: 'Выключатель света в салоне', cat: 'Управление', spec: 'Коммутирует только ток обмотки реле ≈ 0,15 А', desc: 'Благодаря реле через выключатель и тонкие провода в салоне идёт крошечный ток, а 4–20 А нагрузки — по короткому толстому проводу под капотом.', exp: [0, 0.2, 0.25] });
+
+      // ── Контрольная лампа (пробник) ──
+      const tlG = P.g('part_rl_testlamp');
+      const tl = new T.Group();
+      tl.position.set(-0.85, y0 + 0.03, 0.42);
+      tl.rotation.set(0, 0.6, PI / 2 - 0.12);
+      tlG.add(tl);
+      tl.add(mesh(T, new T.CylinderGeometry(0.03, 0.03, 0.22, 16), std(T, 0xf8fafc, 0.1, 0.3, { transparent: true, opacity: 0.55 }), 0, 0.11, 0));
+      const tlBulbMat = new T.MeshStandardMaterial({ color: 0xfef3c7, emissive: 0xffb020, emissiveIntensity: 0, roughness: 0.2 });
+      tlBulbMat.userData.live = true;
+      tl.add(mesh(T, new T.SphereGeometry(0.02, 14, 10), tlBulbMat, 0, 0.13, 0));
+      tl.add(mesh(T, new T.ConeGeometry(0.012, 0.09, 10), silver, 0, 0.265, 0));
+      const tlTip = new T.Vector3();
+      tl.updateMatrixWorld(true);
+      tl.localToWorld(tlTip.set(0, 0, 0));
+      const tlWire = tube(T, [tlTip, [tlTip.x - 0.08, y0 + 0.02, tlTip.z + 0.06], [fbx - 0.1, y0 + 0.03, fbz + fbD / 2 + 0.1], [f12.g.position.x - 0.012, y0 + 0.2, f12.g.position.z + 0.01]], 0.007, ylw);
+      tlG.add(tlWire.mesh);
+      P.def({ id: 'part_rl_testlamp', name: 'Контрольная лампа вместо предохранителя', cat: 'Диагностика', spec: 'Лампа 21 Вт ограничит ток КЗ до ≈ 1,7 А', desc: 'Ставится в гнездо сгоревшего предохранителя. Пока есть замыкание — горит. Отключая разъёмы по схеме, ищут момент, когда лампа погаснет: замыкание в последнем отключённом участке.', exp: [-0.2, 0.3, 0.2] });
+
+      // ── Провода ──
+      const wG = P.g('part_rl_wires');
+      const fT = f12.g.position;
+      const pinUp = (k) => new T.Vector3(PIN[k][0], y0 + 0.035, PIN[k][1]);
+      const batP = new T.Vector3(bx + 0.14, y0 + 0.36, bz + 0.05);
+      const batN = new T.Vector3(bx - 0.14, y0 + 0.36, bz + 0.05);
+      // питание: АКБ+ → F12 → 30
+      const pw1 = tube(T, [batP, [bx + 0.22, y0 + 0.4, bz + 0.06], [fT.x - 0.1, y0 + 0.3, fT.z - 0.04], [fT.x, y0 + 0.215, fT.z - 0.002]], 0.011, red);
+      const pw2 = tube(T, [[fT.x + 0.01, y0 + 0.215, fT.z + 0.002], [fT.x + 0.12, y0 + 0.27, fT.z + 0.1], [fbx + fbW / 2 + 0.05, y0 + 0.05, rz + 0.18], pinUp('30').add(new T.Vector3(-0.27, 0, 0.06)), pinUp('30').add(new T.Vector3(-0.21, 0, 0))], 0.011, red);
+      // нагрузка: 87 → фара
+      const ld = tube(T, [pinUp('87').add(new T.Vector3(0.21, 0, 0)), [rx + 0.5, y0 + 0.03, rz + 0.12], [lx - 0.15, y0 + 0.05, lz - 0.1], [lx, ly - 0.02, lz - 0.14]], 0.01, std(T, 0xf59e0b, 0.1, 0.45));
+      // масса фары → АКБ−
+      const gn = tube(T, [[lx + 0.04, ly - 0.02, lz - 0.14], [lx + 0.15, y0 + 0.02, lz - 0.35], [0, y0 + 0.02, -0.68], [bx - 0.25, y0 + 0.05, bz - 0.12], batN], 0.01, blk);
+      // управление: +15 → выключатель → 86, 85 → масса
+      const ct = tube(T, [[sx + 0.08, y0 + 0.05, sz - 0.1], [sx + 0.3, y0 + 0.02, sz - 0.15], [rx + 0.35, y0 + 0.02, rz - 0.3], pinUp('86').add(new T.Vector3(0.21, 0, -0.04)), pinUp('86').add(new T.Vector3(0.21, 0, 0))], 0.006, std(T, 0x22c55e, 0.1, 0.45));
+      const cg = tube(T, [pinUp('85').add(new T.Vector3(-0.21, 0, 0)), [rx - 0.35, y0 + 0.02, rz - 0.28], [-0.2, y0 + 0.02, -0.6], [bx - 0.15, y0 + 0.03, bz - 0.2]], 0.006, std(T, 0x6b7280, 0.1, 0.5));
+      const c15 = tube(T, [[bx + 0.18, y0 + 0.3, bz + 0.1], [bx + 0.3, y0 + 0.06, bz + 0.4], [sx - 0.2, y0 + 0.03, sz], [sx - 0.15, y0 + 0.05, sz]], 0.006, std(T, 0xef4444, 0.1, 0.5));
+      [pw1, pw2, ld, gn, ct, cg, c15].forEach((w) => wG.add(w.mesh));
+      // переходники от колодки к проводам
+      Object.keys(PIN).forEach((k) => {
+        const p = pinUp(k);
+        const dx = PIN[k][0] < rx ? -0.21 : 0.21;
+        const t2 = tube(T, [[p.x, y0 + 0.01, p.z], [p.x + dx * 0.5, y0 + 0.02, p.z], [p.x + dx, y0 + 0.035, p.z]], k === '30' || k === '87' ? 0.011 : 0.006, k === '30' ? red : (k === '87' ? std(T, 0xf59e0b, 0.1, 0.45) : (k === '86' ? std(T, 0x22c55e, 0.1, 0.45) : std(T, 0x6b7280, 0.1, 0.5))));
+        wG.add(t2.mesh);
+      });
+      P.def({ id: 'part_rl_wires', name: 'Проводка цепи фары', cat: 'Проводка', spec: 'Силовая 1,5–2,5 мм² · управление 0,5 мм²', desc: 'Красный — «плюс» от АКБ через F12 на 30, оранжевый — 87 → фара, чёрный — масса, зелёный — от выключателя на 86, серый — 85 на массу.', exp: [0, -0.05, 0] });
+
+      P.register();
+      const flow = makeFlow(T, root, {
+        pw1: { curve: pw1.curve, color: 0xf87171, size: 0.014, density: 9 },
+        pw2: { curve: pw2.curve, color: 0xf87171, size: 0.014, density: 9 },
+        ld: { curve: ld.curve, color: 0xfbbf24, size: 0.014, density: 9 },
+        gn: { curve: gn.curve, color: 0x60a5fa, size: 0.012, density: 6 },
+        c15: { curve: c15.curve, color: 0x86efac, size: 0.009, density: 6, speed: 0.6 },
+        ct: { curve: ct.curve, color: 0x86efac, size: 0.009, density: 6, speed: 0.6 },
+        cg: { curve: cg.curve, color: 0x93c5fd, size: 0.009, density: 6, speed: 0.6 },
+        tl: { curve: tlWire.curve, color: 0xfbbf24, size: 0.01, density: 7 }
+      });
+
+      const ctl = baseCtl(cfg.credit, null);
+      const st = { on: true, short: false, testLamp: false, bright: 1, arm: 0, sw: 0, t: 0, blown: false, burnT: 0, weakContact: false };
+      ctl.hooks.state = st;
+      ctl.hooks.set = (o) => Object.assign(st, o);
+      const elMat = f12.el.material;
+      elMat.userData.live = true;
+      ctl.update = (dt, s) => {
+        const k = s === undefined ? 1 : s;
+        st.t += dt;
+        st.blown = st.short;
+        const energised = st.on; // обмотка питается от выключателя, не через F12
+        // плавный ход якоря и рычажка
+        st.arm += ((energised ? 1 : 0) - st.arm) * Math.min(1, dt * 14);
+        st.sw += ((st.on ? 1 : 0) - st.sw) * Math.min(1, dt * 10);
+        armPivot.rotation.z = 0.16 - st.arm * 0.16;
+        bladePivot.rotation.z = st.arm * 0.25;
+        lever.rotation.z = 0.45 - st.sw * 0.9;
+        const closed = st.arm > 0.92;
+        const loadOn = closed && energised && !st.blown;
+        const lampK = loadOn ? st.bright * (st.weakContact ? 0.35 : 1) : 0;
+        bulbMat.emissiveIntensity = lampK * 2.4;
+        lensMat.emissiveIntensity = lampK * 0.45;
+        beam.intensity = lampK * 2.2;
+        coilMat.emissive.setHex(0x22d3ee);
+        coilMat.emissiveIntensity = energised ? 0.22 + 0.06 * Math.sin(st.t * 8) : 0;
+        contactMat.emissive.setHex(st.weakContact ? 0xff4d00 : 0xffe08a);
+        contactMat.emissiveIntensity = loadOn ? (st.weakContact ? 0.9 : 0.25) : 0;
+        fixedC.material.emissive.copy(contactMat.emissive);
+        fixedC.material.emissiveIntensity = contactMat.emissiveIntensity;
+        // сгоревшая вставка F12 и контрольная лампа
+        elMat.color.setHex(st.blown ? 0x1f1f1f : 0xe5e7eb);
+        elMat.emissive.setHex(st.blown ? 0xff2d00 : 0);
+        elMat.emissiveIntensity = st.blown ? 0.25 + 0.2 * Math.sin(st.t * 3) : 0;
+        f12.el.scale.x = st.blown ? 0.35 : 1;
+        const tlOn = st.testLamp && st.short;
+        tlBulbMat.emissiveIntensity = tlOn ? 2.2 : 0;
+        // токи
+        const sp = 0.5 + st.bright;
+        flow.set('pw1', st.on && (!st.blown || st.testLamp), st.short ? 2.4 : sp);
+        flow.set('pw2', loadOn, sp);
+        flow.set('ld', loadOn, sp);
+        flow.set('gn', loadOn, sp);
+        flow.set('c15', st.on, 0.6);
+        flow.set('ct', st.on, 0.6);
+        flow.set('cg', st.on, 0.6);
+        flow.set('tl', tlOn, 1.6);
+        flow.color('pw1', st.short ? 0xff2d2d : 0xf87171);
+        flow.update(dt, k);
+      };
+      ctl.hooks.studio = (f, on) => { st.on = on; st.bright = 0.3 + f * 0.7; };
+      ctl.view = viewAround(T, root, ['part_rl_box', 'part_rl_cover', 'part_rl_lamp', 'part_rl_switch'], [0.55, 0.95, 1.55]);
+      return ctl;
+    });
+  }
+
+  // ───────────── Шина CAN, разъём OBD-II, сканер и LIN ─────────────
+  // Магистраль CAN (витая пара) от ЭБУ двигателя до панели приборов, ответвления к ABS и BCM,
+  // терминаторы 120 Ом на концах, разъём OBD-II со сканером и шина LIN от BCM к двери.
+  function drawScanner(c, w, h, st) {
+    c.fillStyle = '#04110b';
+    c.fillRect(0, 0, w, h);
+    c.fillStyle = '#0f2a1d';
+    c.fillRect(0, 0, w, 34);
+    c.fillStyle = '#bbf7d0';
+    c.font = '800 20px system-ui,sans-serif';
+    const titles = { obd: 'OBD-II · ECM', live: 'ДАННЫЕ · ECM', scope: 'CAN-H / CAN-L · 2 канала', lin: 'LIN · BCM → дверь' };
+    c.fillText(titles[st.screen] || 'СКАНЕР', 10, 24);
+    const bad = st.fault !== 'none';
+    c.fillStyle = bad ? '#f87171' : '#4ade80';
+    c.fillText(bad ? '● СВЯЗЬ' : '● 500k', w - 112, 24);
+    if (st.screen === 'scope' || st.screen === 'lin') {
+      c.strokeStyle = 'rgba(74,222,128,.16)';
+      c.lineWidth = 1;
+      for (let i = 1; i < 10; i++) { c.beginPath(); c.moveTo(i * w / 10, 40); c.lineTo(i * w / 10, h - 8); c.stroke(); }
+      for (let i = 1; i < 6; i++) { c.beginPath(); c.moveTo(0, 40 + i * (h - 48) / 6); c.lineTo(w, 40 + i * (h - 48) / 6); c.stroke(); }
+      const top = 44;
+      const span = h - 56;
+      const vy = (v, max) => top + span * (1 - v / max);
+      // псевдослучайные биты кадра, сдвигаются во времени
+      const bit = (i) => ((Math.sin(i * 12.9898 + Math.floor(st.t * 6) * 78.233) * 43758.5453) % 1 + 1) % 1 > 0.45;
+      if (st.screen === 'scope') {
+        const lines = [['#facc15', 'H'], ['#4ade80', 'L']];
+        lines.forEach(([col, which]) => {
+          c.strokeStyle = col;
+          c.lineWidth = 2.6;
+          c.beginPath();
+          for (let x = 0; x <= w; x += 2) {
+            const i = Math.floor((x + st.t * 240) / 14);
+            const dom = bit(i);
+            let v;
+            if (which === 'H') v = st.fault === 'shortHL' ? 2.5 : (dom ? 3.5 : 2.5);
+            else v = st.fault === 'cutL' ? 0.1 : (st.fault === 'shortHL' ? 2.5 : (dom ? 1.5 : 2.5));
+            if (st.fault === 'noTerm' && dom) v += which === 'H' ? 0.4 * Math.sin(x * 0.9) : -0.4 * Math.sin(x * 0.9);
+            const y = vy(v, 5);
+            if (x === 0) c.moveTo(x, y); else c.lineTo(x, y);
+          }
+          c.stroke();
+        });
+        c.fillStyle = '#94a3b8';
+        c.font = '600 14px system-ui';
+        c.fillText('1 В/дел · 10 мкс/дел', 10, h - 12);
+      } else {
+        c.strokeStyle = '#c084fc';
+        c.lineWidth = 2.6;
+        c.beginPath();
+        for (let x = 0; x <= w; x += 2) {
+          const i = Math.floor((x + st.t * 60) / 18);
+          const v = st.linCut ? 12 : (bit(i) ? 12 : 1);
+          const y = vy(v, 14);
+          if (x === 0) c.moveTo(x, y); else c.lineTo(x, y);
+        }
+        c.stroke();
+        c.fillStyle = '#94a3b8';
+        c.font = '600 14px system-ui';
+        c.fillText('5 В/дел · 200 мкс/дел · 19,2 кбит/с', 10, h - 12);
+      }
+      return;
+    }
+    c.font = '700 19px system-ui,sans-serif';
+    const rows = st.screen === 'live'
+      ? [['Обороты', Math.round(780 + 30 * Math.sin(st.t * 2)) + ' об/мин'], ['t° ОЖ', '91 °C'], ['Скорость', '0 км/ч'], ['Напряжение', '14,1 В'], ['STFT', (st.dtc ? '+9' : '+1') + ' %']]
+      : (st.dtc ? [['P0302', 'Пропуски, цил. 2'], ['Статус', 'подтверждён'], ['Freeze', '2140 об/мин'], ['', ''], ['[Стереть]  [Данные]', '']]
+        : (st.fault !== 'none' ? [['U0100', 'Нет связи с ECM'], ['U0121', 'Нет связи с ABS'], ['C1201', 'Блок ABS'], ['', ''], ['Проверьте шину CAN', '']] : [['Ошибок нет', ''], ['ECM', 'на связи'], ['ABS', 'на связи'], ['BCM', 'на связи'], ['Панель', 'на связи']]));
+    rows.forEach((r, i) => {
+      const y = 70 + i * 34;
+      c.fillStyle = /^[PUCB]\d/.test(r[0]) ? '#fca5a5' : '#bbf7d0';
+      c.fillText(r[0], 14, y);
+      c.fillStyle = '#e2e8f0';
+      c.fillText(r[1], w * 0.44, y);
+    });
+  }
+  function drawCluster(c, w, h, st) {
+    c.fillStyle = '#020617';
+    c.fillRect(0, 0, w, h);
+    const g = (cx, val, max, label) => {
+      const cy = h * 0.58;
+      const r = h * 0.38;
+      c.strokeStyle = '#1e293b'; c.lineWidth = 12;
+      c.beginPath(); c.arc(cx, cy, r, PI * 0.8, PI * 2.2); c.stroke();
+      c.strokeStyle = '#38bdf8';
+      c.beginPath(); c.arc(cx, cy, r, PI * 0.8, PI * 0.8 + PI * 1.4 * Math.min(1, val / max)); c.stroke();
+      c.fillStyle = '#e2e8f0'; c.font = '800 34px system-ui'; c.textAlign = 'center';
+      c.fillText(String(Math.round(val)), cx, cy + 10);
+      c.font = '600 15px system-ui'; c.fillStyle = '#94a3b8'; c.fillText(label, cx, cy + 34);
+      c.textAlign = 'left';
+    };
+    const lost = st.fault !== 'none';
+    g(w * 0.25, lost ? 0 : 780 + 30 * Math.sin(st.t * 2), 7000, 'об/мин');
+    g(w * 0.75, 0, 260, 'км/ч');
+    // лампы ошибок
+    const lamps = [['CHECK', lost || st.dtc, '#f59e0b'], ['ABS', lost, '#f59e0b'], ['ESP', lost, '#f59e0b'], ['⚡', false, '#ef4444']];
+    lamps.forEach((l, i) => {
+      c.fillStyle = l[1] ? l[2] : '#1e293b';
+      c.font = '900 18px system-ui';
+      c.fillText(l[0], w * 0.36 + i * 46, 30);
+    });
+  }
+  function mountCan(api, cfg, isDisposed) {
+    const T = api.THREE;
+    return procedural(isDisposed, api, () => {
+      const root = api.root;
+      hidePost(root);
+      const P = makeParts(api);
+      const y0 = BASE;
+      const alu = std(T, 0xc0c7cf, 0.8, 0.32);
+      const darkAl = std(T, 0x4b5563, 0.7, 0.4);
+      const blackPl = std(T, 0x111827, 0.05, 0.55);
+      const greyPl = std(T, 0x334155, 0.1, 0.55);
+      const gold = std(T, 0xd4a017, 0.9, 0.25);
+      const yel = std(T, 0xfacc15, 0.15, 0.45);
+      const grn = std(T, 0x22c55e, 0.15, 0.45);
+      const purple = std(T, 0xa855f7, 0.15, 0.45);
+      const zB = -0.12; // ось магистрали
+      const yB = y0 + 0.03;
+      const nodes = [];
+
+      // Блок управления: корпус, рёбра, разъём, наклейка
+      function ecuBox(id, x, z, w, d, label, sub, metal) {
+        const g = P.g(id);
+        g.add(mesh(T, new T.BoxGeometry(w, 0.1, d), metal ? alu : blackPl, x, y0 + 0.05, z));
+        if (metal) for (let i = 0; i < 6; i++) g.add(mesh(T, new T.BoxGeometry(w * 0.9, 0.03, 0.01), alu, x, y0 + 0.115, z - d * 0.4 + i * d * 0.16));
+        g.add(mesh(T, new T.BoxGeometry(w * 0.55, 0.07, 0.06), greyPl, x, y0 + 0.06, z + d / 2 + 0.03));
+        g.add(decal(T, w * 0.8, 0.075, 256, (c, cw, ch) => {
+          c.fillStyle = metal ? '#e5e7eb' : '#0f172a'; c.fillRect(0, 0, cw, ch);
+          c.fillStyle = metal ? '#0f172a' : '#e2e8f0'; c.font = '900 30px system-ui'; c.fillText(label, 10, 34);
+          c.font = '600 18px system-ui'; c.fillText(sub, 10, ch - 10);
+        }, x, y0 + (metal ? 0.131 : 0.101), z, -PI / 2));
+        nodes.push({ id, x, z: z + d / 2 + 0.06 });
+        return g;
+      }
+
+      // ── Узлы сети ──
+      ecuBox('part_can_ecm', -1.05, -0.5, 0.42, 0.3, 'ECM', 'ЭБУ двигателя · узел 1', true);
+      P.def({ id: 'part_can_ecm', name: 'ЭБУ двигателя (ECM)', cat: 'Узлы CAN', spec: 'Узел на конце шины · внутри терминатор 120 Ом', desc: 'Самый «разговорчивый» блок: каждые 10–20 мс рассылает обороты, температуру, положение педали. Если ECM молчит, остальные блоки пишут U0100 «нет связи с ECM».', exp: [-0.3, 0.2, -0.2] });
+
+      const absG = P.g('part_can_abs');
+      const ax = -0.38;
+      const az = -0.52;
+      absG.add(mesh(T, new T.BoxGeometry(0.3, 0.2, 0.22), alu, ax, y0 + 0.1, az));
+      const motor = mesh(T, new T.CylinderGeometry(0.07, 0.07, 0.14, 24), darkAl, ax, y0 + 0.27, az);
+      absG.add(motor);
+      for (let i = 0; i < 6; i++) absG.add(mesh(T, new T.CylinderGeometry(0.014, 0.014, 0.04, 10), gold, ax - 0.11 + (i % 3) * 0.11, y0 + 0.22, az - 0.06 + Math.floor(i / 3) * 0.12));
+      absG.add(mesh(T, new T.BoxGeometry(0.3, 0.08, 0.06), blackPl, ax, y0 + 0.1, az + 0.14));
+      nodes.push({ id: 'part_can_abs', x: ax, z: az + 0.18 });
+      P.def({ id: 'part_can_abs', name: 'Блок ABS/ESP с гидромодулем', cat: 'Узлы CAN', spec: 'Электронный блок + клапаны + насос', desc: 'Скорости колёс уходят по CAN в ECM, панель приборов и BCM. Пропала связь с ABS — на панели загорятся ABS и ESP, а спидометр может «упасть» в ноль.', exp: [0, 0.3, -0.2] });
+
+      ecuBox('part_can_bcm', 0.32, -0.5, 0.4, 0.28, 'BCM', 'Блок кузова · шлюз LIN', false);
+      P.def({ id: 'part_can_bcm', name: 'Блок управления кузовом (BCM)', cat: 'Узлы CAN', spec: 'CAN 500k + ведущий шины LIN', desc: 'Свет, замки, дворники. Это ещё и шлюз: команды с CAN переводит на медленную шину LIN для дверей и зеркал.', exp: [0.1, 0.3, -0.2] });
+
+      // Панель приборов с живым экраном
+      const ipcG = P.g('part_can_ipc');
+      const ix = 1.05;
+      const iz = -0.46;
+      ipcG.add(mesh(T, new T.BoxGeometry(0.5, 0.26, 0.12), blackPl, ix, y0 + 0.16, iz));
+      ipcG.add(mesh(T, new T.BoxGeometry(0.54, 0.05, 0.16), blackPl, ix, y0 + 0.31, iz - 0.01));
+      const clCv = document.createElement('canvas');
+      clCv.width = 512;
+      clCv.height = 220;
+      const clTex = new T.CanvasTexture(clCv);
+      const clScr = new T.Mesh(new T.PlaneGeometry(0.44, 0.19), new T.MeshBasicMaterial({ map: clTex, toneMapped: false }));
+      clScr.position.set(ix, y0 + 0.16, iz + 0.061);
+      ipcG.add(clScr);
+      ipcG.add(mesh(T, new T.BoxGeometry(0.2, 0.06, 0.08), greyPl, ix, y0 + 0.06, iz + 0.1));
+      nodes.push({ id: 'part_can_ipc', x: ix, z: iz + 0.14 });
+      P.def({ id: 'part_can_ipc', name: 'Панель приборов', cat: 'Узлы CAN', spec: 'Узел на конце шины · терминатор 120 Ом', desc: 'Ничего не измеряет сама: обороты, скорость и лампы ошибок получает сообщениями по CAN. «Мёртвые» стрелки и горящие ABS/ESP — первый признак проблем с шиной.', exp: [0.3, 0.25, -0.2] });
+
+      // ── Магистраль CAN: витая пара ──
+      const pairG = P.g('part_can_pair');
+      const xs = [-1.05, 1.05];
+      const trunk = twisted(T, [[xs[0], yB, zB], [-0.5, yB, zB + 0.01], [0, yB, zB], [0.5, yB, zB - 0.01], [xs[1], yB, zB]], 0.011, 0.07, yel, grn, 0.0075);
+      pairG.add(trunk.a.mesh, trunk.b.mesh);
+      // ответвления к блокам
+      const stubs = {};
+      nodes.forEach((n) => {
+        const tw = twisted(T, [[n.x, yB, zB], [n.x, yB + 0.005, (zB + n.z) / 2], [n.x, y0 + 0.06, n.z]], 0.009, 0.06, yel, grn, 0.0065);
+        pairG.add(tw.a.mesh, tw.b.mesh);
+        stubs[n.id] = tw;
+      });
+      P.def({ id: 'part_can_pair', name: 'Витая пара CAN-High / CAN-Low', cat: 'Шина CAN', spec: '500 кбит/с · жёлтый — CAN-H · зелёный — CAN-L · ~30 витков на метр', desc: 'Провода скручены, чтобы помехи наводились на оба одинаково — приёмник смотрит на разницу напряжений и помеху не замечает. При ремонте шаг скрутки сохраняют, не раскручивая больше 5 см.', exp: [0, 0.12, 0.1] });
+
+      // ── Терминаторы 120 Ом на концах ──
+      const termG = P.g('part_can_term');
+      const resBody = new T.CylinderGeometry(0.022, 0.022, 0.09, 18);
+      const bandGeo = new T.CylinderGeometry(0.0235, 0.0235, 0.008, 18);
+      [xs[0] - 0.12, xs[1] + 0.12].forEach((x) => {
+        const r = mesh(T, resBody, std(T, 0xd6c6a5, 0.05, 0.6), x, yB + 0.03, zB);
+        r.rotation.z = PI / 2;
+        termG.add(r);
+        // коричневый-красный-коричневый = 120
+        [0x7c2d12, 0xdc2626, 0x7c2d12, 0xd4a017].forEach((col, i) => {
+          const b = mesh(T, bandGeo, std(T, col, 0.2, 0.5), x - 0.03 + i * 0.018, yB + 0.03, zB);
+          b.rotation.z = PI / 2;
+          termG.add(b);
+        });
+        [-1, 1].forEach((s) => {
+          const lead = tube(T, [[x + s * 0.045, yB + 0.03, zB], [x + s * 0.08, yB + 0.02, zB + s * 0.01], [x + s * 0.12, yB, zB]], 0.004, std(T, 0xcbd5e1, 0.9, 0.3));
+          termG.add(lead.mesh);
+        });
+      });
+      P.def({ id: 'part_can_term', name: 'Терминаторы 120 Ом (на обоих концах)', cat: 'Шина CAN', spec: '2 × 120 Ом параллельно = 60 Ом между CAN-H и CAN-L', desc: 'Гасят отражения сигнала на концах линии. На стенде показаны снаружи, в машине они внутри крайних блоков. Замер на выключенном зажигании между пинами 6 и 14 OBD: 60 Ом — норма, 120 Ом — нет одного резистора или обрыв ветки, около 0 — замыкание H на L.', exp: [0, 0.25, 0] });
+
+      // ── Разъём OBD-II ──
+      const obdG = P.g('part_can_obd');
+      const ox = -0.05;
+      const oz = 0.28;
+      const oy = y0 + 0.2;
+      const shape = new T.Shape();
+      shape.moveTo(-0.17, 0.05); shape.lineTo(0.17, 0.05); shape.lineTo(0.14, -0.05); shape.lineTo(-0.14, -0.05); shape.closePath();
+      const hole = new T.Path();
+      hole.moveTo(-0.15, 0.04); hole.lineTo(0.15, 0.04); hole.lineTo(0.125, -0.04); hole.lineTo(-0.125, -0.04); hole.closePath();
+      shape.holes.push(hole);
+      const shell = new T.Mesh(new T.ExtrudeGeometry(shape, { depth: 0.08, bevelEnabled: false }), blackPl);
+      shell.position.set(ox, oy, oz - 0.08);
+      obdG.add(shell);
+      const inner = new T.Mesh(new T.ShapeGeometry((() => { const s = new T.Shape(); s.moveTo(-0.15, 0.04); s.lineTo(0.15, 0.04); s.lineTo(0.125, -0.04); s.lineTo(-0.125, -0.04); s.closePath(); return s; })()), std(T, 0x1f2937, 0.05, 0.7));
+      inner.position.set(ox, oy, oz - 0.06);
+      obdG.add(inner);
+      // 16 пинов: верхний ряд 1–8, нижний 9–16; задействованные — золото
+      const used = { 4: 1, 5: 1, 6: 1, 7: 1, 14: 1, 16: 1 };
+      for (let i = 1; i <= 16; i++) {
+        const row = i <= 8 ? 0 : 1;
+        const col = (i - 1) % 8;
+        const px = ox - 0.105 + col * 0.03;
+        const py = oy + (row === 0 ? 0.017 : -0.017);
+        obdG.add(mesh(T, new T.BoxGeometry(0.011, 0.016, 0.03), used[i] ? gold : std(T, 0x4b5563, 0.5, 0.5), px, py, oz - 0.045));
+      }
+      obdG.add(decal(T, 0.34, 0.09, 512, (c, w, h) => {
+        c.fillStyle = '#0b1220'; c.fillRect(0, 0, w, h);
+        c.font = '800 22px system-ui';
+        for (let i = 1; i <= 16; i++) {
+          const row = i <= 8 ? 0 : 1;
+          const col = (i - 1) % 8;
+          c.fillStyle = used[i] ? '#facc15' : '#64748b';
+          c.fillText(String(i), 70 + col * 47, row ? 118 : 30);
+        }
+        c.fillStyle = '#e2e8f0'; c.font = '700 20px system-ui';
+        c.fillText('4/5 масса · 6 CAN-H · 14 CAN-L · 7 K-Line · 16 +12 В', 10, 76);
+      }, ox, oy - 0.1, oz + 0.002));
+      obdG.add(mesh(T, new T.BoxGeometry(0.08, oy - 0.05 - y0, 0.06), greyPl, ox, y0 + (oy - 0.05 - y0) / 2, oz - 0.1));
+      P.def({ id: 'part_can_obd', name: 'Диагностический разъём OBD-II (J1962)', cat: 'Диагностика', spec: '16 пин · 4/5 масса · 6 CAN-H · 14 CAN-L · 7 K-Line · 16 +12 В', desc: 'Стандартный разъём под рулём. Через него подключают сканер, им же удобно измерять шину: сопротивление 6–14 (60 Ом), напряжения CAN-H ≈ 2,5–3,5 В и CAN-L ≈ 1,5–2,5 В относительно пина 4.', exp: [0, 0.15, 0.3] });
+      // ответвление шины к OBD
+      const obdStub = twisted(T, [[ox, yB, zB], [ox, yB, (zB + oz) / 2], [ox, y0 + 0.03, oz - 0.14]], 0.009, 0.06, yel, grn, 0.0065);
+      pairG.add(obdStub.a.mesh, obdStub.b.mesh);
+
+      // ── Сканер ──
+      const scG = P.g('part_can_scanner');
+      const scan = new T.Group();
+      scan.position.set(0.55, y0 + 0.02, 0.52);
+      scan.rotation.set(-1.05, -0.35, 0, 'YXZ');
+      scG.add(scan);
+      scan.add(mesh(T, new T.BoxGeometry(0.38, 0.5, 0.05), std(T, 0xea580c, 0.1, 0.5), 0, 0.25, 0));
+      scan.add(mesh(T, new T.BoxGeometry(0.32, 0.26, 0.012), std(T, 0x0b0f17, 0.2, 0.4), 0, 0.33, 0.026));
+      const scCv = document.createElement('canvas');
+      scCv.width = 420;
+      scCv.height = 330;
+      const scTex = new T.CanvasTexture(scCv);
+      const scScr = new T.Mesh(new T.PlaneGeometry(0.3, 0.235), new T.MeshBasicMaterial({ map: scTex, toneMapped: false }));
+      scScr.position.set(0, 0.33, 0.033);
+      scan.add(scScr);
+      for (let i = 0; i < 4; i++) scan.add(mesh(T, new T.CylinderGeometry(0.022, 0.022, 0.012, 16), std(T, 0x1f2937, 0.2, 0.5), -0.11 + i * 0.073, 0.11, 0.028).rotateX(PI / 2));
+      scan.updateMatrixWorld(true);
+      const scBottom = scan.localToWorld(new T.Vector3(0, 0, 0));
+      const scCable = tube(T, [scBottom, [scBottom.x - 0.1, y0 + 0.02, scBottom.z - 0.05], [ox + 0.15, y0 + 0.03, oz + 0.15], [ox, oy, oz + 0.06], [ox, oy, oz + 0.01]], 0.012, std(T, 0x111827, 0.1, 0.6));
+      scG.add(scCable.mesh);
+      scG.add(mesh(T, new T.BoxGeometry(0.28, 0.08, 0.06), std(T, 0x1f2937, 0.1, 0.5), ox, oy, oz + 0.03));
+      P.def({ id: 'part_can_scanner', name: 'Диагностический сканер', cat: 'Диагностика', spec: 'Протоколы ISO 15765 (CAN), K-Line · коды, данные, осциллограф', desc: 'Читает и стирает коды, показывает текущие данные и стоп-кадр. Экран на стенде живой: коды, данные, а в режиме осциллографа — сигналы CAN-H и CAN-L.', exp: [0.2, 0.25, 0.3] });
+
+      // ── LIN: BCM → модуль двери → мотор стеклоподъёмника ──
+      const linG = P.g('part_can_lin');
+      const doorX = 1.02;
+      const doorZ = 0.42;
+      const linW = tube(T, [[0.42, y0 + 0.05, -0.36], [0.55, y0 + 0.02, -0.25], [0.8, y0 + 0.02, 0.02], [doorX - 0.12, y0 + 0.03, doorZ - 0.12], [doorX - 0.1, y0 + 0.06, doorZ - 0.06]], 0.007, purple);
+      linG.add(linW.mesh);
+      P.def({ id: 'part_can_lin', name: 'Шина LIN (один провод)', cat: 'Шина LIN', spec: '19,2 кбит/с · 12 В ↔ ≈ 1 В · ведущий — BCM', desc: 'Дешёвая медленная шина: один провод плюс питание и масса. BCM по очереди опрашивает ведомые устройства — двери, зеркала, датчик дождя. Обрыв — на осциллографе ровные 12 В вместо пакетов.', exp: [0.1, 0.1, 0.1] });
+
+      const doorG = P.g('part_can_door');
+      doorG.add(mesh(T, new T.BoxGeometry(0.2, 0.08, 0.14), blackPl, doorX, y0 + 0.04, doorZ));
+      const wm = mesh(T, new T.CylinderGeometry(0.05, 0.05, 0.14, 22), darkAl, doorX + 0.12, y0 + 0.07, doorZ + 0.12);
+      wm.rotation.z = PI / 2;
+      doorG.add(wm);
+      const gearBox = mesh(T, new T.CylinderGeometry(0.075, 0.075, 0.05, 28), blackPl, doorX + 0.02, y0 + 0.07, doorZ + 0.12);
+      gearBox.rotation.x = PI / 2;
+      doorG.add(gearBox);
+      const spool = new T.Group();
+      spool.position.set(doorX + 0.02, y0 + 0.07, doorZ + 0.155);
+      spool.add(mesh(T, new T.CylinderGeometry(0.04, 0.04, 0.02, 20), alu).rotateX(PI / 2));
+      spool.add(mesh(T, new T.BoxGeometry(0.07, 0.008, 0.022), std(T, 0x0f172a, 0.3, 0.5)));
+      doorG.add(spool);
+      doorG.add(decal(T, 0.18, 0.12, 256, (c, w, h) => {
+        c.fillStyle = '#0f172a'; c.fillRect(0, 0, w, h);
+        c.fillStyle = '#d8b4fe'; c.font = '900 30px system-ui'; c.fillText('LIN', 14, 40);
+        c.fillStyle = '#e2e8f0'; c.font = '600 20px system-ui'; c.fillText('Дверь Л · ведомый', 14, 80);
+      }, doorX, y0 + 0.0805, doorZ, -PI / 2));
+      P.def({ id: 'part_can_door', name: 'Модуль двери и мотор стеклоподъёмника', cat: 'Шина LIN', spec: 'Ведомый узел LIN · датчик Холла в моторе', desc: 'Модуль получает команду по LIN и крутит мотор. Датчик Холла считает обороты — так работает «автомат» и защита от защемления. После замены — обучение крайних положений.', exp: [0.25, 0.15, 0.2] });
+
+      P.register();
+      const flow = makeFlow(T, root, {
+        canH: { curve: trunk.a.curve, color: 0xfde047, size: 0.012, density: 12, speed: 2.2 },
+        canL: { curve: trunk.b.curve, color: 0x4ade80, size: 0.012, density: 12, speed: 2.2 },
+        obdH: { curve: obdStub.a.curve, color: 0xfde047, size: 0.01, density: 12, speed: 2.2 },
+        obdL: { curve: obdStub.b.curve, color: 0x4ade80, size: 0.01, density: 12, speed: 2.2 },
+        lin: { curve: linW.curve, color: 0xd8b4fe, size: 0.011, density: 7, speed: 0.6 },
+        scan: { curve: scCable.curve, color: 0x93c5fd, size: 0.01, density: 7, speed: 1.2 }
+      });
+      const stubFlow = {};
+      Object.keys(stubs).forEach((id) => {
+        stubFlow[id] = makeFlow(T, root, {
+          h: { curve: stubs[id].a.curve, color: 0xfde047, size: 0.009, density: 12, speed: 2 },
+          l: { curve: stubs[id].b.curve, color: 0x4ade80, size: 0.009, density: 12, speed: 2 }
+        });
+      });
+
+      const ctl = baseCtl(cfg.credit, null);
+      const st = { fault: 'none', screen: 'obd', dtc: false, linCut: false, lin: true, t: 0, window: 0, winDir: 1 };
+      ctl.hooks.state = st;
+      ctl.hooks.set = (o) => Object.assign(st, o);
+      let acc = 0;
+      ctl.update = (dt, s) => {
+        const k = s === undefined ? 1 : s;
+        st.t += dt;
+        const bad = st.fault !== 'none';
+        flow.set('canH', st.fault !== 'shortHL', 2.2);
+        flow.set('canL', st.fault !== 'cutL' && st.fault !== 'shortHL', 2.2);
+        flow.color('canH', bad ? 0xf87171 : 0xfde047);
+        flow.set('obdH', st.fault !== 'shortHL', 2.2);
+        flow.set('obdL', st.fault !== 'cutL' && st.fault !== 'shortHL', 2.2);
+        flow.set('lin', st.lin && !st.linCut, 0.6);
+        flow.set('scan', true, 1.2);
+        flow.update(dt, k);
+        Object.keys(stubFlow).forEach((id) => {
+          const f = stubFlow[id];
+          const dead = st.fault === 'shortHL' || (st.fault === 'cutL' && id !== 'part_can_ecm');
+          f.set('h', !dead || st.fault === 'cutL', 2);
+          f.set('l', !dead, 2);
+          f.update(dt, k);
+        });
+        // стеклоподъёмник крутится, пока по LIN идут команды
+        if (st.lin && !st.linCut) spool.rotation.z += dt * 6 * st.winDir;
+        acc += dt;
+        if (acc > 1 / 24) {
+          acc = 0;
+          drawScanner(scCv.getContext('2d'), scCv.width, scCv.height, st);
+          scTex.needsUpdate = true;
+          drawCluster(clCv.getContext('2d'), clCv.width, clCv.height, st);
+          clTex.needsUpdate = true;
+        }
+      };
+      drawScanner(scCv.getContext('2d'), scCv.width, scCv.height, st);
+      drawCluster(clCv.getContext('2d'), clCv.width, clCv.height, st);
+      scTex.needsUpdate = true;
+      clTex.needsUpdate = true;
+      ctl.hooks.studio = (f, on) => {
+        st.screen = f < 0.34 ? 'obd' : (f < 0.67 ? 'scope' : 'lin');
+        st.lin = on;
+      };
+      ctl.view = viewAround(T, root, ['part_can_ecm', 'part_can_ipc', 'part_can_obd', 'part_can_scanner'], [0.2, 1.0, 1.5]);
+      return ctl;
+    });
+  }
+
   const reg = window.AMKMechReal.register;
   reg('battery', { custom: mountBattery, credit: '3D: мультиметр — Mathieu Godard · Sketchfab · CC BY 4.0; АКБ — процедурная модель' });
   reg('ignition', { custom: mountIgnition, credit: '3D: свечи — JiggleSticks · Sketchfab · CC BY 4.0; катушки и ГБЦ — процедурные' });
   reg('hv', { custom: mountHV, credit: '3D: PDU — mkonstadakis · Sketchfab · CC BY 4.0; батарея, инвертор, DC-DC — процедурные' });
   reg('scope', { custom: mountScope, credit: '3D: осциллограф — vfrckkkf, мультиметр — Mathieu Godard · Sketchfab · CC BY 4.0' });
+  reg('relays', { custom: mountRelays, credit: 'Процедурная модель: монтажный блок, реле ISO в разрезе, фара H7, контрольная лампа' });
+  reg('can', { custom: mountCan, credit: 'Процедурная модель: ECM, ABS, BCM, панель приборов, витая пара CAN, OBD-II, сканер, LIN' });
   reg('car_elec', { custom: mountCarElec, credit: '3D: Corvette C8 — Haris3D · Sketchfab · CC BY 4.0; электрика — процедурная' });
 })();
