@@ -86,6 +86,9 @@
     { id: 'scope', modes: ['autoelectric'], label: 'Осциллограф', title: 'Осциллограф, мультиметр и ДПКВ', sub: 'Живая осциллограмма датчика коленвала на экране · задающий диск 60-2', switchLabel: 'Вращение диска 60-2', sliderLabel: 'Обороты', hasXray: false },
     { id: 'relays', modes: ['autoelectric'], label: 'Реле', title: 'Реле, предохранители и цепь фары', sub: 'Монтажный блок, реле ISO в разрезе (30 · 85 · 86 · 87), предохранитель F12, фара H7 и контрольная лампа', switchLabel: 'Выключатель фар', sliderLabel: 'Яркость / ток нагрузки', hasXray: true },
     { id: 'can', modes: ['autoelectric'], label: 'CAN / OBD', title: 'Шина CAN, разъём OBD-II и LIN', sub: 'ECM, ABS, BCM и панель приборов на витой паре · терминаторы 120 Ом · сканер с живым экраном · LIN к двери', switchLabel: 'Команды по LIN', sliderLabel: 'Экран сканера: коды → CAN → LIN', hasXray: false },
+    { id: 'safety', modes: ['autoelectric'], label: 'ABS / SRS', title: 'Датчик ABS, гидроблок и подушка безопасности', sub: 'Ступица с магнитным кольцом 48 полюсов, активный датчик 7/14 мА, блок ABS, руль с подушкой, спиральный кабель и блок SRS', switchLabel: 'Вращение колеса', sliderLabel: 'Скорость (выше 80 % — работа ABS)', hasXray: true },
+    { id: 'lighting', modes: ['autoelectric'], label: 'Свет / ШИМ', title: 'LED-оптика и ШИМ от блока кузова', sub: 'LED-фара: ДХО, проекторы, бегущий поворотник · задний фонарь · BCM · осциллограф на выходе', switchLabel: 'ДХО (выкл — ближний)', sliderLabel: 'Скважность ШИМ', hasXray: true },
+    { id: 'immo', modes: ['autoelectric'], label: 'Иммобилайзер', title: 'Иммобилайзер и бесключевой доступ', sub: 'Смарт-ключ с транспондером, кнопка Start с катушкой, LF-антенны 125 кГц, приёмник 433 МГц, иммобилайзер и ECM', switchLabel: 'Ключ рядом с машиной', sliderLabel: 'Справа — севшая батарейка ключа', hasXray: true },
     { id: 'hv', modes: ['autoelectric'], label: 'HV 400 В', title: 'Высоковольтная система электромобиля', sub: 'Тяговая батарея, сервисный разъём, PDU, инвертор, DC-DC и оранжевые кабели', switchLabel: 'Поток энергии', sliderLabel: 'Мощность', hasXray: false },
   ];
 
@@ -240,6 +243,18 @@
       if (sv.id === 'can') {
         const scr = f < 0.34 ? 'коды и данные' : (f < 0.67 ? 'CAN-H / CAN-L' : 'LIN');
         return { k1: 'Шина CAN', v1: '500 кбит/с · 60 Ом', k2: 'Экран сканера', v2: `${scr}${motionOn ? ' · LIN активна' : ''}` };
+      }
+      if (sv.id === 'safety') {
+        const kmh = motionOn ? Math.round(5 + f * 115) : 0;
+        return { k1: 'Скорость колеса', v1: `${kmh} км/ч · ${Math.round(kmh * 48 / 3.6 / 1.95)} Гц`, k2: 'ABS', v2: motionOn && f > 0.8 ? 'регулирование' : 'ожидание' };
+      }
+      if (sv.id === 'lighting') {
+        const duty = Math.round(5 + f * 95);
+        return { k1: 'Режим', v1: motionOn ? `ДХО · ШИМ ${duty} %` : 'Ближний · 100 %', k2: 'Среднее напряжение', v2: `${(motionOn ? duty / 100 * 13.8 : 13.8).toFixed(1)} В` };
+      }
+      if (sv.id === 'immo') {
+        const where = !motionOn ? 'вне машины' : (f > 0.66 ? 'у кнопки Start' : 'в салоне');
+        return { k1: 'Ключ', v1: where, k2: 'Запуск', v2: motionOn ? 'разрешён' : 'запрещён' };
       }
       if (sv.id === 'hv') {
         const kw = motionOn ? Math.round(f * 150) : 0;

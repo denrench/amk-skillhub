@@ -16,7 +16,7 @@
     'js/vendor/RGBELoader.js',
     'js/vendor/GLTFLoader.js',
     'js/studio3d-mech-real.js?v=23',
-    'js/studio3d-elec.js?v=8'
+    'js/studio3d-elec.js?v=11'
   ];
   let depsPromise = null;
   function loadDeps() {
@@ -894,39 +894,39 @@
     ]
   });
 
-  // 9. BCM и свет с ШИМ
-  const AE_BCM = Object.assign({}, CAR, {
+  // 9. BCM и свет с ШИМ — стенд «Свет / ШИМ»
+  const LT = { model: 'lighting', zoom: 0.8, flow: true };
+  const camHead = { dir: [0.15, 0.35, 1.2], zoom: 0.5 };
+  const camLtScope = { dir: [-0.3, 0.5, 1.1], zoom: 0.55 };
+  const AE_BCM = Object.assign({}, LT, {
     title: 'Блок кузова (BCM): LED-оптика с ШИМ',
-    init: (ctx) => { Object.assign(ctx.state, { duty: 30, mode: 0, t: 0 }); },
-    tick: (ctx, dt) => {
+    init: (ctx) => { Object.assign(ctx.state, { duty: 30, mode: 0, fail: false }); },
+    tick: (ctx) => {
       const s = ctx.state;
-      s.t += dt;
-      const h = H(ctx);
-      if (h.setNet) { h.setNet('lamp', true, 0.4 + s.duty / 60); h.setNet('lin', true, 0.6); h.setNet('can', true, 1.6); h.setNet('pwr', true, 0.5); }
-      if (h.setLights) {
-        if (s.mode === 2) h.setLights((Math.sin(s.t * 9) > 0 ? 1 : 0), 'turn');
-        else if (s.mode === 3) h.setLights(1, 'brake');
-        else h.setLights(s.duty / 100);
-      }
+      H(ctx).set && H(ctx).set({ mode: s.mode, duty: s.duty, ledFail: s.fail });
     },
     readout: (ctx) => {
       const s = ctx.state;
-      return `<div class="l3d-ro-title">BCM · выход на фары</div>
+      const duty = s.mode === 0 ? s.duty : 100;
+      return `<div class="l3d-ro-title">BCM · выход на свет</div>
         ${row('Режим', ['ДХО', 'Ближний', 'Поворотник', 'Стоп'][s.mode])}
-        ${row('Скважность ШИМ', s.mode === 2 ? '1,5 Гц мигание' : s.duty + ' %')}
+        ${row('Скважность ШИМ', s.mode === 2 ? 'мигание ' + (s.fail ? '3 Гц' : '1,5 Гц') : duty + ' %', s.mode === 2 && s.fail ? BAD : '#f1f5f9')}
         ${row('Частота ШИМ', '200 Гц')}
-        ${row('Среднее напряжение', (s.duty / 100 * 13.8).toFixed(1) + ' В')}`;
+        ${row('Мультиметр покажет', (duty / 100 * 13.8).toFixed(1) + ' В')}
+        ${row('Ток канала', s.fail && s.mode === 2 ? 'ниже нормы → ошибка' : 'норма', s.fail && s.mode === 2 ? BAD : OK)}`;
     },
     controls: [
-      { type: 'buttons', label: 'Свет', options: ['ДХО', 'Ближний', 'Поворот', 'Стоп'], value: 0, on: (v, ctx) => { ctx.state.mode = v; if (v === 1) ctx.state.duty = 100; } },
-      { type: 'range', label: 'ШИМ, %', min: 0, max: 100, value: 30, on: (v, ctx) => { ctx.state.duty = v; } }
+      { type: 'buttons', label: 'Свет', options: ['ДХО', 'Ближний', 'Поворот', 'Стоп'], value: 0, on: (v, ctx) => { ctx.state.mode = v; } },
+      { type: 'range', label: 'ШИМ ДХО, %', min: 5, max: 100, value: 30, on: (v, ctx) => { ctx.state.duty = v; } },
+      { type: 'toggle', label: 'Сгорел светодиод поворотника', on: (v, ctx) => { ctx.state.fail = v; } }
     ],
     steps: [
-      { t: 'Блок кузова', d: 'BCM управляет светом, дворниками, замками и стеклоподъёмниками по сигналам кнопок и шины CAN.', xray: true, hl: ['el_bcm'], spd: 1, ghost: true, cam: camCabin },
-      { t: 'ШИМ', d: 'Светодиоды включаются и выключаются 200 раз в секунду. Скважность — доля времени «включено». Двигайте ползунок — фары меняют яркость.', hl: ['car_lights'], spd: 1, ghost: true, cam: camFront },
-      { t: 'Измерение ШИМ', d: 'Мультиметр покажет среднее напряжение, а осциллограф — прямоугольник с нужной скважностью. Лампа вместо LED — блок может «увидеть» перегрузку и отключить канал.', hl: ['car_lights', 'el_harness'], spd: 1, ghost: true, xray: true },
-      { t: 'Поворотники и стоп', d: 'Нажмите «Поворот» и «Стоп». Перегорание одного светодиода блок определяет по току — частота мигания удваивается.', hl: ['car_lights'], spd: 1, ghost: true, cam: { dir: [-0.5, 0.8, -1.3], zoom: 0.62 } },
-      { t: 'Стеклоочистители и климат', d: 'Моторы дворников и заслонки климата — тоже через BCM и LIN. Перед заменой блока — адаптация/кодирование сканером.', xray: true, hl: ['el_bcm', 'el_lin'], spd: 1, ghost: true }
+      { t: 'Блок кузова', d: 'BCM включает свет, дворники, замки. Подрулевой переключатель только сообщает ему, что нужно сделать, — ток фар через переключатель не идёт.', hl: ['part_lt_bcm', 'part_lt_switch'], spd: 1, ghost: true },
+      { t: 'ШИМ', d: 'Светодиоды включаются и выключаются 200 раз в секунду. Скважность — доля времени «включено». Двигайте ползунок: световод ДХО меняет яркость, на осциллографе меняется ширина импульса.', hl: ['part_lt_drl', 'part_lt_scope'], spd: 1, ghost: true, cam: camLtScope },
+      { t: 'ДХО и ближний', d: 'Нажмите «Ближний»: загораются проекторы, а ДХО приглушается до габарита. Это те же светодиоды — BCM просто уменьшил скважность.', hl: ['part_lt_projector', 'part_lt_drl'], spd: 1, ghost: true, cam: camHead },
+      { t: 'Чем мерить', d: 'Мультиметр покажет среднее напряжение (например, 4,1 В при 30 %), и это не неисправность. Форму сигнала и скважность видно только осциллографом.', hl: ['part_lt_scope', 'part_lt_wires'], spd: 1, ghost: true, cam: camLtScope },
+      { t: 'Поворотник и стоп', d: 'Нажмите «Поворот» — светодиоды загораются по очереди. «Стоп» поднимает скважность фонаря до 100 %. Включите «Сгорел светодиод»: BCM видит меньший ток и мигает вдвое чаще.', hl: ['part_lt_turn', 'part_lt_tail'], spd: 1, ghost: true, cam: camHead },
+      { t: 'LED вместо ламп', d: 'Поставили светодиодную лампу вместо обычной — BCM может «увидеть» обрыв по малому току и выдать ошибку или гиперфлэш. Нужна лампа с обманкой (резистором) или кодирование блока.', hl: ['part_lt_bcm', 'part_lt_housing'], spd: 1, ghost: true, xray: true }
     ]
   });
 
@@ -959,33 +959,64 @@
     ]
   });
 
-  // 11, 17. SRS и ABS
-  const AE_SRS = Object.assign({}, CAR, {
-    title: 'Системы безопасности: SRS Airbag и датчики ABS/ESP',
-    init: (ctx) => { Object.assign(ctx.state, { t: 0, broken: false }); },
-    tick: (ctx, dt) => {
-      ctx.state.t += dt;
-      const h = H(ctx);
-      if (h.setNet) { h.setNet('can', true, 2); h.setNet('pwr', false); h.setNet('lamp', false); h.setNet('lin', false); }
-      ctx.tint('el_abs', 0xef4444, ctx.state.broken ? 0.4 : 0);
-    },
-    readout: (ctx) => {
+  // 11, 17. ABS и SRS — стенд «ABS / SRS»
+  const SF = { model: 'safety', zoom: 0.8, flow: true };
+  const camHub = { dir: [-0.2, 0.45, 1.1], zoom: 0.45 };
+  const camWheel = { dir: [-0.2, 0.7, 1.2], zoom: 0.62 };
+  const sfReadout = (ctx) => {
+    const s = ctx.state;
+    const v = Math.round(s.speed);
+    return `<div class="l3d-ro-title">ABS · скорости колёс</div>
+      ${row('ЛП', s.broken ? '0 км/ч' : v + ' км/ч', s.broken ? BAD : OK)}
+      ${row('ПП / ЛЗ / ПЗ', v + ' км/ч')}
+      ${row('Ток датчика ЛП', s.broken ? '0 мА · обрыв' : (s.gap ? '7–11 мА · мало' : '7 / 14 мА'), s.broken || s.gap ? BAD : OK)}
+      ${row('Лампы ABS/ESP', s.broken ? 'горят · C0035' : 'погасли', s.broken ? BAD : OK)}
+      ${row('SRS', s.deploy ? 'сработала · заменить модуль и блок' : 'готова', s.deploy ? BAD : OK)}`;
+  };
+  const AE_ABS = Object.assign({}, SF, {
+    title: 'Диагностика датчиков ABS/ESP и системы SRS',
+    init: (ctx) => { Object.assign(ctx.state, { speed: 50, broken: false, gap: false, deploy: false }); },
+    tick: (ctx) => {
       const s = ctx.state;
-      const v = Math.round(52 + 3 * Math.sin(s.t));
-      return `<div class="l3d-ro-title">ABS · скорости колёс</div>
-        ${row('ЛП', s.broken ? '0 км/ч' : v + ' км/ч', s.broken ? BAD : OK)}
-        ${row('ПП', v + ' км/ч')}
-        ${row('ЛЗ', v + ' км/ч')}
-        ${row('ПЗ', v + ' км/ч')}
-        ${row('Лампы ABS/ESP', s.broken ? 'горят · C0035' : 'погасли', s.broken ? BAD : OK)}`;
+      H(ctx).set && H(ctx).set({ speed: s.speed, fault: s.broken, gap: s.gap, deploy: false, abs: false });
+      ctx.tint('part_sf_sensor', 0xef4444, s.broken ? 0.5 : 0);
+      ctx.tint('part_sf_ring', 0xf59e0b, s.gap ? 0.35 : 0);
     },
-    controls: [{ type: 'toggle', label: 'Обрыв датчика ЛП', on: (v, ctx) => { ctx.state.broken = v; } }],
+    readout: sfReadout,
+    controls: [
+      { type: 'range', label: 'Скорость, км/ч', min: 0, max: 120, value: 50, on: (v, ctx) => { ctx.state.speed = v; } },
+      { type: 'toggle', label: 'Обрыв датчика ЛП', on: (v, ctx) => { ctx.state.broken = v; } },
+      { type: 'toggle', label: 'Грязь / большой зазор', on: (v, ctx) => { ctx.state.gap = v; } }
+    ],
     steps: [
-      { t: 'Подушки безопасности', d: 'Жёлтым — модули SRS: в руле, в панели перед пассажиром и блок SRS в тоннеле. Блок решает по датчикам удара, когда подрывать пиропатроны.', xray: true, hl: ['el_srs'], spd: 1, ghost: true, cam: camCabin },
-      { t: 'Безопасная работа', d: '«−» АКБ, подождать 1–2 минуты (конденсатор блока), заглушки на разъёмы. Пиропатроны не прозванивают мультиметром! Снятый модуль — подушкой вверх.', xray: true, hl: ['el_srs'], spd: 1, ghost: true },
-      { t: 'Датчики колёс', d: 'В каждой ступице — датчик скорости. ABS сравнивает скорости и не даёт колесу заблокироваться, ESP подтормаживает колёса в заносе.', xray: true, hl: ['el_abs', 'car_wheels'], spd: 1, ghost: true, cam: camSide },
-      { t: 'Неисправный датчик', d: 'Включите «Обрыв датчика ЛП»: колесо «стоит» на 0, загораются лампы ABS/ESP. Активный датчик — ток 7/14 мА, пассивный — 1–2 кОм и синусоида на осциллографе.', xray: true, hl: ['el_abs'], spd: 1, ghost: true },
-      { t: 'После ремонта', d: 'Стереть коды, проехать > 20 км/ч, проверить, что лампы погасли. Для SRS — тест блока сканером, никаких «перемычек» вместо пиропатронов.', xray: true, hl: ['el_srs', 'el_abs'], spd: 1, ghost: true }
+      { t: 'Где датчик', d: 'Колесо снято: видны ступица, диск и чёрный датчик над магнитным кольцом подшипника. Блок ABS сравнивает скорости четырёх колёс.', hl: ['part_sf_sensor', 'part_sf_hub'], spd: 1, ghost: true, cam: camHub },
+      { t: 'Магнитное кольцо', d: 'Красные и синие сегменты — полюса N и S, 24 пары. Мимо датчика проходит то один, то другой — датчик переключает ток.', hl: ['part_sf_ring'], spd: 1, ghost: true, cam: camHub },
+      { t: 'Сигнал 7/14 мА', d: 'Активный датчик отвечает током: 7 мА — один полюс, 14 мА — другой. Частота растёт со скоростью — двигайте ползунок и смотрите на экран.', hl: ['part_sf_screen', 'part_sf_sensor'], spd: 1, ghost: true },
+      { t: 'Обрыв датчика', d: 'Включите «Обрыв»: ток 0, колесо ЛП на сканере «стоит», горят ABS и ESP, код C0035. Проверяем питание датчика на разъёме и проводку до блока.', hl: ['part_sf_sensor', 'part_sf_abs'], spd: 1, ghost: true },
+      { t: 'Грязь и зазор', d: 'Стружка на кольце или большой зазор — импульсы «проседают», ABS срабатывает на малой скорости без причины. Чистят кольцо, проверяют посадку датчика.', hl: ['part_sf_ring', 'part_sf_sensor'], spd: 1, ghost: true, cam: camHub },
+      { t: 'Подушки безопасности', d: 'Жёлтая проводка — SRS: блок, спиральный кабель и модуль подушки в руле. Блок сам проверяет цепи пиропатронов и зажигает лампу SRS при отклонении.', hl: ['part_sf_srs', 'part_sf_airbag', 'part_sf_clockspring'], spd: 1, ghost: true, cam: camWheel }
+    ]
+  });
+  const AE_SRS = Object.assign({}, SF, {
+    title: 'SRS Airbag: устройство и безопасная работа с пиропатронами',
+    init: (ctx) => { Object.assign(ctx.state, { speed: 30, broken: false, gap: false, deploy: false }); },
+    tick: (ctx) => {
+      const s = ctx.state;
+      H(ctx).set && H(ctx).set({ speed: s.speed, fault: s.broken, gap: false, deploy: s.deploy, abs: false });
+      ctx.tint('part_sf_airbag', 0xef4444, s.deploy ? 0.3 : 0);
+    },
+    readout: sfReadout,
+    controls: [
+      { type: 'toggle', label: 'Срабатывание подушки (демо)', on: (v, ctx) => { ctx.state.deploy = v; } },
+      { type: 'toggle', label: 'Обрыв датчика ЛП', on: (v, ctx) => { ctx.state.broken = v; } }
+    ],
+    steps: [
+      { t: 'Состав SRS', d: 'Блок SRS с датчиками удара, жёлтая проводка, спиральный кабель под рулём и модуль подушки в ступице руля.', hl: ['part_sf_srs', 'part_sf_clockspring', 'part_sf_airbag'], spd: 1, ghost: true, cam: camWheel },
+      { t: 'Модуль подушки', d: 'Внутри — пиропатрон и газогенератор. Включите «Срабатывание»: мешок наполняется примерно за 30 мс. После срабатывания меняют модуль, а часто и блок SRS.', hl: ['part_sf_airbag'], spd: 1, ghost: true, xray: true, cam: camWheel },
+      { t: 'Обесточивание', d: 'Зажигание OFF → «−» АКБ → ждать не меньше 1–2 минут: конденсатор блока SRS держит заряд. Только потом снимают жёлтые разъёмы.', hl: ['part_sf_srs'], spd: 1, ghost: true },
+      { t: 'Запреты', d: 'Пиропатроны не прозванивают мультиметром: ток тестера может их подорвать. Сопротивление цепи (2–3 Ом) читают сканером. Модуль не кладут лицом вниз и не носят у груди.', hl: ['part_sf_airbag', 'part_sf_srs'], spd: 1, ghost: true },
+      { t: 'Спиральный кабель', d: 'Связывает руль с проводкой. Перед снятием руля колёса ставят прямо, после установки шлейф центрируют — иначе он порвётся на первом повороте и загорится SRS.', hl: ['part_sf_clockspring', 'part_sf_wheel'], spd: 1, ghost: true, cam: camWheel },
+      { t: 'ABS — те же правила аккуратности', d: 'Датчик колеса — тоже часть систем безопасности. После ремонта: стереть коды, проехать быстрее 20 км/ч, убедиться, что лампы ABS, ESP и SRS погасли.', hl: ['part_sf_sensor', 'part_sf_abs'], spd: 1, ghost: true, cam: camHub }
     ]
   });
 
@@ -1119,31 +1150,39 @@
     ]
   };
 
-  // 18. Иммобилайзер и Keyless
-  const AE_IMMO = Object.assign({}, CAR, {
+  // 18. Иммобилайзер и Keyless — стенд «Иммобилайзер»
+  const IM = { model: 'immo', zoom: 0.8, flow: true };
+  const camStart = { dir: [0.15, 0.4, 1.2], zoom: 0.45 };
+  const AE_IMMO = Object.assign({}, IM, {
     title: 'Иммобилайзер и бесключевой доступ',
-    init: (ctx) => { Object.assign(ctx.state, { key: true, t: 0 }); },
-    tick: (ctx, dt) => {
+    init: (ctx) => { Object.assign(ctx.state, { where: 'in', batt: false, coil: false }); },
+    tick: (ctx) => {
       const s = ctx.state;
-      s.t += dt;
-      const h = H(ctx);
-      if (h.setNet) { h.setNet('can', true, s.key ? 2 : 0.6); h.setNet('pwr', false); h.setNet('lamp', false); h.setNet('lin', false); }
-      ctx.tint('el_immo', s.key ? 0x22d3ee : 0xef4444, 0.3 + 0.25 * Math.sin(s.t * 6));
+      H(ctx).set && H(ctx).set({ where: s.where, battLow: s.batt, coilBroken: s.coil });
+      ctx.tint('part_im_coil', 0xef4444, s.coil ? 0.5 : 0);
     },
     readout: (ctx) => {
-      const k = ctx.state.key;
-      return `<div class="l3d-ro-title">Иммобилайзер</div>
-        ${row('Ключ в салоне', k ? 'найден (125 кГц)' : 'не найден', k ? OK : BAD)}
-        ${row('Код транспондера', k ? 'принят' : '—', k ? OK : BAD)}
-        ${row('Запуск', k ? 'разрешён' : 'запрещён', k ? OK : BAD)}
+      const s = ctx.state;
+      const ok = (s.where === 'in' && !s.batt) || (s.where === 'slot' && !s.coil);
+      return `<div class="l3d-ro-title">Иммобилайзер · Keyless</div>
+        ${row('Ключ', { in: 'в салоне', out: 'вне машины', slot: 'у кнопки Start' }[s.where])}
+        ${row('Батарейка ключа', s.batt ? '2,1 В — села' : '3,0 В', s.batt ? BAD : OK)}
+        ${row('Код транспондера', ok ? 'принят' : '—', ok ? OK : BAD)}
+        ${row('Запуск', ok ? 'разрешён' : 'запрещён', ok ? OK : BAD)}
         ${row('Прописано ключей', '2 из 8')}`;
     },
-    controls: [{ type: 'toggle', label: 'Ключ вне машины', on: (v, ctx) => { ctx.state.key = !v; } }],
+    controls: [
+      { type: 'buttons', label: 'Ключ', options: ['В салоне', 'Снаружи', 'У кнопки Start'], value: 0, on: (v, ctx) => { ctx.state.where = ['in', 'out', 'slot'][v]; } },
+      { type: 'toggle', label: 'Села батарейка ключа', on: (v, ctx) => { ctx.state.batt = v; } },
+      { type: 'toggle', label: 'Обрыв катушки у кнопки', on: (v, ctx) => { ctx.state.coil = v; } }
+    ],
     steps: [
-      { t: 'Антенны', d: 'В салоне и дверях стоят антенны 125 кГц — они «будят» ключ. Ключ отвечает по радио 315/433 МГц.', xray: true, hl: ['el_immo'], spd: 1, ghost: true, cam: camCabin },
-      { t: 'Транспондер', d: 'В ключе чип с секретным кодом. Иммобилайзер обменивается с ним шифрованным запросом и только тогда даёт ЭБУ разрешение на запуск.', xray: true, hl: ['el_immo', 'el_ecu'], spd: 1, ghost: true, cam: camSide },
-      { t: 'Ключ не найден', d: 'Включите «Ключ вне машины»: мотор не запустится. Частая причина — севшая батарейка ключа: приложите ключ к аварийной метке у кнопки Start.', xray: true, hl: ['el_immo'], spd: 1, ghost: true },
-      { t: 'Прописка ключа', d: 'Новый ключ прописывают сканером с PIN-кодом или через дилерский сервер. При потере ключа старые удаляют из памяти.', xray: true, hl: ['el_immo', 'el_obd'], spd: 1, ghost: true, cam: camCabin }
+      { t: 'Антенны 125 кГц', d: 'Блок по очереди «зовёт» ключ через антенны в салоне и дверях — голубые волны. По тому, какая антенна услышала ответ, он понимает, где ключ.', hl: ['part_im_antennas', 'part_im_ecu'], spd: 1, ghost: true },
+      { t: 'Ответ ключа', d: 'Ключ отвечает по радио 433 МГц — оранжевые волны к приёмнику. Кнопка Start загорается зелёным: ключ найден.', hl: ['part_im_key', 'part_im_rf'], spd: 1, ghost: true },
+      { t: 'Код для ЭБУ', d: 'Иммобилайзер проверил ключ и по CAN отправляет ЭБУ двигателя свой код (жёлтые точки). Без этого кода ЭБУ не даст впрыск и зажигание.', hl: ['part_im_ecu', 'part_im_wires'], spd: 1, ghost: true },
+      { t: 'Села батарейка', d: 'Включите «Села батарейка»: радио молчит, кнопка жёлтая — ключ не найден. Выберите «У кнопки Start»: катушка вокруг кнопки питает транспондер полем, и машина заводится.', hl: ['part_im_transponder', 'part_im_coil'], spd: 1, ghost: true, xray: true, cam: camStart },
+      { t: 'Обрыв катушки', d: 'Включите «Обрыв катушки»: даже приложенный ключ не опознаётся. Катушку проверяют на сопротивление и обрыв, проводку — до блока иммобилайзера.', hl: ['part_im_coil', 'part_im_wires'], spd: 1, ghost: true, cam: camStart },
+      { t: 'Прописка ключа', d: 'Новый ключ прописывают сканером с PIN-кодом или через сервер дилера. При потере ключа старые удаляют из памяти блока.', hl: ['part_im_key', 'part_im_ecu'], spd: 1, ghost: true }
     ]
   });
 
@@ -1186,7 +1225,7 @@
   SCENES.autoelectric = {
     1: AE_OHM, 2: AE_BATTERY, 3: AE_STARTER, 4: AE_CHARGING, 5: AE_RELAYS,
     6: AE_OBD, 7: AE_SENSORS, 8: AE_CAN, 9: AE_BCM, 10: AE_SHORT,
-    11: AE_SRS, 12: AE_OVERVIEW, 13: AE_SYNC, 14: AE_IGNITION, 15: AE_LIN,
+    11: AE_ABS, 12: AE_OVERVIEW, 13: AE_SYNC, 14: AE_IGNITION, 15: AE_LIN,
     16: AE_TRIMS, 17: AE_SRS, 18: AE_IMMO, 19: AE_HV, 20: AE_FINAL_SCOPE
   };
 
