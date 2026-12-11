@@ -24,7 +24,7 @@
   // ───────────── Каталог ─────────────
   const CASES = [
     { id: 'mid', name: 'Corsair 4000D Airflow', short: 'Mid-Tower ATX', forms: ['ATX', 'mATX'], H: 466, D: 453, W: 230, gpuMax: 360, coolerMax: 170, rads: { top: 360, front: 360 }, frontFans: 3, model: 'case-4000d' },
-    { id: 'mini', name: 'Compact M (Mini-Tower)', short: 'Mini-Tower mATX', forms: ['mATX'], H: 390, D: 400, W: 210, gpuMax: 300, coolerMax: 150, rads: { front: 240 }, frontFans: 2, model: 'case-basic' }
+    { id: 'mini', name: 'Compact M (Mini-Tower)', short: 'Mini-Tower mATX', forms: ['mATX'], H: 390, D: 400, W: 210, gpuMax: 300, coolerMax: 150, rads: { front: 240 }, frontFans: 2, model: null }
   ];
   const PSUS = [
     { id: 'p500', name: 'Aerocool KCAS 500 W Bronze', watts: 500, modular: false, pcie: 2, hpwr: false, eps: 1, model: 'psu-kcas' },
@@ -34,9 +34,9 @@
   const MOBOS = [
     { id: 'x570', name: 'ASUS Prime X570-Pro', form: 'ATX', socket: 'AM4', ram: 'DDR4', eps: 2, m2: 2, sata: 6, qcode: false, model: 'mb-x570' },
     { id: 'b550', name: 'ASUS ROG Strix B550-F', form: 'ATX', socket: 'AM4', ram: 'DDR4', eps: 1, m2: 2, sata: 6, qcode: false, model: 'mb-b550' },
-    { id: 'b650', name: 'Gigabyte B650 Gaming X AX', form: 'ATX', socket: 'AM5', ram: 'DDR5', eps: 2, m2: 3, sata: 4, qcode: false, model: 'mb-b650' },
+    { id: 'b650', name: 'B650 Gaming (ATX, AM5)', form: 'ATX', socket: 'AM5', ram: 'DDR5', eps: 2, m2: 3, sata: 4, qcode: false, model: 'mb-x570' },
     { id: 'z790', name: 'MSI MPG Z790 Edge', form: 'ATX', socket: 'LGA1700', ram: 'DDR5', eps: 2, m2: 4, sata: 6, qcode: true, model: 'mb-z790' },
-    { id: 'b650m', name: 'B650M (mATX)', form: 'mATX', socket: 'AM5', ram: 'DDR5', eps: 1, m2: 2, sata: 4, qcode: false, model: 'mb-b650' }
+    { id: 'b650m', name: 'B650M (mATX, AM5)', form: 'mATX', socket: 'AM5', ram: 'DDR5', eps: 1, m2: 2, sata: 4, qcode: false, model: null }
   ];
   const CPUS = [
     { id: 'r5_5600', name: 'AMD Ryzen 5 5600', socket: 'AM4', cores: '6 / 12', ppt: 88, igpu: false, brand: 'amd', model: 'cpu-ryzen' },
@@ -80,31 +80,28 @@
   // Настоящие модели: файл и поворот, после которого модель лежит в осях стенда.
   // Ось сцены: X — от задней стенки к передней, Y — вверх, Z — от поддона платы к стеклу.
   // rot — Эйлер (радианы), применяется до подгонки по размеру; fit — по какой оси мерить.
+  const H = PI / 2;
   const MODELS = {
-    'case-4000d': { file: 'case-4000d.glb', rot: [0, 0, 0], fit: 'y', credit: 'Corsair 4000D — SzaBa' },
-    'case-basic': { file: 'case-basic.glb', rot: [0, 0, 0], fit: 'y', credit: 'Basic PC case — sousinho' },
-    'psu-kcas': { file: 'psu-kcas.glb', rot: [0, 0, 0], fit: 'max', credit: 'Aerocool KCAS 500W — nofurion' },
-    'psu-hx1000': { file: 'psu-hx1000.glb', rot: [0, 0, 0], fit: 'max', credit: 'M1000 (HX1000) — Igor.Jop' },
+    'case-4000d': { file: 'case-4000d.glb', rot: [0, H, 0], fit: 'y', credit: 'Corsair 4000D — SzaBa' },
+    'psu-kcas': { file: 'psu-kcas.glb', rot: [0, H, 0], fit: 'max', credit: 'Aerocool KCAS 500W — nofurion' },
+    'psu-hx1000': { file: 'psu-hx1000.glb', rot: [0, H, 0], fit: 'max', credit: 'M1000 (HX1000) — Igor.Jop' },
     'mb-x570': { file: 'mb-x570.glb', rot: [0, 0, 0], fit: 'y', credit: 'X570 Prime — Igor.Jop' },
-    'mb-b550': { file: 'mb-b550.glb', rot: [0, 0, 0], fit: 'y', credit: 'ASUS B550 — Lopllll' },
-    'mb-b650': { file: 'mb-b650.glb', rot: [0, 0, 0], fit: 'y', credit: 'Gigabyte B650 Gaming X AX — Bravando' },
+    'mb-b550': { file: 'mb-b550.glb', rot: [H, 0, H], order: 'ZYX', fit: 'y', credit: 'ASUS B550 — Lopllll' },
     'mb-z790': { file: 'mb-z790.glb', rot: [0, 0, 0], fit: 'y', credit: 'MSI Z790 — cityon360' },
-    'cpu-ryzen': { file: 'cpu-ryzen.glb', rot: [0, 0, 0], fit: 'max', credit: 'AMD Ryzen 7600X — alex.ars.460' },
-    'cpu-intel': { file: 'cpu-intel.glb', rot: [0, 0, 0], fit: 'max', credit: 'Intel CPU — moonway3d' },
-    'ram-ddr4': { file: 'ram-ddr4.glb', rot: [0, 0, 0], fit: 'max', credit: 'Corsair Vengeance RGB Pro — lime.ball.animations' },
-    'ram-ddr5': { file: 'ram-ddr5.glb', rot: [0, 0, 0], fit: 'max', credit: 'T-Force Delta DDR5 — PolyDavid' },
-    'cooler-cm': { file: 'cooler-cm.glb', rot: [0, 0, 0], fit: 'z', credit: 'Cooler Master CPU Cooler — BlenderFace1' },
-    'cooler-nhd15': { file: 'cooler-nhd15.glb', rot: [0, 0, 0], fit: 'z', credit: 'Noctua NH-D15 — SzaBa' },
-    'cooler-aio': { file: 'cooler-aio.glb', rot: [0, 0, 0], fit: 'max', credit: 'Liquid CPU Cooling — Denzerru' },
+    'cpu-ryzen': { file: 'cpu-ryzen.glb', rot: [H, 0, 0], fit: 'x', credit: 'AMD Ryzen 7600X — alex.ars.460' },
+    'cpu-intel': { file: 'cpu-intel.glb', rot: [H, 0, 0], fit: 'x', credit: 'Intel CPU — moonway3d' },
+    'ram-ddr4': { file: 'ram-ddr4.glb', rot: [H, 0, H], order: 'ZYX', fit: 'y', split: 1, credit: 'Corsair Vengeance RGB Pro — lime.ball.animations' },
+    'ram-ddr5': { file: 'ram-ddr5.glb', rot: [H, 0, H], order: 'ZYX', fit: 'y', credit: 'T-Force Delta DDR5 — PolyDavid' },
+    'cooler-cm': { file: 'cooler-cm.glb', rot: [H, 0, -H], order: 'ZYX', fit: 'z', credit: 'Cooler Master CPU Cooler — BlenderFace1' },
+    'cooler-nhd15': { file: 'cooler-nhd15.glb', rot: [H, 0, -H], order: 'ZYX', fit: 'z', credit: 'Noctua NH-D15 — SzaBa' },
     'gpu-4060': { file: 'gpu-4060.glb', rot: [0, 0, 0], fit: 'x', credit: 'Gigabyte RTX 4060 — rafiqradzuqn27' },
-    'gpu-4060ti': { file: 'gpu-4060ti.glb', rot: [0, 0, 0], fit: 'x', credit: 'MSI RTX 4060 Ti — shig0' },
-    'gpu-6700xt': { file: 'gpu-6700xt.glb', rot: [0, 0, 0], fit: 'x', credit: 'AMD RX 6700 XT — BlenderFace1' },
-    'gpu-3080': { file: 'gpu-3080.glb', rot: [0, 0, 0], fit: 'x', credit: 'RTX 3080 FE — samuelsurovic' },
+    'gpu-4060ti': { file: 'gpu-4060ti.glb', rot: [H, 0, 0], fit: 'x', credit: 'MSI RTX 4060 Ti — shig0' },
+    'gpu-6700xt': { file: 'gpu-6700xt.glb', rot: [H, 0, 0], fit: 'x', credit: 'AMD RX 6700 XT — BlenderFace1' },
+    'gpu-3080': { file: 'gpu-3080.glb', rot: [PI, 0, -H], order: 'ZYX', fit: 'x', credit: 'RTX 3080 FE — samuelsurovic' },
     'gpu-4090': { file: 'gpu-4090.glb', rot: [0, 0, 0], fit: 'x', credit: 'ASUS ROG RTX 4090 — MG990' },
-    'nvme-980': { file: 'nvme-980.glb', rot: [0, 0, 0], fit: 'max', credit: 'Samsung 980 PRO — BlenderFace1' },
-    'ssd-sata': { file: 'ssd-sata.glb', rot: [0, 0, 0], fit: 'max', credit: 'SSD Sata — hlupich' },
-    'hdd-wd': { file: 'hdd-wd.glb', rot: [0, 0, 0], fit: 'max', credit: 'WD Green HDD — MG990' },
-    'fan-120': { file: 'fan-120.glb', rot: [0, 0, 0], fit: 'max', credit: 'Lian Li UNI FAN SL120 — DIEKO' },
+    'nvme-980': { file: 'nvme-980.glb', rot: [0, 0, 0], fit: 'x', credit: 'Samsung 980 PRO — BlenderFace1' },
+    'ssd-sata': { file: 'ssd-sata.glb', rot: [0, 0, 0], fit: 'x', credit: 'SSD Sata — hlupich' },
+    'hdd-wd': { file: 'hdd-wd.glb', rot: [0, 0, 0], fit: 'z', credit: 'WD Green HDD — MG990' },
     'monitor': { file: 'monitor-27.glb', rot: [0, 0, 0], fit: 'x', credit: 'PC Monitor 27 inch — Annelida' }
   };
   const missingModels = new Set();
@@ -161,6 +158,7 @@
   let lastTarget = [0, 0.5, 0];
   let selInfo = null;
   let scene3 = null;
+  let caseHasGlass = false;
 
   function cur() {
     const i = st.inst;
@@ -453,7 +451,31 @@
     if (!m || !apiRef || !apiRef.loadGLB || missingModels.has(key)) return;
     apiRef.loadGLB(MODEL_DIR + m.file).then((obj) => {
       if (!holder.parent) return;
+      // В модели две планки рядом: оставляем одну (треугольники по одну сторону от середины по оси split)
+      if (m.split !== undefined) obj.traverse((o) => {
+        const g = o.isMesh && o.geometry;
+        if (!g || !g.index || g.userData.splitDone) return;
+        g.computeBoundingBox();
+        const ax = m.split;
+        const mid = (g.boundingBox.min.getComponent(ax) + g.boundingBox.max.getComponent(ax)) / 2;
+        const pos = g.attributes.position;
+        const get = (i) => [pos.getX(i), pos.getY(i), pos.getZ(i)][ax];
+        const src = g.index.array;
+        const keep = [];
+        for (let i = 0; i < src.length; i += 3) {
+          if ((get(src[i]) + get(src[i + 1]) + get(src[i + 2])) / 3 > mid) keep.push(src[i], src[i + 1], src[i + 2]);
+        }
+        g.setIndex(keep);
+        g.computeBoundingBox();
+        g.computeBoundingSphere();
+        g.userData.splitDone = true;
+      });
+      obj.rotation.order = m.order || 'XYZ';
       obj.rotation.set(m.rot[0], m.rot[1], m.rot[2]);
+      if (m.flip) {
+        obj.scale.set(m.flip[0], m.flip[1], m.flip[2]);
+        obj.traverse((o) => { if (o.isMesh && o.material) { o.material = o.material.clone(); o.material.side = T.DoubleSide; } });
+      }
       obj.updateMatrixWorld(true);
       let b = new T.Box3().setFromObject(obj);
       const s = b.getSize(new T.Vector3());
@@ -471,7 +493,8 @@
         o.castShadow = true;
         o.userData._origMatState = { transparent: !!o.material.transparent, opacity: o.material.opacity, emissiveHex: o.material.emissive ? o.material.emissive.getHex() : 0, emissiveIntensity: o.material.emissiveIntensity || 0 };
       });
-      holder.children.filter((ch) => ch.userData.fallback).forEach((ch) => { ch.visible = false; });
+      // holder — группа процедурной заглушки: прячем её содержимое, на его место встаёт модель
+      holder.children.forEach((ch) => { ch.visible = false; });
       holder.add(obj);
       if (onReady) onReady(obj);
     }).catch(() => { missingModels.add(key); });
@@ -528,7 +551,16 @@
     cyl(T, holder, 0.014, 0.006, std(T, 0xcbd5e1, 0.8, 0.3), frontX - 0.06, topY + 0.003, 0.06);
     box(T, holder, 0.02, 0.004, 0.012, std(T, 0x2563eb, 0.2, 0.5), frontX - 0.06, topY + 0.002, 0.0);
     box(T, holder, 0.02, 0.004, 0.012, io, frontX - 0.06, topY + 0.002, -0.03);
-    attachModel(T, fb, G.C.model, [G.rearX, FY - 0.03, G.backZ], [G.frontX, topY, G.glassZ]);
+    attachModel(T, fb, G.C.model, [G.rearX, FY - 0.03, G.backZ], [G.frontX, topY, G.glassZ], (obj) => {
+      // Своё стекло модели — по переключателю «Боковое стекло»; свои вентиляторы модели прячем, крутятся наши
+      obj.traverse((o) => {
+        if (!o.isMesh) return;
+        if (/glass/i.test(o.name)) o.visible = !!st.glass;
+        if (/fan/i.test(o.name)) o.visible = false;
+        if (/glass/i.test(o.name) && o.material) { o.material.transparent = true; o.material.opacity = Math.min(o.material.opacity, 0.25); o.material.depthWrite = false; }
+      });
+      caseHasGlass = true;
+    });
   }
   function buildGlass(T, G, holder) {
     box(T, holder, G.D - 0.01, G.H - 0.01, 0.006, std(T, 0x93c5fd, 0.1, 0.05, { transparent: true, opacity: 0.18 }), 0, G.FY + G.H / 2, G.glassZ - 0.003);
@@ -710,7 +742,7 @@
         const f = fanMesh(T, (K.kind === 'tower2' ? 140 : 120) * S / 2.12);
         f.g.position.set(sk.x + dx * S, sk.y, z0 + h * 0.55);
         f.g.rotation.y = PI / 2;
-        holder.add(f.g);
+        fb.add(f.g);
         out.rotors.push({ rotor: f.rotor, kind: 'cpu' });
       });
       out.fanWire = new T.Vector3(sk.x + 40 * S, sk.y + 60 * S, z0 + 0.03);
@@ -844,8 +876,11 @@
     g.updateMatrixWorld(true);
     out.monIn = new T.Vector3(0.1, 0.25, -0.05).applyMatrix4(g.matrixWorld);
     attachModel(T, fb, 'monitor', [-0.33, 0, -0.1], [0.33, 0.62, 0.1], (obj) => {
-      // Экран-холст поверх настоящей модели
-      obj.updateMatrixWorld(true);
+      // Картинка POST и Windows — на матрицу настоящей модели
+      obj.traverse((o) => {
+        if (o.isMesh && /screen/i.test(o.name)) o.material = new T.MeshBasicMaterial({ map: tex, toneMapped: false });
+      });
+      scr.visible = false;
     });
   }
 
@@ -953,9 +988,9 @@
       return h;
     };
     if (c.case) {
-      reg('pcb_case', c.case.name, 'Корпус', `${c.case.short} · видеокарта до ${c.case.gpuMax} мм · кулер до ${c.case.coolerMax} мм`, 'Шасси с поддоном платы, кожухом блока питания и корзиной накопителей. За поддоном прокладывают кабели — через резиновые окна они выходят к разъёмам.', [0, -0.05, -0.3], (h) => buildCase(T, G, h));
+      reg('pcb_case', c.case.name, 'Корпус', `${c.case.short} · видеокарта до ${c.case.gpuMax} мм · кулер до ${c.case.coolerMax} мм`, 'Шасси с поддоном платы, кожухом блока питания и корзиной накопителей. За поддоном прокладывают кабели — через резиновые окна они выходят к разъёмам. «Рентген» делает корпус прозрачным.', [0, -0.05, -0.3], (h) => buildCase(T, G, h), true);
       reg('pcb_fans', 'Вентиляторы корпуса', 'Корпус', `${c.case.frontFans} спереди на вдув · 1 сзади на выдув`, 'Передние тянут холодный воздух через фильтр, задний выбрасывает горячий от процессора. Подключаются к SYS_FAN.', [0.3, 0, 0], (h) => buildCaseFans(T, G, h, s3.rings, s3.rotors));
-      if (st.glass) reg('pcb_glass', 'Боковое стекло', 'Корпус', 'Закалённое стекло 4 мм', 'Закрывают последним. Если кулер выше допустимого, стекло не встанет.', [0, 0, 0.5], (h) => buildGlass(T, G, h), true);
+      if (st.glass && !(caseHasGlass && c.case.id === 'mid')) reg('pcb_glass', 'Боковое стекло', 'Корпус', 'Закалённое стекло 4 мм', 'Закрывают последним. Если кулер выше допустимого, стекло не встанет.', [0, 0, 0.5], (h) => buildGlass(T, G, h), true);
     }
     if (c.psu) reg('pcb_psu', c.psu.name, 'Блок питания', `${c.psu.watts} Вт · 8-pin CPU ×${c.psu.eps} · PCIe 8-pin ×${c.psu.pcie}${c.psu.hpwr ? ' · 12VHPWR' : ''}`, 'Стоит под кожухом вентилятором вниз. От него идут все кабели питания.', [-0.25, -0.1, 0.3], (h) => buildPsu(T, G, h, c.psu));
     if (c.mobo) reg('pcb_mobo', c.mobo.name, 'Материнская плата', `${c.mobo.socket} · ${c.mobo.ram} · ${c.mobo.form} · M.2 ×${c.mobo.m2} · SATA ×${c.mobo.sata}`, 'Плата на стойках поддона. Сверху слева 8-pin процессора, справа 24-pin, внизу разъёмы корпуса: F_PANEL, USB, звук и вентиляторы.', [0, 0.1, 0.25], (h) => buildMobo(T, G, h, c.mobo, s3));
