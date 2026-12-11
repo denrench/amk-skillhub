@@ -934,3 +934,27 @@
   justify-content: space-between;
   gap: 0.5rem;
 }
+
+/* PC Builder: пошаговый конструктор */
+.s3d-bsteps { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.s3d-bstep { border: 1px solid var(--line); background: var(--bg); color: var(--muted); border-radius: 999px; padding: 0.22rem 0.55rem; font-size: 0.7rem; font-weight: 800; cursor: pointer; }
+.s3d-bstep.is-done { border-color: #22c55e; color: #16a34a; background: rgba(34, 197, 94, 0.1); }
+.s3d-bstep.is-cur { border-color: #38bdf8; color: var(--ink); background: rgba(56, 189, 248, 0.16); }
+.s3d-bhint { font-size: 0.76rem; line-height: 1.45; color: var(--muted); padding: 0.5rem 0.6rem; border-radius: 10px; border: 1px dashed var(--line); }
+.s3d-bopts { display: flex; flex-direction: column; gap: 0.35rem; }
+.s3d-bopt { display: flex; flex-direction: column; gap: 0.15rem; text-align: left; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 10px; padding: 0.5rem 0.6rem; cursor: pointer; font: inherit; }
+.s3d-bopt:hover { border-color: #7dd3fc; }
+.s3d-bopt.is-pick { border-color: #38bdf8; box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25); }
+.s3d-bopt.is-inst { border-color: #22c55e; }
+.s3d-bopt.is-bad { opacity: 0.65; }
+.s3d-bopt-name { font-size: 0.8rem; font-weight: 800; }
+.s3d-bopt-spec { font-size: 0.7rem; color: var(--muted); font-weight: 600; }
+.s3d-bopt-why { font-size: 0.7rem; font-weight: 700; }
+.s3d-bopt-why.ok { color: #16a34a; }
+.s3d-bopt-why.bad { color: #dc2626; }
+.s3d-bopt-why.warn { color: #d97706; }
+.s3d-bcables { display: flex; flex-direction: column; gap: 0.3rem; }
+.s3d-bcable { display: flex; align-items: center; gap: 0.5rem; justify-content: space-between; border: 1px solid var(--line); border-radius: 9px; padding: 0.4rem 0.55rem; font-size: 0.74rem; font-weight: 700; background: var(--bg); }
+.s3d-bcable.is-on { border-color: #22c55e; background: rgba(34, 197, 94, 0.1); }
+.s3d-bcable small { display: block; color: var(--muted); font-weight: 600; font-size: 0.68rem; }
+.s3d-bslots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.3rem; }

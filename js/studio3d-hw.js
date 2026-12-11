@@ -1261,6 +1261,9 @@
     });
   }
 
+  // Помощники для конструктора ПК (js/studio3d-pcbuild.js)
+  window.AMKHwKit = { mats, live, chip, fanUnit, fins, standScreen, plot, curve };
+
   const reg = window.AMKMechReal.register;
   reg('pc_mobo', { custom: mountMobo, credit: 'Процедурная модель: материнская плата ATX, сокет AM5, VRM, DDR5, PCIe, M.2, debug-светодиоды и Q-код' });
   reg('pc_cool', { custom: mountCooling, credit: 'Процедурная модель: процессор в разрезе, термопаста, башенный кулер с тепловыми трубками' });
