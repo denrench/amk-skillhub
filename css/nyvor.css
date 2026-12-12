@@ -963,6 +963,19 @@ html.nv-motion .nv-dial .nv-sector.is-active .nv-tick { animation: none; opacity
 :root[data-theme] .catalog-menu a { border-radius: var(--nv-r-sm) !important; transition: color var(--nv-t-fast) var(--nv-ease), background-color var(--nv-t-fast) var(--nv-ease); }
 :root[data-theme] .catalog-menu a[aria-current] { border-left: 2px solid var(--nv-accent) !important; border-radius: 0 var(--nv-r-sm) var(--nv-r-sm) 0 !important; }
 
+/* Глава учебника — одна сплошная страница для чтения */
+:root[data-theme] .lesson-layout--single { display: block !important; max-width: 780px; }
+:root[data-theme] .lesson-layout--single article { gap: 1.25rem; }
+:root[data-theme] .lesson-reading { padding: clamp(1.25rem, 3vw, 2.5rem) !important; }
+:root[data-theme] .lesson-reading,
+:root[data-theme] .lesson-reading :is(p, li) { font-size: 1.05rem; line-height: 1.75; color: var(--nv-ink-2); max-width: 68ch; }
+:root[data-theme] .lesson-reading > * + * { margin-top: 1.1em; }
+:root[data-theme] .lesson-reading .lesson-reading-lead { font-size: 1.15rem; color: var(--nv-ink); }
+:root[data-theme] .lesson-reading :is(h3, h4) { font-size: 1.12rem; color: var(--nv-ink); margin: 1.6em 0 0.5em; }
+:root[data-theme] .lesson-reading :is(ul, ol) { padding-left: 1.2em; }
+:root[data-theme] .lesson-reading .lesson-reading-tools { font-size: 0.88rem; padding-top: 1rem; border-top: 1px solid var(--nv-line); }
+:root[data-theme] .lesson-step-chip[data-done="true"] { border-color: color-mix(in srgb, var(--nv-ok) 45%, transparent) !important; color: var(--nv-ok) !important; }
+
 /* Кабинеты с боковой панелью (практикум, преподаватель, профиль, симулятор…) —
    плотные экраны: заголовки h2 и ниже — Onest, крупный Unbounded только в h1 */
 :root[data-theme] body.workshop:has(aside) main :is(h2, h3, .card-title),

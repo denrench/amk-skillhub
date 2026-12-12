@@ -255,13 +255,11 @@
     document.title = `${title} · Учебник AMK SkillHub`;
     root.innerHTML = `
       <div class="lesson-head"><div class="container stack">
-        <a href="${href(slug)}">← Все главы учебника курса</a>
-        <p class="eyebrow">${course[0]} / Урок ${String(requested).padStart(2, '0')} из ${data[slug].length} · Шаг 1 из 2 — глава учебника</p>
+        <a href="${href(slug)}">← К программе курса</a>
+        <p class="eyebrow">${course[0]} / Урок ${String(requested).padStart(2, '0')} из ${data[slug].length} · Шаг 1 из 2 — учебник</p>
         <h1>${title}</h1>
-        <div class="lesson-progress-chips" aria-label="Разделы главы">
-          <span class="lesson-step-chip" data-read-chip="explanation" data-done="${passed}">01 · Теория</span>
-          <span class="lesson-step-chip" data-read-chip="example" data-done="${passed}">02 · Разбор</span>
-          <span class="lesson-step-chip" data-read-chip="deep-dive" data-done="${passed}">03 · Нюансы</span>
+        <div class="lesson-progress-chips" aria-label="Шаги урока">
+          <span class="lesson-step-chip" data-read-chip="chapter" data-done="${passed}">${passed ? '✓ Шаг 1: учебник прочитан' : 'Шаг 1: прочитайте текст'}</span>
           <span class="lesson-step-chip" id="chip-quiz-step" data-done="${grade ? 'true' : 'false'}">${grade ? `✓ Урок сдан · ${grade}/5` : (passed ? '▶ Шаг 2: урок открыт' : '🔒 Шаг 2: урок')}</span>
         </div>
         <div class="lesson-tools">
@@ -269,51 +267,31 @@
           <button type="button" class="button lesson-tool-btn lesson-bookmark-btn" id="lesson-bookmark-btn" aria-pressed="${bookmarks.includes(key) ? 'true' : 'false'}">${bookmarks.includes(key) ? '★ В закладках' : '☆ В закладки'}</button>
         </div>
       </div></div>
-      <div class="container lesson-layout">
-        <nav class="catalog-menu lesson-nav" aria-label="Разделы главы">
-          <a href="#explanation">1. Теоретическая основа</a>
-          <a href="#example">2. Применение в работе</a>
-          <a href="#deep-dive">3. Технологические нюансы</a>
-          <a href="#practice-cta">4. Переход к уроку</a>
-        </nav>
+      <div class="container lesson-layout lesson-layout--single">
         <article>
-          <section id="explanation" class="card">
-            <p class="eyebrow">01 / Теоретическая основа</p>
-            <h2>Как это устроено</h2>
-            <p data-concept style="font-size:1.02rem;line-height:1.7;"></p>
-            <p class="muted" style="margin-top:0.75rem;font-size:0.86rem;">Ключевые инструменты направления: <strong>${toolsText}</strong></p>
-          </section>
-
-          <section id="example" class="card example">
-            <p class="eyebrow">02 / Применение в реальной работе</p>
-            <h2>Инженерный контекст и разбор ситуации</h2>
-            <p data-example style="line-height:1.7;"></p>
+          <section id="chapter-text" class="card lesson-reading">
+            <p data-concept class="lesson-reading-lead"></p>
+            <p data-example></p>
+            <div data-deep-theory></div>
             ${safety}
-          </section>
-
-          <section id="deep-dive" class="card">
-            <p class="eyebrow">03 / Углублённая теория</p>
-            <h2>На что обращает внимание специалист</h2>
-            <div style="line-height:1.7;" data-deep-theory></div>
-            <p class="muted" style="margin-top:0.9rem;font-size:0.84rem;">💡 В учебнике даётся фундаментальное понимание темы без готовых ответов на контрольные задания — проверьте свои знания самостоятельно в интерактивном практикуме!</p>
+            <p class="muted lesson-reading-tools">Ключевые инструменты направления: <strong>${toolsText}</strong></p>
           </section>
 
           <section id="practice-cta" class="card">
-            <p class="eyebrow">04 / Шаг 2 — интерактивный урок</p>
-            <h2 data-cta-title>${passed ? 'Глава прочитана — урок открыт' : 'Дочитайте главу, чтобы открыть урок'}</h2>
+            <p class="eyebrow">Шаг 2 — интерактивный урок</p>
+            <h2 data-cta-title>${passed ? 'Учебник прочитан — урок открыт' : 'Дочитайте текст, чтобы открыть урок'}</h2>
             <p class="muted" data-cta-text>${passed
               ? 'В уроке: игра по теме, 3D-модель, практическое задание с проверкой Gemini AI и итоговый тест. Оценка попадёт в калькулятор среднего балла.'
-              : 'Урок практикума опирается на эту главу. Прочитайте все три раздела — каждый отмечается, когда вы его прокрутили и задержались на нём. Можно также прослушать главу целиком.'}</p>
+              : 'Урок практикума опирается на этот текст. Прочитайте его до конца в спокойном темпе — прогресс засчитывается сам. Можно также прослушать главу целиком.'}</p>
             <div class="reading-meter" ${passed ? 'hidden' : ''} style="margin-top:0.85rem;">
               <div style="display:flex;justify-content:space-between;font-size:0.84rem;font-weight:700;">
-                <span>Прочитано разделов</span><span data-read-count>0 / 3</span>
+                <span>Прочитано</span><span data-read-count>0%</span>
               </div>
               <div class="course-meter-track"><div class="course-meter-fill" data-read-fill style="width:0%;transition:width .4s ease;"></div></div>
             </div>
             <div class="actions" style="margin-top:0.85rem;display:flex;flex-wrap:wrap;gap:10px;">
-              <a class="button primary" id="start-lesson-btn" href="${lessonLink}"${passed ? '' : ' aria-disabled="true" style="opacity:.5;pointer-events:none;"'}>${grade ? `Пройти урок ещё раз (оценка ${grade}/5) →` : passed ? 'Шаг 2: начать урок →' : '🔒 Урок откроется после главы'}</a>
-              ${requested > 1 ? `<a class="button" href="${href(slug, requested - 1)}">← Предыдущая глава</a>` : ''}
-              <a class="button" href="${next}">${requested < data[slug].length ? 'Следующая глава →' : 'К оглавлению курса'}</a>
+              <a class="button primary" id="start-lesson-btn" href="${lessonLink}"${passed ? '' : ' aria-disabled="true" style="opacity:.5;pointer-events:none;"'}>${grade ? `Пройти урок ещё раз (оценка ${grade}/5) →` : passed ? 'Шаг 2: начать урок →' : '🔒 Урок откроется после чтения'}</a>
+              <a class="button" href="${href(slug)}">К программе курса</a>
             </div>
             <p data-sync class="muted" role="status" style="margin-top:0.5rem;"></p>
           </section>
@@ -377,35 +355,30 @@
       });
     }
 
-    // --- Трекер чтения: каждый раздел засчитывается, когда он был на экране достаточно долго ---
+    // --- Трекер чтения: весь текст главы — одна страница. Засчитывается, когда студент
+    // долистал до конца и провёл над текстом время, достаточное для беглого чтения. ---
     stopReadingTracker?.();
     stopReadingTracker = null;
-    const sectionIds = ['explanation', 'example', 'deep-dive'];
-    const need = {};
-    const readMs = {};
-    sectionIds.forEach(id => {
-      const el = root.querySelector(`#${id}`);
-      const words = (el?.textContent || '').split(/\s+/).filter(Boolean).length;
-      need[id] = Math.min(15000, Math.max(3000, words * 120)); // ~8 слов в секунду — беглое чтение
-      readMs[id] = passed ? need[id] : 0;
-    });
-    const isRead = id => readMs[id] >= need[id];
+    const textEl = root.querySelector('#chapter-text');
+    const words = (textEl?.textContent || '').split(/\s+/).filter(Boolean).length;
+    const needMs = Math.min(45000, Math.max(8000, words * 120)); // ~8 слов в секунду
+    let readMs = passed ? needMs : 0;
+    let maxSeen = passed ? 1 : 0;
+    const progress = () => Math.min(1, readMs / needMs, maxSeen);
 
     function updateReadingUi() {
-      const count = sectionIds.filter(isRead).length;
-      sectionIds.forEach(id => {
-        const chip = root.querySelector(`[data-read-chip="${id}"]`);
-        if (chip) chip.dataset.done = String(isRead(id));
-      });
+      const pct = Math.round(progress() * 100);
       const countEl = root.querySelector('[data-read-count]');
-      if (countEl) countEl.textContent = `${count} / ${sectionIds.length}`;
+      if (countEl) countEl.textContent = `${pct}%`;
       const fill = root.querySelector('[data-read-fill]');
-      if (fill) fill.style.width = `${Math.round((count / sectionIds.length) * 100)}%`;
+      if (fill) fill.style.width = `${pct}%`;
     }
 
     function completeChapter() {
-      sectionIds.forEach(id => { readMs[id] = need[id]; });
+      readMs = needMs; maxSeen = 1;
       updateReadingUi();
+      const readChip = root.querySelector('[data-read-chip="chapter"]');
+      if (readChip) { readChip.dataset.done = 'true'; readChip.textContent = '✓ Шаг 1: учебник прочитан'; }
       stopReadingTracker?.();
       stopReadingTracker = null;
       if (passed) return;
@@ -424,29 +397,27 @@
       const chip = root.querySelector('#chip-quiz-step');
       if (chip) chip.textContent = '▶ Шаг 2: урок открыт';
       const titleEl = root.querySelector('[data-cta-title]');
-      if (titleEl) titleEl.textContent = 'Глава прочитана — урок открыт';
+      if (titleEl) titleEl.textContent = 'Учебник прочитан — урок открыт';
       const textEl = root.querySelector('[data-cta-text]');
       if (textEl) textEl.textContent = 'В уроке: игра по теме, 3D-модель, практическое задание с проверкой Gemini AI и итоговый тест. Оценка попадёт в калькулятор среднего балла.';
       const syncEl = root.querySelector('[data-sync]');
-      if (syncEl) syncEl.textContent = '✓ Глава прочитана. Урок практикума открыт.';
+      if (syncEl) syncEl.textContent = '✓ Учебник прочитан. Урок практикума открыт.';
       window.AMKTheme?.playSfx?.('success');
     }
 
     updateReadingUi();
-    if (!passed) {
+    if (!passed && textEl) {
       const timer = setInterval(() => {
         if (document.hidden) return;
         const vh = window.innerHeight || document.documentElement.clientHeight;
-        sectionIds.forEach(id => {
-          if (isRead(id)) return;
-          const el = root.querySelector(`#${id}`);
-          if (!el) { readMs[id] = need[id]; return; }
-          const rect = el.getBoundingClientRect();
-          const visible = Math.min(rect.bottom, vh) - Math.max(rect.top, 0);
-          if (visible >= Math.min(rect.height * 0.5, vh * 0.45)) readMs[id] += 500;
-        });
+        const rect = textEl.getBoundingClientRect();
+        if (rect.height <= 0) return;
+        const visible = Math.min(rect.bottom, vh) - Math.max(rect.top, 0);
+        if (visible > Math.min(rect.height, vh) * 0.35) readMs += 500;
+        // насколько далеко прокручен текст: какая доля уже побывала на экране
+        maxSeen = Math.max(maxSeen, Math.min(1, Math.max(0, (vh - rect.top) / rect.height)));
         updateReadingUi();
-        if (sectionIds.every(isRead)) completeChapter();
+        if (progress() >= 1) completeChapter();
       }, 500);
       stopReadingTracker = () => clearInterval(timer);
     }
