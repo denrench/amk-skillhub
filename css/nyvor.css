@@ -1006,6 +1006,129 @@ html.nv-motion .nv-dial .nv-sector.is-active .nv-tick { animation: none; opacity
 :root[data-theme="light"] :is(div, section, article, header)[class*="bg-gradient-to-"]:is([class*="rounded-2xl"], [class*="rounded-3xl"]):not(.tge-shell):not(.tge-live-pane):not(.code-workbench-container):not(#lp-video-overview-mount):not(#lp-theory-video-mount):not(.tge-shell *):not(.code-workbench-container *) :is(.text-white, .text-slate-100, .text-slate-200):not(a, button, a *, button *) { color: var(--nv-ink) !important; }
 :root[data-theme="light"] :is(div, section, article, header)[class*="bg-gradient-to-"]:is([class*="rounded-2xl"], [class*="rounded-3xl"]):not(.tge-shell):not(.tge-live-pane):not(.code-workbench-container):not(#lp-video-overview-mount):not(#lp-theory-video-mount):not(.tge-shell *):not(.code-workbench-container *) :is(.text-slate-300, .text-slate-400) { color: var(--nv-muted) !important; }
 
+/* ---------- 14. Движение: появление, отклик, загрузка, награды ---------- */
+/* Принципы: короткие (≤ 700 мс), только transform/opacity, ничего не крутится постоянно,
+   всё выключается при prefers-reduced-motion (html.nv-motion ставит nyvor-ui.js). */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+/* Первый экран: последовательное появление */
+@keyframes nv-rise { from { opacity: 0; transform: translateY(18px); } }
+@keyframes nv-fade { from { opacity: 0; } }
+@keyframes nv-dial-in { from { opacity: 0; transform: scale(0.94) rotate(-8deg); } }
+html.nv-motion .nv-hero__copy > * { animation: nv-rise 760ms var(--nv-ease-out) both; }
+html.nv-motion .nv-hero__copy > :nth-child(1) { animation-delay: 60ms; }
+html.nv-motion .nv-hero__copy > :nth-child(2) { animation-delay: 140ms; }
+html.nv-motion .nv-hero__copy > :nth-child(3) { animation-delay: 260ms; }
+html.nv-motion .nv-hero__copy > :nth-child(4) { animation-delay: 360ms; }
+html.nv-motion .nv-dial { animation: nv-dial-in 1100ms 120ms var(--nv-ease-out) both; }
+html.nv-motion .nv-hero::before { animation: nv-fade 1400ms var(--nv-ease) both; }
+/* Заголовки страниц-разделов тоже мягко поднимаются */
+html.nv-motion :is(.lesson-head h1, .catalog-head h1, .auth-intro h1, main > section:first-child h1) { animation: nv-rise 700ms 80ms var(--nv-ease-out) both; }
+
+/* Свет под курсором в Hero (только мышь, без постоянной анимации) */
+.nv-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(420px circle at var(--nv-px, 70%) var(--nv-py, 40%), color-mix(in srgb, var(--nv-accent) 9%, transparent), transparent 70%);
+  transition: opacity 600ms var(--nv-ease);
+}
+.nv-hero.is-lit::after { opacity: 1; }
+/* Параллакс шкалы: лёгкий, ≤ 40px */
+.nv-dial { translate: 0 var(--nv-par, 0px); }
+
+/* Кнопки: подъём на 1px и «нажатие» */
+:root[data-theme] :is(.amk-btn-glow, .button.primary, .btn-primary-cta, .topbar-auth-register, .nv-btn--primary, .tool-btn--primary, .pr-info-cta):hover:not(:disabled) { transform: translateY(-1px); }
+:root[data-theme] :is(button, a)[class*="bg-gradient-to-"]:hover { transform: translateY(-1px); }
+
+/* Переключатели */
+:root[data-theme] .lang-dot { transition: background-color var(--nv-t) var(--nv-ease), color var(--nv-t) var(--nv-ease) !important; }
+@keyframes nv-spin-in { from { opacity: 0; transform: rotate(-90deg) scale(0.6); } }
+html.nv-motion .theme-toggle-btn svg { animation: nv-spin-in 420ms var(--nv-ease-out); }
+:root[data-theme] .s3d-switch, :root[data-theme] .s3d-switch::after { transition: background-color var(--nv-t) var(--nv-ease), transform var(--nv-t) var(--nv-ease-out), left var(--nv-t) var(--nv-ease-out) !important; }
+
+/* Прогресс-бары всегда «доезжают», а не прыгают */
+:root[data-theme] :is(.course-meter-fill, .progress-fill, .gpa-meter-fill, .task-bar-fill, [data-read-fill], .lp-progress-fill) { transition: width 700ms var(--nv-ease-out) !important; }
+
+/* Полоса перехода между страницами */
+.nv-progress {
+  position: fixed;
+  left: 0; top: 0;
+  z-index: 2147483000;
+  height: 2px;
+  width: 100%;
+  background: var(--nv-accent);
+  transform-origin: left;
+  transform: scaleX(0);
+  pointer-events: none;
+}
+.nv-progress.is-run { animation: nv-progress 1600ms var(--nv-ease-out) forwards; }
+@keyframes nv-progress { 0% { transform: scaleX(0); } 40% { transform: scaleX(0.55); } 100% { transform: scaleX(0.85); } }
+
+/* Скелетоны, пока модули ещё не отрисовались */
+@keyframes nv-shimmer { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+:root[data-theme] :is(#photoreal-showcase-mount, #express-challenge-mount):empty {
+  min-height: 240px;
+  border-radius: var(--nv-r-lg);
+  border: 1px solid var(--nv-line);
+  background: linear-gradient(100deg, var(--nv-surface) 30%, var(--nv-surface-2) 50%, var(--nv-surface) 70%) 0 0 / 200% 100%;
+  animation: nv-shimmer 1.6s linear infinite;
+}
+:root[data-theme] #photoreal-showcase-mount:empty { min-height: 520px; }
+
+/* 3D: холст проявляется, смена профессии — мягкая перебивка */
+@keyframes nv-canvas-in { from { opacity: 0; filter: blur(6px); } }
+html.nv-motion :is(#s3d-viewport, .pr-stage) canvas { animation: nv-canvas-in 900ms var(--nv-ease-out) both; }
+#s3d-viewport canvas { transition: opacity 280ms var(--nv-ease); }
+#s3d-viewport.nv-switching canvas { opacity: 0.35; }
+
+/* Награда: «калибровочная вспышка» — 12 рисок разлетаются от точки нажатия */
+.nv-burst {
+  position: fixed;
+  z-index: 2147483001;
+  width: 0; height: 0;
+  pointer-events: none;
+}
+.nv-burst i {
+  position: absolute;
+  left: -1px; top: -9px;
+  width: 2px; height: 10px;
+  border-radius: 2px;
+  background: var(--nv-accent);
+  transform: rotate(var(--a)) translateY(-8px);
+  opacity: 0;
+  animation: nv-burst 640ms var(--nv-ease-out) forwards;
+}
+.nv-burst i:nth-child(even) { background: var(--nv-ok); height: 7px; }
+@keyframes nv-burst {
+  0% { opacity: 1; transform: rotate(var(--a)) translateY(-6px) scaleY(1.4); }
+  100% { opacity: 0; transform: rotate(var(--a)) translateY(-46px) scaleY(0.6); }
+}
+/* Успешный результат теста и прочитанная глава */
+@keyframes nv-pop { 0% { transform: scale(0.97); opacity: 0.4; } 60% { transform: scale(1.01); opacity: 1; } 100% { transform: none; } }
+@keyframes nv-ring { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--nv-ok) 45%, transparent); } to { box-shadow: 0 0 0 14px transparent; } }
+html.nv-motion .lp-quiz-result.is-pass { animation: nv-pop 520ms var(--nv-ease-out), nv-ring 900ms 120ms var(--nv-ease-out); }
+html.nv-motion .nv-success { animation: nv-pop 520ms var(--nv-ease-out), nv-ring 900ms 120ms var(--nv-ease-out); }
+:root[data-theme] .nv-success { border-color: color-mix(in srgb, var(--nv-ok) 50%, transparent) !important; }
+html.nv-motion .lesson-step-chip[data-done="true"] { animation: nv-pop 420ms var(--nv-ease-out); }
+
+/* Мобильное меню: пункты выезжают по очереди */
+html.nv-motion .amk-mobile-nav-sheet:not([hidden]) .amk-mobile-nav-links a { animation: nv-rise 420ms var(--nv-ease-out) both; }
+html.nv-motion .amk-mobile-nav-sheet:not([hidden]) .amk-mobile-nav-links a:nth-child(2) { animation-delay: 30ms; }
+html.nv-motion .amk-mobile-nav-sheet:not([hidden]) .amk-mobile-nav-links a:nth-child(3) { animation-delay: 60ms; }
+html.nv-motion .amk-mobile-nav-sheet:not([hidden]) .amk-mobile-nav-links a:nth-child(4) { animation-delay: 90ms; }
+html.nv-motion .amk-mobile-nav-sheet:not([hidden]) .amk-mobile-nav-links a:nth-child(n+5) { animation-delay: 120ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .nv-burst, .nv-progress { display: none !important; }
+  :root[data-theme] :is(#photoreal-showcase-mount, #express-challenge-mount):empty { animation: none; }
+  .nv-dial { translate: none; }
+}
+
 /* ---------- 12. Адаптивность ---------- */
 @media (max-width: 1180px) {
   /* Tailwind-шапка: на узких экранах убираем подпись под брендом и номера пунктов */

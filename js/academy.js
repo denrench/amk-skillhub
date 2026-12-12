@@ -402,6 +402,7 @@
       if (textEl) textEl.textContent = 'В уроке: игра по теме, 3D-модель, практическое задание с проверкой Gemini AI и итоговый тест. Оценка попадёт в калькулятор среднего балла.';
       const syncEl = root.querySelector('[data-sync]');
       if (syncEl) syncEl.textContent = '✓ Учебник прочитан. Урок практикума открыт.';
+      root.querySelector('#practice-cta')?.classList.add('nv-success');
       window.AMKTheme?.playSfx?.('success');
     }
 
