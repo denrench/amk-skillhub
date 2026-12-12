@@ -346,12 +346,8 @@ html.nv-scrolled[data-theme] body > header.fixed { border-bottom-color: var(--nv
 }
 :root[data-theme] .topbar nav a::before,
 :root[data-theme] body > header nav.hidden > a::before {
-  content: counter(nv-nav, decimal-leading-zero);
-  font-family: var(--nv-font-mono);
-  font-size: 0.62rem;
-  letter-spacing: 0.04em;
-  color: var(--nv-faint);
-  transition: color var(--nv-t-fast) var(--nv-ease);
+  content: none;
+  display: none;
 }
 :root[data-theme] .topbar nav a:hover,
 :root[data-theme] body > header nav.hidden > a:hover { color: var(--nv-ink) !important; background: transparent !important; }
@@ -437,11 +433,8 @@ html:not(.nv-js)[data-theme] .topbar nav a[aria-current]::after { content: ''; p
   letter-spacing: -0.02em;
 }
 :root[data-theme] .amk-mobile-nav-sheet .amk-mobile-nav-links a::before {
-  content: counter(nv-m, decimal-leading-zero);
-  font-family: var(--nv-font-mono);
-  font-size: 0.7rem;
-  color: var(--nv-faint);
-  width: 20px;
+  content: none;
+  display: none;
 }
 :root[data-theme] .amk-mobile-nav-sheet .amk-mobile-nav-links a .amk-mobile-chev { margin-left: auto; }
 :root[data-theme] .amk-mobile-nav-sheet .amk-mobile-nav-links a[aria-current="page"] { color: var(--nv-ink) !important; background: transparent !important; }
