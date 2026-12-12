@@ -10,7 +10,7 @@
     { id: 'neon', label: 'Тёмная', labelKk: 'Қараңғы', hint: 'Тёмная тема', hintKk: 'Қараңғы режим' },
     { id: 'light', label: 'Светлая', labelKk: 'Ашық', hint: 'Светлая тема для чтения', hintKk: 'Оқуға ыңғайлы ашық режим' },
   ];
-  var META = { light: '#F6F7F9', graphite: '#111318', neon: '#111318' };
+  var META = { light: '#F3F1EC', graphite: '#0D0E10', neon: '#0D0E10' };
 
   function read() {
     try {

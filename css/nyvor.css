@@ -1,0 +1,1047 @@
+/* =====================================================================
+ * AMK SkillHub × NyVor · Дизайн-система «Калибр»
+ * ---------------------------------------------------------------------
+ * Идея: платформа — это точный инструмент мастера. Графит и бумага,
+ * один сигнальный цвет, тонкие линии-«риски» и шкала из 100 делений
+ * (5 специальностей × 20 уроков) как главный геометрический мотив.
+ * Меньше элементов — больше характера.
+ *
+ * Подключается ПОСЛЕДНИМ на каждой странице (после calm.css и mobile.css).
+ * calm.css уже приглушил неон и перевёл компоненты на переменные —
+ * этот слой задаёт новые токены, типографику, геометрию и движение.
+ *
+ * Темы: тёмная (data-theme="neon", исторический id) и светлая ("light").
+ * Шрифты: Unbounded (заголовки), Onest (текст и интерфейс),
+ * JetBrains Mono (индексы, метки, цифры).
+ * ===================================================================== */
+
+/* ---------- 1. Токены ---------- */
+:root {
+  --nv-font-display: 'Unbounded', 'Onest', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --nv-font-sans: 'Onest', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --nv-font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
+
+  /* Шкала отступов — шаг 4px */
+  --nv-s1: 4px;  --nv-s2: 8px;  --nv-s3: 12px; --nv-s4: 16px;
+  --nv-s5: 24px; --nv-s6: 32px; --nv-s7: 48px; --nv-s8: 64px; --nv-s9: 96px;
+
+  /* Радиусы: точные, без «пузырей» */
+  --nv-r-xs: 4px; --nv-r-sm: 8px; --nv-r-md: 12px; --nv-r-lg: 18px; --nv-r-pill: 999px;
+
+  /* Типографическая шкала (fluid) */
+  --nv-fs-hero: clamp(2.35rem, 1.2rem + 4.4vw, 4.6rem);
+  --nv-fs-h1: clamp(1.9rem, 1.2rem + 2.4vw, 3rem);
+  --nv-fs-h2: clamp(1.45rem, 1.05rem + 1.4vw, 2.15rem);
+  --nv-fs-h3: 1.125rem;
+  --nv-fs-body: 1rem;
+  --nv-fs-small: 0.875rem;
+  --nv-fs-label: 0.72rem;
+
+  /* Движение */
+  --nv-ease: cubic-bezier(0.22, 0.7, 0.2, 1);
+  --nv-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --nv-t-fast: 140ms;
+  --nv-t: 240ms;
+  --nv-t-slow: 520ms;
+
+  --nv-container: 1240px;
+
+  /* Цвета специальностей — только для маленьких меток, не для заливок */
+  --nv-sp-it: #8C9CFF;
+  --nv-sp-graphic: #E58BCF;
+  --nv-sp-elec: #F0C24B;
+  --nv-sp-hvac: #67C3E6;
+  --nv-sp-mech: #C9A27A;
+}
+
+:root[data-theme="neon"],
+:root[data-theme="graphite"] {
+  color-scheme: dark;
+  --nv-bg: #0D0E10;
+  --nv-bg-2: #121316;
+  --nv-surface: #16171B;
+  --nv-surface-2: #1C1D22;
+  --nv-ink: #EDEBE7;
+  --nv-ink-2: #C4C1BA;
+  --nv-muted: #8D8A84;
+  --nv-faint: #5E5C58;
+  --nv-line: rgba(237, 235, 231, 0.08);
+  --nv-line-2: rgba(237, 235, 231, 0.16);
+  --nv-accent: #FF6A2B;
+  --nv-accent-hover: #FF844F;
+  --nv-accent-ink: #120B07;
+  --nv-accent-soft: rgba(255, 106, 43, 0.12);
+  --nv-accent-text: #FF8656;
+  --nv-ok: #4CC38A;
+  --nv-warn: #F0B341;
+  --nv-err: #F0605A;
+  --nv-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 18px 40px -24px rgba(0, 0, 0, 0.7);
+  --nv-header-bg: rgba(13, 14, 16, 0.78);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --nv-bg: #F3F1EC;
+  --nv-bg-2: #ECE9E3;
+  --nv-surface: #FBFAF7;
+  --nv-surface-2: #F1EEE8;
+  --nv-ink: #16150F;
+  --nv-ink-2: #36342E;
+  --nv-muted: #6B675E;
+  --nv-faint: #A29E94;
+  --nv-line: rgba(22, 21, 15, 0.10);
+  --nv-line-2: rgba(22, 21, 15, 0.20);
+  --nv-accent: #C7451A;
+  --nv-accent-hover: #A93812;
+  --nv-accent-ink: #FFFFFF;
+  --nv-accent-soft: rgba(199, 69, 26, 0.09);
+  --nv-accent-text: #B23E15;
+  --nv-ok: #17865A;
+  --nv-warn: #A86A00;
+  --nv-err: #C8372F;
+  --nv-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 18px 40px -26px rgba(40, 32, 20, 0.35);
+  --nv-header-bg: rgba(243, 241, 236, 0.82);
+
+  --nv-sp-it: #4B5BD6;
+  --nv-sp-graphic: #B03E93;
+  --nv-sp-elec: #A57A00;
+  --nv-sp-hvac: #1C7FA6;
+  --nv-sp-mech: #8A6235;
+}
+
+/* Мост: старые переменные calm.css / academy.css / workshop → новые токены */
+:root[data-theme] {
+  --bg: var(--nv-bg);
+  --bg-elev: var(--nv-bg-2);
+  --surface: var(--nv-surface);
+  --surface-solid: var(--nv-surface);
+  --surface-hover: var(--nv-surface-2);
+  --ink: var(--nv-ink);
+  --ink-soft: var(--nv-ink-2);
+  --muted: var(--nv-muted);
+  --line: var(--nv-line);
+  --line-strong: var(--nv-line-2);
+  --primary: var(--nv-accent);
+  --primary-deep: var(--nv-accent-hover);
+  --accent: var(--nv-accent);
+  --accent-2: var(--nv-muted);
+  --accent-3: var(--nv-ok);
+  --accent-ink: var(--nv-accent-ink);
+  --font-display: var(--nv-font-display);
+  --font-sans: var(--nv-font-sans);
+  --font-mono: var(--nv-font-mono);
+
+  --bg-canvas: var(--nv-bg);
+  --bg-deep: var(--nv-bg);
+  --bg-page: var(--nv-bg);
+  --bg-surface: var(--nv-surface);
+  --bg-elevated: var(--nv-surface-2);
+  --bg-card: var(--nv-surface);
+  --bg-card-hover: var(--nv-surface-2);
+  --bg-glass: var(--nv-header-bg);
+  --workshop-bg: var(--nv-bg);
+  --workshop-surface: var(--nv-surface);
+  --workshop-shell: var(--nv-bg-2);
+  --workshop-line: var(--nv-line);
+  --workshop-text: var(--nv-ink);
+  --workshop-muted: var(--nv-muted);
+  --workshop-accent: var(--nv-accent);
+  --text-primary: var(--nv-ink);
+  --text-secondary: var(--nv-ink-2);
+  --text-muted: var(--nv-muted);
+  --border-subtle: var(--nv-line);
+  --border-default: var(--nv-line);
+  --border-strong: var(--nv-line-2);
+  --accent-primary: var(--nv-accent);
+  --accent-primary-hover: var(--nv-accent-hover);
+  --accent-primary-ink: var(--nv-accent-ink);
+  --accent-secondary: var(--nv-muted);
+  --accent-secondary-soft: var(--nv-accent-soft);
+}
+
+/* ---------- 2. База ---------- */
+:root[data-theme] body {
+  font-family: var(--nv-font-sans) !important;
+  background: var(--nv-bg) !important;
+  background-image: none !important;
+  color: var(--nv-ink);
+  font-feature-settings: 'ss01', 'cv11';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+:root[data-theme] ::selection { background: var(--nv-accent); color: var(--nv-accent-ink); }
+
+/* Tailwind-страницы задавали шрифт классом font-sans и своими семействами */
+:root[data-theme] body :is(.font-sans, button, input, select, textarea) { font-family: var(--nv-font-sans); }
+:root[data-theme] :is(.font-mono, code, kbd, pre, samp) { font-family: var(--nv-font-mono) !important; }
+
+/* Заголовки: Unbounded только для h1/h2 — крупно, плотно, без капса */
+:root[data-theme] h1,
+:root[data-theme] h2,
+:root[data-theme] .section h2,
+:root[data-theme] .landing-hero h1,
+:root[data-theme] .pr-section-title,
+:root[data-theme] .tools-heading {
+  font-family: var(--nv-font-display) !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.035em !important;
+  line-height: 1.08 !important;
+  text-transform: none;
+  text-wrap: balance;
+}
+:root[data-theme] :is(h3, h4, h5) {
+  font-family: var(--nv-font-sans);
+  letter-spacing: -0.01em;
+}
+:root[data-theme] p { text-wrap: pretty; }
+
+/* Надзаголовок — моно-метка с риской слева */
+:root[data-theme] .eyebrow,
+:root[data-theme] .nv-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--nv-font-mono) !important;
+  font-size: var(--nv-fs-label) !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.12em !important;
+  text-transform: uppercase;
+  color: var(--nv-muted) !important;
+}
+:root[data-theme] .eyebrow::before,
+:root[data-theme] .nv-label::before {
+  content: '';
+  width: 18px;
+  height: 1px;
+  background: var(--nv-accent);
+  flex: none;
+}
+
+/* Ссылки и фокус */
+:root[data-theme] a:focus-visible,
+:root[data-theme] button:focus-visible,
+:root[data-theme] [tabindex]:focus-visible,
+:root[data-theme] summary:focus-visible {
+  outline: 2px solid var(--nv-accent) !important;
+  outline-offset: 3px !important;
+  border-radius: var(--nv-r-sm);
+}
+
+/* Полоса прокрутки — тонкая, в тон */
+:root[data-theme] { scrollbar-color: var(--nv-line-2) transparent; }
+:root[data-theme] ::-webkit-scrollbar { width: 10px; height: 10px; }
+:root[data-theme] ::-webkit-scrollbar-thumb { background: var(--nv-line-2); border-radius: 10px; border: 3px solid var(--nv-bg); }
+:root[data-theme] ::-webkit-scrollbar-track { background: transparent; }
+
+:root[data-theme] .container { width: min(100% - 2.5rem, var(--nv-container)); }
+:root[data-theme] .muted { color: var(--nv-muted) !important; }
+:root[data-theme] .section { padding-block: clamp(3rem, 7vw, 6rem); }
+
+/* Шапка раздела: заголовок + линейка-риски под ним */
+:root[data-theme] .section-head {
+  position: relative;
+  align-items: end;
+  gap: 1.25rem 2rem;
+  padding-bottom: 1.5rem;
+  margin-bottom: 2rem;
+  border-bottom: 1px solid var(--nv-line);
+}
+:root[data-theme] .section-head::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 64px;
+  height: 7px;
+  background: repeating-linear-gradient(90deg, var(--nv-accent) 0 1px, transparent 1px 8px);
+  transform-origin: left;
+}
+:root[data-theme] .section-head h2 { margin: 0.35rem 0 0.5rem; font-size: var(--nv-fs-h2); }
+
+/* ---------- 3. Движение и переходы ---------- */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: nv-vt-out 160ms var(--nv-ease) both; }
+::view-transition-new(root) { animation: nv-vt-in 300ms var(--nv-ease-out) both; }
+@keyframes nv-vt-out { to { opacity: 0; } }
+@keyframes nv-vt-in { from { opacity: 0; transform: translateY(6px); } }
+
+/* Появление при прокрутке: только когда JS включил режим (без JS всё видно) */
+html.nv-motion .nv-reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity var(--nv-t-slow) var(--nv-ease-out), transform var(--nv-t-slow) var(--nv-ease-out);
+  transition-delay: calc(var(--nv-i, 0) * 60ms);
+}
+html.nv-motion .nv-reveal.is-in { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
+  html.nv-motion .nv-reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+  :root[data-theme] *, :root[data-theme] *::before, :root[data-theme] *::after {
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- 4. Шапка и навигация ---------- */
+/* Общая идея для всех шапок: стекло без свечения, тонкая линия,
+   пункты меню с моно-номерами и скользящей риской под активным пунктом. */
+:root[data-theme] .topbar,
+:root[data-theme] body > header.fixed,
+:root[data-theme] body > header.sticky {
+  background: var(--nv-header-bg) !important;
+  -webkit-backdrop-filter: saturate(140%) blur(14px) !important;
+  backdrop-filter: saturate(140%) blur(14px) !important;
+  border-bottom: 1px solid var(--nv-line) !important;
+  box-shadow: none !important;
+  transition: border-color var(--nv-t) var(--nv-ease), background-color var(--nv-t) var(--nv-ease);
+}
+:root[data-theme] .topbar .container { min-height: 68px; gap: 12px 20px !important; }
+:root[data-theme] body > header.fixed > div,
+:root[data-theme] body > header.sticky > div { height: 68px; }
+html.nv-scrolled[data-theme] .topbar,
+html.nv-scrolled[data-theme] body > header.fixed { border-bottom-color: var(--nv-line-2) !important; }
+
+/* Бренд */
+:root[data-theme] .brand {
+  font-family: var(--nv-font-sans) !important;
+  font-weight: 700 !important;
+  font-size: 1rem !important;
+  letter-spacing: -0.02em;
+  gap: 10px !important;
+}
+:root[data-theme] .brand:hover { transform: none !important; }
+:root[data-theme] .brand-logo { border-radius: 9px; transition: transform var(--nv-t) var(--nv-ease); }
+:root[data-theme] .brand:hover .brand-logo { transform: rotate(-6deg); }
+:root[data-theme] body > header :is(.bg-gradient-to-tr, .bg-gradient-to-br).rounded-2xl {
+  background: var(--nv-line-2) !important;
+  box-shadow: none !important;
+}
+:root[data-theme] body > header .bg-indigo-500\/20.tracking-widest {
+  background: transparent !important;
+  border-color: var(--nv-line-2) !important;
+  color: var(--nv-muted) !important;
+  font-family: var(--nv-font-mono);
+  font-weight: 500 !important;
+}
+
+/* Пункты меню */
+:root[data-theme] .topbar nav,
+:root[data-theme] body > header nav.hidden { position: relative; gap: 2px !important; counter-reset: nv-nav; }
+:root[data-theme] .topbar nav a,
+:root[data-theme] body > header nav.hidden > a {
+  counter-increment: nv-nav;
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 10px 12px !important;
+  border-radius: var(--nv-r-sm) !important;
+  background: transparent !important;
+  color: var(--nv-muted) !important;
+  font-size: 0.9rem !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.005em;
+  transition: color var(--nv-t-fast) var(--nv-ease) !important;
+}
+:root[data-theme] .topbar nav a::before,
+:root[data-theme] body > header nav.hidden > a::before {
+  content: counter(nv-nav, decimal-leading-zero);
+  font-family: var(--nv-font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.04em;
+  color: var(--nv-faint);
+  transition: color var(--nv-t-fast) var(--nv-ease);
+}
+:root[data-theme] .topbar nav a:hover,
+:root[data-theme] body > header nav.hidden > a:hover { color: var(--nv-ink) !important; background: transparent !important; }
+:root[data-theme] .topbar nav a[aria-current],
+:root[data-theme] body > header nav.hidden > a[aria-current] { color: var(--nv-ink) !important; background: transparent !important; font-weight: 600 !important; }
+:root[data-theme] .topbar nav a[aria-current]::before,
+:root[data-theme] body > header nav.hidden > a[aria-current]::before,
+:root[data-theme] .topbar nav a:hover::before,
+:root[data-theme] body > header nav.hidden > a:hover::before { color: var(--nv-accent); }
+
+/* Скользящая риска (рисует js/nyvor-ui.js; без JS — статичная под активным пунктом) */
+.nv-nav-ink {
+  position: absolute;
+  left: 0;
+  bottom: 2px;
+  height: 2px;
+  width: var(--nv-ink-w, 0);
+  transform: translateX(var(--nv-ink-x, 0));
+  background: var(--nv-accent);
+  border-radius: 2px;
+  opacity: var(--nv-ink-o, 0);
+  pointer-events: none;
+  transition: transform 360ms var(--nv-ease-out), width 360ms var(--nv-ease-out), opacity var(--nv-t) var(--nv-ease);
+}
+html:not(.nv-js)[data-theme] .topbar nav a[aria-current]::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: 2px; height: 2px; background: var(--nv-accent); }
+
+/* Вход / регистрация в шапке */
+:root[data-theme] .topbar-auth { gap: 6px !important; }
+:root[data-theme] .topbar-auth-btn { min-height: 38px; padding: 0 14px !important; font-size: 0.875rem !important; }
+:root[data-theme] .topbar-auth-login { color: var(--nv-ink-2) !important; }
+:root[data-theme] .topbar-auth-login:hover { color: var(--nv-ink) !important; background: transparent !important; }
+
+/* Язык и тема — тихие моно-переключатели */
+:root[data-theme] .lang-switch { border-radius: var(--nv-r-pill) !important; border-color: var(--nv-line) !important; padding: 2px !important; }
+:root[data-theme] .lang-dot { font-family: var(--nv-font-mono) !important; font-weight: 500 !important; letter-spacing: 0.04em; border-radius: var(--nv-r-pill) !important; }
+:root[data-theme] .lang-dot.is-active,
+:root[data-theme] .lang-dot[aria-pressed="true"] { background: var(--nv-ink) !important; color: var(--nv-bg) !important; }
+:root[data-theme] .theme-toggle-btn {
+  border-radius: var(--nv-r-pill) !important;
+  border-color: var(--nv-line) !important;
+  color: var(--nv-ink-2) !important;
+  transition: color var(--nv-t-fast) var(--nv-ease), border-color var(--nv-t-fast) var(--nv-ease), transform var(--nv-t) var(--nv-ease) !important;
+}
+:root[data-theme] .theme-toggle-btn:hover { color: var(--nv-ink) !important; border-color: var(--nv-line-2) !important; background: transparent !important; transform: rotate(-18deg); }
+
+/* Мобильное меню: полноэкранный «указатель» с крупными номерами */
+:root[data-theme] .amk-mobile-burger-btn {
+  border-radius: var(--nv-r-pill) !important;
+  border: 1px solid var(--nv-line-2) !important;
+  background: transparent !important;
+  color: var(--nv-ink) !important;
+  font-size: 16px !important;
+  font-weight: 500 !important;
+}
+:root[data-theme] .amk-mobile-burger-btn[aria-expanded="true"] { background: var(--nv-ink) !important; color: var(--nv-bg) !important; border-color: var(--nv-ink) !important; }
+:root[data-theme] .amk-mobile-nav-backdrop { background: color-mix(in srgb, var(--nv-bg) 70%, transparent) !important; }
+:root[data-theme] .amk-mobile-nav-sheet {
+  left: 10px !important;
+  right: 10px !important;
+  border-radius: var(--nv-r-lg) !important;
+  background: var(--nv-surface) !important;
+  border: 1px solid var(--nv-line-2) !important;
+  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.55) !important;
+  padding: 10px !important;
+  gap: 10px !important;
+  animation: nv-sheet-in 280ms var(--nv-ease-out) both;
+}
+@keyframes nv-sheet-in { from { opacity: 0; transform: translateY(-8px); } }
+:root[data-theme] .amk-mobile-nav-links { counter-reset: nv-m; gap: 0 !important; }
+:root[data-theme] .amk-mobile-nav-sheet .amk-mobile-nav-links a {
+  counter-increment: nv-m;
+  justify-content: flex-start !important;
+  gap: 14px;
+  min-height: 54px !important;
+  padding: 0 12px !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--nv-line) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  font-family: var(--nv-font-display);
+  font-size: 1.05rem !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.02em;
+}
+:root[data-theme] .amk-mobile-nav-sheet .amk-mobile-nav-links a::before {
+  content: counter(nv-m, decimal-leading-zero);
+  font-family: var(--nv-font-mono);
+  font-size: 0.7rem;
+  color: var(--nv-faint);
+  width: 20px;
+}
+:root[data-theme] .amk-mobile-nav-sheet .amk-mobile-nav-links a .amk-mobile-chev { margin-left: auto; }
+:root[data-theme] .amk-mobile-nav-sheet .amk-mobile-nav-links a[aria-current="page"] { color: var(--nv-ink) !important; background: transparent !important; }
+:root[data-theme] .amk-mobile-nav-sheet .amk-mobile-nav-links a[aria-current="page"]::before { color: var(--nv-accent); }
+:root[data-theme] :is(.amk-mobile-theme-btn, .amk-mobile-sfx-btn) { border-radius: var(--nv-r-pill) !important; background: transparent !important; border-color: var(--nv-line-2) !important; font-family: var(--nv-font-sans) !important; font-weight: 500 !important; }
+:root[data-theme] .amk-mobile-theme-btn.is-active { background: var(--nv-ink) !important; color: var(--nv-bg) !important; border-color: var(--nv-ink) !important; }
+:root[data-theme] .amk-mobile-theme-row { grid-template-columns: repeat(2, minmax(0, 1fr)) 44px !important; border-top: 0 !important; }
+:root[data-theme] .amk-mobile-nav-sheet a.amk-mobile-auth-login,
+:root[data-theme] .amk-mobile-nav-sheet a.amk-mobile-auth-register { border-radius: var(--nv-r-pill) !important; min-height: 46px; }
+:root[data-theme] .amk-mobile-nav-sheet a.amk-mobile-auth-register { background: var(--nv-accent) !important; color: var(--nv-accent-ink) !important; border-color: var(--nv-accent) !important; }
+:root[data-theme] .amk-mobile-nav-sheet a.amk-mobile-auth-login { background: transparent !important; color: var(--nv-ink) !important; border: 1px solid var(--nv-line-2) !important; }
+
+/* ---------- 5. Кнопки ---------- */
+/* Главная: сигнальный цвет, тёмный текст (контраст ≥ 7:1), стрелка «едет» при наведении.
+   Вторичная: тонкая обводка. Третичная: текст. */
+:root[data-theme] .amk-btn-glow,
+:root[data-theme] .button.primary,
+:root[data-theme] .btn-primary-cta,
+:root[data-theme] .topbar-auth-register,
+:root[data-theme] .lpath-btn--primary,
+:root[data-theme] .lp-nav-btn--primary,
+:root[data-theme] .pr-info-cta,
+:root[data-theme] .tool-btn--primary,
+:root[data-theme] .nv-btn--primary,
+:root[data-theme] a[class*="bg-gradient-to-"],
+:root[data-theme] button[class*="bg-gradient-to-"],
+:root[data-theme] :is(a, button).bg-indigo-600,
+:root[data-theme] :is(a, button).bg-indigo-500 {
+  background: var(--nv-accent) !important;
+  background-image: none !important;
+  color: var(--nv-accent-ink) !important;
+  border: 1px solid var(--nv-accent) !important;
+  border-radius: var(--nv-r-pill) !important;
+  box-shadow: none !important;
+  font-family: var(--nv-font-sans) !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.005em;
+  text-shadow: none !important;
+  transform: none;
+  transition: background-color var(--nv-t-fast) var(--nv-ease), border-color var(--nv-t-fast) var(--nv-ease), transform var(--nv-t-fast) var(--nv-ease) !important;
+}
+:root[data-theme] :is(.amk-btn-glow, .button.primary, .btn-primary-cta, .topbar-auth-register, .lpath-btn--primary, .pr-info-cta, .tool-btn--primary, .nv-btn--primary, a[class*="bg-gradient-to-"], button[class*="bg-gradient-to-"], :is(a, button).bg-indigo-600, :is(a, button).bg-indigo-500) * {
+  color: inherit !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+:root[data-theme] :is(.amk-btn-glow, .button.primary, .btn-primary-cta, .topbar-auth-register, .lpath-btn--primary, .pr-info-cta, .tool-btn--primary, .nv-btn--primary, a[class*="bg-gradient-to-"], button[class*="bg-gradient-to-"], :is(a, button).bg-indigo-600, :is(a, button).bg-indigo-500):hover:not(:disabled) {
+  background: var(--nv-accent-hover) !important;
+  border-color: var(--nv-accent-hover) !important;
+}
+:root[data-theme] :is(.amk-btn-glow, .button, .btn-primary-cta, .tool-btn, .nv-btn, .lp-nav-btn, .lpath-btn, a[class*="bg-gradient-to-"], button[class*="bg-gradient-to-"]):active:not(:disabled) { transform: scale(0.98) !important; }
+
+:root[data-theme] .amk-btn-glass,
+:root[data-theme] .amk-btn-ghost,
+:root[data-theme] .button:not(.primary),
+:root[data-theme] .btn-secondary-outline,
+:root[data-theme] .tool-btn:not(.tool-btn--primary),
+:root[data-theme] .nv-btn:not(.nv-btn--primary),
+:root[data-theme] .lpath-btn:not(.lpath-btn--primary),
+:root[data-theme] .lp-nav-btn:not(.lp-nav-btn--primary) {
+  background: transparent !important;
+  color: var(--nv-ink) !important;
+  border: 1px solid var(--nv-line-2) !important;
+  border-radius: var(--nv-r-pill) !important;
+  box-shadow: none !important;
+  font-family: var(--nv-font-sans) !important;
+  font-weight: 500 !important;
+  transition: border-color var(--nv-t-fast) var(--nv-ease), background-color var(--nv-t-fast) var(--nv-ease), transform var(--nv-t-fast) var(--nv-ease) !important;
+}
+:root[data-theme] :is(.amk-btn-glass, .amk-btn-ghost, .button:not(.primary), .btn-secondary-outline, .tool-btn:not(.tool-btn--primary), .nv-btn:not(.nv-btn--primary), .lpath-btn:not(.lpath-btn--primary), .lp-nav-btn:not(.lp-nav-btn--primary)):hover:not(:disabled) {
+  background: transparent !important;
+  border-color: var(--nv-ink) !important;
+  color: var(--nv-ink) !important;
+}
+:root[data-theme] :is(button, .button, .tool-btn, .nv-btn):disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* Общий размер кнопок */
+:root[data-theme] :is(.amk-btn-glow, .amk-btn-ghost, .amk-btn-glass, .button, .nv-btn) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 0 22px !important;
+  font-size: 0.95rem !important;
+  text-decoration: none;
+}
+:root[data-theme] .tool-btn { border-radius: var(--nv-r-pill) !important; min-height: 38px; }
+
+/* Стрелка, которая сдвигается при наведении */
+.nv-arrow { display: inline-block; transition: transform var(--nv-t) var(--nv-ease-out); }
+a:hover > .nv-arrow, button:hover > .nv-arrow, a:focus-visible > .nv-arrow { transform: translateX(4px); }
+
+/* ---------- 6. Формы ---------- */
+:root[data-theme] :is(.tool-input, .field input, .field select, .field textarea, .auth-card input, .auth-panel input, .nv-input),
+:root[data-theme] body.workshop main :is(input[type="text"], input[type="email"], input[type="password"], input[type="search"], input[type="number"], input[type="tel"], input[type="url"], input[type="date"], select, textarea):not([class*="opacity-0"]) {
+  background-color: var(--nv-surface) !important;
+  color: var(--nv-ink) !important;
+  border: 1px solid var(--nv-line-2) !important;
+  border-radius: var(--nv-r-md) !important;
+  box-shadow: none !important;
+  font-family: var(--nv-font-sans) !important;
+  transition: border-color var(--nv-t-fast) var(--nv-ease), box-shadow var(--nv-t-fast) var(--nv-ease) !important;
+}
+:root[data-theme] :is(.tool-input, .field input, .field select, .field textarea, .auth-card input, .auth-panel input, .nv-input):hover,
+:root[data-theme] body.workshop main :is(input[type="text"], input[type="email"], input[type="password"], input[type="search"], input[type="number"], select, textarea):hover { border-color: var(--nv-muted) !important; }
+:root[data-theme] :is(.tool-input, .field input, .field select, .field textarea, .auth-card input, .auth-panel input, .nv-input):focus,
+:root[data-theme] body.workshop main :is(input[type="text"], input[type="email"], input[type="password"], input[type="search"], input[type="number"], input[type="tel"], input[type="url"], input[type="date"], select, textarea):focus {
+  outline: none !important;
+  border-color: var(--nv-accent) !important;
+  box-shadow: 0 0 0 3px var(--nv-accent-soft) !important;
+}
+:root[data-theme] :is(input, textarea)::placeholder { color: var(--nv-faint) !important; opacity: 1; }
+:root[data-theme] :is(input[type="checkbox"], input[type="radio"], input[type="range"], progress) { accent-color: var(--nv-accent); }
+:root[data-theme] label { font-family: var(--nv-font-sans); }
+
+/* Чипы / фильтры */
+:root[data-theme] .tool-chip {
+  border-radius: var(--nv-r-pill) !important;
+  border: 1px solid var(--nv-line-2) !important;
+  background: transparent !important;
+  color: var(--nv-ink-2) !important;
+  font-weight: 500 !important;
+  box-shadow: none !important;
+}
+:root[data-theme] .tool-chip[aria-pressed="true"],
+:root[data-theme] .tool-chip.is-active { background: var(--nv-ink) !important; color: var(--nv-bg) !important; border-color: var(--nv-ink) !important; }
+
+/* ---------- 7. Карточки ---------- */
+/* Подпись системы: «калибровочные уголки» — при наведении в углах карточки
+   проявляются риски сигнального цвета. Рисуются фоном (без ::before/::after),
+   поэтому не конфликтуют со старыми псевдоэлементами. */
+:root[data-theme] :is(.card, .card-link, .tool-card, .pr-info, .s3d-card, .nv-card) {
+  --nv-c: 0px;
+  background-color: var(--nv-surface) !important;
+  background-image:
+    linear-gradient(var(--nv-accent), var(--nv-accent)), linear-gradient(var(--nv-accent), var(--nv-accent)),
+    linear-gradient(var(--nv-accent), var(--nv-accent)), linear-gradient(var(--nv-accent), var(--nv-accent)),
+    linear-gradient(var(--nv-accent), var(--nv-accent)), linear-gradient(var(--nv-accent), var(--nv-accent)),
+    linear-gradient(var(--nv-accent), var(--nv-accent)), linear-gradient(var(--nv-accent), var(--nv-accent)) !important;
+  background-repeat: no-repeat !important;
+  background-position: 0 0, 0 0, 100% 0, 100% 0, 0 100%, 0 100%, 100% 100%, 100% 100% !important;
+  background-size: var(--nv-c) 1px, 1px var(--nv-c), var(--nv-c) 1px, 1px var(--nv-c), var(--nv-c) 1px, 1px var(--nv-c), var(--nv-c) 1px, 1px var(--nv-c) !important;
+  border: 1px solid var(--nv-line) !important;
+  border-radius: var(--nv-r-lg) !important;
+  box-shadow: none !important;
+  transition: background-size var(--nv-t) var(--nv-ease-out), border-color var(--nv-t) var(--nv-ease), transform var(--nv-t) var(--nv-ease-out) !important;
+}
+:root[data-theme] :is(.card-link, .tool-card, .nv-card):hover,
+:root[data-theme] :is(.card-link, .nv-card):focus-visible {
+  --nv-c: 14px;
+  border-color: var(--nv-line-2) !important;
+}
+:root[data-theme] .card-link:hover { transform: translateY(-2px) !important; }
+:root[data-theme] :is(.card, .card-link) h3 { font-weight: 600; letter-spacing: -0.015em; }
+:root[data-theme] .course-num {
+  font-family: var(--nv-font-mono) !important;
+  font-size: 0.72rem !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.08em;
+  color: var(--nv-muted) !important;
+}
+:root[data-theme] .course-num::before { background: var(--nv-accent) !important; box-shadow: none !important; }
+
+:root[data-theme] .tool-card-head h3 { font-weight: 600 !important; }
+:root[data-theme] .tool-count { font-family: var(--nv-font-mono); font-size: 0.72rem !important; color: var(--nv-muted) !important; letter-spacing: 0.02em; }
+:root[data-theme] :is(.gpa-meter-fill, .task-bar-fill, .course-meter-fill, .progress-fill) { background: var(--nv-accent) !important; background-image: none !important; box-shadow: none !important; }
+:root[data-theme] :is(.gpa-meter-track, .task-bar-track) { background: var(--nv-line) !important; border-radius: 99px; }
+:root[data-theme] .gpa-stat strong { font-family: var(--nv-font-display); font-weight: 500; letter-spacing: -0.03em; }
+
+/* Полоса CTA — плоский блок с крупной типографикой */
+:root[data-theme] .cta-band {
+  background: var(--nv-surface) !important;
+  background-image: none !important;
+  border: 1px solid var(--nv-line) !important;
+  border-radius: var(--nv-r-lg) !important;
+  box-shadow: none !important;
+  padding: clamp(1.75rem, 4vw, 3rem) !important;
+  position: relative;
+  overflow: hidden;
+}
+:root[data-theme] .cta-band::before { display: none !important; }
+:root[data-theme] .cta-band h2 { font-size: var(--nv-fs-h2) !important; color: var(--nv-ink) !important; }
+:root[data-theme] .cta-band p { color: var(--nv-muted) !important; }
+
+/* 3D-витрина главной: вкладки сцен и кнопки света — сегменты */
+:root[data-theme] :is(.pr-tab, .pr-bg-btn) { border-radius: var(--nv-r-pill) !important; font-family: var(--nv-font-sans) !important; transition: border-color var(--nv-t-fast) var(--nv-ease), background-color var(--nv-t-fast) var(--nv-ease) !important; }
+:root[data-theme] :is(.pr-tab, .pr-bg-btn):hover { border-color: var(--nv-line-2) !important; }
+:root[data-theme] .pr-tab.pr-tab[aria-selected="true"],
+:root[data-theme] .pr-tab.pr-tab.is-active,
+:root[data-theme] .pr-bg-btn.pr-bg-btn[aria-pressed="true"],
+:root[data-theme] .pr-bg-btn.pr-bg-btn.is-active { background: var(--nv-ink) !important; border-color: var(--nv-ink) !important; color: var(--nv-bg) !important; }
+:root[data-theme] .pr-tab.pr-tab[aria-selected="true"] *,
+:root[data-theme] .pr-tab.pr-tab.is-active *,
+:root[data-theme] .pr-bg-btn.pr-bg-btn[aria-pressed="true"] * { color: var(--nv-bg) !important; }
+:root[data-theme] .pr-tab-course { font-family: var(--nv-font-mono) !important; letter-spacing: 0.04em; }
+:root[data-theme] .pr-stage { border-radius: var(--nv-r-lg) !important; border-color: var(--nv-line) !important; }
+
+/* ---------- 8. Главная: Hero «Шкала» ---------- */
+:root[data-theme] .nv-hero {
+  position: relative;
+  padding: clamp(2.5rem, 6vw, 5.5rem) 0 clamp(2rem, 4vw, 3rem);
+  overflow: hidden;
+}
+/* фон — едва заметная миллиметровка, гаснущая к краям */
+:root[data-theme] .nv-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--nv-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--nv-line) 1px, transparent 1px);
+  background-size: 48px 48px;
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 70% 40%, #000 0%, transparent 75%);
+  mask-image: radial-gradient(ellipse 70% 60% at 70% 40%, #000 0%, transparent 75%);
+  opacity: 0.6;
+  pointer-events: none;
+}
+.nv-hero__grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  align-items: center;
+  gap: clamp(2rem, 5vw, 4.5rem);
+}
+.nv-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 1.75rem;
+  padding: 6px 14px 6px 10px;
+  border: 1px solid var(--nv-line-2);
+  border-radius: var(--nv-r-pill);
+  font-family: var(--nv-font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  color: var(--nv-ink-2);
+}
+.nv-kicker__dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--nv-ok);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--nv-ok) 22%, transparent);
+}
+:root[data-theme] .nv-hero__title {
+  font-size: var(--nv-fs-hero) !important;
+  line-height: 1.02 !important;
+  letter-spacing: -0.045em !important;
+  font-weight: 500 !important;
+  margin: 0 0 1.5rem;
+  color: var(--nv-ink);
+  max-width: 13ch;
+}
+.nv-hero__title em {
+  font-style: normal;
+  color: var(--nv-accent-text);
+  position: relative;
+  white-space: nowrap;
+}
+/* риски под акцентным словом */
+.nv-hero__title em::after {
+  content: '';
+  position: absolute;
+  left: 0.04em;
+  right: 0.04em;
+  bottom: -0.06em;
+  height: 0.12em;
+  background: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 10px);
+  opacity: 0.5;
+  transform-origin: left;
+  animation: nv-ruler 1100ms 300ms var(--nv-ease-out) both;
+}
+@keyframes nv-ruler { from { transform: scaleX(0); } }
+.nv-hero__lead {
+  max-width: 46ch;
+  margin: 0 0 2.25rem;
+  font-size: clamp(1.02rem, 0.95rem + 0.3vw, 1.18rem);
+  line-height: 1.6;
+  color: var(--nv-ink-2);
+}
+.nv-hero__actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+
+/* Шкала: 100 делений = 100 уроков, 5 секторов = 5 специальностей */
+.nv-dial {
+  position: relative;
+  width: min(100%, 520px);
+  margin-inline: auto;
+  aspect-ratio: 1;
+}
+.nv-dial svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.nv-dial .nv-tick { stroke: var(--nv-line-2); stroke-width: 1.4; stroke-linecap: round; transition: stroke var(--nv-t) var(--nv-ease), opacity var(--nv-t) var(--nv-ease); }
+.nv-dial .nv-tick.is-major { stroke: var(--nv-muted); stroke-width: 1.6; }
+.nv-dial .nv-ring { fill: none; stroke: var(--nv-line); stroke-width: 1; }
+.nv-dial .nv-ring--dash { stroke-dasharray: 2 6; }
+.nv-dial .nv-sector-hit { fill: none; stroke: transparent; stroke-width: 74; cursor: pointer; pointer-events: stroke; }
+.nv-dial .nv-sector-hit:focus { outline: none; }
+.nv-dial .nv-sector-arc { fill: none; stroke: var(--sp); stroke-width: 2; stroke-linecap: round; opacity: 0.0; transition: opacity var(--nv-t) var(--nv-ease); }
+.nv-dial .nv-sector-num { font-family: var(--nv-font-mono); font-size: 11px; fill: var(--nv-faint); letter-spacing: 0.06em; transition: fill var(--nv-t) var(--nv-ease); }
+.nv-dial .nv-needle { transition: transform 700ms var(--nv-ease-out); transform-origin: 200px 200px; }
+.nv-dial .nv-needle line { stroke: var(--nv-accent); stroke-width: 2; stroke-linecap: round; }
+.nv-dial .nv-needle circle { fill: var(--nv-accent); }
+.nv-dial .nv-hub { fill: var(--nv-bg); stroke: var(--nv-line-2); }
+.nv-dial[data-active] .nv-tick { opacity: 0.45; }
+.nv-dial .nv-sector.is-active .nv-tick { stroke: var(--sp); opacity: 1; }
+.nv-dial .nv-sector.is-active .nv-sector-arc { opacity: 1; }
+.nv-dial .nv-sector.is-active .nv-sector-num { fill: var(--nv-ink); }
+.nv-dial .nv-sector.is-done .nv-tick.is-done { stroke: var(--nv-ink-2); }
+.nv-dial__readout {
+  position: absolute;
+  inset: 27%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+}
+.nv-dial__idx { font-family: var(--nv-font-mono); font-size: 0.7rem; letter-spacing: 0.1em; color: var(--nv-muted); }
+.nv-dial__name { margin: 8px 0 6px; max-width: 11ch; font-family: var(--nv-font-display); font-weight: 500; font-size: clamp(0.95rem, 0.8rem + 0.6vw, 1.25rem); letter-spacing: -0.03em; line-height: 1.1; color: var(--nv-ink); }
+.nv-dial__meta { font-size: 0.8rem; color: var(--nv-muted); }
+.nv-dial__readout > * { transition: opacity 180ms var(--nv-ease); }
+.nv-dial__readout.is-swap > * { opacity: 0; }
+
+/* Анимация сборки шкалы при загрузке */
+html.nv-motion .nv-dial .nv-tick { opacity: 0; animation: nv-tick-in 500ms var(--nv-ease-out) forwards; animation-delay: calc(var(--k) * 7ms + 150ms); }
+html.nv-motion .nv-dial[data-active] .nv-tick { animation: none; opacity: 0.45; }
+html.nv-motion .nv-dial .nv-sector.is-active .nv-tick { animation: none; opacity: 1; }
+@keyframes nv-tick-in { to { opacity: 1; } }
+
+/* Строка характеристик под Hero */
+.nv-specs {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: clamp(2.5rem, 5vw, 4rem) 0 0;
+  border-top: 1px solid var(--nv-line);
+}
+.nv-specs > div { padding: 1.25rem 1.25rem 0 0; border-right: 1px solid var(--nv-line); margin-right: 1.25rem; }
+.nv-specs > div:last-child { border-right: 0; margin-right: 0; }
+.nv-specs dt { font-family: var(--nv-font-display); font-weight: 500; font-size: clamp(1.25rem, 1rem + 0.9vw, 1.8rem); letter-spacing: -0.04em; color: var(--nv-ink); line-height: 1.1; }
+.nv-specs dd { margin: 6px 0 0; font-size: 0.85rem; line-height: 1.45; color: var(--nv-muted); max-width: 28ch; }
+
+/* Специальности: указатель-таблица вместо сетки карточек */
+.nv-index { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--nv-line); counter-reset: nv-sp; }
+.nv-index li { border-bottom: 1px solid var(--nv-line); }
+.nv-index__row {
+  --sp: var(--nv-accent);
+  position: relative;
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1.1fr) minmax(0, 1.4fr) auto 40px;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1.6rem 0.25rem;
+  color: var(--nv-ink) !important;
+  text-decoration: none !important;
+  isolation: isolate;
+}
+.nv-index__row::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--nv-surface);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 320ms var(--nv-ease-out);
+}
+.nv-index__row::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  height: 1px;
+  width: 100%;
+  background: var(--sp);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 520ms var(--nv-ease-out);
+}
+.nv-index__row:hover::before, .nv-index__row:focus-visible::before { transform: scaleY(1); }
+.nv-index__row:hover::after, .nv-index__row:focus-visible::after { transform: scaleX(1); }
+.nv-index__num { white-space: nowrap; font-family: var(--nv-font-mono); font-size: 0.75rem; color: var(--nv-faint); letter-spacing: 0.06em; padding-left: 0.75rem; transition: color var(--nv-t) var(--nv-ease); }
+.nv-index__row:hover .nv-index__num { color: var(--sp); }
+.nv-index__name { display: flex; align-items: center; gap: 14px; margin: 0; font-family: var(--nv-font-display) !important; font-size: clamp(1.2rem, 0.95rem + 1vw, 1.75rem) !important; font-weight: 500 !important; letter-spacing: -0.035em !important; line-height: 1.1; }
+.nv-index__name::before { content: ''; width: 8px; height: 8px; border-radius: 2px; background: var(--sp); flex: none; transform: rotate(45deg); }
+.nv-index__desc { margin: 0; font-size: 0.92rem; line-height: 1.55; color: var(--nv-muted); }
+.nv-index__meta { font-family: var(--nv-font-mono); font-size: 0.72rem; letter-spacing: 0.06em; color: var(--nv-muted); white-space: nowrap; }
+.nv-index__go {
+  width: 40px; height: 40px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--nv-line-2);
+  border-radius: 50%;
+  color: var(--nv-ink);
+  transition: background-color var(--nv-t) var(--nv-ease), color var(--nv-t) var(--nv-ease), border-color var(--nv-t) var(--nv-ease), transform var(--nv-t) var(--nv-ease-out);
+}
+.nv-index__row:hover .nv-index__go { background: var(--nv-accent); border-color: var(--nv-accent); color: var(--nv-accent-ink); transform: rotate(-45deg); }
+.nv-index [data-sp="it"] { --sp: var(--nv-sp-it); }
+.nv-index [data-sp="graphic_design"] { --sp: var(--nv-sp-graphic); }
+.nv-index [data-sp="autoelectric"] { --sp: var(--nv-sp-elec); }
+.nv-index [data-sp="hvac"] { --sp: var(--nv-sp-hvac); }
+.nv-index [data-sp="automechanic"] { --sp: var(--nv-sp-mech); }
+
+/* ---------- 9. Подвал ---------- */
+:root[data-theme] .footer,
+:root[data-theme] body > footer {
+  background: var(--nv-bg) !important;
+  background-image: none !important;
+  border-top: 1px solid var(--nv-line) !important;
+  box-shadow: none !important;
+}
+:root[data-theme] .footer-grid { padding-block: clamp(2.5rem, 5vw, 4rem) !important; gap: 2rem !important; }
+:root[data-theme] .footer-col h3 {
+  font-family: var(--nv-font-mono) !important;
+  font-size: 0.7rem !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--nv-faint) !important;
+  margin-bottom: 0.9rem;
+}
+:root[data-theme] .footer-col a { color: var(--nv-ink-2) !important; font-size: 0.92rem; transition: color var(--nv-t-fast) var(--nv-ease); }
+:root[data-theme] .footer-col a:hover { color: var(--nv-accent-text) !important; }
+:root[data-theme] .amk-auto-footer span,
+:root[data-theme] .amk-auto-footer a[style*="38bdf8"] { color: var(--nv-accent-text) !important; }
+.nv-signature {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 1.25rem;
+  border-top: 1px solid var(--nv-line);
+  font-family: var(--nv-font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  color: var(--nv-faint);
+}
+.nv-signature img { height: 22px; width: auto; opacity: 0.85; vertical-align: middle; }
+.nv-signature a { color: inherit !important; text-decoration: none; display: inline-flex; align-items: center; gap: 10px; }
+.nv-signature a:hover { color: var(--nv-ink) !important; }
+
+/* ---------- 10. Мост для Tailwind-страниц (кабинеты, практикум, плеер) ---------- */
+/* Фирменный индиго/фиолет/циан старой темы → сигнальный акцент; тёмные фоны → поверхности. */
+:root[data-theme] body.workshop,
+:root[data-theme] body.bg-slate-950 { background: var(--nv-bg) !important; }
+:root[data-theme] .bg-grid-white { background-image: none !important; }
+
+:root[data-theme="neon"] :is(.bg-dark-900, .bg-dark-950, .bg-slate-950, .bg-slate-900) { background-color: var(--nv-bg) !important; }
+:root[data-theme="neon"] :is(.bg-dark-850, .bg-dark-800, .bg-slate-800) { background-color: var(--nv-surface) !important; }
+:root[data-theme="neon"] :is(.bg-dark-850\/80, .bg-dark-900\/80, .bg-dark-900\/90, .bg-dark-950\/60, .bg-dark-950\/70, .bg-dark-950\/80) { background-color: color-mix(in srgb, var(--nv-surface) 92%, transparent) !important; }
+:root[data-theme="neon"] :is(.text-slate-400, .text-slate-500) { color: var(--nv-muted) !important; }
+:root[data-theme="neon"] :is(.text-slate-300, .text-slate-200) { color: var(--nv-ink-2) !important; }
+:root[data-theme="neon"] :is(.text-white, .text-slate-100) { color: var(--nv-ink) !important; }
+:root[data-theme="neon"] :is(.border-white\/10, .border-white\/5, .border-slate-800, .border-slate-700) { border-color: var(--nv-line) !important; }
+
+:root[data-theme] :is(.text-indigo-300, .text-indigo-400, .text-purple-300, .text-purple-400, .text-violet-300, .text-violet-400) { color: var(--nv-accent-text) !important; }
+:root[data-theme] :is(.bg-indigo-500\/20, .bg-indigo-500\/15, .bg-indigo-500\/10, .bg-indigo-600\/20, .bg-indigo-600\/10, .bg-indigo-950\/30, .bg-purple-500\/20, .bg-violet-500\/20) { background-color: var(--nv-accent-soft) !important; }
+:root[data-theme] :is(.border-indigo-500\/30, .border-indigo-500\/40, .border-indigo-400\/30, .border-purple-500\/30) { border-color: color-mix(in srgb, var(--nv-accent) 35%, transparent) !important; }
+:root[data-theme] :is(.border-indigo-500, .ring-indigo-500) { border-color: var(--nv-accent) !important; --tw-ring-color: var(--nv-accent) !important; }
+:root[data-theme] div.bg-indigo-500, :root[data-theme] span.bg-indigo-500, :root[data-theme] div.bg-indigo-600, :root[data-theme] span.bg-indigo-600 { background-color: var(--nv-accent) !important; }
+:root[data-theme] :is(.shadow-glow-indigo, .shadow-glow-cyan, .shadow-glow-emerald, [class*="shadow-indigo-"], [class*="shadow-cyan-"]) { box-shadow: none !important; }
+:root[data-theme] :is(.rounded-2xl, .rounded-3xl):is(.bg-dark-900, .bg-dark-850, .bg-dark-850\/80, .bg-dark-900\/80, .bg-white\/5) { border-radius: var(--nv-r-lg) !important; }
+/* Градиентный текст старой темы → однотонный */
+:root[data-theme] :is(.bg-clip-text, .amk-grad-text) { background: none !important; -webkit-text-fill-color: currentColor !important; color: var(--nv-accent-text) !important; }
+
+/* Заголовки страниц-кабинетов: шрифт и плотность */
+:root[data-theme] body.workshop main :is(h1, h2) { color: var(--nv-ink); }
+
+/* ---------- 11. 3D-студия и плеер урока: только акцент ---------- */
+:root[data-theme] :is(.s3d-tab, .s3d-chip, .s3d-btn) { font-family: var(--nv-font-sans); }
+:root[data-theme] :is(.s3d-tab.is-active, .s3d-tab[aria-selected="true"]) { color: var(--nv-ink) !important; border-color: var(--nv-accent) !important; }
+
+/* ---------- 13. Страницы учебника, входа и кабинетов ---------- */
+/* Вход: левая панель — «чертёжный лист» вместо градиента */
+:root[data-theme] .auth-intro {
+  position: relative;
+  overflow: hidden;
+  background: var(--nv-surface) !important;
+  background-image:
+    linear-gradient(var(--nv-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--nv-line) 1px, transparent 1px) !important;
+  background-size: 32px 32px !important;
+  border: 1px solid var(--nv-line) !important;
+  border-radius: var(--nv-r-lg) !important;
+  box-shadow: none !important;
+}
+:root[data-theme] .auth-intro h1, :root[data-theme] .auth-intro h2 { color: var(--nv-ink) !important; }
+:root[data-theme] .auth-intro p { color: var(--nv-ink-2) !important; }
+:root[data-theme] .auth-intro .button { background: transparent !important; color: var(--nv-ink) !important; border-color: var(--nv-line-2) !important; }
+:root[data-theme] .auth-intro .button:hover { border-color: var(--nv-ink) !important; }
+
+/* Переключатель режимов — сегменты; активный — чернилами */
+:root[data-theme] #account-forms [data-mode] { min-height: 38px; padding: 0 16px !important; }
+:root[data-theme] #account-forms [data-mode][aria-pressed="true"],
+:root[data-theme] .button[aria-pressed="true"] { background: var(--nv-ink) !important; color: var(--nv-bg) !important; border-color: var(--nv-ink) !important; }
+
+/* «Тёмная» кнопка старой схемы = главное действие формы */
+:root[data-theme] .button.dark {
+  background: var(--nv-accent) !important;
+  color: var(--nv-accent-ink) !important;
+  border-color: var(--nv-accent) !important;
+}
+:root[data-theme] .button.dark:hover { background: var(--nv-accent-hover) !important; border-color: var(--nv-accent-hover) !important; }
+
+/* Поля форм учебника/входа */
+:root[data-theme] .fields label { display: grid; gap: 8px; font-size: 0.85rem; font-weight: 500; color: var(--nv-ink-2); }
+:root[data-theme] .fields :is(input, select, textarea),
+:root[data-theme] .catalog-search input,
+:root[data-theme] .lesson-search input {
+  min-height: 46px;
+  padding: 0 14px !important;
+  background-color: var(--nv-bg) !important;
+  color: var(--nv-ink) !important;
+  border: 1px solid var(--nv-line-2) !important;
+  border-radius: var(--nv-r-md) !important;
+  box-shadow: none !important;
+  font: 400 1rem/1.4 var(--nv-font-sans) !important;
+  transition: border-color var(--nv-t-fast) var(--nv-ease), box-shadow var(--nv-t-fast) var(--nv-ease) !important;
+}
+:root[data-theme] .fields textarea { padding: 12px 14px !important; }
+:root[data-theme] .fields :is(input, select, textarea):hover { border-color: var(--nv-muted) !important; }
+:root[data-theme] .fields :is(input, select, textarea):focus { outline: none !important; border-color: var(--nv-accent) !important; box-shadow: 0 0 0 3px var(--nv-accent-soft) !important; }
+:root[data-theme] .fields :is(input, select, textarea):user-invalid { border-color: var(--nv-err) !important; }
+:root[data-theme] .notice:not(:empty) { border-radius: var(--nv-r-md) !important; border: 1px solid var(--nv-line-2) !important; background: var(--nv-bg-2) !important; color: var(--nv-ink) !important; }
+
+/* Меню каталога в учебнике: активный пункт — риска слева */
+:root[data-theme] .catalog-menu a { border-radius: var(--nv-r-sm) !important; transition: color var(--nv-t-fast) var(--nv-ease), background-color var(--nv-t-fast) var(--nv-ease); }
+:root[data-theme] .catalog-menu a[aria-current] { border-left: 2px solid var(--nv-accent) !important; border-radius: 0 var(--nv-r-sm) var(--nv-r-sm) 0 !important; }
+
+/* Кабинеты с боковой панелью (практикум, преподаватель, профиль, симулятор…) —
+   плотные экраны: заголовки h2 и ниже — Onest, крупный Unbounded только в h1 */
+:root[data-theme] body.workshop:has(aside) main :is(h2, h3, .card-title),
+:root[data-theme] body.workshop:has(.lp-top-header) :is(h1, h2, h3) {
+  font-family: var(--nv-font-sans) !important;
+  font-weight: 650 !important;
+  letter-spacing: -0.02em !important;
+  line-height: 1.25 !important;
+}
+:root[data-theme="neon"] :is(.bg-dark-950\/95, .bg-dark-950\/98, .app-sidebar) { background-color: var(--nv-bg-2) !important; }
+:root[data-theme] :is(.side-desktop-aside, .sim-sidebar, .app-sidebar, #mobile-nav-drawer) { border-color: var(--nv-line) !important; box-shadow: none !important; }
+
+/* Декоративные пятна-свечения (blur-[140px] и т.п.) — убраны */
+:root[data-theme] [class*="blur-["].rounded-full,
+:root[data-theme] .blur-3xl.rounded-full,
+:root[data-theme] .blur-2xl.rounded-full { display: none !important; }
+
+/* Крупные градиентные панели-«герои» кабинетов → ровная поверхность.
+   Тренажёры и редактор кода остаются тёмными намеренно — их не трогаем. */
+:root[data-theme] :is(div, section, article, header)[class*="bg-gradient-to-"]:is([class*="rounded-2xl"], [class*="rounded-3xl"]):not(.tge-shell):not(.tge-live-pane):not(.code-workbench-container):not(#lp-video-overview-mount):not(#lp-theory-video-mount):not(.tge-shell *):not(.code-workbench-container *) {
+  background: var(--nv-surface) !important;
+  background-image: none !important;
+  border-color: var(--nv-line) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+:root[data-theme="light"] :is(div, section, article, header)[class*="bg-gradient-to-"]:is([class*="rounded-2xl"], [class*="rounded-3xl"]):not(.tge-shell):not(.tge-live-pane):not(.code-workbench-container):not(#lp-video-overview-mount):not(#lp-theory-video-mount):not(.tge-shell *):not(.code-workbench-container *) :is(.text-white, .text-slate-100, .text-slate-200):not(a, button, a *, button *) { color: var(--nv-ink) !important; }
+:root[data-theme="light"] :is(div, section, article, header)[class*="bg-gradient-to-"]:is([class*="rounded-2xl"], [class*="rounded-3xl"]):not(.tge-shell):not(.tge-live-pane):not(.code-workbench-container):not(#lp-video-overview-mount):not(#lp-theory-video-mount):not(.tge-shell *):not(.code-workbench-container *) :is(.text-slate-300, .text-slate-400) { color: var(--nv-muted) !important; }
+
+/* ---------- 12. Адаптивность ---------- */
+@media (max-width: 1180px) {
+  /* Tailwind-шапка: на узких экранах убираем подпись под брендом и номера пунктов */
+  :root[data-theme] body > header a.group .text-\[11px\],
+  :root[data-theme] body > header a.group .tracking-widest { display: none !important; }
+  :root[data-theme] body > header nav.hidden > a::before { display: none; }
+  :root[data-theme] body > header nav.hidden > a { padding: 10px 9px !important; font-size: 0.86rem !important; }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  /* планшет: 6 пунктов не помещаются рядом с брендом — остаётся меню ☰ */
+  :root[data-theme] body > header:has(#amk-mobile-menu-btn) nav.hidden { display: none !important; }
+}
+@media (max-width: 1024px) {
+  .nv-hero__grid { grid-template-columns: 1fr; }
+  .nv-dial { width: min(100%, 440px); }
+  :root[data-theme] .nv-hero__title { max-width: 16ch; }
+  .nv-index__row { grid-template-columns: 72px minmax(0, 1fr) auto 40px; }
+  .nv-index__desc { grid-column: 2 / 4; grid-row: 2; }
+}
+@media (max-width: 760px) {
+  .nv-specs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .nv-specs > div:nth-child(2) { border-right: 0; margin-right: 0; }
+  .nv-specs > div:nth-child(n+3) { border-top: 1px solid var(--nv-line); margin-top: 1.25rem; }
+}
+@media (max-width: 640px) {
+  :root[data-theme] .container { width: min(100% - 2rem, var(--nv-container)); }
+  :root[data-theme] .topbar .container { min-height: 60px; gap: 8px !important; }
+  :root[data-theme] .topbar .brand { margin-right: auto; min-width: 0; }
+  :root[data-theme] .amk-mobile-burger-btn { margin-left: 0 !important; }
+  .nv-kicker { font-size: 0.66rem; margin-bottom: 1.25rem; }
+  :root[data-theme] .nv-hero__title { font-size: clamp(2rem, 9vw, 2.5rem) !important; }
+  .nv-hero__title em { white-space: normal; }
+  .nv-hero__actions { display: grid !important; grid-template-columns: 1fr; }
+  .nv-hero__actions > a { width: 100%; min-height: 50px; }
+  .nv-dial { width: min(100%, 360px); }
+  .nv-index__row { grid-template-columns: minmax(0, 1fr) 40px; gap: 0.5rem 1rem; padding: 1.25rem 0; }
+  .nv-index__num { grid-column: 1; grid-row: 1; }
+  .nv-index__name { grid-column: 1; grid-row: 2; }
+  .nv-index__num { padding-left: 0; }
+  .nv-index__desc { grid-column: 1 / -1; grid-row: 3; font-size: 0.88rem; }
+  .nv-index__meta { grid-column: 1 / -1; grid-row: 4; }
+  .nv-index__go { grid-column: 2; grid-row: 1 / 3; align-self: center; }
+  .nv-specs dd { font-size: 0.8rem; }
+  :root[data-theme] .section-head { margin-bottom: 1.5rem; padding-bottom: 1.1rem; }
+}
