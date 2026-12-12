@@ -7,8 +7,8 @@
   <meta name="theme-color" content="#F2EFE9">
   <title>AMK SkillHub · Цифровая платформа АМК</title>
   <link rel="icon" type="image/svg+xml" href="assets/eduspace-logo.svg?v=2">
-  <script src="js/theme.js?v=26"></script>
-  <script src="js/i18n.js?v=9"></script>
+  <script src="js/theme.js?v=27"></script>
+  <script src="js/i18n.js?v=17"></script>
   <link rel="stylesheet" href="css/academy.css">
   <link rel="stylesheet" href="css/photoreal-tools.css?v=26">
   <script src="js/vendor/three.min.js" defer></script>
@@ -26,6 +26,11 @@
   <script src="js/skilly-guide.js?v=1" defer></script>
   <link rel="stylesheet" href="css/calm.css?v=4">
   <link rel="stylesheet" href="css/mobile.css?v=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="css/nyvor.css?v=11">
+  <script src="js/nyvor-ui.js?v=3" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Перейти к содержанию</a>
@@ -51,39 +56,91 @@
   </header>
 
   <main id="main-content">
-    <section class="landing-hero amk-hero-v3">
-      <div class="container amk-hero-grid">
-        <div class="landing-hero-copy">
-          <div class="amk-live-pill">
-            <span class="amk-live-dot" aria-hidden="true"></span>
-            <span>Алматинский многопрофильный колледж · 5 специальностей ТиПО</span>
-          </div>
-          <h1>Знания, которые <span class="amk-grad-text">можно применить</span> на практике</h1>
-          <p class="amk-hero-lead">100 интерактивных уроков с озвучкой, 3D-стенды в браузере, ИИ-наставник Gemini и контроль самостоятельности.</p>
-          <div class="amk-hero-actions">
-            <a class="amk-btn-glow" href="tasks.html">Начать обучение →</a>
+    <section class="nv-hero" aria-labelledby="nv-hero-title">
+      <div class="container nv-hero__grid">
+        <div class="nv-hero__copy">
+          <p class="nv-kicker"><span class="nv-kicker__dot" aria-hidden="true"></span><span>Алматинский многопрофильный колледж · 5 специальностей ТиПО</span></p>
+          <h1 id="nv-hero-title" class="nv-hero__title">Знания, которые <em>можно применить</em> на практике</h1>
+          <p class="nv-hero__lead">100 интерактивных уроков с озвучкой, 3D-стенды в браузере, ИИ-наставник Gemini и контроль самостоятельности.</p>
+          <div class="nv-hero__actions amk-hero-actions">
+            <a class="amk-btn-glow nv-btn--primary" href="tasks.html">Начать обучение <span class="nv-arrow" aria-hidden="true">→</span></a>
             <a class="amk-btn-ghost" href="3d-studio.html">Посмотреть 3D-студию</a>
           </div>
         </div>
-        <div class="amk-hero-bento" aria-label="Ключевые возможности платформы">
-          <div class="amk-kpi-tile" data-tone="cyan">
-            <span class="amk-kpi-num">100</span>
-            <span class="amk-kpi-label">Уроков с озвучкой и тренажёрами</span>
-          </div>
-          <div class="amk-kpi-tile" data-tone="violet">
-            <span class="amk-kpi-num">3D PBR</span>
-            <span class="amk-kpi-label">5 интерактивных 3D-сцен со студийным светом</span>
-          </div>
-          <div class="amk-kpi-tile" data-tone="emerald">
-            <span class="amk-kpi-num">Gemini AI</span>
-            <span class="amk-kpi-label">ИИ-наставник и проверка по стандартам ГОСТ/DIN</span>
-          </div>
-          <div class="amk-kpi-tile" data-tone="amber">
-            <span class="amk-kpi-num">Anti-Cheat</span>
-            <span class="amk-kpi-label">Контроль самостоятельности и цифровой ID студента</span>
+        <div class="nv-dial" data-nv-dial>
+          <div class="nv-dial__readout" aria-live="polite">
+            <span class="nv-dial__idx">100 / 100</span>
+            <span class="nv-dial__name">5 специальностей</span>
+            <span class="nv-dial__meta">Наведите на шкалу</span>
           </div>
         </div>
       </div>
+      <div class="container">
+        <dl class="nv-specs" aria-label="Ключевые возможности платформы">
+          <div><dt>100</dt><dd>Уроков с озвучкой и тренажёрами</dd></div>
+          <div><dt>3D PBR</dt><dd>5 интерактивных 3D-сцен со студийным светом</dd></div>
+          <div><dt>Gemini AI</dt><dd>ИИ-наставник и проверка по стандартам ГОСТ/DIN</dd></div>
+          <div><dt>Anti-Cheat</dt><dd>Контроль самостоятельности и цифровой ID студента</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="container section" id="specialties" aria-labelledby="courses">
+      <div class="section-head">
+        <div class="stack">
+          <p class="eyebrow">5 специальностей ТиПО</p>
+          <h2 id="courses">Выберите направление</h2>
+        </div>
+        <a class="button" href="tasks.html">Все модули и 25 стендов <span class="nv-arrow" aria-hidden="true">→</span></a>
+      </div>
+
+      <ol class="nv-index">
+        <li>
+          <a class="nv-index__row" data-sp="it" href="learn.html?course=it">
+            <span class="nv-index__num">01 / 05</span>
+            <h3 class="nv-index__name">Веб-дизайн</h3>
+            <p class="nv-index__desc">Сетка 8px, макеты в Figma, адаптивный Flexbox/Grid и события JS.</p>
+            <span class="nv-index__meta">20 уроков</span>
+            <span class="nv-index__go" aria-hidden="true">→</span>
+          </a>
+        </li>
+        <li>
+          <a class="nv-index__row" data-sp="graphic_design" href="learn.html?course=graphic_design">
+            <span class="nv-index__num">02 / 05</span>
+            <h3 class="nv-index__name">Графический дизайн</h3>
+            <p class="nv-index__desc">Типографика, RGB/CMYK, айдентика и допечатная подготовка.</p>
+            <span class="nv-index__meta">20 уроков</span>
+            <span class="nv-index__go" aria-hidden="true">→</span>
+          </a>
+        </li>
+        <li>
+          <a class="nv-index__row" data-sp="autoelectric" href="learn.html?course=autoelectric">
+            <span class="nv-index__num">03 / 05</span>
+            <h3 class="nv-index__name">Автоэлектрика</h3>
+            <p class="nv-index__desc">Мультиметр 12V/24V, шина CAN-Bus, осциллограф и диагностика OBD-II.</p>
+            <span class="nv-index__meta">20 уроков</span>
+            <span class="nv-index__go" aria-hidden="true">→</span>
+          </a>
+        </li>
+        <li>
+          <a class="nv-index__row" data-sp="hvac" href="learn.html?course=hvac">
+            <span class="nv-index__num">04 / 05</span>
+            <h3 class="nv-index__name">Холодильное (HVAC)</h3>
+            <p class="nv-index__desc">Холодильный цикл, пайка в азоте, вакуумирование и расчёт Superheat.</p>
+            <span class="nv-index__meta">20 уроков</span>
+            <span class="nv-index__go" aria-hidden="true">→</span>
+          </a>
+        </li>
+        <li>
+          <a class="nv-index__row" data-sp="automechanic" href="learn.html?course=automechanic">
+            <span class="nv-index__num">05 / 05</span>
+            <h3 class="nv-index__name">Автомеханика</h3>
+            <p class="nv-index__desc">Дефектовка ДВС, фазы ГРМ, тормозные стенды и углы установки колёс.</p>
+            <span class="nv-index__meta">20 уроков</span>
+            <span class="nv-index__go" aria-hidden="true">→</span>
+          </a>
+        </li>
+      </ol>
     </section>
 
     <section class="container section" id="photoreal-3d-showcase" aria-labelledby="photoreal-title" style="padding-top:1.25rem;">
@@ -95,48 +152,6 @@
         </div>
       </div>
       <div id="photoreal-showcase-mount"></div>
-    </section>
-
-    <section class="container section" aria-labelledby="courses">
-      <div class="section-head">
-        <div class="stack">
-          <p class="eyebrow">5 специальностей ТиПО</p>
-          <h2 id="courses">Выберите направление</h2>
-        </div>
-        <a class="button" href="tasks.html">Все модули и 25 стендов →</a>
-      </div>
-
-      <div class="course-grid">
-        <a class="card card-link" data-accent="cyan" href="learn.html?course=it">
-          <span class="course-num">01 · 20 уроков</span>
-          <h3>Веб-дизайн</h3>
-          <p class="muted">Сетка 8px, макеты в Figma, адаптивный Flexbox/Grid и события JS.</p>
-        </a>
-
-        <a class="card card-link" data-accent="violet" href="learn.html?course=graphic_design">
-          <span class="course-num">02 · 20 уроков</span>
-          <h3>Графический дизайн</h3>
-          <p class="muted">Типографика, RGB/CMYK, айдентика и допечатная подготовка.</p>
-        </a>
-
-        <a class="card card-link" data-accent="emerald" href="learn.html?course=autoelectric">
-          <span class="course-num">03 · 20 уроков</span>
-          <h3>Автоэлектрика</h3>
-          <p class="muted">Мультиметр 12V/24V, шина CAN-Bus, осциллограф и диагностика OBD-II.</p>
-        </a>
-
-        <a class="card card-link" data-accent="sky" href="learn.html?course=hvac">
-          <span class="course-num">04 · 20 уроков</span>
-          <h3>Холодильное (HVAC)</h3>
-          <p class="muted">Холодильный цикл, пайка в азоте, вакуумирование и расчёт Superheat.</p>
-        </a>
-
-        <a class="card card-link" data-accent="amber" href="learn.html?course=automechanic">
-          <span class="course-num">05 · 20 уроков</span>
-          <h3>Автомеханика</h3>
-          <p class="muted">Дефектовка ДВС, фазы ГРМ, тормозные стенды и углы установки колёс.</p>
-        </a>
-      </div>
     </section>
 
     <section class="container section" id="express-challenge" aria-labelledby="ec-title">
@@ -272,6 +287,10 @@
         <a href="https://t.me/denrench" target="_blank" rel="noopener noreferrer">Telegram: @denrench</a>
         <a href="https://www.instagram.com/ny.vor/" target="_blank" rel="noopener noreferrer">Instagram: @ny.vor</a>
       </div>
+    </div>
+    <div class="container nv-signature">
+      <span>© 2026 AMK SkillHub · Алматы</span>
+      <a href="about.html" aria-label="Автор проекта — NyVor"><img src="assets/nyvor-monogram.svg" alt="" width="22" height="22"><span>Design &amp; code · NyVor</span></a>
     </div>
   </footer>
 
