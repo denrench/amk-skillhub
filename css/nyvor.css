@@ -926,8 +926,8 @@ html.nv-motion .nv-dial .nv-sector.is-active .nv-tick { animation: none; opacity
 :root[data-theme] .auth-intro .button:hover { border-color: var(--nv-ink) !important; }
 
 /* Переключатель режимов — сегменты; активный — чернилами */
-:root[data-theme] #account-forms [data-mode] { min-height: 38px; padding: 0 16px !important; }
-:root[data-theme] #account-forms [data-mode][aria-pressed="true"],
+:root[data-theme] #auth-forms [data-tab] { min-height: 38px; padding: 0 16px !important; }
+:root[data-theme] #auth-forms [data-tab][aria-pressed="true"],
 :root[data-theme] .button[aria-pressed="true"] { background: var(--nv-ink) !important; color: var(--nv-bg) !important; border-color: var(--nv-ink) !important; }
 
 /* «Тёмная» кнопка старой схемы = главное действие формы */
@@ -958,6 +958,48 @@ html.nv-motion .nv-dial .nv-sector.is-active .nv-tick { animation: none; opacity
 :root[data-theme] .fields :is(input, select, textarea):focus { outline: none !important; border-color: var(--nv-accent) !important; box-shadow: 0 0 0 3px var(--nv-accent-soft) !important; }
 :root[data-theme] .fields :is(input, select, textarea):user-invalid { border-color: var(--nv-err) !important; }
 :root[data-theme] .notice:not(:empty) { border-radius: var(--nv-r-md) !important; border: 1px solid var(--nv-line-2) !important; background: var(--nv-bg-2) !important; color: var(--nv-ink) !important; }
+
+/* Аккаунт (Supabase): поля пароля, правила, статус, карточка */
+:root[data-theme] #auth-forms { display: grid; gap: 1.25rem; }
+:root[data-theme] #auth-forms .actions { flex-wrap: wrap; }
+:root[data-theme] #auth-status[data-kind="error"] { border-color: color-mix(in srgb, var(--nv-err) 55%, transparent) !important; color: var(--nv-ink) !important; }
+:root[data-theme] #auth-status[data-kind="ok"] { border-color: color-mix(in srgb, var(--nv-ok) 55%, transparent) !important; }
+:root[data-theme] .auth-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; border: 0; padding: 0; margin: 0; min-width: 0; }
+:root[data-theme] .pw-field { position: relative; display: block; }
+:root[data-theme] .pw-field input { width: 100%; padding-right: 92px !important; }
+:root[data-theme] .pw-toggle {
+  position: absolute; right: 6px; top: 50%; translate: 0 -50%;
+  min-height: 32px; padding: 0 12px; border-radius: var(--nv-r-sm);
+  border: 1px solid var(--nv-line); background: var(--nv-surface); color: var(--nv-ink-2);
+  font: 500 0.78rem/1 var(--nv-font-sans); cursor: pointer;
+}
+:root[data-theme] .pw-toggle:hover { color: var(--nv-ink); border-color: var(--nv-line-2); }
+:root[data-theme] .pw-rules { list-style: none; margin: -4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font: 500 0.74rem/1.4 var(--nv-font-mono); color: var(--nv-muted); }
+:root[data-theme] .pw-rules li::before { content: '○ '; }
+:root[data-theme] .pw-rules li[data-ok="true"] { color: var(--nv-ok); }
+:root[data-theme] .pw-rules li[data-ok="true"]::before { content: '✓ '; }
+:root[data-theme] .fields label.check { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; line-height: 1.45; }
+:root[data-theme] .fields label.check input { width: 18px; height: 18px; flex: none; margin-top: 1px; accent-color: var(--nv-accent); padding: 0 !important; }
+:root[data-theme] .link-btn { background: none; border: 0; padding: 0; color: var(--nv-accent-text, var(--nv-accent)); font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+:root[data-theme] .auth-switch { margin: 0; font-size: 0.85rem; }
+:root[data-theme] .auth-perks { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+:root[data-theme] .auth-perks li { padding-left: 22px; position: relative; color: var(--nv-ink-2); }
+:root[data-theme] .auth-perks li::before { content: ''; position: absolute; left: 0; top: 0.6em; width: 12px; height: 2px; background: var(--nv-accent); }
+:root[data-theme] .auth-facts { display: grid; gap: 0; margin: 0; border-top: 1px solid var(--nv-line); }
+:root[data-theme] .auth-facts > div { display: grid; grid-template-columns: 150px 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--nv-line); }
+:root[data-theme] .auth-facts dt { font: 500 0.72rem/1.6 var(--nv-font-mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--nv-muted); }
+:root[data-theme] .auth-facts dd { margin: 0; color: var(--nv-ink); overflow-wrap: anywhere; }
+:root[data-theme] #auth-forms [aria-busy="true"] { opacity: 0.7; }
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 860px) {
+  /* На телефоне сначала форма, вводный блок — под ней */
+  :root[data-theme] .auth-layout { display: flex !important; flex-direction: column; }
+  :root[data-theme] .auth-layout #auth-forms { order: -1; }
+}
+@media (max-width: 560px) {
+  :root[data-theme] .auth-row { grid-template-columns: 1fr; }
+  :root[data-theme] .auth-facts > div { grid-template-columns: 1fr; gap: 2px; }
+}
 
 /* Меню каталога в учебнике: активный пункт — риска слева */
 :root[data-theme] .catalog-menu a { border-radius: var(--nv-r-sm) !important; transition: color var(--nv-t-fast) var(--nv-ease), background-color var(--nv-t-fast) var(--nv-ease); }

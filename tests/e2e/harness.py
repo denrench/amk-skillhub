@@ -486,33 +486,11 @@ class E2ETestCase(unittest.TestCase):
         email: str,
         password: str,
     ) -> None:
-        driver.get(f"{self.base_url}/auth.html")
-        wait_for_ready(driver)
-        form = WebDriverWait(driver, 10).until(EC.presence_of_element_located((By.ID, "account-login")))
-        email_inp = form.find_element(By.CSS_SELECTOR, "input[name='email']")
-        pass_inp = form.find_element(By.CSS_SELECTOR, "input[name='password']")
-        email_inp.clear()
-        email_inp.send_keys(email)
-        pass_inp.clear()
-        pass_inp.send_keys(password)
-        form.find_element(By.CSS_SELECTOR, "button[type='submit']").click()
-        WebDriverWait(driver, 10).until(
-            lambda d: "/auth.html" not in d.current_url
-            or d.execute_script(
-                """
-                try {
-                    var xhr = new XMLHttpRequest();
-                    xhr.open('GET', '/api/auth/session', false);
-                    xhr.send(null);
-                    if (xhr.status === 200) {
-                        var data = JSON.parse(xhr.responseText);
-                        return Boolean(data && data.authenticated);
-                    }
-                } catch (e) {}
-                return false;
-                """
-            )
-        )
+        # Старой формы входа больше нет (auth.html работает через Supabase) — серверная сессия через API
+        res = self.browser_api_login(driver, email, password)
+        status = res.get("status") if isinstance(res, dict) else None
+        if status != 200:
+            raise AssertionError(f"API login failed for {email}: {res}")
 
     def browser_api_login(self, driver: webdriver.Chrome, email: str, password: str) -> Dict[str, Any]:
         """Logs in directly inside the browser origin via synchronous XHR so HttpOnly cookies attach."""

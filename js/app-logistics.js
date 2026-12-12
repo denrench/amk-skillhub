@@ -705,23 +705,6 @@
     }, 350);
   }
 
-  async function startIsolatedDemo(role = 'student') {
-    const email = role === 'teacher' ? 'teacher@amk.kz' : 'student@amk.kz';
-    const password = role === 'teacher' ? 'teacher123' : 'student123';
-    const res = await apiRequest('/api/auth/login', {
-      method: 'POST',
-      body: { email, password }
-    });
-
-    if (res.ok && res.data.success) {
-      setActiveUser(res.data.user);
-      showToast(`Запущен ознакомительный демо-режим (${res.data.user.full_name})`, 'success');
-      setTimeout(() => {
-        window.location.href = role === 'teacher' ? 'teacher.html' : 'student.html';
-      }, 300);
-    }
-  }
-
   async function resetDemoMode() {
     const active = getActiveUser();
     const msg = active && !active.is_demo
@@ -1791,7 +1774,6 @@
     setActiveUser,
     syncSession,
     logoutUser,
-    startIsolatedDemo,
     switchActiveCourse,
     showIncomingMailCard,
     hydratePageIdentity
