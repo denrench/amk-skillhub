@@ -64,7 +64,7 @@
   --nv-ink: #EDEBE7;
   --nv-ink-2: #C4C1BA;
   --nv-muted: #8D8A84;
-  --nv-faint: #5E5C58;
+  --nv-faint: #7E7B76; /* ≥ 4.5:1 на фоне: прежний #5E5C58 давал 2.9:1 */
   --nv-line: rgba(237, 235, 231, 0.08);
   --nv-line-2: rgba(237, 235, 231, 0.16);
   --nv-accent: #FF6A2B;
@@ -88,7 +88,7 @@
   --nv-ink: #16150F;
   --nv-ink-2: #36342E;
   --nv-muted: #6B675E;
-  --nv-faint: #A29E94;
+  --nv-faint: #716D64; /* ≥ 4.4:1 на фоне: прежний #A29E94 давал 2.5:1 */
   --nv-line: rgba(22, 21, 15, 0.10);
   --nv-line-2: rgba(22, 21, 15, 0.20);
   --nv-accent: #C7451A;
@@ -483,6 +483,14 @@ html:not(.nv-js)[data-theme] .topbar nav a[aria-current]::after { content: ''; p
 :root[data-theme] :is(.amk-btn-glow, .button.primary, .btn-primary-cta, .topbar-auth-register, .lpath-btn--primary, .pr-info-cta, .tool-btn--primary, .nv-btn--primary, a[class*="bg-gradient-to-"], button[class*="bg-gradient-to-"], :is(a, button).bg-indigo-600, :is(a, button).bg-indigo-500):hover:not(:disabled) {
   background: var(--nv-accent-hover) !important;
   border-color: var(--nv-accent-hover) !important;
+}
+/* Старое правило в workshop.css красит текст таких кнопок в белый через :is(…, #lp-next-btn),
+   а id в :is() даёт ему вес id и перебивает правило выше. Белый на оранжевом — контраст 2,9:1.
+   :is(:root, #nv-boost) поднимает вес до id и возвращает тёмный текст системы (≥ 7:1). */
+:root[data-theme]:is(:root, #nv-boost) :is(.amk-btn-glow, .button.primary, .btn-primary-cta, .topbar-auth-register, .lpath-btn--primary, .lp-nav-btn--primary, .pr-info-cta, .tool-btn--primary, .nv-btn--primary, a[class*="bg-gradient-to-"], button[class*="bg-gradient-to-"], :is(a, button).bg-indigo-600, :is(a, button).bg-indigo-500, .academy-action, .workshop-button-primary, #lp-next-btn),
+:root[data-theme]:is(:root, #nv-boost) :is(.amk-btn-glow, .button.primary, .btn-primary-cta, .topbar-auth-register, .lpath-btn--primary, .lp-nav-btn--primary, .pr-info-cta, .tool-btn--primary, .nv-btn--primary, a[class*="bg-gradient-to-"], button[class*="bg-gradient-to-"], :is(a, button).bg-indigo-600, :is(a, button).bg-indigo-500, .academy-action, .workshop-button-primary, #lp-next-btn) *:not(.bg-clip-text) {
+  color: var(--nv-accent-ink) !important;
+  -webkit-text-fill-color: currentColor !important;
 }
 :root[data-theme] :is(.amk-btn-glow, .button, .btn-primary-cta, .tool-btn, .nv-btn, .lp-nav-btn, .lpath-btn, a[class*="bg-gradient-to-"], button[class*="bg-gradient-to-"]):active:not(:disabled) { transform: scale(0.98) !important; }
 
@@ -1035,6 +1043,17 @@ html.nv-motion .nv-dial .nv-sector.is-active .nv-tick { animation: none; opacity
   :root[data-theme] .topbar .container { min-height: 60px; gap: 8px !important; }
   :root[data-theme] .topbar .brand { margin-right: auto; min-width: 0; }
   :root[data-theme] .amk-mobile-burger-btn { margin-left: 0 !important; }
+  /* Шапка тренажёра: на телефоне в строку не влезали язык и тема.
+     Прячем то, что есть ниже на странице: номер урока (он в заголовке),
+     «Сохранить» (черновик сохраняется сам) и ИИ-тьютора (кнопка «AI-Куратор» внизу). */
+  .sim-top-bar { padding-left: 12px !important; padding-right: 12px !important; gap: 8px; }
+  .sim-top-bar > div { gap: 6px !important; min-width: 0; }
+  .sim-top-bar #sim-task-badge,
+  .sim-top-bar .text-slate-600,
+  .sim-top-bar button[onclick^="saveDraftManual"],
+  .sim-top-bar button[onclick^="openAiTutorModal"] { display: none !important; }
+  .sim-top-bar a.px-3\.5 { padding-left: 10px !important; padding-right: 10px !important; }
+  .sim-top-bar .lang-switch button { padding-left: 8px !important; padding-right: 8px !important; }
   .nv-kicker { font-size: 0.66rem; margin-bottom: 1.25rem; }
   :root[data-theme] .nv-hero__title { font-size: clamp(2rem, 9vw, 2.5rem) !important; }
   .nv-hero__title em { white-space: normal; }
@@ -1051,3 +1070,6 @@ html.nv-motion .nv-dial .nv-sector.is-active .nv-tick { animation: none; opacity
   .nv-specs dd { font-size: 0.8rem; }
   :root[data-theme] .section-head { margin-bottom: 1.5rem; padding-bottom: 1.1rem; }
 }
+
+/* Значок уровня в профиле: белый текст на бирюзовом (2.4:1) → тёмный, как задумано в разметке (text-slate-950) */
+:root[data-theme]:is(:root, #nv-boost) #prof-level-pill { color: #04121A !important; -webkit-text-fill-color: currentColor !important; }

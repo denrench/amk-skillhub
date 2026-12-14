@@ -203,7 +203,9 @@
     + '@keyframes skPop{to{transform:scale(1.8);opacity:0}}'
     + '@keyframes skConf{to{transform:translate(var(--dx),calc(100vh + 30px)) rotate(var(--rot));opacity:.9}}'
     + '@keyframes skHeart{0%{opacity:1;transform:translateY(0) scale(.6)}100%{opacity:0;transform:translateY(-50px) scale(1.3)}}'
-    + '@media (max-width:640px){.sk-root{width:62px;height:72px}}'
+    + '.sk-root{transition:transform .35s cubic-bezier(.4,0,.2,1)}'
+    + '.sk-root.is-tucked{transform:translateY(calc(100% + 24px));pointer-events:none}'
+    + '@media (max-width:640px){.sk-root{width:50px;height:58px}}'
     + '@media (prefers-reduced-motion:reduce){.sk-fig,.sk-zzz{animation:none!important}}'
     + '@media print{.sk-root,.sk-bubble,.sk-peek{display:none!important}}';
 
@@ -233,6 +235,8 @@
     peek.onclick = function () { show(); say(pick(tr('wake'))); };
     dress();
     place(LS.get('amk.skilly.pos', null));
+    // нижние панели страницы часто дорисовываются скриптами позже — встаём ещё раз
+    setTimeout(function () { if (!LS.get('amk.skilly.pos', null)) place(null); }, 1500);
     if (LS.get('amk.skilly.hidden', false)) { root.classList.add('is-hidden'); peek.classList.add('on'); }
   }
 
@@ -258,9 +262,38 @@
 
   // Позиция (доли экрана), отступ над нижней панелью урока
   var baseBottom = /lesson_player/.test(page) ? 86 : 16;
+  // Высота закреплённых внизу панелей (нижнее меню на телефоне, панель «Далее» в уроке),
+  // чтобы Скилли стоял над ними, а не поверх кнопок.
+  function bottomInset() {
+    var vh = window.innerHeight, vw = window.innerWidth, inset = 0, bars = [];
+    var els = document.body.querySelectorAll('nav, footer, div, aside, section');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el === root || root.contains(el)) continue;
+      var cs = getComputedStyle(el);
+      if (cs.position !== 'fixed' && cs.position !== 'sticky') continue;
+      if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+      var r = el.getBoundingClientRect();
+      if (r.width < vw * 0.6 || r.height < 24 || r.height > vh * 0.4 || r.top > vh) continue;
+      bars.push(r);
+    }
+    // панели могут стоять стопкой (кнопка действия над нижним меню) — собираем стопку снизу вверх
+    for (var grew = true; grew;) {
+      grew = false;
+      for (var j = 0; j < bars.length; j++) {
+        if (bars[j].bottom >= vh - inset - 4 && vh - bars[j].top > inset) { inset = vh - bars[j].top; grew = true; }
+      }
+    }
+    return inset;
+  }
   function place(p) {
     var w = root.offsetWidth || 84, h = root.offsetHeight || 104;
-    if (!p) { root.style.left = '16px'; root.style.top = (window.innerHeight - h - baseBottom) + 'px'; root.style.bottom = 'auto'; return; }
+    if (!p) {
+      var gap = Math.max(baseBottom, bottomInset() + 10);
+      // на телефоне кнопки в карточках прижаты влево — Скилли встаёт справа
+      var phone = window.matchMedia && window.matchMedia('(max-width: 640px)').matches;
+      root.style.left = phone ? (window.innerWidth - w - 8) + 'px' : '16px'; root.style.top = (window.innerHeight - h - gap) + 'px'; root.style.bottom = 'auto'; return;
+    }
     var x = Math.max(4, Math.min(window.innerWidth - w - 4, p.x * window.innerWidth));
     var y = Math.max(60, Math.min(window.innerHeight - h - 4, p.y * window.innerHeight));
     root.style.left = x + 'px'; root.style.top = y + 'px'; root.style.bottom = 'auto';
@@ -282,7 +315,7 @@
     bubble.style.top = top + 'px';
   }
   function say(html, ms, keep) {
-    if (root.classList.contains('is-hidden')) return;
+    if (root.classList.contains('is-hidden') || root.classList.contains('is-tucked')) return;
     clearTimeout(bubbleTimer);
     bubble.innerHTML = '<button type="button" class="sk-x" aria-label="' + tr('close') + '">×</button><b class="sk-name">' + tr('name') + '</b>' + html;
     bubble.querySelector('.sk-x').onclick = hush;
@@ -546,6 +579,7 @@
       if (look) lookAt(look.x, look.y);
       fast = v > 4 ? fast + 1 : Math.max(0, fast - 1);
       if (fast > 10 && !root.classList.contains('is-dizzy') && !state.busy) { fast = 0; mood('dizzy', 2200); say(pick(tr('dizzy')), 2800); }
+      tuckWhileScrolling();
       var doc = document.documentElement;
       if (!cheered && doc.scrollHeight > window.innerHeight * 2.2 && y + window.innerHeight >= doc.scrollHeight - 4) {
         cheered = true; mood('happy', 2400); anim('is-jump', 700); say(pick(tr('bottom')), 3500);
@@ -579,6 +613,20 @@
     window.addEventListener('resize', function () { place(LS.get('amk.skilly.pos', null)); if (bubble.classList.contains('on')) positionBubble(); });
     document.addEventListener('amk:theme', function () { /* цвет обложки берётся из --accent автоматически */ });
     window.addEventListener('eduspace:localeChanged', function () { root.setAttribute('aria-label', tr('name')); peek.textContent = '📘 ' + tr('hidden'); });
+  }
+
+  // На телефоне Скилли не должен закрывать кнопки: пока страницу листают, он уезжает вниз
+  // и возвращается через секунду после остановки. Сохранённое положение и «спрятать» не трогаем.
+  var phoneMq = window.matchMedia ? window.matchMedia('(max-width: 640px)') : null;
+  var tuckTimer = 0;
+  function tuckWhileScrolling() {
+    if (!phoneMq || !phoneMq.matches || state.game) return;
+    if (!root.classList.contains('is-tucked')) {
+      root.classList.add('is-tucked');
+      if (bubble.classList.contains('on') && !state.busy) hush();
+    }
+    clearTimeout(tuckTimer);
+    tuckTimer = setTimeout(function () { root.classList.remove('is-tucked'); }, 1200);
   }
 
   // Приветствие и серия дней

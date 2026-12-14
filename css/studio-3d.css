@@ -252,8 +252,15 @@
 
 .s3d-explode-wrap input[type="range"] {
   flex: 1;
+  min-width: 0;
   accent-color: var(--accent, #38bdf8);
   cursor: pointer;
+}
+
+/* На телефоне подпись не помещалась в строку с ползунком и выталкивала «0%» за край */
+@media (max-width: 480px) {
+  .s3d-explode-wrap { flex-wrap: wrap; row-gap: 0.35rem; }
+  .s3d-explode-wrap label { flex-basis: 100%; }
 }
 
 .s3d-explode-val {

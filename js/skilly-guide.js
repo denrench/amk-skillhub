@@ -63,7 +63,10 @@
     + ':root[data-theme="light"] #skg .skg-panel{background:#fff;color:#1E293B;border-color:#E2E8F0}'
     + ':root[data-theme="light"] #skg .skg-head b,:root[data-theme="light"] #skg .skg-nav strong{color:#0F172A}'
     + ':root[data-theme="light"] #skg .skg-nav a{background:#F8FAFC}:root[data-theme="light"] #skg .skg-tip{color:#5B21B6;background:#F5F3FF}'
-    + '@media (max-width:640px){#skg{right:10px;bottom:10px}#skg .skg-btn{width:70px}#skg.is-mini .skg-btn{width:46px}}'
+    + '#skg .skg-btn{transition:transform .35s cubic-bezier(.4,0,.2,1)}'
+    + '#skg.is-tucked:not(.is-open) .skg-btn{transform:translateY(calc(100% + 24px));pointer-events:none}'
+    + '#skg.is-tucked:not(.is-open) .skl-say{opacity:0}'
+    + '@media (max-width:640px){#skg{right:10px;bottom:10px}#skg .skg-btn{width:54px}#skg.is-mini .skg-btn{width:42px}#skg .skl-say{max-width:180px;font-size:13px}#skg .skl-say:after{right:22px}}'
     + '@media print{#skg{display:none}}';
 
   function init() {
@@ -130,6 +133,18 @@
       store.seen = (store.seen || 0) + 1; save();
       setTimeout(function () { if (!root.classList.contains('is-open')) skilly.setMood('idle'); }, 5200);
     }, 1200);
+
+    // На телефоне гид не закрывает карточки: пока страницу листают, он уезжает вниз,
+    // а подсказок при прокрутке нет — им там просто негде поместиться.
+    var phoneMq = window.matchMedia ? window.matchMedia('(max-width: 640px)') : null;
+    var tuckTimer = 0;
+    window.addEventListener('scroll', function () {
+      if (!phoneMq || !phoneMq.matches || root.classList.contains('is-open')) return;
+      root.classList.add('is-tucked');
+      clearTimeout(tuckTimer);
+      tuckTimer = setTimeout(function () { root.classList.remove('is-tucked'); }, 1200);
+    }, { passive: true });
+    if (phoneMq && phoneMq.matches) return;
 
     // Контекстные подсказки при прокрутке
     if (!('IntersectionObserver' in window)) return;

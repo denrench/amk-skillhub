@@ -631,7 +631,7 @@
       document.head.appendChild(sc);
     }
     if (!window.AMKSkilly && !document.querySelector('script[src*="js/skilly.js"]')) add('amk-skilly-lib', 'js/skilly.js?v=1');
-    add('amk-skilly-js', 'js/mascot.js?v=4');
+    add('amk-skilly-js', 'js/mascot.js?v=6');
   }
 
   if (document.readyState === 'loading') {
