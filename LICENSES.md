@@ -59,3 +59,16 @@ Used under CC BY 4.0. Models are rotated and scaled to their place in the build;
 | SSD NoName Sata | hlupich | `assets/models/pc/ssd-sata.glb` | https://sketchfab.com/3d-models/5a182a80361f407e965adaaee077e3cd |
 | WD Green 1TB Hard Disk HDD | MajdyModels (MG990) | `assets/models/pc/hdd-wd.glb` | https://sketchfab.com/3d-models/e9244f56e0724dd097570e29bae4b7c6 |
 | PC Monitor 27 inch | Annelida | `assets/models/pc/monitor-27.glb` | https://sketchfab.com/3d-models/06fb18eec19245d4811c4c3c8c7ea567 |
+
+### Graphic design mockups (Graphic design tab, `js/studio3d-design.js`)
+Used under CC BY 4.0. Models are scaled to the podium; printable surfaces are repainted plain and the student's artwork is projected on top of them. The soda can file holds five cans, only one is shown.
+
+| Model | Author | Path | Source |
+|---|---|---|---|
+| Coffee Mug (School Project) | Ole Gunnar Isager (FrenchBaguette) | `assets/models/design/mug.glb` | https://sketchfab.com/3d-models/5f5ccee1514c440887c072fae8e0d699 |
+| HexaBerry Soda Cans | hexabear2020 | `assets/models/design/can.glb` | https://sketchfab.com/3d-models/96aa6a20264848ab9c5be2478594ec44 |
+| Classic wine bottle with label | ilya.terekhin | `assets/models/design/bottle.glb` | https://sketchfab.com/3d-models/7ce93c8c3db74d3eb6421b5579717938 |
+| Coffee Shop Cup | David Zerba | `assets/models/design/cup.glb` | https://sketchfab.com/3d-models/37e6805f2b7a4158a1d61fe75f8e2a33 |
+| Beauty Cream Tube | zainzafar | `assets/models/design/cosmetic.glb` | https://sketchfab.com/3d-models/4066cb4391794554adba4fc21c5287ad |
+| T Shirt | funlab117 | `assets/models/design/tshirt.glb` | https://sketchfab.com/3d-models/c1a3e5eb9b5445f4b7d4be82f1127eba |
+| Songket Denim Tote Bag | eeelabvisual | `assets/models/design/tote.glb` | https://sketchfab.com/3d-models/26778a5111bc479a961cb0f1c1860e62 |

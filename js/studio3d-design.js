@@ -40,7 +40,7 @@
       name: 'Керамическая кружка 330 мл', category: 'Мокап · Сувенирка',
       spec: 'Сублимация · Поле печати 200 × 85 мм',
       desc: 'Рисунок с холста оборачивается вокруг кружки. Ручка в печать не попадает — поле печати меньше полного круга.',
-      prints: [{ proj: 'cyl', y0: 0.12, y1: 0.86, arc: PI * 1.45, a0: 0, rMin: 0.8 }],
+      prints: [{ proj: 'cyl', match: /Mug1_Mug/, axisFrom: /Coffee/, y0: 0.14, y1: 0.8, arc: PI * 1.3, a0: 0, rMin: 0.8 }],
       fallback: 'cyl'
     },
     {
@@ -48,7 +48,8 @@
       name: 'Алюминиевая банка 0,33 л', category: 'Мокап · Packaging',
       spec: 'Офсет по металлу · Развёртка 211 × 99 мм',
       desc: 'Этикетка печатается прямо по банке на 360°. Шов развёртки — сзади, его не видно на витрине.',
-      prints: [{ proj: 'cyl', y0: 0.1, y1: 0.86, arc: PI * 1.98, a0: 0, rMin: 0.85 }],
+      only: /^Soda_1_/, blank: [[/Soda_1_Soda/, 0xf4f4f5]],
+      prints: [{ proj: 'cyl', match: /Soda_1_Soda/, y0: 0.04, y1: 0.96, arc: PI * 1.98, a0: 0, rMin: 0.85 }],
       fallback: 'cyl'
     },
     {
@@ -56,7 +57,8 @@
       name: 'Винная бутылка 0,75 л с этикеткой', category: 'Мокап · Этикетка',
       spec: 'Самоклеящаяся этикетка · 90 × 120 мм',
       desc: 'Этикетка — часть цилиндра: на бутылке она занимает только переднюю дугу.',
-      prints: [{ proj: 'cyl', y0: 0.1, y1: 0.5, arc: PI * 0.9, a0: 0, rMin: 0.85 }],
+      blank: [[/printarea/, 0xf5f1e8]],
+      prints: [{ proj: 'cyl', match: /printarea-1/, axisFrom: /Material_0/, y0: 0, y1: 1, arc: 2.2, a0: 0, rMin: 0.85 }],
       fallback: 'bottle'
     },
     {
@@ -64,7 +66,8 @@
       name: 'Бумажный стакан для кофе с крышкой', category: 'Мокап · Айдентика',
       spec: 'Флексография · Конусная развёртка',
       desc: 'Стакан — усечённый конус: развёртка у типографии в виде дуги. Здесь проверяем, как читается логотип с любой стороны.',
-      prints: [{ proj: 'cyl', y0: 0.08, y1: 0.8, arc: PI * 1.98, a0: 0, rMin: 0.82 }],
+      blank: [[/Object_5/, 0xf8fafc]],
+      prints: [{ proj: 'cyl', match: /Object_9/, y0: 0, y1: 1, arc: PI * 1.98, a0: 0, rMin: 0.85 }],
       fallback: 'cup'
     },
     {
@@ -72,23 +75,28 @@
       name: 'Косметическая туба и коробка', category: 'Мокап · Packaging',
       spec: 'Шелкография на тубе · Картон 300 г/м²',
       desc: 'Одна графика на двух носителях: на тубе и на её коробке. Так проверяют серию упаковки.',
-      prints: [{ proj: 'plane', rect: [0.02, 0.2, 0.98, 0.8], minNz: 0.35 }],
+      blank: [[/Tube006_Base|box_packaging/, 0xf8fafc], [/Cap/, 0xe2e8f0]],
+      prints: [
+        { proj: 'plane', match: /Tube006_Base/, rect: [0.08, 0.12, 0.92, 0.88], minNz: 0.25 },
+        { proj: 'plane', match: /box_packaging/, rect: [0.04, 0.08, 0.96, 0.92], minNz: 0.5 }
+      ],
       fallback: 'box'
     },
     {
-      id: 'tshirt', label: 'Футболка', model: 'tshirt.glb', height: 1.7, rot: [0, 0, 0], textile: true,
+      id: 'tshirt', label: 'Футболка', model: 'tshirt.glb', height: 1.45, rot: [0, 0.513, 0], textile: true,
       name: 'Хлопковая футболка (мерч)', category: 'Мокап · Мерч',
       spec: 'DTF / шелкография · Поле печати A4',
       desc: 'Принт на груди. На ткани белый цвет макета обычно не печатают — включите «Белый = без краски».',
-      prints: [{ proj: 'plane', rect: [0.3, 0.38, 0.7, 0.72], minNz: 0.3 }],
+      prints: [{ proj: 'plane', match: /^Object_1[01]$/, rect: [0.32, 0.42, 0.78, 0.8], minNz: 0.25 }],
       fallback: 'box'
     },
     {
-      id: 'tote', label: 'Шоппер', model: 'tote.glb', height: 1.5, rot: [0, 0, 0], textile: true,
+      id: 'tote', label: 'Шоппер', model: 'tote.glb', height: 1.5, rot: [0, -PI / 2, 0], textile: true,
+      blank: [[/./, 0xe7e2d6]],
       name: 'Текстильный шоппер', category: 'Мокап · Мерч',
       spec: 'Хлопок 280 г/м² · Шелкография / DTF',
       desc: 'Проверка принта и логотипа на ткани. Ручки и швы в поле печати не входят.',
-      prints: [{ proj: 'plane', rect: [0.15, 0.08, 0.85, 0.6], minNz: 0.3 }],
+      prints: [{ proj: 'plane', rect: [0.12, 0.05, 0.88, 0.55], minNz: 0.3 }],
       fallback: 'box'
     }
   ];
@@ -371,7 +379,7 @@
     holder.updateMatrixWorld(true);
     const inv = new T.Matrix4().copy(holder.matrixWorld).invert();
     const meshes = [];
-    obj.traverse((o) => { if (o.isMesh && o.geometry && o.geometry.attributes.position && (!print.match || print.match.test(o.name))) meshes.push(o); });
+    obj.traverse((o) => { if (o.isMesh && o.visible && o.geometry && o.geometry.attributes.position && (!print.match || print.match.test(o.name))) meshes.push(o); });
     if (!meshes.length) return null;
 
     // Габарит модели в координатах holder
@@ -401,17 +409,26 @@
     const e1 = new T.Vector3(), e2 = new T.Vector3(), nrm = new T.Vector3();
 
     if (print.proj === 'cyl') {
-      const ax = box.min.x + size.x * (print.axis ? print.axis[0] : 0.5);
-      const az = box.min.z + size.z * (print.axis ? print.axis[1] : 0.5);
+      let ax = box.min.x + size.x * 0.5, az = box.min.z + size.z * 0.5;
+      if (print.axisFrom) { // ось — по центру другого меша (кофе в кружке, тело бутылки)
+        let am = null;
+        obj.traverse((o) => { if (!am && o.isMesh && print.axisFrom.test(o.name)) am = o; });
+        if (am) {
+          const ab = new T.Box3().setFromObject(am).applyMatrix4(inv);
+          ax = (ab.min.x + ab.max.x) / 2; az = (ab.min.z + ab.max.z) / 2;
+        }
+      }
       const yb0 = box.min.y + size.y * print.y0, yb1 = box.min.y + size.y * print.y1;
-      // Радиус в полосе печати: по самым дальним вершинам
+      // Радиус: по вершинам треугольников, чей центр в полосе и в дуге печати (ручка кружки сзади не мешает)
       let rMax = 0;
       tris.forEach((t) => {
-        for (let k = 0; k < 9; k += 3) {
-          if (t[k + 1] < yb0 || t[k + 1] > yb1) continue;
-          rMax = Math.max(rMax, Math.hypot(t[k] - ax, t[k + 2] - az));
-        }
+        const cy = (t[1] + t[4] + t[7]) / 3;
+        if (cy < yb0 || cy > yb1) return;
+        const ca = wrapAngle(Math.atan2((t[0] + t[3] + t[6]) / 3 - ax, (t[2] + t[5] + t[8]) / 3 - az) - (print.a0 || 0));
+        if (Math.abs(ca) > print.arc / 2) return;
+        for (let k = 0; k < 9; k += 3) rMax = Math.max(rMax, Math.hypot(t[k] - ax, t[k + 2] - az));
       });
+      if (rMax <= 0) return null;
       // Сохраняем пропорции холста 4:3: высота полосы = длина дуги × 3/4
       let arc = print.arc;
       const bandH = yb1 - yb0;
@@ -512,19 +529,31 @@
     return m;
   }
 
+  function visibleBox(T, obj) {
+    const b = new T.Box3();
+    obj.traverse((o) => { if (o.isMesh && o.visible) b.union(new T.Box3().setFromObject(o)); });
+    return b;
+  }
+
   function attachModel(T, holder, cfg, onDone) {
     if (!apiRef.loadGLB || missingModels.has(cfg.model)) { onDone(false); return; }
     modelState = 'loading';
     apiRef.loadGLB(MODEL_DIR + cfg.model).then((obj) => {
       if (!holder.parent) return;
+      if (cfg.only) obj.traverse((o) => { if (o.isMesh && !cfg.only.test(o.name)) o.visible = false; });
+      if (cfg.blank) obj.traverse((o) => {
+        if (!o.isMesh) return;
+        const b = cfg.blank.find(([re]) => re.test(o.name));
+        if (b) o.material = new T.MeshStandardMaterial({ color: b[1], roughness: 0.6, metalness: o.material.metalness || 0 });
+      });
       obj.rotation.order = cfg.order || 'XYZ';
       obj.rotation.set(cfg.rot[0], cfg.rot[1], cfg.rot[2]);
       obj.updateMatrixWorld(true);
-      let b = new T.Box3().setFromObject(obj);
+      let b = visibleBox(T, obj);
       const s = b.getSize(new T.Vector3());
       obj.scale.multiplyScalar(cfg.height / Math.max(1e-6, s.y));
       obj.updateMatrixWorld(true);
-      b = new T.Box3().setFromObject(obj);
+      b = visibleBox(T, obj);
       const c = b.getCenter(new T.Vector3());
       obj.position.x -= c.x;
       obj.position.z -= c.z;
