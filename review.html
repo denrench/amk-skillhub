@@ -31,6 +31,12 @@
     .lead { color: var(--r-muted); margin: 0 0 24px; max-width: 760px; }
     .notice { padding: 22px; border: 1px solid var(--r-line); background: var(--r-surface); border-radius: 14px; max-width: 640px; }
     .notice h2 { margin: 0 0 6px; font-size: 18px; } .notice p { margin: 0 0 14px; color: var(--r-soft); }
+    .invite { margin: 0 0 16px; padding-top: 14px; border-top: 1px solid var(--r-line); }
+    .invite label { display: block; font-size: 12px; color: var(--r-muted); margin-bottom: 6px; }
+    .invite-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .invite-row input { flex: 1; min-width: 240px; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--r-line2); background: var(--r-bg); color: var(--r-ink); font: 13px 'JetBrains Mono', ui-monospace, monospace; letter-spacing: .03em; }
+    .invite p { margin: 8px 0 0; }
+    .btn:disabled { opacity: .6; cursor: progress; }
     .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--r-line2); background: transparent; color: var(--r-ink); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; }
     .btn:hover { background: var(--r-hover); } .btn.primary { background: var(--r-accent); border-color: var(--r-accent); color: #fff; }
     .btn[aria-pressed="true"] { background: var(--r-hover); border-color: var(--r-accent); }
@@ -167,7 +173,20 @@
       const client = cloud && await cloud.ready;
       if (!client) return showState('Аккаунты не подключены', 'Журнал работает только с подключённой базой Supabase.');
       if (!cloud.user()) return showState('Войдите в аккаунт', 'Журнал открыт только проверяющим. Войдите под своим аккаунтом.', '<a class="btn primary" href="auth.html?mode=login">Войти</a>');
-      if (!cloud.isReviewer()) return showState('Нет доступа к журналу', 'Журнал видят только проверяющие. Доступ выдаёт владелец сайта в базе данных — при регистрации его выбрать нельзя.', '<a class="btn" href="index.html">На главную</a>');
+      if (!cloud.isReviewer()) {
+        showState('Нет доступа к журналу', 'Журнал видят только проверяющие. Если владелец сайта выдал вам код приглашения, введите его — код срабатывает один раз.', `
+          <form id="invite" class="invite" autocomplete="off">
+            <label for="invite-code">Код приглашения</label>
+            <div class="invite-row">
+              <input id="invite-code" name="code" required maxlength="64" placeholder="AMK-XXXXX-XXXXX-XXXXX-XXXXX" spellcheck="false" autocapitalize="characters"/>
+              <button type="submit" class="btn primary">Получить доступ</button>
+            </div>
+            <p id="invite-msg" class="small muted" role="status" aria-live="polite"></p>
+          </form>
+          <a class="btn" href="index.html">На главную</a>`);
+        bindInvite(client);
+        return;
+      }
 
       showState('Загружаем журнал…', 'Получаем работы и оценки.');
       try {
@@ -190,6 +209,25 @@
       } catch (e) {
         showState('Не удалось загрузить журнал', (e && e.message) || String(e), '<button type="button" class="btn" onclick="location.reload()">Повторить</button>');
       }
+    }
+
+    function bindInvite(client) {
+      const form = $('#invite'), msg = $('#invite-msg'), btn = form.querySelector('button');
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const code = form.elements.code.value.trim();
+        if (!code) return;
+        btn.disabled = true; msg.className = 'small muted'; msg.textContent = 'Проверяем код…';
+        try {
+          const { data, error } = await client.rpc('claim_reviewer_invite', { code });
+          if (error) throw error;
+          if (data === true) { msg.textContent = 'Доступ выдан. Открываем журнал…'; setTimeout(() => location.reload(), 600); return; }
+          msg.className = 'small trust-low'; msg.textContent = 'Код неверный, уже использован или просрочен. Попросите новый у владельца сайта.';
+        } catch (err) {
+          msg.className = 'small trust-low'; msg.textContent = 'Не удалось проверить код: ' + ((err && err.message) || err);
+        }
+        btn.disabled = false;
+      });
     }
 
     function fillGroups() {

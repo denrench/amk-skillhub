@@ -155,6 +155,64 @@ drop policy if exists "progress: reviewers read" on public.lesson_progress;
 create policy "progress: reviewers read" on public.lesson_progress
   for select to authenticated using (public.is_reviewer());
 
+-- Одноразовые коды приглашения для проверяющих.
+-- Создать код (владелец, в SQL Editor):   select private.new_reviewer_invite();
+-- Код показывается один раз; в базе хранится только его хэш. Код срабатывает
+-- один раз и только 14 дней. Отозвать все неиспользованные коды:
+--   delete from private.reviewer_invites where used_by is null;
+-- Забрать доступ у проверяющего:
+--   update public.profiles set role = 'student' where email = 'почта';
+create schema if not exists private;
+revoke all on schema private from public, anon, authenticated;
+
+create table if not exists private.reviewer_invites (
+  code_hash  text primary key,
+  created_at timestamptz not null default now(),
+  expires_at timestamptz not null default now() + interval '14 days',
+  used_by    uuid references auth.users (id) on delete set null,
+  used_at    timestamptz
+);
+revoke all on private.reviewer_invites from public, anon, authenticated;
+alter table private.reviewer_invites enable row level security;  -- доступ только через функции ниже
+
+create or replace function private.invite_hash(code text) returns text
+language sql immutable set search_path = '' as $$
+  select encode(sha256(convert_to(upper(btrim(coalesce(code, ''))), 'UTF8')), 'hex');
+$$;
+
+create or replace function private.new_reviewer_invite() returns text
+language plpgsql set search_path = '' as $$
+declare
+  raw  text := upper(replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', ''));
+  code text := 'AMK-' || substr(raw, 1, 5) || '-' || substr(raw, 6, 5) || '-' || substr(raw, 11, 5) || '-' || substr(raw, 16, 5);
+begin
+  insert into private.reviewer_invites (code_hash) values (private.invite_hash(code));
+  return code;
+end $$;
+revoke all on function private.new_reviewer_invite() from public, anon, authenticated;
+
+-- Вызывает сам проверяющий на странице review.html после входа в аккаунт
+create or replace function public.claim_reviewer_invite(code text) returns boolean
+language plpgsql security definer set search_path = '' as $$
+declare
+  uid uuid := (select auth.uid());
+  hit text;
+begin
+  if uid is null or char_length(coalesce(code, '')) > 64 then return false; end if;
+  update private.reviewer_invites
+     set used_by = uid, used_at = now()
+   where code_hash = private.invite_hash(code) and used_by is null and expires_at > now()
+  returning code_hash into hit;
+  if hit is null then
+    perform pg_sleep(1);  -- замедляем подбор кодов
+    return false;
+  end if;
+  update public.profiles set role = 'reviewer' where id = uid and role = 'student';
+  return true;
+end $$;
+revoke all on function public.claim_reviewer_invite(text) from public, anon;
+grant execute on function public.claim_reviewer_invite(text) to authenticated;
+
 -- ---------- 5. Уборка: роль преподавателя убрана с сайта ----------
 -- Для базы, где схема уже запускалась раньше. Повторный запуск безопасен.
 drop policy if exists "progress: teachers read" on public.lesson_progress;
