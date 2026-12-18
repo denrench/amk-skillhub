@@ -8,7 +8,7 @@
  *   Прочитанная глава и оценка не теряются: при слиянии берётся «прочитано» из любой
  *   стороны и лучшая оценка.
  *
- * API: window.AMKCloud = { ready: Promise, client(), user(), profile(), isReviewer(), signOut(), syncProgress() }
+ * API: window.AMKCloud = { ready: Promise, client(), user(), profile(), isTeacher(), signOut(), syncProgress(), refreshProfile() }
  */
 (() => {
   'use strict';
@@ -90,6 +90,17 @@
     document.dispatchEvent(new CustomEvent('amk:auth', { detail: { user: currentUser, profile: currentProfile } }));
   }
 
+  async function refreshProfile() {
+    if (!client || !currentUser) return null;
+    try {
+      const { data } = await client.from('profiles').select('*').eq('id', currentUser.id).maybeSingle();
+      currentProfile = data || currentProfile;
+    } catch {}
+    bridgeLegacyUser();
+    renderHeader();
+    return currentProfile;
+  }
+
   /* ---------- шапка ---------- */
   function displayName() {
     const p = currentProfile;
@@ -97,8 +108,10 @@
     return (currentUser && currentUser.email || '').split('@')[0];
   }
 
-  function isReviewer() {
-    return !!(currentProfile && (currentProfile.role === 'reviewer' || currentProfile.role === 'admin'));
+  // Преподаватель (или админ): видит «Мои классы» и журнал проверок своих студентов.
+  // Доступ к данным всё равно решает сервер (RLS по членству в пространстве).
+  function isTeacher() {
+    return !!(currentProfile && (currentProfile.role === 'teacher' || currentProfile.role === 'admin'));
   }
 
   function renderHeader() {
@@ -111,7 +124,7 @@
       const name = displayName().replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
       box.innerHTML = `<a class="topbar-auth-btn topbar-auth-login" href="auth.html" title="Мой аккаунт">${name}</a>` +
         `<button type="button" class="topbar-auth-btn topbar-auth-register" data-amk-logout>Выйти</button>`;
-      if (isReviewer()) box.insertAdjacentHTML('afterbegin', '<a class="topbar-auth-btn topbar-auth-login" href="review.html" title="Работы, проверенные ИИ">Журнал ИИ</a>');
+      if (isTeacher()) box.insertAdjacentHTML('afterbegin', '<a class="topbar-auth-btn topbar-auth-login" href="teach.html" title="Группы, коды вступления и журнал проверок ИИ">Мои классы</a>');
       box.querySelector('[data-amk-logout]').addEventListener('click', () => signOut());
     });
     // Мобильное меню (theme.js) копирует ссылки шапки при запуске — обновляем и его
@@ -135,7 +148,7 @@
       full_name: full,
       first_name: p.first_name || displayName(),
       last_name: p.last_name || '',
-      role: p.role || 'student',
+      role: p.role === 'admin' ? 'admin' : 'student', // старые страницы знают только студента
       specialty_slug: p.specialty_slug || 'it',
       group_name: p.group_name || '',
       student_number: p.student_number || '',
@@ -322,7 +335,9 @@
     client: () => client,
     user: () => currentUser,
     profile: () => currentProfile,
-    isReviewer,
+    isTeacher,
+    refreshProfile,
+    isReviewer: isTeacher, // старое имя
     signOut,
     syncProgress
   };

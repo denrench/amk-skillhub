@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="css/academy.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="js/supabase-config.js?v=2" defer></script>
-  <script src="js/auth-supabase.js?v=4" defer></script>
+  <script src="js/auth-supabase.js?v=5" defer></script>
   <script src="js/prism-fx.js" defer></script>
   <script src="js/theme.js?v=27"></script>
   <script src="js/i18n.js?v=20"></script>
@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
-  <link rel="stylesheet" href="css/nyvor.css?v=16">
+  <link rel="stylesheet" href="css/nyvor.css?v=17">
   <script src="js/nyvor-ui.js?v=5" defer></script>
 </head>
 <body>
@@ -56,8 +56,14 @@
 
       <form class="fields" id="form-register" data-view="register" hidden>
         <h2>Регистрация</h2>
-        <label class="check"><input type="checkbox" name="as_reviewer" data-reviewer-toggle> Я проверяющий — у меня есть код приглашения</label>
-        <label data-for-reviewer hidden><span>Код приглашения <span class="muted">— выдаёт владелец сайта</span></span><input name="reviewer_code" autocomplete="off" spellcheck="false" maxlength="64" placeholder="AMK-XXXXX-XXXXX-XXXXX-XXXXX" disabled></label>
+        <fieldset class="auth-kind">
+          <legend class="visually-hidden">Кто вы</legend>
+          <label><input type="radio" name="account_type" value="student" checked><span><b>Я студент</b><small>Учусь, сдаю задания</small></span></label>
+          <label><input type="radio" name="account_type" value="teacher"><span><b>Я преподаватель</b><small>Веду группы, смотрю проверки ИИ</small></span></label>
+        </fieldset>
+        <label data-for-kind="student"><span>Код группы <span class="muted">— если дал преподаватель</span></span><input name="join_code" autocomplete="off" spellcheck="false" maxlength="12" placeholder="Например, 7KQ4MZ"></label>
+        <p class="group-preview" data-group-preview hidden aria-live="polite"></p>
+        <p class="muted auth-kind-note" data-for-kind="teacher" hidden>После регистрации вы создадите своё пространство (для колледжа или частных учеников), заведёте группы и раздадите студентам коды.</p>
         <fieldset class="auth-row" data-for-student>
           <legend class="visually-hidden">Направление обучения</legend>
           <label>Направление<select name="specialty_slug"><option value="it">Веб-дизайн</option><option value="graphic_design">Графический дизайн</option><option value="autoelectric">Автоэлектрика</option><option value="hvac">Холодильное оборудование</option><option value="automechanic">Автомеханика</option></select></label>
@@ -116,13 +122,17 @@
           <div><dt>Направление</dt><dd data-acc-spec></dd></div>
           <div><dt data-acc-group-label>Группа</dt><dd data-acc-group></dd></div>
           <div data-acc-number-row><dt>Номер студента</dt><dd data-acc-number></dd></div>
+          <div data-acc-groups-row hidden><dt>Мои группы</dt><dd data-acc-groups>—</dd></div>
         </dl>
+        <form class="fields acc-join" data-acc-join hidden autocomplete="off">
+          <label><span>Вступить в группу <span class="muted">— код от преподавателя</span></span><span class="acc-join-row"><input name="code" maxlength="12" spellcheck="false" placeholder="Например, 7KQ4MZ" required><button type="submit" class="button">Вступить</button></span></label>
+        </form>
         <div class="actions"><a class="button dark" href="learn.html">К учебнику</a><button type="button" class="button" data-logout>Выйти</button></div>
       </div>
     </section>
     <noscript><p>Для входа и регистрации включите JavaScript.</p></noscript>
   </main>
   <script src="js/eduspace-animations.js" defer></script>
-  <script src="js/amk-cloud.js?v=3" defer></script>
+  <script src="js/amk-cloud.js?v=4" defer></script>
 </body>
 </html>

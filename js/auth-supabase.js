@@ -16,7 +16,7 @@
     hvac: 'Холодильное оборудование',
     automechanic: 'Автомеханика'
   };
-  const ROLES = { student: 'Студент', reviewer: 'Проверяющий', admin: 'Администратор' };
+  const ROLES = { student: 'Студент', teacher: 'Преподаватель', admin: 'Администратор' };
   const TABS = ['login', 'register', 'reset'];
   const RESEND_COOLDOWN = 60;
 
@@ -66,6 +66,7 @@
       [/expired|otp_expired|invalid.*(token|link)/i, 'Ссылка устарела или уже использована. Запросите новое письмо.']
     ];
     for (const [re, text] of rules) if (re.test(msg)) return text;
+    if (/[А-Яа-яЁё]/.test(msg)) return msg; // сообщения наших SQL-функций уже на русском
     return msg ? `Не получилось: ${msg}` : 'Не получилось. Попробуйте ещё раз.';
   }
 
@@ -154,14 +155,21 @@
     $('[data-acc-name]').textContent = name;
     $('[data-acc-email]').textContent = user.email;
     $('[data-acc-role]').textContent = ROLES[role] || role;
-    const staff = role === 'reviewer' || role === 'admin';
+    const staff = role === 'teacher' || role === 'admin';
     $('[data-acc-spec]').textContent = SPECIALTIES[p.specialty_slug] || '—';
     $('[data-acc-spec]').parentElement.hidden = staff;
     $('[data-acc-group]').textContent = p.group_name || '—';
     $('[data-acc-group-label]').textContent = 'Группа';
     $('[data-acc-group]').parentElement.hidden = staff;
     const mainLink = $('[data-view="account"] .actions a.button');
-    if (mainLink) { mainLink.href = staff ? 'review.html' : 'learn.html'; mainLink.textContent = staff ? 'Журнал проверок ИИ' : 'К учебнику'; }
+    if (mainLink) { mainLink.href = staff ? 'teach.html' : 'learn.html'; mainLink.textContent = staff ? 'Мои классы' : 'К учебнику'; }
+    $('[data-acc-join]').hidden = staff;
+    if (!staff) {
+      loadMyGroups(user);
+      // Пришёл по ссылке преподавателя, уже имея аккаунт, — код подставлен, осталось нажать «Вступить»
+      const join = params.get('join');
+      if (join && !$('[data-acc-join]').elements.code.value) $('[data-acc-join]').elements.code.value = join.slice(0, 12);
+    }
     $('[data-acc-number]').textContent = (profile && profile.student_number) || '—';
     $('[data-acc-number-row]').hidden = role !== 'student';
     try {
@@ -179,7 +187,7 @@
       busy(form, true);
       try { await handler(form, data); }
       catch (e) { tell(russian(e), 'error'); }
-      finally { busy(form, false); if (id === 'form-register') applyReviewerToggle(); }
+      finally { busy(form, false); if (id === 'form-register') applyAccountType(); }
     });
   }
 
@@ -202,13 +210,12 @@
       const problem = passwordProblem(d.password);
       if (problem) { tell(problem, 'error'); form.elements.password.focus(); return; }
       const email = d.email.trim();
-      const reviewer = !!form.elements.as_reviewer.checked;
-      const code = reviewer ? (d.reviewer_code || '').trim().toUpperCase() : '';
-      if (reviewer) {
-        tell('Проверяем код приглашения…');
-        const { data: ok, error: codeErr } = await client.rpc('reviewer_invite_valid', { code });
-        if (codeErr) throw codeErr;
-        if (!ok) { tell('Код приглашения неверный, уже использован или просрочен. Попросите новый у владельца сайта.', 'error'); form.elements.reviewer_code.focus(); return; }
+      const teacher = d.account_type === 'teacher';
+      const joinCode = teacher ? '' : (d.join_code || '').trim().toUpperCase();
+      if (joinCode) {
+        tell('Проверяем код группы…');
+        const group = await previewGroup(joinCode);
+        if (!group) { tell('Код группы неверный или набор в группу закрыт. Уточните код у преподавателя или оставьте поле пустым.', 'error'); form.elements.join_code.focus(); return; }
       }
       tell('Создаём аккаунт…');
       const { data, error } = await client.auth.signUp({
@@ -220,9 +227,10 @@
             first_name: d.first_name.trim(),
             last_name: d.last_name.trim(),
             middle_name: (d.middle_name || '').trim(),
-            specialty_slug: reviewer ? 'it' : d.specialty_slug,
-            group_name: reviewer ? '' : (d.group_name || '').trim(),
-            ...(reviewer ? { reviewer_code: code } : {})
+            account_type: teacher ? 'teacher' : 'student',
+            specialty_slug: d.specialty_slug || 'it',
+            group_name: teacher || joinCode ? '' : (d.group_name || '').trim(),
+            ...(joinCode ? { join_code: joinCode } : {})
           }
         }
       });
@@ -233,7 +241,7 @@
         return;
       }
       form.reset();
-      applyReviewerToggle();
+      applyAccountType();
       if (data.session) { await showAccount(data.user); return; }
       tell('');
       showSent(email, 'signup');
@@ -283,33 +291,108 @@
     $$('[data-tab]').forEach(btn => btn.addEventListener('click', () => { tell(''); show(btn.dataset.tab); }));
   }
 
-  /* ---------- проверяющий по коду приглашения ---------- */
-  // Роль нельзя «выбрать»: без действующего кода сервер создаст обычного студента
-  function applyReviewerToggle() {
-    const form = $('#form-register');
-    if (!form || !form.elements.as_reviewer) return;
-    const on = form.elements.as_reviewer.checked;
-    $$('[data-for-reviewer]', form).forEach(el => { el.hidden = !on; });
-    $$('[data-for-student]', form).forEach(el => { el.hidden = on; });
-    form.elements.reviewer_code.disabled = !on;
-    form.elements.reviewer_code.required = on;
-    form.elements.group_name.disabled = on;
-    form.elements.group_name.required = !on;
-    form.elements.specialty_slug.disabled = on;
+  /* ---------- студент или преподаватель, код группы ---------- */
+  // Преподаватель видит только студентов своих групп — это решает сервер (RLS),
+  // поэтому выбрать «преподавателя» может любой: чужих данных он не получит.
+  let previewState = { code: '', group: null };
+
+  async function previewGroup(code) {
+    code = String(code || '').trim().toUpperCase();
+    if (previewState.code === code) return previewState.group;
+    const { data, error } = await client.rpc('group_preview', { p_code: code });
+    if (error) throw error;
+    previewState = { code, group: (data && data[0]) || null };
+    return previewState.group;
   }
 
-  function bindReviewerToggle() {
+  function applyAccountType() {
     const form = $('#form-register');
-    if (!form || !form.elements.as_reviewer) return;
-    form.elements.as_reviewer.addEventListener('change', applyReviewerToggle);
-    if (params.get('role') === 'reviewer') form.elements.as_reviewer.checked = true;
-    applyReviewerToggle();
+    if (!form || !form.elements.account_type) return;
+    const teacher = form.elements.account_type.value === 'teacher';
+    const g = !teacher && previewState.group && previewState.code === form.elements.join_code.value.trim().toUpperCase() ? previewState.group : null;
+    $$('[data-for-kind="student"]', form).forEach(el => { el.hidden = teacher; });
+    $$('[data-for-kind="teacher"]', form).forEach(el => { el.hidden = !teacher; });
+    form.elements.join_code.disabled = teacher;
+    // Направление и группу берём из группы преподавателя, если код верный
+    const needOwn = !teacher && !g;
+    $$('[data-for-student]', form).forEach(el => { el.hidden = !needOwn; });
+    form.elements.group_name.disabled = !needOwn;
+    form.elements.group_name.required = needOwn;
+    form.elements.specialty_slug.disabled = !needOwn;
+    const box = $('[data-group-preview]', form);
+    if (teacher || !box.textContent) box.hidden = true; else box.hidden = false;
+  }
+
+  function bindAccountType() {
+    const form = $('#form-register');
+    if (!form || !form.elements.account_type) return;
+    $$('input[name="account_type"]', form).forEach(r => r.addEventListener('change', applyAccountType));
+    const box = $('[data-group-preview]', form);
+    let timer = 0;
+    const check = async () => {
+      const code = form.elements.join_code.value.trim().toUpperCase();
+      if (code.length < 6) { box.textContent = ''; box.className = 'group-preview'; previewState = { code: '', group: null }; applyAccountType(); return; }
+      if (!client) return;
+      box.className = 'group-preview'; box.textContent = 'Ищем группу…'; box.hidden = false;
+      try {
+        const g = await previewGroup(code);
+        if (form.elements.join_code.value.trim().toUpperCase() !== code) return;
+        box.className = 'group-preview ' + (g ? 'ok' : 'err');
+        box.textContent = g ? `✓ Группа «${g.group_name}» · ${g.workspace_name} · ${SPECIALTIES[g.specialty] || g.specialty}`
+                            : 'Группа с таким кодом не найдена или набор закрыт.';
+      } catch (e) { box.className = 'group-preview err'; box.textContent = 'Не удалось проверить код: ' + russian(e); }
+      applyAccountType();
+    };
+    form.elements.join_code.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(check, 450); });
+    if (params.get('as') === 'teacher') form.elements.account_type.value = 'teacher';
+    const join = params.get('join');
+    if (join) { form.elements.account_type.value = 'student'; form.elements.join_code.value = join.slice(0, 12); bindAccountType.pending = check; }
+    applyAccountType();
+  }
+
+  // Кабинет студента: мои группы и вступление по коду
+  async function loadMyGroups(user) {
+    const row = $('[data-acc-groups-row]'), out = $('[data-acc-groups]');
+    try {
+      const { data: mem, error } = await client.from('memberships').select('workspace_id, group_id').eq('user_id', user.id).eq('role', 'student');
+      if (error) throw error;
+      if (!mem.length) { row.hidden = false; out.textContent = 'Пока нет — вступите по коду от преподавателя'; return; }
+      const [{ data: ws }, { data: gr }] = await Promise.all([
+        client.from('workspaces').select('id, name').in('id', mem.map(m => m.workspace_id)),
+        client.from('workspace_groups').select('id, name').in('id', mem.map(m => m.group_id).filter(Boolean))
+      ]);
+      const wn = new Map((ws || []).map(w => [w.id, w.name])), gn = new Map((gr || []).map(g => [g.id, g.name]));
+      out.textContent = mem.map(m => `${gn.get(m.group_id) || 'без группы'} · ${wn.get(m.workspace_id) || ''}`).join('; ');
+      row.hidden = false;
+    } catch (e) { row.hidden = true; }
+  }
+
+  function bindAccountJoin() {
+    const form = $('[data-acc-join]');
+    if (!form) return;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!client) return;
+      const btn = $('button', form); btn.disabled = true;
+      tell('Вступаем в группу…');
+      try {
+        const { data, error } = await client.rpc('join_group', { p_code: form.elements.code.value.trim() });
+        if (error) throw error;
+        const g = data && data[0];
+        form.reset();
+        tell(g ? `Вы в группе «${g.group_name}» · ${g.workspace_name}. Преподаватель видит ваши работы и оценки.` : 'Готово.', 'ok');
+        const { data: { user } } = await client.auth.getUser();
+        if (user) { await showAccount(user); tell(g ? `Вы в группе «${g.group_name}» · ${g.workspace_name}. Преподаватель видит ваши работы и оценки.` : 'Готово.', 'ok'); }
+      } catch (err) { tell(russian(err), 'error'); }
+      btn.disabled = false;
+    });
   }
 
   /* ---------- запуск ---------- */
   async function boot() {
     bindPasswordUi();
-    bindReviewerToggle();
+    bindAccountType();
+    bindAccountJoin();
     const cfg = window.AMK_SUPABASE || {};
     const mode = params.get('mode');
     const initial = TABS.includes(mode) ? mode : 'login';
@@ -329,6 +412,7 @@
     });
     window.AMKAuth = { client };
     bindForms();
+    if (bindAccountType.pending) bindAccountType.pending(); // код группы из ссылки преподавателя
 
     let recovery = mode === 'update' || hash.get('type') === 'recovery';
     client.auth.onAuthStateChange(event => {

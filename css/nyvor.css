@@ -985,6 +985,14 @@ html.nv-motion .nv-dial .nv-sector.is-active .nv-tick { animation: none; opacity
 :root[data-theme] .auth-perks { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
 :root[data-theme] .auth-perks li { padding-left: 22px; position: relative; color: var(--nv-ink-2); }
 :root[data-theme] .auth-perks li::before { content: ''; position: absolute; left: 0; top: 0.6em; width: 12px; height: 2px; background: var(--nv-accent); }
+:root[data-theme] .auth-kind { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; border: 0; padding: 0; margin: 0; min-width: 0; }
+:root[data-theme] .auth-kind label { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--nv-line); border-radius: 12px; cursor: pointer; font-weight: 400; }
+:root[data-theme] .auth-kind label:has(input:checked) { border-color: var(--nv-accent); box-shadow: inset 0 0 0 1px var(--nv-accent); }
+:root[data-theme] .auth-kind input { width: 18px; height: 18px; flex: none; margin-top: 2px; accent-color: var(--nv-accent); padding: 0 !important; }
+:root[data-theme] .auth-kind b { display: block; font-weight: 600; } :root[data-theme] .auth-kind small { color: var(--nv-muted); font-size: 0.8rem; }
+:root[data-theme] .group-preview { margin: -4px 0 0; font-size: 0.88rem; color: var(--nv-muted); }
+:root[data-theme] .group-preview.ok { color: #3FB68B; } :root[data-theme] .group-preview.err { color: #E5636B; }
+:root[data-theme] .acc-join { margin-top: 14px; } :root[data-theme] .acc-join-row { display: flex; gap: 8px; } :root[data-theme] .acc-join-row input { flex: 1; min-width: 0; }
 :root[data-theme] .auth-facts { display: grid; gap: 0; margin: 0; border-top: 1px solid var(--nv-line); }
 :root[data-theme] .auth-facts > div { display: grid; grid-template-columns: 150px 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--nv-line); }
 :root[data-theme] .auth-facts dt { font: 500 0.72rem/1.6 var(--nv-font-mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--nv-muted); }
@@ -997,7 +1005,7 @@ html.nv-motion .nv-dial .nv-sector.is-active .nv-tick { animation: none; opacity
   :root[data-theme] .auth-layout #auth-forms { order: -1; }
 }
 @media (max-width: 560px) {
-  :root[data-theme] .auth-row { grid-template-columns: 1fr; }
+  :root[data-theme] .auth-row, :root[data-theme] .auth-kind { grid-template-columns: 1fr; }
   :root[data-theme] .auth-facts > div { grid-template-columns: 1fr; gap: 2px; }
 }
 

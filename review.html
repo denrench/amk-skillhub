@@ -11,67 +11,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
   <script src="js/theme.js?v=27"></script>
   <link rel="stylesheet" href="css/calm.css?v=4">
-  <style>
-    :root { --r-bg: var(--bg, #111318); --r-surface: var(--surface, #1A1D24); --r-hover: var(--surface-hover, #21252E);
-            --r-ink: var(--ink, #ECEEF2); --r-soft: var(--ink-soft, #C9CED8); --r-muted: var(--muted, #8E95A3);
-            --r-line: var(--line, rgba(255,255,255,.08)); --r-line2: var(--line-strong, rgba(255,255,255,.18));
-            --r-accent: var(--primary, #5B8DEF); --r-ok: #3FB68B; --r-warn: #E0A43B; --r-bad: #E5636B; }
-    * { box-sizing: border-box; }
-    body { margin: 0; background: var(--r-bg); color: var(--r-ink); font: 14px/1.5 Onest, system-ui, -apple-system, 'Segoe UI', sans-serif; }
-    a { color: inherit; }
-    .skip { position: absolute; left: -999px; } .skip:focus { left: 12px; top: 12px; background: var(--r-surface); padding: 8px 12px; z-index: 50; }
-    header.top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--r-bg) 92%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--r-line); }
-    .top-in { max-width: 1240px; margin: 0 auto; padding: 0 20px; height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
-    .brand b { display: block; font-size: 15px; } .brand small { color: var(--r-muted); font-size: 12px; }
-    .topbar-auth { display: flex; gap: 8px; align-items: center; }
-    .topbar-auth-btn { padding: 7px 12px; font-size: 13px; text-decoration: none; border: 1px solid var(--r-line2); background: transparent; color: var(--r-ink); cursor: pointer; font: inherit; }
-    main { max-width: 1240px; margin: 0 auto; padding: 28px 20px 60px; }
-    h1 { font-size: 26px; margin: 0 0 6px; letter-spacing: -.01em; }
-    .lead { color: var(--r-muted); margin: 0 0 24px; max-width: 760px; }
-    .notice { padding: 22px; border: 1px solid var(--r-line); background: var(--r-surface); border-radius: 14px; max-width: 640px; }
-    .notice h2 { margin: 0 0 6px; font-size: 18px; } .notice p { margin: 0 0 14px; color: var(--r-soft); }
-    .invite { margin: 0 0 16px; padding-top: 14px; border-top: 1px solid var(--r-line); }
-    .invite label { display: block; font-size: 12px; color: var(--r-muted); margin-bottom: 6px; }
-    .invite-row { display: flex; gap: 8px; flex-wrap: wrap; }
-    .invite-row input { flex: 1; min-width: 240px; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--r-line2); background: var(--r-bg); color: var(--r-ink); font: 13px 'JetBrains Mono', ui-monospace, monospace; letter-spacing: .03em; }
-    .invite p { margin: 8px 0 0; }
-    .btn:disabled { opacity: .6; cursor: progress; }
-    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--r-line2); background: transparent; color: var(--r-ink); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; }
-    .btn:hover { background: var(--r-hover); } .btn.primary { background: var(--r-accent); border-color: var(--r-accent); color: #fff; }
-    .btn[aria-pressed="true"] { background: var(--r-hover); border-color: var(--r-accent); }
-    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 20px; }
-    .stat { padding: 14px 16px; border: 1px solid var(--r-line); background: var(--r-surface); border-radius: 12px; }
-    .stat span { color: var(--r-muted); font-size: 12px; } .stat b { display: block; font-size: 24px; margin-top: 2px; font-variant-numeric: tabular-nums; }
-    .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-bottom: 14px; }
-    .bar label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--r-muted); }
-    .bar select, .bar input { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--r-line2); background: var(--r-surface); color: var(--r-ink); font: inherit; font-size: 13px; min-width: 150px; }
-    .bar .grow { flex: 1; min-width: 200px; } .bar .grow input { width: 100%; }
-    .views { display: flex; gap: 6px; margin-left: auto; }
-    .table-wrap { border: 1px solid var(--r-line); border-radius: 14px; overflow: auto; background: var(--r-surface); }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--r-muted); font-weight: 600; padding: 10px 12px; border-bottom: 1px solid var(--r-line); white-space: nowrap; position: sticky; top: 0; background: var(--r-surface); }
-    td { padding: 10px 12px; border-bottom: 1px solid var(--r-line); vertical-align: top; }
-    tr.row { cursor: pointer; } tr.row:hover td { background: var(--r-hover); }
-    tr.row:focus-visible { outline: 2px solid var(--r-accent); outline-offset: -2px; }
-    .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .muted { color: var(--r-muted); } .small { font-size: 12px; }
-    .g { display: inline-flex; min-width: 26px; padding: 0 6px; height: 26px; align-items: center; justify-content: center; border-radius: 8px; font-weight: 700; }
-    .g5 { background: color-mix(in srgb, var(--r-ok) 22%, transparent); color: var(--r-ok); }
-    .g4 { background: color-mix(in srgb, var(--r-accent) 22%, transparent); color: var(--r-accent); }
-    .g3 { background: color-mix(in srgb, var(--r-warn) 22%, transparent); color: var(--r-warn); }
-    .g2 { background: color-mix(in srgb, var(--r-bad) 22%, transparent); color: var(--r-bad); }
-    .trust-low { color: var(--r-bad); font-weight: 600; } .trust-mid { color: var(--r-warn); font-weight: 600; }
-    tr.detail td { background: var(--r-bg); padding: 16px 18px 20px; }
-    .det { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 18px; }
-    @media (max-width: 860px) { .det { grid-template-columns: 1fr; } .views { margin-left: 0; } }
-    .det h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--r-muted); margin: 0 0 6px; }
-    .answer { white-space: pre-wrap; word-break: break-word; font: 12px/1.55 'JetBrains Mono', ui-monospace, monospace; background: var(--r-surface); border: 1px solid var(--r-line); border-radius: 10px; padding: 12px; max-height: 360px; overflow: auto; margin: 0; }
-    .det ul { margin: 0 0 12px; padding-left: 18px; } .det li { margin: 2px 0; }
-    .det p { margin: 0 0 12px; }
-    .empty { padding: 30px; text-align: center; color: var(--r-muted); }
-    .foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; color: var(--r-muted); font-size: 12px; }
-  </style>
+  <link rel="stylesheet" href="css/workspace.css?v=1">
 </head>
 <body>
   <a class="skip" href="#review-main">К содержимому</a>
@@ -89,7 +29,7 @@
 
   <main id="review-main">
     <h1>Журнал проверок ИИ</h1>
-    <p class="lead">Работы студентов, которые проверил ИИ: оценка, ответ студента, разбор ошибок и индекс честности. Здесь можно только смотреть — оценки выставляет ИИ.</p>
+    <p class="lead">Работы студентов ваших групп, которые проверил ИИ: оценка, ответ студента, разбор ошибок и индекс честности. Вы видите только своих студентов. <a href="teach.html">← Мои классы</a></p>
 
     <div id="state" class="notice" role="status">
       <h2>Загружаем журнал…</h2>
@@ -100,6 +40,9 @@
       <div class="stats" id="stats"></div>
 
       <div class="bar">
+        <label id="f-ws-wrap" hidden>Пространство
+          <select id="f-ws"><option value="">Все пространства</option></select>
+        </label>
         <label>Направление
           <select id="f-spec">
             <option value="">Все направления</option>
@@ -168,41 +111,55 @@
       return out;
     }
 
+    const chunks = (arr, n) => { const out = []; for (let i = 0; i < arr.length; i += n) out.push(arr.slice(i, i + n)); return out; };
+    let wsList = [], groupList = [];
+
     async function load() {
       const cloud = window.AMKCloud;
       const client = cloud && await cloud.ready;
       if (!client) return showState('Аккаунты не подключены', 'Журнал работает только с подключённой базой Supabase.');
-      if (!cloud.user()) return showState('Войдите в аккаунт', 'Журнал открыт только проверяющим. Войдите под своим аккаунтом.', '<a class="btn primary" href="auth.html?mode=login">Войти</a>');
-      if (!cloud.isReviewer()) {
-        showState('Нет доступа к журналу', 'Журнал видят только проверяющие. Если владелец сайта выдал вам код приглашения, введите его — код срабатывает один раз.', `
-          <form id="invite" class="invite" autocomplete="off">
-            <label for="invite-code">Код приглашения</label>
-            <div class="invite-row">
-              <input id="invite-code" name="code" required maxlength="64" placeholder="AMK-XXXXX-XXXXX-XXXXX-XXXXX" spellcheck="false" autocapitalize="characters"/>
-              <button type="submit" class="btn primary">Получить доступ</button>
-            </div>
-            <p id="invite-msg" class="small muted" role="status" aria-live="polite"></p>
-          </form>
-          <a class="btn" href="index.html">На главную</a>`);
-        bindInvite(client);
-        return;
-      }
+      const me = cloud.user();
+      if (!me) return showState('Войдите в аккаунт', 'Журнал открыт преподавателям. Войдите под своим аккаунтом.', '<a class="btn primary" href="auth.html?mode=login">Войти</a>');
 
-      showState('Загружаем журнал…', 'Получаем работы и оценки.');
+      showState('Загружаем журнал…', 'Получаем работы и оценки ваших студентов.');
       try {
-        const [profiles, rows] = await Promise.all([
-          fetchAll(client, 'profiles', 'id, last_name, first_name, middle_name, group_name, specialty_slug, student_number, role'),
-          fetchAll(client, 'lesson_progress', '*', (q) => q.not('grade_5', 'is', null).order('updated_at', { ascending: false }))
+        const { data: mine, error } = await client.from('memberships').select('workspace_id').eq('user_id', me.id).in('role', ['owner', 'teacher']);
+        if (error) throw error;
+        if (!mine.length) return showState('У вас пока нет групп', 'Журнал показывает работы студентов ваших групп. Создайте класс, раздайте студентам код группы — и их проверенные работы появятся здесь.', '<a class="btn primary" href="teach.html">Перейти в «Мои классы»</a>');
+        const wsIds = mine.map((m) => m.workspace_id);
+        const [ws, gr, mem] = await Promise.all([
+          client.from('workspaces').select('id, name').in('id', wsIds),
+          client.from('workspace_groups').select('id, workspace_id, name').in('workspace_id', wsIds),
+          client.from('memberships').select('workspace_id, user_id, group_id').in('workspace_id', wsIds).eq('role', 'student')
         ]);
-        const byId = new Map(profiles.map((p) => [p.id, p]));
+        if (ws.error || gr.error || mem.error) throw (ws.error || gr.error || mem.error);
+        wsList = ws.data; groupList = gr.data;
+        const wsName = new Map(wsList.map((w) => [w.id, w.name]));
+        const grName = new Map(groupList.map((g) => [g.id, g.name]));
+        const memOf = new Map();
+        mem.data.forEach((m) => { if (!memOf.has(m.user_id)) memOf.set(m.user_id, m); });
+        const ids = Array.from(memOf.keys());
+        const byId = new Map(); const rows = [];
+        for (const part of chunks(ids, 100)) {
+          const [pr, lp] = await Promise.all([
+            client.from('profiles').select('id, last_name, first_name, middle_name, student_number').in('id', part),
+            fetchAll(client, 'lesson_progress', '*', (q) => q.in('user_id', part).not('grade_5', 'is', null).order('updated_at', { ascending: false }))
+          ]);
+          if (pr.error) throw pr.error;
+          pr.data.forEach((p) => byId.set(p.id, p));
+          rows.push(...lp);
+        }
+        rows.sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at)));
         works = rows.map((r) => {
           const p = byId.get(r.user_id) || {};
+          const m = memOf.get(r.user_id) || {};
           const name = [p.last_name, p.first_name, p.middle_name].filter((x) => x && x !== '—').join(' ') || 'Без имени';
           const rep = r.ai_report && typeof r.ai_report === 'object' ? r.ai_report : null;
           const trust = rep && Number.isFinite(Number(rep.trust_score)) && rep.trust_score !== null ? Number(rep.trust_score) : null;
-          return Object.assign({}, r, { key: `${r.user_id}:${r.specialty}:${r.lesson}`, name, group: p.group_name || '', number: p.student_number || '', report: rep, trust });
+          return Object.assign({}, r, { key: `${r.user_id}:${r.specialty}:${r.lesson}`, name, wsId: m.workspace_id, ws: wsName.get(m.workspace_id) || '',
+            groupId: m.group_id || '', group: grName.get(m.group_id) || '', number: p.student_number || '', report: rep, trust });
         });
-        fillGroups();
+        fillFilters();
         $('#state').hidden = true;
         $('#journal').hidden = false;
         render();
@@ -211,37 +168,27 @@
       }
     }
 
-    function bindInvite(client) {
-      const form = $('#invite'), msg = $('#invite-msg'), btn = form.querySelector('button');
-      form.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const code = form.elements.code.value.trim();
-        if (!code) return;
-        btn.disabled = true; msg.className = 'small muted'; msg.textContent = 'Проверяем код…';
-        try {
-          const { data, error } = await client.rpc('claim_reviewer_invite', { code });
-          if (error) throw error;
-          if (data === true) { msg.textContent = 'Доступ выдан. Открываем журнал…'; setTimeout(() => location.reload(), 600); return; }
-          msg.className = 'small trust-low'; msg.textContent = 'Код неверный, уже использован или просрочен. Попросите новый у владельца сайта.';
-        } catch (err) {
-          msg.className = 'small trust-low'; msg.textContent = 'Не удалось проверить код: ' + ((err && err.message) || err);
-        }
-        btn.disabled = false;
-      });
+    function fillFilters() {
+      const wsSel = $('#f-ws'), want = wsSel.value || new URLSearchParams(location.search).get('ws') || '';
+      $('#f-ws-wrap').hidden = wsList.length < 2;
+      wsSel.innerHTML = '<option value="">Все пространства</option>' + wsList.map((w) => `<option value="${esc(w.id)}">${esc(w.name)}</option>`).join('');
+      wsSel.value = wsList.some((w) => w.id === want) ? want : '';
+      fillGroups();
     }
 
     function fillGroups() {
-      const sel = $('#f-group'), cur = sel.value;
-      const groups = Array.from(new Set(works.map((w) => w.group).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'ru'));
-      sel.innerHTML = '<option value="">Все группы</option>' + groups.map((g) => `<option>${esc(g)}</option>`).join('');
-      sel.value = groups.includes(cur) ? cur : '';
+      const sel = $('#f-group'), cur = sel.value || new URLSearchParams(location.search).get('group') || '';
+      const ws = $('#f-ws').value;
+      const list = groupList.filter((g) => !ws || g.workspace_id === ws).sort((a, b) => a.name.localeCompare(b.name, 'ru'));
+      sel.innerHTML = '<option value="">Все группы</option>' + list.map((g) => `<option value="${esc(g.id)}">${esc(g.name)}${wsList.length > 1 && !ws ? ' · ' + esc((wsList.find((w) => w.id === g.workspace_id) || {}).name || '') : ''}</option>`).join('');
+      sel.value = list.some((g) => g.id === cur) ? cur : '';
     }
 
     function filtered() {
-      const spec = $('#f-spec').value, group = $('#f-group').value, grade = $('#f-grade').value, trust = $('#f-trust').value;
+      const ws = $('#f-ws').value, spec = $('#f-spec').value, group = $('#f-group').value, grade = $('#f-grade').value, trust = $('#f-trust').value;
       const q = $('#f-q').value.trim().toLowerCase();
       return works.filter((w) =>
-        (!spec || w.specialty === spec) && (!group || w.group === group) && (!grade || String(w.grade_5) === grade) &&
+        (!ws || w.wsId === ws) && (!spec || w.specialty === spec) && (!group || w.groupId === group) && (!grade || String(w.grade_5) === grade) &&
         (!trust || (w.trust !== null && w.trust < Number(trust))) &&
         (!q || `${w.name} ${w.number} ${w.title || ''} урок ${w.lesson}`.toLowerCase().includes(q)));
     }
@@ -347,14 +294,15 @@
 
     function csv() {
       const cell = (v) => `"${String(v == null ? '' : v).replace(/"/g, '""').replace(/\r?\n/g, ' ')}"`;
-      const lines = [['Сдано', 'Студент', 'Номер', 'Группа', 'Направление', 'Урок', 'Тема', 'Оценка', 'Балл', 'Честность, %', 'Вердикт ИИ', 'Комментарий ИИ'].map(cell).join(';')];
-      filtered().forEach((w) => lines.push([fmtDate(w.updated_at), w.name, w.number, w.group, SPEC[w.specialty] || w.specialty, w.lesson, w.title, w.grade_5, w.score_100, w.trust, w.report && w.report.verdict, w.feedback].map(cell).join(';')));
+      const lines = [['Сдано', 'Студент', 'Номер', 'Пространство', 'Группа', 'Направление', 'Урок', 'Тема', 'Оценка', 'Балл', 'Честность, %', 'Вердикт ИИ', 'Комментарий ИИ'].map(cell).join(';')];
+      filtered().forEach((w) => lines.push([fmtDate(w.updated_at), w.name, w.number, w.ws, w.group, SPEC[w.specialty] || w.specialty, w.lesson, w.title, w.grade_5, w.score_100, w.trust, w.report && w.report.verdict, w.feedback].map(cell).join(';')));
       const url = URL.createObjectURL(new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8' }));
       const a = Object.assign(document.createElement('a'), { href: url, download: `proverki-ii-${new Date().toISOString().slice(0, 10)}.csv` });
       document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
     }
 
     $('#f-spec').insertAdjacentHTML('beforeend', Object.entries(SPEC).map(([k, v]) => `<option value="${k}">${v}</option>`).join(''));
+    $('#f-ws').addEventListener('change', () => { fillGroups(); open = null; render(); });
     ['#f-spec', '#f-group', '#f-grade', '#f-trust'].forEach((s) => $(s).addEventListener('change', () => { open = null; render(); }));
     $('#f-q').addEventListener('input', () => { open = null; render(); });
     document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
@@ -369,6 +317,6 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', first); else first();
   })();
   </script>
-  <script src="js/amk-cloud.js?v=3" defer></script>
+  <script src="js/amk-cloud.js?v=4" defer></script>
 </body>
 </html>

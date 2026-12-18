@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="robots" content="noindex, nofollow"/>
+  <title>Мои классы — AMK SkillHub</title>
+  <link rel="icon" type="image/svg+xml" href="assets/eduspace-logo.svg?v=2"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <script src="js/theme.js?v=27"></script>
+  <link rel="stylesheet" href="css/calm.css?v=4">
+  <link rel="stylesheet" href="css/workspace.css?v=1">
+</head>
+<body>
+  <a class="skip" href="#teach-main">К содержимому</a>
+  <header class="top">
+    <div class="top-in">
+      <a class="brand" href="index.html">
+        <img src="assets/eduspace-logo.svg?v=2" alt="" width="30" height="30"/>
+        <span><b>AMK SkillHub</b><small>Кабинет преподавателя</small></span>
+      </a>
+      <div class="topbar-auth" aria-label="Аккаунт">
+        <a class="topbar-auth-btn topbar-auth-login" href="auth.html">Войти</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="teach-main">
+    <div id="state" class="notice" role="status">
+      <h2>Загружаем кабинет…</h2>
+      <p>Проверяем аккаунт.</p>
+    </div>
+
+    <!-- Нет пространства: создать своё или принять приглашение колледжа -->
+    <section id="onboard" hidden>
+      <h1>Мои классы</h1>
+      <p class="lead">Создайте пространство — для колледжа или для своих учеников. В нём вы заводите группы, раздаёте студентам код группы, а ИИ проверяет их работы. Вы видите только своих студентов.</p>
+      <div class="card">
+        <h2>Новое пространство</h2>
+        <p class="hint">Название увидят ваши студенты, когда будут вступать в группу.</p>
+        <form id="create-ws" autocomplete="off">
+          <div class="choice" role="radiogroup" aria-label="Тип пространства">
+            <label><input type="radio" name="kind" value="tutor" checked><span><b>Я преподаватель</b><small>Частные уроки, курсы, свои ученики</small></span></label>
+            <label><input type="radio" name="kind" value="college"><span><b>Колледж или учебный центр</b><small>Много групп и несколько преподавателей</small></span></label>
+          </div>
+          <div class="form-row">
+            <label class="grow">Название<input name="name" required minlength="2" maxlength="80" placeholder="Например: Курсы веб-дизайна Айгерим С."></label>
+            <button type="submit" class="btn primary">Создать</button>
+          </div>
+          <p class="msg" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+      <div class="card">
+        <h2>Есть приглашение от колледжа?</h2>
+        <p class="hint">Владелец пространства может пригласить вас преподавателем. Код вида T-XXXXX-XXXXX-XXXXX срабатывает один раз.</p>
+        <form id="accept-invite" class="form-row" autocomplete="off">
+          <label class="grow">Код приглашения<input name="code" required maxlength="64" spellcheck="false" placeholder="T-XXXXX-XXXXX-XXXXX"></label>
+          <button type="submit" class="btn">Принять</button>
+          <p class="msg" role="status" aria-live="polite" style="flex-basis:100%"></p>
+        </form>
+      </div>
+    </section>
+
+    <!-- Пространство -->
+    <section id="ws" hidden>
+      <div class="ws-head">
+        <div>
+          <h1 id="ws-name"></h1>
+          <div class="ws-meta" id="ws-meta"></div>
+        </div>
+        <div class="ws-switch" id="ws-switch"></div>
+      </div>
+
+      <div class="stats" id="ws-stats"></div>
+
+      <div class="card">
+        <div class="card-head">
+          <div><h2>Группы</h2><p class="hint">Дайте студентам код группы или ссылку — они вступят при регистрации или из своего аккаунта.</p></div>
+          <a class="btn" id="open-journal" href="review.html">Журнал проверок ИИ →</a>
+        </div>
+        <div class="table-wrap"><table id="groups-tbl"></table></div>
+        <form id="create-group" class="form-row" autocomplete="off" style="margin-top:14px">
+          <label>Название группы<input name="name" required maxlength="40" placeholder="Например, ИС-21"></label>
+          <label>Направление
+            <select name="specialty">
+              <option value="it">Веб-дизайн</option><option value="graphic_design">Графический дизайн</option>
+              <option value="autoelectric">Автоэлектрика</option><option value="hvac">Холодильное оборудование</option>
+              <option value="automechanic">Автомеханика</option>
+            </select>
+          </label>
+          <button type="submit" class="btn primary">Добавить группу</button>
+          <p class="msg" role="status" aria-live="polite" style="flex-basis:100%"></p>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div><h2>Студенты</h2><p class="hint">Все, кто вступил в группы этого пространства. Подробные работы и разбор ИИ — в журнале.</p></div>
+          <label class="small muted">Группа <select id="students-group" class="sel"></select></label>
+        </div>
+        <div class="table-wrap"><table id="students-tbl"></table></div>
+      </div>
+
+      <div class="card" id="staff-card">
+        <div class="card-head">
+          <div><h2>Преподаватели</h2><p class="hint">Преподаватели видят все группы и работы этого пространства.</p></div>
+          <button type="button" class="btn" id="invite-teacher" hidden>Пригласить преподавателя</button>
+        </div>
+        <div class="table-wrap"><table id="staff-tbl"></table></div>
+        <div id="invite-out"></div>
+      </div>
+
+      <div class="card">
+        <h2>Ещё одно пространство</h2>
+        <p class="hint">Например, отдельно для колледжа и для частных учеников.</p>
+        <div class="row-actions"><button type="button" class="btn" id="new-ws">Создать пространство</button><button type="button" class="btn" id="have-invite">У меня приглашение</button></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+  (() => {
+    'use strict';
+    const SPEC = { it: 'Веб-дизайн', graphic_design: 'Графический дизайн', autoelectric: 'Автоэлектрика', hvac: 'Холодильное оборудование', automechanic: 'Автомеханика' };
+    const ROLE = { owner: 'Владелец', teacher: 'Преподаватель', student: 'Студент' };
+    const $ = (s, r = document) => r.querySelector(s);
+    const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const fmtDate = (iso) => { const d = new Date(iso); return isNaN(d) ? '—' : d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: '2-digit' }); };
+    const errText = (e) => String((e && (e.message || e.error_description)) || e || 'Ошибка').replace(/^.*?:\s*(?=[А-ЯЁ])/, '');
+    const siteBase = location.href.replace(/[^/]*$/, '');
+
+    let client = null, me = null;
+    let myWs = [];          // [{ id, name, kind, role }]
+    let cur = null;         // текущее пространство
+    let groups = [], members = [], profiles = new Map(), stats = new Map();
+
+    function toast(text) {
+      const t = Object.assign(document.createElement('div'), { className: 'toast', textContent: text, role: 'status' });
+      document.body.appendChild(t); setTimeout(() => t.remove(), 1800);
+    }
+    async function copy(text, label) {
+      try { await navigator.clipboard.writeText(text); toast(label || 'Скопировано'); }
+      catch { prompt('Скопируйте:', text); }
+    }
+    function msg(form, text, kind) { const m = $('.msg', form); m.className = 'msg' + (kind ? ' ' + kind : ''); m.textContent = text || ''; }
+    function show(id) { ['state', 'onboard', 'ws'].forEach((x) => { $('#' + x).hidden = x !== id; }); }
+    function showState(title, text, actions) {
+      $('#state').innerHTML = `<h2>${esc(title)}</h2><p>${esc(text)}</p>${actions || ''}`; show('state');
+    }
+    const chunks = (arr, n) => { const out = []; for (let i = 0; i < arr.length; i += n) out.push(arr.slice(i, i + n)); return out; };
+
+    async function boot() {
+      const cloud = window.AMKCloud;
+      client = cloud && await cloud.ready;
+      if (!client) return showState('Аккаунты не подключены', 'Кабинет работает только с подключённой базой Supabase.');
+      me = cloud.user();
+      if (!me) return showState('Войдите в аккаунт', 'Кабинет преподавателя доступен после входа. Нет аккаунта — зарегистрируйтесь как преподаватель.',
+        '<div class="row-actions"><a class="btn primary" href="auth.html?mode=login">Войти</a><a class="btn" href="auth.html?mode=register&as=teacher">Регистрация преподавателя</a></div>');
+      await loadWorkspaces();
+    }
+
+    async function loadWorkspaces(selectId) {
+      const { data: mine, error } = await client.from('memberships').select('workspace_id, role').eq('user_id', me.id).in('role', ['owner', 'teacher']);
+      if (error) return showState('Не удалось загрузить кабинет', errText(error), '<button class="btn" onclick="location.reload()">Повторить</button>');
+      if (!mine.length) { myWs = []; show('onboard'); return; }
+      const { data: ws, error: e2 } = await client.from('workspaces').select('id, name, kind, owner_id, created_at').in('id', mine.map((m) => m.workspace_id));
+      if (e2) return showState('Не удалось загрузить кабинет', errText(e2));
+      const roleOf = new Map(mine.map((m) => [m.workspace_id, m.role]));
+      myWs = ws.map((w) => Object.assign(w, { role: roleOf.get(w.id) })).sort((a, b) => a.created_at.localeCompare(b.created_at));
+      const want = selectId || new URLSearchParams(location.search).get('ws') || localStorage.getItem('amk_teach_ws');
+      cur = myWs.find((w) => w.id === want) || myWs[0];
+      localStorage.setItem('amk_teach_ws', cur.id);
+      await loadWorkspace();
+    }
+
+    async function loadWorkspace() {
+      const [g, m] = await Promise.all([
+        client.from('workspace_groups').select('*').eq('workspace_id', cur.id).order('created_at'),
+        client.from('memberships').select('user_id, role, group_id, created_at').eq('workspace_id', cur.id)
+      ]);
+      if (g.error || m.error) return showState('Не удалось загрузить пространство', errText(g.error || m.error));
+      groups = g.data; members = m.data;
+      const ids = members.map((x) => x.user_id);
+      profiles = new Map(); stats = new Map();
+      for (const part of chunks(ids, 100)) {
+        const { data } = await client.from('profiles').select('id, last_name, first_name, middle_name, email, student_number').in('id', part);
+        (data || []).forEach((p) => profiles.set(p.id, p));
+      }
+      const studentIds = members.filter((x) => x.role === 'student').map((x) => x.user_id);
+      for (const part of chunks(studentIds, 100)) {
+        const { data } = await client.from('lesson_progress').select('user_id, grade_5, updated_at').in('user_id', part).not('grade_5', 'is', null);
+        (data || []).forEach((r) => {
+          const s = stats.get(r.user_id) || { n: 0, sum: 0, last: r.updated_at };
+          s.n++; s.sum += r.grade_5; if (r.updated_at > s.last) s.last = r.updated_at;
+          stats.set(r.user_id, s);
+        });
+      }
+      render();
+      show('ws');
+    }
+
+    const nameOf = (uid) => {
+      const p = profiles.get(uid) || {};
+      return [p.last_name, p.first_name, p.middle_name].filter((x) => x && x !== '—').join(' ') || p.email || 'Без имени';
+    };
+
+    function render() {
+      $('#ws-name').textContent = cur.name;
+      $('#ws-meta').textContent = `${cur.kind === 'college' ? 'Колледж / учебный центр' : 'Частный преподаватель'} · вы ${ROLE[cur.role].toLowerCase()}`;
+      $('#ws-switch').innerHTML = myWs.length > 1 ? myWs.map((w) => `<button type="button" class="btn sm" data-ws="${esc(w.id)}" aria-pressed="${w.id === cur.id}">${esc(w.name)}</button>`).join('') : '';
+      $('#open-journal').href = `review.html?ws=${encodeURIComponent(cur.id)}`;
+
+      const students = members.filter((x) => x.role === 'student');
+      const works = students.reduce((a, s) => a + ((stats.get(s.user_id) || {}).n || 0), 0);
+      const sum = students.reduce((a, s) => a + ((stats.get(s.user_id) || {}).sum || 0), 0);
+      $('#ws-stats').innerHTML = [['Групп', groups.length], ['Студентов', students.length], ['Проверено работ', works],
+        ['Средняя оценка', works ? (sum / works).toFixed(2).replace('.', ',') : '—']]
+        .map(([k, v]) => `<div class="stat"><span>${k}</span><b>${v}</b></div>`).join('');
+
+      // Группы
+      const count = (gid) => students.filter((s) => s.group_id === gid).length;
+      $('#groups-tbl').innerHTML = '<thead><tr><th>Группа</th><th>Направление</th><th>Код вступления</th><th>Студентов</th><th>Набор</th><th></th></tr></thead><tbody>' +
+        (groups.length ? groups.map((g) => `<tr>
+          <td><b>${esc(g.name)}</b></td>
+          <td class="small">${esc(SPEC[g.specialty] || g.specialty)}</td>
+          <td><span class="code${g.is_open ? '' : ' off'}">${esc(g.join_code)}</span></td>
+          <td class="num">${count(g.id)}</td>
+          <td>${g.is_open ? '<span class="pill ok">Открыт</span>' : '<span class="pill">Закрыт</span>'}</td>
+          <td><div class="row-actions">
+            <button type="button" class="btn sm" data-act="copy-code" data-id="${esc(g.id)}">Копировать код</button>
+            <button type="button" class="btn sm" data-act="copy-link" data-id="${esc(g.id)}">Ссылка</button>
+            <button type="button" class="btn sm" data-act="toggle" data-id="${esc(g.id)}">${g.is_open ? 'Закрыть набор' : 'Открыть набор'}</button>
+            <button type="button" class="btn sm" data-act="reset" data-id="${esc(g.id)}">Новый код</button>
+          </div></td></tr>`).join('') : '<tr><td colspan="6" class="empty">Групп пока нет — добавьте первую ниже.</td></tr>') + '</tbody>';
+
+      // Студенты
+      const sel = $('#students-group'), keep = sel.value;
+      sel.innerHTML = '<option value="">Все</option>' + groups.map((g) => `<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('') + '<option value="none">Без группы</option>';
+      sel.value = [...sel.options].some((o) => o.value === keep) ? keep : '';
+      renderStudents();
+
+      // Преподаватели
+      const staff = members.filter((x) => x.role !== 'student');
+      $('#staff-tbl').innerHTML = '<thead><tr><th>Преподаватель</th><th>Почта</th><th>Роль</th></tr></thead><tbody>' +
+        staff.map((s) => `<tr><td><b>${esc(nameOf(s.user_id))}</b>${s.user_id === me.id ? ' <span class="muted small">(вы)</span>' : ''}</td><td class="small">${esc((profiles.get(s.user_id) || {}).email || '—')}</td><td>${esc(ROLE[s.role])}</td></tr>`).join('') + '</tbody>';
+      $('#invite-teacher').hidden = cur.role !== 'owner';
+    }
+
+    function renderStudents() {
+      const gsel = $('#students-group').value;
+      const gname = new Map(groups.map((g) => [g.id, g.name]));
+      const list = members.filter((x) => x.role === 'student' && (!gsel || (gsel === 'none' ? !gname.has(x.group_id) : x.group_id === gsel)))
+        .sort((a, b) => nameOf(a.user_id).localeCompare(nameOf(b.user_id), 'ru'));
+      $('#students-tbl').innerHTML = '<thead><tr><th>Студент</th><th>Группа</th><th>Работ</th><th>Средняя</th><th>Последняя сдача</th><th>Вступил</th><th></th></tr></thead><tbody>' +
+        (list.length ? list.map((s) => {
+          const st = stats.get(s.user_id); const p = profiles.get(s.user_id) || {};
+          const avg = st ? st.sum / st.n : null;
+          return `<tr><td><b>${esc(nameOf(s.user_id))}</b>${p.student_number ? `<div class="muted small">${esc(p.student_number)}</div>` : ''}</td>
+            <td>${esc(gname.get(s.group_id) || '—')}</td><td class="num">${st ? st.n : 0}</td>
+            <td>${avg ? `<span class="g g${Math.max(2, Math.min(5, Math.round(avg)))}">${avg.toFixed(1).replace('.', ',')}</span>` : '<span class="muted">—</span>'}</td>
+            <td class="num small">${st ? fmtDate(st.last) : '—'}</td><td class="num small muted">${fmtDate(s.created_at)}</td>
+            <td><button type="button" class="btn sm danger" data-act="remove" data-id="${esc(s.user_id)}">Убрать</button></td></tr>`;
+        }).join('') : '<tr><td colspan="7" class="empty">Студентов пока нет. Раздайте код группы — студенты появятся здесь, как только вступят.</td></tr>') + '</tbody>';
+    }
+
+    async function rpc(name, args) {
+      const { data, error } = await client.rpc(name, args);
+      if (error) throw error;
+      return data;
+    }
+
+    // ---------- действия ----------
+    $('#create-ws').addEventListener('submit', async (e) => {
+      e.preventDefault(); const f = e.target; const btn = $('button[type=submit]', f);
+      btn.disabled = true; msg(f, 'Создаём…');
+      try {
+        const id = await rpc('create_workspace', { p_name: f.elements.name.value.trim(), p_kind: f.elements.kind.value });
+        await window.AMKCloud.refreshProfile();
+        f.reset(); msg(f, '');
+        await loadWorkspaces(id);
+        toast('Пространство создано — добавьте первую группу');
+      } catch (err) { msg(f, errText(err), 'err'); }
+      btn.disabled = false;
+    });
+
+    $('#accept-invite').addEventListener('submit', async (e) => {
+      e.preventDefault(); const f = e.target; const btn = $('button', f);
+      btn.disabled = true; msg(f, 'Проверяем приглашение…');
+      try {
+        const wsName = await rpc('accept_staff_invite', { p_code: f.elements.code.value.trim() });
+        await window.AMKCloud.refreshProfile();
+        f.reset(); msg(f, '');
+        await loadWorkspaces();
+        toast(`Вы преподаватель в «${wsName}»`);
+      } catch (err) { msg(f, errText(err), 'err'); }
+      btn.disabled = false;
+    });
+
+    $('#create-group').addEventListener('submit', async (e) => {
+      e.preventDefault(); const f = e.target; const btn = $('button', f);
+      btn.disabled = true; msg(f, 'Создаём группу…');
+      try {
+        const code = await rpc('create_group', { p_workspace: cur.id, p_name: f.elements.name.value.trim(), p_specialty: f.elements.specialty.value });
+        f.elements.name.value = ''; msg(f, `Группа создана. Код вступления: ${code}`, 'ok');
+        await loadWorkspace();
+      } catch (err) { msg(f, errText(err), 'err'); }
+      btn.disabled = false;
+    });
+
+    $('#groups-tbl').addEventListener('click', async (e) => {
+      const b = e.target.closest('button[data-act]'); if (!b) return;
+      const g = groups.find((x) => x.id === b.dataset.id); if (!g) return;
+      const link = `${siteBase}auth.html?mode=register&join=${encodeURIComponent(g.join_code)}`;
+      if (b.dataset.act === 'copy-code') return copy(g.join_code, 'Код группы скопирован');
+      if (b.dataset.act === 'copy-link') return copy(`Вступайте в группу «${g.name}» (${cur.name}): ${link}\nКод группы: ${g.join_code}`, 'Приглашение скопировано');
+      b.disabled = true;
+      try {
+        if (b.dataset.act === 'toggle') await rpc('set_group_open', { p_group: g.id, p_open: !g.is_open });
+        if (b.dataset.act === 'reset') {
+          if (!confirm(`Выдать группе «${g.name}» новый код? Старый код ${g.join_code} перестанет работать. Уже вступившие студенты останутся в группе.`)) { b.disabled = false; return; }
+          await rpc('reset_group_code', { p_group: g.id });
+        }
+        await loadWorkspace();
+      } catch (err) { toast(errText(err)); b.disabled = false; }
+    });
+
+    $('#students-group').addEventListener('change', renderStudents);
+    $('#students-tbl').addEventListener('click', async (e) => {
+      const b = e.target.closest('button[data-act="remove"]'); if (!b) return;
+      if (!confirm(`Убрать студента «${nameOf(b.dataset.id)}» из пространства? Его работы останутся у него, но вы перестанете их видеть.`)) return;
+      b.disabled = true;
+      const { error } = await client.from('memberships').delete().eq('workspace_id', cur.id).eq('user_id', b.dataset.id).eq('role', 'student');
+      if (error) { toast(errText(error)); b.disabled = false; return; }
+      await loadWorkspace();
+    });
+
+    $('#invite-teacher').addEventListener('click', async (e) => {
+      const b = e.currentTarget; b.disabled = true;
+      try {
+        const code = await rpc('create_staff_invite', { p_workspace: cur.id });
+        $('#invite-out').innerHTML = `<div class="secret"><p class="small" style="margin:0 0 8px">Код приглашения — <b>показывается один раз</b>, срабатывает один раз и действует 14 дней. Передайте его преподавателю лично: он зарегистрируется как преподаватель и введёт код в «Мои классы».</p>
+          <div class="row-actions"><span class="code">${esc(code)}</span><button type="button" class="btn sm" id="copy-invite">Копировать</button></div></div>`;
+        $('#copy-invite').addEventListener('click', () => copy(code, 'Код приглашения скопирован'));
+      } catch (err) { toast(errText(err)); }
+      b.disabled = false;
+    });
+
+    $('#ws-switch').addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-ws]'); if (!b) return;
+      cur = myWs.find((w) => w.id === b.dataset.ws); localStorage.setItem('amk_teach_ws', cur.id); await loadWorkspace();
+    });
+    $('#new-ws').addEventListener('click', () => { show('onboard'); $('#create-ws input[name=name]').focus(); });
+    $('#have-invite').addEventListener('click', () => { show('onboard'); $('#accept-invite input').focus(); });
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  })();
+  </script>
+  <script src="js/amk-cloud.js?v=4" defer></script>
+</body>
+</html>
