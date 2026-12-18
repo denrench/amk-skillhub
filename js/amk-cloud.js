@@ -51,7 +51,7 @@
 
   async function init() {
     if (!window.AMK_SUPABASE) {
-      try { await loadScript(scriptBase + 'supabase-config.js'); } catch { return null; }
+      try { await loadScript(scriptBase + 'supabase-config.js?v=2'); } catch { return null; }
     }
     const cfg = window.AMK_SUPABASE || {};
     if (!cfg.url || !cfg.anonKey) return null;

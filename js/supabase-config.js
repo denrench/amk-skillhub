@@ -9,6 +9,6 @@
  * Никогда не кладите сюда ключ service_role — он обходит все правила доступа.
  */
 window.AMK_SUPABASE = {
-  url: '',
-  anonKey: ''
+  url: 'https://bbvfvncmpqltjzxoxxuz.supabase.co',
+  anonKey: 'sb_publishable_zVJeV_t0hhY60dSvFPFprA_V17Soom8'
 };
