@@ -16,7 +16,7 @@
     hvac: 'Холодильное оборудование',
     automechanic: 'Автомеханика'
   };
-  const ROLES = { student: 'Студент', admin: 'Администратор' };
+  const ROLES = { student: 'Студент', reviewer: 'Проверяющий', admin: 'Администратор' };
   const TABS = ['login', 'register', 'reset'];
   const RESEND_COOLDOWN = 60;
 
@@ -154,9 +154,14 @@
     $('[data-acc-name]').textContent = name;
     $('[data-acc-email]').textContent = user.email;
     $('[data-acc-role]').textContent = ROLES[role] || role;
+    const staff = role === 'reviewer' || role === 'admin';
     $('[data-acc-spec]').textContent = SPECIALTIES[p.specialty_slug] || '—';
+    $('[data-acc-spec]').parentElement.hidden = staff;
     $('[data-acc-group]').textContent = p.group_name || '—';
     $('[data-acc-group-label]').textContent = 'Группа';
+    $('[data-acc-group]').parentElement.hidden = staff;
+    const mainLink = $('[data-view="account"] .actions a.button');
+    if (mainLink) { mainLink.href = staff ? 'review.html' : 'learn.html'; mainLink.textContent = staff ? 'Журнал проверок ИИ' : 'К учебнику'; }
     $('[data-acc-number]').textContent = (profile && profile.student_number) || '—';
     $('[data-acc-number-row]').hidden = role !== 'student';
     try {
@@ -174,7 +179,7 @@
       busy(form, true);
       try { await handler(form, data); }
       catch (e) { tell(russian(e), 'error'); }
-      finally { busy(form, false); }
+      finally { busy(form, false); if (id === 'form-register') applyReviewerToggle(); }
     });
   }
 
@@ -197,6 +202,14 @@
       const problem = passwordProblem(d.password);
       if (problem) { tell(problem, 'error'); form.elements.password.focus(); return; }
       const email = d.email.trim();
+      const reviewer = !!form.elements.as_reviewer.checked;
+      const code = reviewer ? (d.reviewer_code || '').trim().toUpperCase() : '';
+      if (reviewer) {
+        tell('Проверяем код приглашения…');
+        const { data: ok, error: codeErr } = await client.rpc('reviewer_invite_valid', { code });
+        if (codeErr) throw codeErr;
+        if (!ok) { tell('Код приглашения неверный, уже использован или просрочен. Попросите новый у владельца сайта.', 'error'); form.elements.reviewer_code.focus(); return; }
+      }
       tell('Создаём аккаунт…');
       const { data, error } = await client.auth.signUp({
         email,
@@ -207,8 +220,9 @@
             first_name: d.first_name.trim(),
             last_name: d.last_name.trim(),
             middle_name: (d.middle_name || '').trim(),
-            specialty_slug: d.specialty_slug,
-            group_name: (d.group_name || '').trim()
+            specialty_slug: reviewer ? 'it' : d.specialty_slug,
+            group_name: reviewer ? '' : (d.group_name || '').trim(),
+            ...(reviewer ? { reviewer_code: code } : {})
           }
         }
       });
@@ -219,6 +233,7 @@
         return;
       }
       form.reset();
+      applyReviewerToggle();
       if (data.session) { await showAccount(data.user); return; }
       tell('');
       showSent(email, 'signup');
@@ -268,9 +283,33 @@
     $$('[data-tab]').forEach(btn => btn.addEventListener('click', () => { tell(''); show(btn.dataset.tab); }));
   }
 
+  /* ---------- проверяющий по коду приглашения ---------- */
+  // Роль нельзя «выбрать»: без действующего кода сервер создаст обычного студента
+  function applyReviewerToggle() {
+    const form = $('#form-register');
+    if (!form || !form.elements.as_reviewer) return;
+    const on = form.elements.as_reviewer.checked;
+    $$('[data-for-reviewer]', form).forEach(el => { el.hidden = !on; });
+    $$('[data-for-student]', form).forEach(el => { el.hidden = on; });
+    form.elements.reviewer_code.disabled = !on;
+    form.elements.reviewer_code.required = on;
+    form.elements.group_name.disabled = on;
+    form.elements.group_name.required = !on;
+    form.elements.specialty_slug.disabled = on;
+  }
+
+  function bindReviewerToggle() {
+    const form = $('#form-register');
+    if (!form || !form.elements.as_reviewer) return;
+    form.elements.as_reviewer.addEventListener('change', applyReviewerToggle);
+    if (params.get('role') === 'reviewer') form.elements.as_reviewer.checked = true;
+    applyReviewerToggle();
+  }
+
   /* ---------- запуск ---------- */
   async function boot() {
     bindPasswordUi();
+    bindReviewerToggle();
     const cfg = window.AMK_SUPABASE || {};
     const mode = params.get('mode');
     const initial = TABS.includes(mode) ? mode : 'login';

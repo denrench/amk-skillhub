@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="css/academy.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="js/supabase-config.js?v=2" defer></script>
-  <script src="js/auth-supabase.js?v=3" defer></script>
+  <script src="js/auth-supabase.js?v=4" defer></script>
   <script src="js/prism-fx.js" defer></script>
   <script src="js/theme.js?v=27"></script>
   <script src="js/i18n.js?v=20"></script>
@@ -56,7 +56,9 @@
 
       <form class="fields" id="form-register" data-view="register" hidden>
         <h2>Регистрация</h2>
-        <fieldset class="auth-row">
+        <label class="check"><input type="checkbox" name="as_reviewer" data-reviewer-toggle> Я проверяющий — у меня есть код приглашения</label>
+        <label data-for-reviewer hidden><span>Код приглашения <span class="muted">— выдаёт владелец сайта</span></span><input name="reviewer_code" autocomplete="off" spellcheck="false" maxlength="64" placeholder="AMK-XXXXX-XXXXX-XXXXX-XXXXX" disabled></label>
+        <fieldset class="auth-row" data-for-student>
           <legend class="visually-hidden">Направление обучения</legend>
           <label>Направление<select name="specialty_slug"><option value="it">Веб-дизайн</option><option value="graphic_design">Графический дизайн</option><option value="autoelectric">Автоэлектрика</option><option value="hvac">Холодильное оборудование</option><option value="automechanic">Автомеханика</option></select></label>
         </fieldset>
@@ -65,7 +67,7 @@
           <label>Имя<input name="first_name" autocomplete="given-name" required maxlength="40"></label>
         </div>
         <label><span>Отчество <span class="muted">— если есть</span></span><input name="middle_name" autocomplete="additional-name" maxlength="40"></label>
-        <label>Учебная группа<input name="group_name" placeholder="Например, ИС-21" maxlength="40" required></label>
+        <label data-for-student>Учебная группа<input name="group_name" placeholder="Например, ИС-21" maxlength="40" required></label>
         <label>Почта<input name="email" type="email" maxlength="254" autocomplete="email" required></label>
         <label>Пароль<span class="pw-field"><input id="register-password" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="72" aria-describedby="register-pw-rules"><button type="button" class="pw-toggle" data-pw-toggle aria-pressed="false" aria-label="Показать пароль">Показать</button></span></label>
         <ul class="pw-rules" id="register-pw-rules" data-pw-rules="register-password" aria-live="polite">

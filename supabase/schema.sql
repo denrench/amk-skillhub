@@ -213,6 +213,63 @@ end $$;
 revoke all on function public.claim_reviewer_invite(text) from public, anon;
 grant execute on function public.claim_reviewer_invite(text) to authenticated;
 
+-- Проверка кода в форме регистрации (до создания аккаунта). Код не тратится.
+create or replace function public.reviewer_invite_valid(code text) returns boolean
+language plpgsql security definer set search_path = '' as $$
+begin
+  if char_length(coalesce(code, '')) between 8 and 64 and exists (
+    select 1 from private.reviewer_invites
+    where code_hash = private.invite_hash(code) and used_by is null and expires_at > now()
+  ) then return true; end if;
+  perform pg_sleep(1);  -- замедляем подбор кодов
+  return false;
+end $$;
+revoke all on function public.reviewer_invite_valid(text) from public;
+grant execute on function public.reviewer_invite_valid(text) to anon, authenticated;
+
+-- Регистрация с кодом приглашения: код тратится, аккаунт сразу получает роль reviewer.
+-- Неверный код — обычный студент (сайт проверяет код заранее).
+create or replace function public.handle_new_user() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare
+  meta  jsonb := coalesce(new.raw_user_meta_data, '{}'::jsonb);
+  spec  text := coalesce(nullif(meta->>'specialty_slug', ''), 'it');
+  code  text := nullif(btrim(coalesce(meta->>'reviewer_code', '')), '');
+  hit   text;
+begin
+  if spec not in ('it', 'graphic_design', 'autoelectric', 'hvac', 'automechanic') then
+    spec := 'it';
+  end if;
+
+  if code is not null and char_length(code) <= 64 then
+    update private.reviewer_invites
+       set used_by = new.id, used_at = now()
+     where code_hash = private.invite_hash(code) and used_by is null and expires_at > now()
+    returning code_hash into hit;
+  end if;
+
+  insert into public.profiles (id, email, last_name, first_name, middle_name, role,
+                               specialty_slug, group_name, student_number)
+  values (
+    new.id,
+    new.email,
+    left(btrim(coalesce(nullif(meta->>'last_name', ''), '—')), 40),
+    left(btrim(coalesce(nullif(meta->>'first_name', ''), '—')), 40),
+    nullif(left(btrim(coalesce(meta->>'middle_name', '')), 40), ''),
+    case when hit is not null then 'reviewer' else 'student' end,
+    spec,
+    case when hit is not null then null else nullif(left(btrim(coalesce(meta->>'group_name', '')), 40), '') end,
+    case when hit is not null then null
+         else 'KZ-AMK-' || to_char(now(), 'YYYY') || '-' || nextval('public.student_number_seq') end
+  );
+
+  -- Код не храним в метаданных аккаунта
+  if code is not null then
+    update auth.users set raw_user_meta_data = raw_user_meta_data - 'reviewer_code' where id = new.id;
+  end if;
+  return new;
+end $$;
+
 -- ---------- 5. Уборка: роль преподавателя убрана с сайта ----------
 -- Для базы, где схема уже запускалась раньше. Повторный запуск безопасен.
 drop policy if exists "progress: teachers read" on public.lesson_progress;
