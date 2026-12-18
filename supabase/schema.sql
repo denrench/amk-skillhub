@@ -13,7 +13,7 @@ create table if not exists public.profiles (
   last_name      text not null check (char_length(last_name)  between 1 and 40),
   first_name     text not null check (char_length(first_name) between 1 and 40),
   middle_name    text          check (middle_name is null or char_length(middle_name) <= 40),
-  role           text not null default 'student' check (role in ('student', 'admin')),
+  role           text not null default 'student' check (role in ('student', 'reviewer', 'admin')),
   specialty_slug text not null default 'it'
                  check (specialty_slug in ('it', 'graphic_design', 'autoelectric', 'hvac', 'automechanic')),
   group_name     text check (group_name is null or char_length(group_name) <= 40),
@@ -99,6 +99,8 @@ create table if not exists public.lesson_progress (
   title           text check (title is null or char_length(title) <= 200),
   elapsed_seconds int  check (elapsed_seconds is null or elapsed_seconds between 0 and 86400),
   feedback        text check (feedback is null or char_length(feedback) <= 4000),
+  answer_text     text check (answer_text is null or char_length(answer_text) <= 20000),
+  ai_report       jsonb check (ai_report is null or char_length(ai_report::text) <= 20000),
   updated_at      timestamptz not null default now(),
   primary key (user_id, specialty, lesson)
 );
@@ -125,7 +127,35 @@ create trigger lesson_progress_touch before update on public.lesson_progress
 grant select, insert, update on public.lesson_progress to authenticated;
 revoke all on public.lesson_progress from anon;
 
--- ---------- 4. Уборка: роль преподавателя убрана с сайта ----------
+-- Для базы, где таблица уже была создана раньше
+alter table public.lesson_progress add column if not exists answer_text text
+  check (answer_text is null or char_length(answer_text) <= 20000);
+alter table public.lesson_progress add column if not exists ai_report jsonb
+  check (ai_report is null or char_length(ai_report::text) <= 20000);
+
+-- ---------- 4. Журнал проверок ИИ (только чтение) ----------
+-- Роль reviewer нельзя выбрать при регистрации. Её выдаёт владелец сайта вручную:
+--   update public.profiles set role = 'reviewer' where email = 'почта@проверяющего';
+-- Проверяющий только смотрит работы и оценки ИИ — менять их он не может.
+create or replace function public.is_reviewer() returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1 from public.profiles
+    where id = (select auth.uid()) and role in ('reviewer', 'admin')
+  );
+$$;
+revoke all on function public.is_reviewer() from public, anon;
+grant execute on function public.is_reviewer() to authenticated;
+
+drop policy if exists "profiles: reviewers read" on public.profiles;
+create policy "profiles: reviewers read" on public.profiles
+  for select to authenticated using (public.is_reviewer());
+
+drop policy if exists "progress: reviewers read" on public.lesson_progress;
+create policy "progress: reviewers read" on public.lesson_progress
+  for select to authenticated using (public.is_reviewer());
+
+-- ---------- 5. Уборка: роль преподавателя убрана с сайта ----------
 -- Для базы, где схема уже запускалась раньше. Повторный запуск безопасен.
 drop policy if exists "progress: teachers read" on public.lesson_progress;
 drop function if exists public.is_teacher();
@@ -134,5 +164,5 @@ drop table if exists private.teacher_codes;
 drop function if exists private.teacher_code_hash(text);
 update public.profiles set role = 'student' where role = 'teacher';
 alter table public.profiles drop constraint if exists profiles_role_check;
-alter table public.profiles add constraint profiles_role_check check (role in ('student', 'admin'));
+alter table public.profiles add constraint profiles_role_check check (role in ('student', 'reviewer', 'admin'));
 alter table public.profiles drop column if exists department;

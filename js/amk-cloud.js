@@ -8,7 +8,7 @@
  *   Прочитанная глава и оценка не теряются: при слиянии берётся «прочитано» из любой
  *   стороны и лучшая оценка.
  *
- * API: window.AMKCloud = { ready: Promise, client(), user(), profile(), signOut(), syncProgress() }
+ * API: window.AMKCloud = { ready: Promise, client(), user(), profile(), isReviewer(), signOut(), syncProgress() }
  */
 (() => {
   'use strict';
@@ -97,6 +97,10 @@
     return (currentUser && currentUser.email || '').split('@')[0];
   }
 
+  function isReviewer() {
+    return !!(currentProfile && (currentProfile.role === 'reviewer' || currentProfile.role === 'admin'));
+  }
+
   function renderHeader() {
     document.querySelectorAll('.topbar-auth').forEach((box) => {
       if (!box.dataset.amkGuest) box.dataset.amkGuest = box.innerHTML;
@@ -107,6 +111,7 @@
       const name = displayName().replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
       box.innerHTML = `<a class="topbar-auth-btn topbar-auth-login" href="auth.html" title="Мой аккаунт">${name}</a>` +
         `<button type="button" class="topbar-auth-btn topbar-auth-register" data-amk-logout>Выйти</button>`;
+      if (isReviewer()) box.insertAdjacentHTML('afterbegin', '<a class="topbar-auth-btn topbar-auth-login" href="review.html" title="Работы, проверенные ИИ">Журнал ИИ</a>');
       box.querySelector('[data-amk-logout]').addEventListener('click', () => signOut());
     });
     // Мобильное меню (theme.js) копирует ссылки шапки при запуске — обновляем и его
@@ -176,13 +181,15 @@
       r.title = g.title ? String(g.title).slice(0, 200) : null;
       r.elapsed_seconds = g.elapsed_seconds == null ? null : Math.min(86400, Number(g.elapsed_seconds) || 0);
       r.feedback = g.feedback ? String(g.feedback).slice(0, 4000) : null;
+      r.answer_text = g.answer_text ? String(g.answer_text).slice(0, 20000) : null;
+      r.ai_report = g.ai_report && typeof g.ai_report === 'object' ? g.ai_report : null;
       r.local_updated = g.updated_at || null;
     });
     return rows;
   }
 
   function rowSig(r) {
-    return [r.chapter_read ? 1 : 0, r.grade_5 || 0, r.score_100 == null ? '' : r.score_100].join('|');
+    return [r.chapter_read ? 1 : 0, r.grade_5 || 0, r.score_100 == null ? '' : r.score_100, r.answer_text ? r.answer_text.length : 0, r.ai_report ? 1 : 0].join('|');
   }
 
   // Облачные строки → localStorage (ничего не теряем: «прочитано» из любой стороны, лучшая оценка)
@@ -204,6 +211,8 @@
             elapsed_seconds: c.elapsed_seconds || 0, feedback: c.feedback || '',
             updated_at: c.updated_at
           };
+          if (c.answer_text) rec.answer_text = c.answer_text;
+          if (c.ai_report) rec.ai_report = c.ai_report;
           if (i >= 0) grades[i] = rec; else grades.push(rec);
           changed = true;
         }
@@ -216,11 +225,18 @@
     return changed;
   }
 
+  let workCols = true;
   async function doSync() {
     if (!client || !currentUser) return { ok: false, reason: 'signed-out' };
-    const { data: cloud, error } = await client.from('lesson_progress')
-      .select('specialty, lesson, chapter_read, grade_5, score_100, title, elapsed_seconds, feedback, updated_at')
+    const BASE_COLS = 'specialty, lesson, chapter_read, grade_5, score_100, title, elapsed_seconds, feedback, updated_at';
+    let { data: cloud, error } = await client.from('lesson_progress')
+      .select(workCols ? BASE_COLS + ', answer_text, ai_report' : BASE_COLS)
       .eq('user_id', currentUser.id);
+    // База ещё без колонок answer_text / ai_report (не перезапущен schema.sql) — работаем по-старому
+    if (error && workCols && /answer_text|ai_report/.test(error.message || '')) {
+      workCols = false;
+      ({ data: cloud, error } = await client.from('lesson_progress').select(BASE_COLS).eq('user_id', currentUser.id));
+    }
     if (error) return { ok: false, reason: error.message };
 
     const pulled = mergeIntoLocal(cloud || []);
@@ -232,7 +248,10 @@
     const local = localRows();
     Object.keys(local).forEach((k) => {
       const l = local[k], c = cloudMap[k];
-      const better = !c || (l.chapter_read && !c.chapter_read) || ((l.grade_5 || 0) > (c.grade_5 || 0));
+      const sameGrade = c && l.grade_5 && l.grade_5 === c.grade_5;
+      // Та же оценка, но в облаке ещё нет ответа/разбора (или ответ переписан) — тоже отправляем
+      const newerWork = sameGrade && ((l.answer_text && l.answer_text !== c.answer_text) || (l.ai_report && !c.ai_report));
+      const better = !c || (l.chapter_read && !c.chapter_read) || ((l.grade_5 || 0) > (c.grade_5 || 0)) || newerWork;
       if (!better) return;
       upserts.push({
         user_id: currentUser.id,
@@ -243,9 +262,12 @@
         score_100: (l.grade_5 || 0) >= ((c && c.grade_5) || 0) ? (l.score_100 ?? null) : c.score_100,
         title: l.title || (c && c.title) || null,
         elapsed_seconds: l.elapsed_seconds ?? (c && c.elapsed_seconds) ?? null,
-        feedback: l.feedback || (c && c.feedback) || null
+        feedback: (l.grade_5 || 0) >= ((c && c.grade_5) || 0) ? (l.feedback || null) : c.feedback,
+        answer_text: (l.grade_5 || 0) >= ((c && c.grade_5) || 0) ? (l.answer_text || (c && c.answer_text) || null) : c.answer_text,
+        ai_report: (l.grade_5 || 0) >= ((c && c.grade_5) || 0) ? (l.ai_report || (c && c.ai_report) || null) : c.ai_report
       });
     });
+    if (upserts.length && !workCols) upserts.forEach((u) => { delete u.answer_text; delete u.ai_report; });
     if (upserts.length) {
       const { error: upErr } = await client.from('lesson_progress').upsert(upserts, { onConflict: 'user_id,specialty,lesson' });
       if (upErr) return { ok: false, reason: upErr.message };
@@ -300,6 +322,7 @@
     client: () => client,
     user: () => currentUser,
     profile: () => currentProfile,
+    isReviewer,
     signOut,
     syncProgress
   };

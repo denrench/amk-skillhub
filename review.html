@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="robots" content="noindex, nofollow"/>
+  <title>Журнал проверок ИИ — AMK SkillHub</title>
+  <link rel="icon" type="image/svg+xml" href="assets/eduspace-logo.svg?v=2"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+  <script src="js/theme.js?v=27"></script>
+  <link rel="stylesheet" href="css/calm.css?v=4">
+  <style>
+    :root { --r-bg: var(--bg, #111318); --r-surface: var(--surface, #1A1D24); --r-hover: var(--surface-hover, #21252E);
+            --r-ink: var(--ink, #ECEEF2); --r-soft: var(--ink-soft, #C9CED8); --r-muted: var(--muted, #8E95A3);
+            --r-line: var(--line, rgba(255,255,255,.08)); --r-line2: var(--line-strong, rgba(255,255,255,.18));
+            --r-accent: var(--primary, #5B8DEF); --r-ok: #3FB68B; --r-warn: #E0A43B; --r-bad: #E5636B; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--r-bg); color: var(--r-ink); font: 14px/1.5 Onest, system-ui, -apple-system, 'Segoe UI', sans-serif; }
+    a { color: inherit; }
+    .skip { position: absolute; left: -999px; } .skip:focus { left: 12px; top: 12px; background: var(--r-surface); padding: 8px 12px; z-index: 50; }
+    header.top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--r-bg) 92%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--r-line); }
+    .top-in { max-width: 1240px; margin: 0 auto; padding: 0 20px; height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .brand b { display: block; font-size: 15px; } .brand small { color: var(--r-muted); font-size: 12px; }
+    .topbar-auth { display: flex; gap: 8px; align-items: center; }
+    .topbar-auth-btn { padding: 7px 12px; font-size: 13px; text-decoration: none; border: 1px solid var(--r-line2); background: transparent; color: var(--r-ink); cursor: pointer; font: inherit; }
+    main { max-width: 1240px; margin: 0 auto; padding: 28px 20px 60px; }
+    h1 { font-size: 26px; margin: 0 0 6px; letter-spacing: -.01em; }
+    .lead { color: var(--r-muted); margin: 0 0 24px; max-width: 760px; }
+    .notice { padding: 22px; border: 1px solid var(--r-line); background: var(--r-surface); border-radius: 14px; max-width: 640px; }
+    .notice h2 { margin: 0 0 6px; font-size: 18px; } .notice p { margin: 0 0 14px; color: var(--r-soft); }
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--r-line2); background: transparent; color: var(--r-ink); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; }
+    .btn:hover { background: var(--r-hover); } .btn.primary { background: var(--r-accent); border-color: var(--r-accent); color: #fff; }
+    .btn[aria-pressed="true"] { background: var(--r-hover); border-color: var(--r-accent); }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .stat { padding: 14px 16px; border: 1px solid var(--r-line); background: var(--r-surface); border-radius: 12px; }
+    .stat span { color: var(--r-muted); font-size: 12px; } .stat b { display: block; font-size: 24px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-bottom: 14px; }
+    .bar label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--r-muted); }
+    .bar select, .bar input { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--r-line2); background: var(--r-surface); color: var(--r-ink); font: inherit; font-size: 13px; min-width: 150px; }
+    .bar .grow { flex: 1; min-width: 200px; } .bar .grow input { width: 100%; }
+    .views { display: flex; gap: 6px; margin-left: auto; }
+    .table-wrap { border: 1px solid var(--r-line); border-radius: 14px; overflow: auto; background: var(--r-surface); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--r-muted); font-weight: 600; padding: 10px 12px; border-bottom: 1px solid var(--r-line); white-space: nowrap; position: sticky; top: 0; background: var(--r-surface); }
+    td { padding: 10px 12px; border-bottom: 1px solid var(--r-line); vertical-align: top; }
+    tr.row { cursor: pointer; } tr.row:hover td { background: var(--r-hover); }
+    tr.row:focus-visible { outline: 2px solid var(--r-accent); outline-offset: -2px; }
+    .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .muted { color: var(--r-muted); } .small { font-size: 12px; }
+    .g { display: inline-flex; min-width: 26px; padding: 0 6px; height: 26px; align-items: center; justify-content: center; border-radius: 8px; font-weight: 700; }
+    .g5 { background: color-mix(in srgb, var(--r-ok) 22%, transparent); color: var(--r-ok); }
+    .g4 { background: color-mix(in srgb, var(--r-accent) 22%, transparent); color: var(--r-accent); }
+    .g3 { background: color-mix(in srgb, var(--r-warn) 22%, transparent); color: var(--r-warn); }
+    .g2 { background: color-mix(in srgb, var(--r-bad) 22%, transparent); color: var(--r-bad); }
+    .trust-low { color: var(--r-bad); font-weight: 600; } .trust-mid { color: var(--r-warn); font-weight: 600; }
+    tr.detail td { background: var(--r-bg); padding: 16px 18px 20px; }
+    .det { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 18px; }
+    @media (max-width: 860px) { .det { grid-template-columns: 1fr; } .views { margin-left: 0; } }
+    .det h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--r-muted); margin: 0 0 6px; }
+    .answer { white-space: pre-wrap; word-break: break-word; font: 12px/1.55 'JetBrains Mono', ui-monospace, monospace; background: var(--r-surface); border: 1px solid var(--r-line); border-radius: 10px; padding: 12px; max-height: 360px; overflow: auto; margin: 0; }
+    .det ul { margin: 0 0 12px; padding-left: 18px; } .det li { margin: 2px 0; }
+    .det p { margin: 0 0 12px; }
+    .empty { padding: 30px; text-align: center; color: var(--r-muted); }
+    .foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; color: var(--r-muted); font-size: 12px; }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#review-main">К содержимому</a>
+  <header class="top">
+    <div class="top-in">
+      <a class="brand" href="index.html">
+        <img src="assets/eduspace-logo.svg?v=2" alt="" width="30" height="30"/>
+        <span><b>AMK SkillHub</b><small>Журнал проверок ИИ</small></span>
+      </a>
+      <div class="topbar-auth" aria-label="Аккаунт">
+        <a class="topbar-auth-btn topbar-auth-login" href="auth.html">Войти</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="review-main">
+    <h1>Журнал проверок ИИ</h1>
+    <p class="lead">Работы студентов, которые проверил ИИ: оценка, ответ студента, разбор ошибок и индекс честности. Здесь можно только смотреть — оценки выставляет ИИ.</p>
+
+    <div id="state" class="notice" role="status">
+      <h2>Загружаем журнал…</h2>
+      <p>Проверяем аккаунт.</p>
+    </div>
+
+    <section id="journal" hidden aria-label="Журнал">
+      <div class="stats" id="stats"></div>
+
+      <div class="bar">
+        <label>Направление
+          <select id="f-spec">
+            <option value="">Все направления</option>
+          </select>
+        </label>
+        <label>Группа
+          <select id="f-group"><option value="">Все группы</option></select>
+        </label>
+        <label>Оценка
+          <select id="f-grade">
+            <option value="">Любая</option>
+            <option value="5">5</option><option value="4">4</option><option value="3">3</option><option value="2">2 — не зачтено</option>
+          </select>
+        </label>
+        <label>Честность
+          <select id="f-trust">
+            <option value="">Любая</option>
+            <option value="70">Ниже 70% — проверить</option>
+          </select>
+        </label>
+        <label class="grow">Поиск
+          <input id="f-q" type="search" placeholder="Фамилия, имя, номер студента или тема урока" autocomplete="off"/>
+        </label>
+        <div class="views" role="group" aria-label="Вид">
+          <button type="button" class="btn" data-view="works" aria-pressed="true">Работы</button>
+          <button type="button" class="btn" data-view="students" aria-pressed="false">Студенты</button>
+          <button type="button" class="btn" id="csv">Скачать CSV</button>
+        </div>
+      </div>
+
+      <div class="table-wrap"><table id="tbl"></table></div>
+      <div class="foot"><span id="count"></span><button type="button" class="btn" id="reload">Обновить</button></div>
+    </section>
+  </main>
+
+  <script>
+  (() => {
+    'use strict';
+    const SPEC = { it: 'Веб-дизайн', graphic_design: 'Графический дизайн', autoelectric: 'Автоэлектрика', hvac: 'Холодильное оборудование', automechanic: 'Автомеханика' };
+    const $ = (s) => document.querySelector(s);
+    const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const fmtDate = (iso) => { const d = new Date(iso); return isNaN(d) ? '—' : d.toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' }); };
+    const fmtTime = (sec) => { sec = Number(sec) || 0; if (!sec) return '—'; const m = Math.floor(sec / 60); return m ? `${m} мин` : `${sec} с`; };
+
+    let works = [];   // строки lesson_progress с оценкой + профиль
+    let view = 'works';
+    let open = null;  // ключ раскрытой работы
+
+    function showState(title, text, actionHtml) {
+      $('#journal').hidden = true;
+      const st = $('#state');
+      st.hidden = false;
+      st.innerHTML = `<h2>${esc(title)}</h2><p>${esc(text)}</p>${actionHtml || ''}`;
+    }
+
+    async function fetchAll(client, table, select, build) {
+      const out = [];
+      for (let from = 0; from < 20000; from += 1000) {
+        let q = client.from(table).select(select).range(from, from + 999);
+        if (build) q = build(q);
+        const { data, error } = await q;
+        if (error) throw error;
+        out.push(...(data || []));
+        if (!data || data.length < 1000) break;
+      }
+      return out;
+    }
+
+    async function load() {
+      const cloud = window.AMKCloud;
+      const client = cloud && await cloud.ready;
+      if (!client) return showState('Аккаунты не подключены', 'Журнал работает только с подключённой базой Supabase.');
+      if (!cloud.user()) return showState('Войдите в аккаунт', 'Журнал открыт только проверяющим. Войдите под своим аккаунтом.', '<a class="btn primary" href="auth.html?mode=login">Войти</a>');
+      if (!cloud.isReviewer()) return showState('Нет доступа к журналу', 'Журнал видят только проверяющие. Доступ выдаёт владелец сайта в базе данных — при регистрации его выбрать нельзя.', '<a class="btn" href="index.html">На главную</a>');
+
+      showState('Загружаем журнал…', 'Получаем работы и оценки.');
+      try {
+        const [profiles, rows] = await Promise.all([
+          fetchAll(client, 'profiles', 'id, last_name, first_name, middle_name, group_name, specialty_slug, student_number, role'),
+          fetchAll(client, 'lesson_progress', '*', (q) => q.not('grade_5', 'is', null).order('updated_at', { ascending: false }))
+        ]);
+        const byId = new Map(profiles.map((p) => [p.id, p]));
+        works = rows.map((r) => {
+          const p = byId.get(r.user_id) || {};
+          const name = [p.last_name, p.first_name, p.middle_name].filter((x) => x && x !== '—').join(' ') || 'Без имени';
+          const rep = r.ai_report && typeof r.ai_report === 'object' ? r.ai_report : null;
+          const trust = rep && Number.isFinite(Number(rep.trust_score)) && rep.trust_score !== null ? Number(rep.trust_score) : null;
+          return Object.assign({}, r, { key: `${r.user_id}:${r.specialty}:${r.lesson}`, name, group: p.group_name || '', number: p.student_number || '', report: rep, trust });
+        });
+        fillGroups();
+        $('#state').hidden = true;
+        $('#journal').hidden = false;
+        render();
+      } catch (e) {
+        showState('Не удалось загрузить журнал', (e && e.message) || String(e), '<button type="button" class="btn" onclick="location.reload()">Повторить</button>');
+      }
+    }
+
+    function fillGroups() {
+      const sel = $('#f-group'), cur = sel.value;
+      const groups = Array.from(new Set(works.map((w) => w.group).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'ru'));
+      sel.innerHTML = '<option value="">Все группы</option>' + groups.map((g) => `<option>${esc(g)}</option>`).join('');
+      sel.value = groups.includes(cur) ? cur : '';
+    }
+
+    function filtered() {
+      const spec = $('#f-spec').value, group = $('#f-group').value, grade = $('#f-grade').value, trust = $('#f-trust').value;
+      const q = $('#f-q').value.trim().toLowerCase();
+      return works.filter((w) =>
+        (!spec || w.specialty === spec) && (!group || w.group === group) && (!grade || String(w.grade_5) === grade) &&
+        (!trust || (w.trust !== null && w.trust < Number(trust))) &&
+        (!q || `${w.name} ${w.number} ${w.title || ''} урок ${w.lesson}`.toLowerCase().includes(q)));
+    }
+
+    function trustCell(t) {
+      if (t === null) return '<span class="muted">—</span>';
+      const cls = t < 45 ? 'trust-low' : (t < 70 ? 'trust-mid' : '');
+      return `<span class="num ${cls}">${t}%</span>`;
+    }
+
+    function renderStats(list) {
+      const students = new Set(list.map((w) => w.user_id)).size;
+      const avg = list.length ? (list.reduce((s, w) => s + w.grade_5, 0) / list.length) : 0;
+      const failed = list.filter((w) => w.grade_5 < 3).length;
+      const flagged = list.filter((w) => w.trust !== null && w.trust < 70).length;
+      $('#stats').innerHTML = [
+        ['Студентов', students], ['Проверено работ', list.length],
+        ['Средняя оценка', list.length ? avg.toFixed(2).replace('.', ',') : '—'],
+        ['Не зачтено', failed], ['Низкая честность', flagged]
+      ].map(([k, v]) => `<div class="stat"><span>${k}</span><b>${v}</b></div>`).join('');
+    }
+
+    function detailHtml(w) {
+      const r = w.report || {};
+      const li = (arr) => (Array.isArray(arr) && arr.length ? `<ul>${arr.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p class="muted">—</p>');
+      const answer = w.answer_text
+        ? `<pre class="answer">${esc(w.answer_text)}</pre>`
+        : `<p class="muted">${r.kind === 'quiz' ? 'Тест с выбором ответа — текста решения нет.' : 'Текст решения не сохранён (работа сдана до подключения журнала).'}</p>`;
+      return `<div class="det">
+        <div><h3>Ответ студента</h3>${answer}</div>
+        <div>
+          <h3>Вердикт ИИ</h3><p><b>${esc(r.verdict || (w.grade_5 >= 3 ? 'Зачтено' : 'Не зачтено'))}</b><br><span class="muted small">${esc(r.provider || 'ИИ')}${r.time ? ' · ' + esc(r.time) : ''}</span></p>
+          <h3>Комментарий</h3><p>${esc(w.feedback || '—')}</p>
+          <h3>Сильные стороны</h3>${li(r.strengths)}
+          <h3>Что доработать</h3>${li(r.improvements)}
+          <h3>Самостоятельность</h3><p>${w.trust === null ? '<span class="muted">Нет данных</span>' : trustCell(w.trust) + (r.integrity ? ' — ' + esc(r.integrity) : '')}</p>
+        </div></div>`;
+    }
+
+    function renderWorks(list) {
+      const head = '<thead><tr><th>Сдано</th><th>Студент</th><th>Группа</th><th>Направление</th><th>Урок</th><th>Оценка</th><th>Балл</th><th>Честность</th><th>Время</th></tr></thead>';
+      if (!list.length) return head + '<tbody><tr><td colspan="9" class="empty">Проверенных работ по этим условиям нет.</td></tr></tbody>';
+      return head + '<tbody>' + list.map((w) => {
+        const row = `<tr class="row" tabindex="0" data-key="${esc(w.key)}" aria-expanded="${open === w.key}">
+          <td class="num small">${fmtDate(w.updated_at)}</td>
+          <td><b>${esc(w.name)}</b>${w.number ? `<div class="muted small">${esc(w.number)}</div>` : ''}</td>
+          <td>${esc(w.group || '—')}</td>
+          <td class="small">${esc(SPEC[w.specialty] || w.specialty)}</td>
+          <td><span class="muted num">№${w.lesson}</span> ${esc(w.title || '')}</td>
+          <td><span class="g g${w.grade_5}">${w.grade_5}</span></td>
+          <td class="num">${w.score_100 == null ? '—' : w.score_100}</td>
+          <td>${trustCell(w.trust)}</td>
+          <td class="num small muted">${fmtTime(w.elapsed_seconds)}</td></tr>`;
+        return open === w.key ? row + `<tr class="detail"><td colspan="9">${detailHtml(w)}</td></tr>` : row;
+      }).join('') + '</tbody>';
+    }
+
+    function studentSummary(list) {
+      const map = new Map();
+      list.forEach((w) => {
+        const s = map.get(w.user_id) || { name: w.name, number: w.number, group: w.group, specs: new Set(), n: 0, sum: 0, failed: 0, flagged: 0, last: w.updated_at };
+        s.specs.add(SPEC[w.specialty] || w.specialty); s.n++; s.sum += w.grade_5;
+        if (w.grade_5 < 3) s.failed++; if (w.trust !== null && w.trust < 70) s.flagged++;
+        if (w.updated_at > s.last) s.last = w.updated_at;
+        map.set(w.user_id, s);
+      });
+      return Array.from(map.entries()).map(([id, s]) => Object.assign(s, { id, avg: s.sum / s.n })).sort((a, b) => a.name.localeCompare(b.name, 'ru'));
+    }
+
+    function renderStudents(list) {
+      const rows = studentSummary(list);
+      const head = '<thead><tr><th>Студент</th><th>Группа</th><th>Направление</th><th>Работ</th><th>Средняя</th><th>Не зачтено</th><th>Низкая честность</th><th>Последняя сдача</th></tr></thead>';
+      if (!rows.length) return head + '<tbody><tr><td colspan="8" class="empty">Студентов по этим условиям нет.</td></tr></tbody>';
+      return head + '<tbody>' + rows.map((s) => `<tr class="row" tabindex="0" data-student="${esc(s.name)}">
+        <td><b>${esc(s.name)}</b>${s.number ? `<div class="muted small">${esc(s.number)}</div>` : ''}</td>
+        <td>${esc(s.group || '—')}</td><td class="small">${esc(Array.from(s.specs).join(', '))}</td>
+        <td class="num">${s.n}</td>
+        <td><span class="g g${Math.max(2, Math.min(5, Math.round(s.avg)))}">${s.avg.toFixed(1).replace('.', ',')}</span></td>
+        <td class="num">${s.failed || '—'}</td><td class="num">${s.flagged ? `<span class="trust-mid">${s.flagged}</span>` : '—'}</td>
+        <td class="num small">${fmtDate(s.last)}</td></tr>`).join('') + '</tbody>';
+    }
+
+    function render() {
+      const list = filtered();
+      renderStats(list);
+      $('#tbl').innerHTML = view === 'works' ? renderWorks(list) : renderStudents(list);
+      const n = view === 'works' ? list.length : new Set(list.map((w) => w.user_id)).size;
+      $('#count').textContent = view === 'works' ? `Работ: ${n} из ${works.length}` : `Студентов: ${n}`;
+    }
+
+    function activate(tr) {
+      if (tr.dataset.key) { open = open === tr.dataset.key ? null : tr.dataset.key; render(); }
+      else if (tr.dataset.student) { // из сводки по студенту — к его работам
+        $('#f-q').value = tr.dataset.student; setView('works');
+      }
+    }
+
+    function setView(v) {
+      view = v; open = null;
+      document.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
+      render();
+    }
+
+    function csv() {
+      const cell = (v) => `"${String(v == null ? '' : v).replace(/"/g, '""').replace(/\r?\n/g, ' ')}"`;
+      const lines = [['Сдано', 'Студент', 'Номер', 'Группа', 'Направление', 'Урок', 'Тема', 'Оценка', 'Балл', 'Честность, %', 'Вердикт ИИ', 'Комментарий ИИ'].map(cell).join(';')];
+      filtered().forEach((w) => lines.push([fmtDate(w.updated_at), w.name, w.number, w.group, SPEC[w.specialty] || w.specialty, w.lesson, w.title, w.grade_5, w.score_100, w.trust, w.report && w.report.verdict, w.feedback].map(cell).join(';')));
+      const url = URL.createObjectURL(new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8' }));
+      const a = Object.assign(document.createElement('a'), { href: url, download: `proverki-ii-${new Date().toISOString().slice(0, 10)}.csv` });
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    }
+
+    $('#f-spec').insertAdjacentHTML('beforeend', Object.entries(SPEC).map(([k, v]) => `<option value="${k}">${v}</option>`).join(''));
+    ['#f-spec', '#f-group', '#f-grade', '#f-trust'].forEach((s) => $(s).addEventListener('change', () => { open = null; render(); }));
+    $('#f-q').addEventListener('input', () => { open = null; render(); });
+    document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
+    $('#csv').addEventListener('click', csv);
+    $('#reload').addEventListener('click', load);
+    $('#tbl').addEventListener('click', (e) => { const tr = e.target.closest('tr.row'); if (tr) activate(tr); });
+    $('#tbl').addEventListener('keydown', (e) => { const tr = e.target.closest('tr.row'); if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); activate(tr); } });
+    let started = false;
+    document.addEventListener('amk:auth', () => { if (started) load(); }); // вход/выход в другой вкладке
+
+    const first = () => { load().finally(() => { started = true; }); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', first); else first();
+  })();
+  </script>
+  <script src="js/amk-cloud.js?v=3" defer></script>
+</body>
+</html>

@@ -339,7 +339,7 @@
       }
     }, 1000);
 
-    function savePracticumGradeRecord(spec, num, title, grade5, score100, elapsedSec, feedback) {
+    function savePracticumGradeRecord(spec, num, title, grade5, score100, elapsedSec, feedback, answerText, evaluation) {
       try {
         const KEY = 'amk_practicum_grades_v1';
         const raw = localStorage.getItem(KEY);
@@ -356,6 +356,21 @@
           feedback: String(feedback || ''),
           updated_at: new Date().toISOString()
         };
+        // Ответ и разбор ИИ — их видит проверяющий в журнале проверок (review.html)
+        if (answerText) rec.answer_text = String(answerText).slice(0, 20000);
+        if (evaluation && typeof evaluation === 'object') {
+          const list = (v) => (Array.isArray(v) ? v.slice(0, 12).map(x => String(x).slice(0, 400)) : []);
+          rec.ai_report = {
+            verdict: String(evaluation.verdict_title || '').slice(0, 300),
+            strengths: list(evaluation.strengths),
+            improvements: list(evaluation.improvements),
+            trust_score: Number.isFinite(Number(evaluation.trust_score)) ? Number(evaluation.trust_score) : null,
+            integrity: String(evaluation.integrity_report || '').slice(0, 600),
+            time: String(evaluation.time_analysis || '').slice(0, 200),
+            provider: String(evaluation.provider || 'ИИ').slice(0, 120),
+            kind: evaluation.kind || 'practical'
+          };
+        }
         const idx = list.findIndex(x => x && x.id === id);
         if (idx >= 0) list[idx] = rec;
         else list.push(rec);
@@ -2589,7 +2604,7 @@
       }
 
       lpLastAiEvaluation = evaluation;
-      savePracticumGradeRecord(spec, num, cleanTitle, evaluation.grade_5, evaluation.score_100, lpElapsedSeconds, evaluation.feedback);
+      savePracticumGradeRecord(spec, num, cleanTitle, evaluation.grade_5, evaluation.score_100, lpElapsedSeconds, evaluation.feedback, val, evaluation);
       await syncBlockState({ code: val, ai_evaluation: evaluation, elapsed_seconds: lpElapsedSeconds }, Boolean(evaluation.passed));
 
       if (verdictBox) {
@@ -2674,7 +2689,7 @@
       const catLesson = getCatalogLessonFor(spec, num);
       const cleanTitle = (currentLesson?.title || (catLesson && catLesson.title) || `Урок ${num}`).replace(/^Урок\s*\d+\.\s*/i, '');
       if (passed && !lpLastAiEvaluation) {
-        savePracticumGradeRecord(spec, num, cleanTitle, g5, pct, lpElapsedSeconds, `Тест пройден: ${correct}/${questions.length}`);
+        savePracticumGradeRecord(spec, num, cleanTitle, g5, pct, lpElapsedSeconds, `Тест пройден: ${correct}/${questions.length}`, '', { kind: 'quiz', provider: 'Автопроверка теста', verdict_title: `Тест: ${correct} из ${questions.length} верно` });
       }
 
       box.className = passed ? 'lp-quiz-result is-pass' : 'lp-quiz-result is-fail';
@@ -3101,6 +3116,6 @@
     }
   </script>
   <script src="js/eduspace-animations.js" defer></script>
-  <script src="js/amk-cloud.js?v=2" defer></script>
+  <script src="js/amk-cloud.js?v=3" defer></script>
 </body>
 </html>
