@@ -157,7 +157,7 @@
       if (!data.authenticated) return showSignIn();
       const user = data.user;
       if (user.role !== 'student') {
-        location.replace(user.role === 'admin' ? 'admin.html' : 'teacher.html');
+        location.replace('admin.html');
         return;
       }
       const slug = Object.hasOwn(window.AcademyLessons, user.specialty_slug) ? user.specialty_slug : 'it';

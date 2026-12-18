@@ -135,7 +135,7 @@
     ::-webkit-scrollbar-thumb:hover { background: #00D9FF; }
   </style>
   <script src="js/courses-catalog.js"></script>
-  <script src="js/app-logistics.js?v=13"></script>
+  <script src="js/app-logistics.js?v=14"></script>
   <script src="js/interactive-simulators.js"></script>
   <script src="js/missions/mission-registry.js"></script>
   <link rel="stylesheet" href="css/style.css"/>
@@ -150,7 +150,7 @@
     }
   </style>
   <script src="js/theme.js?v=27"></script>
-  <script src="js/i18n.js?v=19"></script>
+  <script src="js/i18n.js?v=20"></script>
   <link rel="stylesheet" href="css/photoreal-tools.css?v=26">
   <link rel="stylesheet" href="css/calm.css?v=4">
   <link rel="stylesheet" href="css/mobile.css?v=1">
@@ -269,7 +269,7 @@
       </div>
       <h2 class="text-xl font-extrabold text-neo-white">Требуется авторизация для прохождения миссии</h2>
       <p id="mission-auth-gate-msg" class="text-xs text-neo-gray max-w-md mx-auto">
-        Прогресс этапов, начисление XP и отправка итоговой работы преподавателю привязаны к вашему аккаунту. Войдите, чтобы продолжить миссию.
+        Прогресс этапов, начисление XP и проверка итоговой работы ИИ привязаны к вашему аккаунту. Войдите, чтобы продолжить миссию.
       </p>
       <div class="flex justify-center gap-3 pt-1">
         <a href="auth.html?mode=login" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-neo-cyan to-neo-purple text-neo-bg text-xs font-extrabold">Войти в аккаунт</a>
@@ -328,7 +328,7 @@
 
           <p id="mission-hero-desc" class="text-base sm:text-lg text-neo-gray leading-relaxed">
             Добро пожаловать в нейро-лабораторию визуального проектирования <strong class="text-neo-white">AMK SkillHub Neo</strong>.
-            Цвет в цифровых продуктах — это не случайный декор, а точная инженерная система управления вниманием, эмоциями и читаемостью интерфейса. В этой миссии вы освоите геометрию цветового круга, пройдёте 4 тактических испытания, соберёте собственную палитру в Цветовой лаборатории и защитите финальный дизайн-проект перед преподавателем.
+            Цвет в цифровых продуктах — это не случайный декор, а точная инженерная система управления вниманием, эмоциями и читаемостью интерфейса. В этой миссии вы освоите геометрию цветового круга, пройдёте 4 тактических испытания, соберёте собственную палитру в Цветовой лаборатории и сдайте финальный дизайн-проект на проверку ИИ.
           </p>
 
           <!-- Mission Specs Grid -->
@@ -358,7 +358,7 @@
               <div class="text-[11px] font-mono uppercase text-neo-gray">Формат проверки</div>
               <div class="text-base font-extrabold text-amber-300 mt-1 flex items-center gap-1.5">
                 <span class="material-symbols-outlined text-[18px]">verified_user</span>
-                <span>Оценка куратора</span>
+                <span>Оценка ИИ</span>
               </div>
             </div>
           </div>
@@ -369,7 +369,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs text-neo-gray">
               <div><strong class="text-neo-cyan">01–02.</strong> Брифинг и 5 интерактивных узлов спектра</div>
               <div><strong class="text-neo-purple">03–04.</strong> 4 тактических тренажёра и Цветовая лаборатория</div>
-              <div><strong class="text-neo-success">05–07.</strong> Защита палитры UI, рецензия преподавателя и награды</div>
+              <div><strong class="text-neo-success">05–07.</strong> Защита палитры UI, проверка ИИ и награды</div>
             </div>
           </div>
 
@@ -911,7 +911,7 @@
             </p>
           </div>
           <span id="stage5-curator-badge" class="px-3.5 py-1.5 rounded-xl bg-neo-purple/20 border border-neo-purple/40 text-xs font-mono font-bold text-neo-white">
-            Куратор: АМК
+            Проверка: ИИ
           </span>
         </div>
 
@@ -977,7 +977,7 @@
               <button type="button" onclick="goToStage(4)" class="px-4 py-3 rounded-xl bg-neo-surface hover:bg-white/10 text-xs font-bold text-neo-gray">
                 ← Назад в лабораторию
               </button>
-              <button type="button" id="btn-submit-mission" onclick="submitFinalMissionToTeacher()" class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-neo-cyan via-neo-purple to-neo-success text-neo-bg font-black text-sm glow-cyan flex items-center gap-2">
+              <button type="button" id="btn-submit-mission" onclick="submitFinalMission()" class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-neo-cyan via-neo-purple to-neo-success text-neo-bg font-black text-sm glow-cyan flex items-center gap-2">
                 <span class="material-symbols-outlined">send</span>
                 <span>Отправить итоговую миссию (+100 XP)</span>
               </button>
@@ -988,7 +988,7 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- ЭТАП 6. ПРОВЕРКА РЕЗУЛЬТАТА (VERIFICATION & TEACHER REVIEW STATUS)    -->
+    <!-- ЭТАП 6. ПРОВЕРКА РЕЗУЛЬТАТА (AI REVIEW STATUS)    -->
     <!-- =================================================================== -->
     <section id="stage-6" class="stage-panel hidden space-y-6">
       <div class="neo-glass p-8 rounded-3xl space-y-6 border border-neo-cyan/30">
@@ -999,7 +999,7 @@
           </div>
           <div id="stage6-status-pill" class="px-4 py-2 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-300 font-extrabold text-xs flex items-center gap-2">
             <span class="material-symbols-outlined text-[18px]">hourglass_top</span>
-            <span id="stage6-status-text">Ожидает проверки преподавателем</span>
+            <span id="stage6-status-text">Ожидает проверки ИИ</span>
           </div>
         </div>
 
@@ -1016,7 +1016,7 @@
             </div>
           </div>
 
-          <!-- Teacher Grade & Comment Card -->
+          <!-- Grade & Comment Card -->
           <div class="lg:col-span-5 p-6 rounded-2xl bg-neo-bg/90 border border-white/10 flex flex-col justify-between space-y-4">
             <div class="space-y-3">
               <div class="text-xs font-bold uppercase text-neo-gray">Рецензия и академическая оценка:</div>
@@ -1032,7 +1032,7 @@
               </div>
 
               <div class="p-4 rounded-2xl bg-neo-surface/70 border border-white/10 space-y-1">
-                <div class="text-xs font-bold text-neo-cyan">Комментарий куратора:</div>
+                <div class="text-xs font-bold text-neo-cyan">Комментарий проверки:</div>
                 <p id="stage6-teacher-comment" class="text-xs text-neo-gray leading-relaxed">
                   Работа сохранена на сервере. Статус обновится автоматически после проверки.
                 </p>
@@ -1087,13 +1087,13 @@
             <div class="neo-card p-5 rounded-2xl space-y-1">
               <div class="text-xs text-neo-gray">Статус академической проверки</div>
               <div id="stage7-academic-status" class="text-lg font-extrabold text-amber-300">Ожидает проверки</div>
-              <div id="stage7-academic-sub" class="text-xs text-neo-gray">Оценка появится сразу после рецензии преподавателя</div>
+              <div id="stage7-academic-sub" class="text-xs text-neo-gray">Оценка появится сразу после проверки ИИ</div>
             </div>
 
             <div class="neo-card p-5 rounded-2xl space-y-1">
-              <div class="text-xs text-neo-gray">Комментарий преподавателя</div>
+              <div class="text-xs text-neo-gray">Комментарий проверки</div>
               <div id="stage7-teacher-feedback" class="text-xs font-semibold text-neo-white leading-relaxed">
-                Ожидает проверки преподавателем профильной кафедры.
+                Ожидает проверки ИИ.
               </div>
             </div>
 
@@ -1992,7 +1992,7 @@
       }, 900);
     }
 
-    async function submitFinalMissionToTeacher() {
+    async function submitFinalMission() {
       if (!missionAuthorized) return;
       const expEl = document.getElementById('final-explanation');
       const explanation = (expEl.value || '').trim();
@@ -2033,7 +2033,7 @@
             missionState.awardedEvents.push('stage_5_submit');
           }
           if (data.xp_gained > 0) showXpGainAnimation(data.xp_gained);
-          showMissionToast('Работа отправлена преподавателю!', data.message, 'success');
+          showMissionToast('Работа отправлена на проверку!', data.message, 'success');
           await goToStage(6);
         } else {
           showMissionToast('Ошибка отправки', data.message || 'Не удалось отправить работу.', 'error');
@@ -2072,18 +2072,18 @@
 
       if (!sub || sub.is_pending_review) {
         pill.className = 'px-4 py-2 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-300 font-extrabold text-xs flex items-center gap-2';
-        stText.textContent = (sub && sub.status) || 'Отправлено на проверку (ожидает преподавателя)';
+        stText.textContent = (sub && sub.status) || 'Отправлено на проверку ИИ';
         scoreVal.textContent = 'Ожидает проверки';
         scoreVal.className = 'text-lg font-black text-amber-300 font-mono';
         letterVal.textContent = '—';
-        tComment.textContent = (sub && sub.teacher_comment) || 'Работа находится в очереди проверки у преподавателя. Фиктивные оценки не выставляются — здесь отобразится реальный балл куратора.';
+        tComment.textContent = (sub && sub.teacher_comment) || 'Работа в очереди проверки ИИ. Здесь появятся балл и разбор ошибок.';
       } else {
         pill.className = 'px-4 py-2 rounded-xl bg-neo-success/20 border border-neo-success/40 text-neo-success font-extrabold text-xs flex items-center gap-2';
         stText.textContent = sub.status;
         scoreVal.textContent = `${sub.score} / 100`;
         scoreVal.className = 'text-2xl font-black text-neo-success font-mono';
         letterVal.textContent = sub.grade_letter || 'A';
-        tComment.textContent = sub.teacher_comment || 'Работа проверена преподавателем.';
+        tComment.textContent = sub.teacher_comment || 'Работа проверена.';
       }
     }
 
@@ -2097,10 +2097,10 @@
       const tFeed = document.getElementById('stage7-teacher-feedback');
 
       if (!sub || sub.is_pending_review) {
-        acStatus.textContent = 'На проверке у преподавателя';
+        acStatus.textContent = 'На проверке у ИИ';
         acStatus.className = 'text-lg font-extrabold text-amber-300';
-        acSub.textContent = 'Статус: Отправлено на проверку (оценка выставляется куратором)';
-        tFeed.textContent = (sub && sub.teacher_comment) || 'Работа ожидает рецензии преподавателя в журнале.';
+        acSub.textContent = 'Статус: Отправлено на проверку (оценку выставит ИИ)';
+        tFeed.textContent = (sub && sub.teacher_comment) || 'Работа ожидает проверки ИИ.';
       } else {
         acStatus.textContent = `${sub.score} / 100 баллов (Грейд ${sub.grade_letter})`;
         acStatus.className = 'text-lg font-extrabold text-neo-success';
@@ -2112,7 +2112,7 @@
         { id: 'initiate_spectrum', title: 'Искатель спектра', description: 'Изучены все 5 интерактивных модулей теории цветовой гармонии', icon: 'palette' },
         { id: 'harmony_tactician', title: 'Тактик гармонии', description: 'Успешно пройдены все 4 тренировочных испытания', icon: 'rule' },
         { id: 'color_alchemist', title: 'Алхимик палитр', description: 'Собрана собственная палитра в Цветовой лаборатории', icon: 'science' },
-        { id: 'color_architect', title: 'Архитектор цвета', description: 'Финальный дизайн-проект палитры отправлен преподавателю', icon: 'workspace_premium' }
+        { id: 'color_architect', title: 'Архитектор цвета', description: 'Финальный дизайн-проект палитры сдан на проверку', icon: 'workspace_premium' }
       ];
       const unlockedIds = new Set((missionState.achievements || []).map(a => a.id || a));
 
@@ -2141,7 +2141,7 @@
         badge: 'ИНТЕРАКТИВНАЯ МИССИЯ • ОСНОВЫ ДИЗАЙНА',
         titleMain: 'АРХИТЕКТОР',
         titleAccent: 'ЦВЕТА',
-        desc: 'Добро пожаловать в нейро-лабораторию визуального проектирования AMK SkillHub Neo. Освойте геометрию цветового круга, пройдите 4 тактических испытания, соберите собственную палитру по стандарту WCAG 2.1 и защитите финальный дизайн-проект перед преподавателем.'
+        desc: 'Добро пожаловать в нейро-лабораторию визуального проектирования AMK SkillHub Neo. Освойте геометрию цветового круга, пройдите 4 тактических испытания, соберите собственную палитру по стандарту WCAG 2.1 и сдайте финальный дизайн-проект на проверку ИИ.'
       },
       automechanic: {
         icon: 'build',
@@ -2150,7 +2150,7 @@
         badge: 'ИНТЕРАКТИВНАЯ МИССИЯ • АВТОМЕХАНИКА',
         titleMain: 'ДИАГНОСТ',
         titleAccent: 'ДВИГАТЕЛЯ',
-        desc: 'Практическая инженерная миссия по ремонту и диагностике ДВС в AMK SkillHub Neo. Отработайте порядок разборки узлов, проверьте компрессию ЦПГ, соблюдите спиральную схему протяжки болтов ГБЦ и отправьте протокол диагностики преподавателю.'
+        desc: 'Практическая инженерная миссия по ремонту и диагностике ДВС в AMK SkillHub Neo. Отработайте порядок разборки узлов, проверьте компрессию ЦПГ, соблюдите спиральную схему протяжки болтов ГБЦ и отправьте протокол диагностики на проверку ИИ.'
       },
       it: {
         icon: 'code',
@@ -2159,7 +2159,7 @@
         badge: 'ИНТЕРАКТИВНАЯ МИССИЯ • ВЕБ-РАЗРАБОТКА (IT)',
         titleMain: 'АРХИТЕКТОР',
         titleAccent: 'ВЕБ-UI',
-        desc: 'Практическая миссия по современной фронтенд-разработке в AMK SkillHub Neo. Настройте контрастную дизайн-систему, проверьте адаптивные сетки Flexbox/Grid и защитите итоговый макет интерфейса перед преподавателем.'
+        desc: 'Практическая миссия по современной фронтенд-разработке в AMK SkillHub Neo. Настройте контрастную дизайн-систему, проверьте адаптивные сетки Flexbox/Grid и сдайте итоговый макет интерфейса на проверку ИИ.'
       },
       autoelectric: {
         icon: 'bolt',
@@ -2168,7 +2168,7 @@
         badge: 'ИНТЕРАКТИВНАЯ МИССИЯ • АВТОЭЛЕКТРИКА',
         titleMain: 'ИНЖЕНЕР',
         titleAccent: 'БОРТОСЕТИ',
-        desc: 'Практическая миссия по диагностике цепей 12В и CAN-шины в AMK SkillHub Neo. Проведите расчёты по закону Ома и Кирхгофа, локализуйте падение напряжения, промаркируйте жгуты и сдайте карту измерений преподавателю.'
+        desc: 'Практическая миссия по диагностике цепей 12В и CAN-шины в AMK SkillHub Neo. Проведите расчёты по закону Ома и Кирхгофа, локализуйте падение напряжения, промаркируйте жгуты и сдайте карту измерений на проверку ИИ.'
       },
       hvac: {
         icon: 'ac_unit',
@@ -2177,7 +2177,7 @@
         badge: 'ИНТЕРАКТИВНАЯ МИССИЯ • HVAC И ХОЛОД',
         titleMain: 'МАСТЕР',
         titleAccent: 'ТЕРМОЦИКЛА',
-        desc: 'Практическая миссия по обслуживанию холодильных установок в AMK SkillHub Neo. Проанализируйте диаграмму P-T для хладагентов R134a/R410A, определите перегрев и переохлаждение контура и защитите сервисный отчёт перед преподавателем.'
+        desc: 'Практическая миссия по обслуживанию холодильных установок в AMK SkillHub Neo. Проанализируйте диаграмму P-T для хладагентов R134a/R410A, определите перегрев и переохлаждение контура и сдайте сервисный отчёт на проверку ИИ.'
       }
     };
 

@@ -64,7 +64,7 @@
   <script src="js/eduspace-3d-engine.js?v=14"></script>
   <script src="js/tge-3d-preview.js?v=15"></script>
   <script src="js/topic-game-engine.js?v=3"></script>
-  <script src="js/app-logistics.js?v=13"></script>
+  <script src="js/app-logistics.js?v=14"></script>
   <script src="js/interactive-simulators.js"></script>
   <link rel="stylesheet" href="css/style.css"/>
   <link rel="stylesheet" href="css/components.css"/>
@@ -76,7 +76,7 @@
   <link rel="stylesheet" href="css/workshop.css">
   <script src="js/prism-fx.js" defer></script>
   <script src="js/theme.js?v=27"></script>
-  <script src="js/i18n.js?v=19"></script>
+  <script src="js/i18n.js?v=20"></script>
   <link rel="stylesheet" href="css/photoreal-tools.css?v=26">
   <link rel="stylesheet" href="css/calm.css?v=4">
   <link rel="stylesheet" href="css/mobile.css?v=1">
@@ -207,7 +207,7 @@
               Этот модуль заблокирован до выполнения предыдущих модулей
             </h2>
             <p class="text-slate-300 text-sm leading-relaxed" id="sim-locked-desc">
-              Студент не может пройти все задания курса за один день. Дождитесь даты открытия или обратитесь к преподавателю.
+              Студент не может пройти все задания курса за один день. Дождитесь даты открытия.
             </p>
           </div>
           <div class="pt-3 flex flex-wrap items-center justify-center gap-3">
@@ -518,7 +518,7 @@
                   <input type="url" id="repo-url-input" placeholder="https://github.com/username/project или https://figma.com/..." class="w-full px-3.5 py-2.5 rounded-xl border border-white/15 bg-dark-950 text-white placeholder-slate-500 text-xs focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" />
                 </div>
                 <div>
-                  <label for="student-comment-input" class="block text-xs font-bold text-slate-300 mb-1">Комментарий для преподавателя (по желанию)</label>
+                  <label for="student-comment-input" class="block text-xs font-bold text-slate-300 mb-1">Комментарий к решению (по желанию)</label>
                   <input type="text" id="student-comment-input" placeholder="Что было реализовано и на что обратить внимание..." class="w-full px-3.5 py-2.5 rounded-xl border border-white/15 bg-dark-950 text-white placeholder-slate-500 text-xs focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" />
                 </div>
               </div>
@@ -689,7 +689,7 @@
         banner.innerHTML = `
           <div>
             <div class="font-extrabold text-white">${escapeHtml(activeTaskServer.status_label)} ${activeTaskServer.student_score ? `— ${Number(activeTaskServer.student_score)}/100 (${escapeHtml(activeTaskServer.grade_letter)})` : ''}</div>
-            <p class="mt-0.5 text-slate-300">${activeTaskServer.teacher_comment ? `Комментарий преподавателя: ${escapeHtml(activeTaskServer.teacher_comment)}` : (isPending ? 'Ваше решение находится в очереди проверки преподавателя.' : 'Автотесты успешно пройдены и зачтены.')}</p>
+            <p class="mt-0.5 text-slate-300">${activeTaskServer.teacher_comment ? `Комментарий проверки: ${escapeHtml(activeTaskServer.teacher_comment)}` : (isPending ? 'Ваше решение проверяет ИИ.' : 'Автотесты успешно пройдены и зачтены.')}</p>
           </div>
           ${activeTaskNumber < curDay ? `<a href="simulator.html?specialty=${encodeURIComponent(activeSpecialty)}&task=${activeTaskNumber + 1}" class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-bold shrink-0 shadow-glow-indigo">Следующий урок →</a>` : ''}
         `;

@@ -45,7 +45,7 @@
   </style>
 
   <script src="js/courses-catalog.js"></script>
-  <script src="js/app-logistics.js?v=13"></script>
+  <script src="js/app-logistics.js?v=14"></script>
   <link rel="stylesheet" href="css/style.css"/>
   <link rel="stylesheet" href="css/components.css"/>
   <link rel="stylesheet" href="css/workshop.css">
@@ -384,7 +384,7 @@
               <span class="material-symbols-outlined text-[16px]">terminal</span>
               <span>Шаг 3. Сдайте практику в тренажёре</span>
             </div>
-            <p class="text-slate-400 leading-relaxed">Запустите автотесты в браузере, проверьте критерии и отправьте работу преподавателю для занесения оценки в ведомость.</p>
+            <p class="text-slate-400 leading-relaxed">Запустите автотесты в браузере, проверьте критерии и отправьте работу на проверку ИИ — оценка попадёт в вашу зачётку.</p>
           </div>
         </div>
       </section>
@@ -543,20 +543,18 @@
         <!-- RIGHT 4 COLS: RECENT REVIEWS & CURATOR -->
         <div class="xl:col-span-4 space-y-7">
 
-          <!-- Curator Support Card -->
+          <!-- AI Tutor Support Card -->
           <div class="bg-dark-850/80 backdrop-blur-xl rounded-3xl p-6 border border-white/10 shadow-xl space-y-4">
             <div class="flex items-center gap-3.5">
-              <div id="curator-avatar" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white font-extrabold flex items-center justify-center text-base shadow-glow-indigo">
-                МВ
-              </div>
+              <div id="curator-avatar" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white font-extrabold flex items-center justify-center text-base shadow-glow-indigo">ИИ</div>
               <div>
-                <div class="text-[11px] font-bold text-indigo-400 uppercase tracking-wider">Куратор вашего курса</div>
-                <div class="font-bold text-sm text-white" id="curator-name">Власов Михаил Григорьевич</div>
+                <div class="text-[11px] font-bold text-indigo-400 uppercase tracking-wider">Проверка и консультации</div>
+                <div class="font-bold text-sm text-white" id="curator-name">ИИ-тьютор AMK SkillHub</div>
                 <div class="text-[11px] text-slate-400" id="curator-role">Проверка работ и консультации</div>
               </div>
             </div>
             <p class="text-xs text-slate-300 leading-relaxed">
-              После отправки практического задания куратор видит ваш код и лог автотестов в электронном журнале и оставляет развёрнутый комментарий.
+              После отправки практического задания ИИ проверяет ваш код и лог автотестов и оставляет развёрнутый комментарий.
             </p>
             <button type="button" onclick="openMessengerModal()" class="w-full py-2.5 px-4 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/40 font-bold text-xs transition-colors flex items-center justify-center gap-2">
               <span class="material-symbols-outlined text-[18px]">forum</span>
@@ -592,9 +590,6 @@
 
       // Update Curator Card & Hero Course Badge
       document.getElementById('hero-course-badge').textContent = `Курс: ${course.code} — ${course.title}`;
-      document.getElementById('curator-name').textContent = course.curator;
-      document.getElementById('curator-avatar').textContent = course.curator_initials || window.EduSpace.getInitials(course.curator);
-      if (course.curator_role) document.getElementById('curator-role').textContent = course.curator_role;
 
       // Load Profile Stats & Tasks
       const [profRes, tasksRes, notifRes] = await Promise.all([
@@ -746,19 +741,19 @@
 
           if (isPending) {
             pillCls = 'bg-amber-500/20 text-amber-300 border border-amber-500/30';
-            pillText = '🟡 На проверке у куратора';
+            pillText = '🟡 На проверке у ИИ';
             commentHtml = `<div class="text-[11px] text-amber-300 bg-amber-500/10 p-2.5 rounded-xl border border-amber-500/20">
-              <strong>Статус куратора:</strong> Решение отправлено преподавателю. Преподаватель проверит код и выставит официальный балл.
+              <strong>Статус:</strong> Решение отправлено на проверку ИИ. Балл появится после проверки.
             </div>`;
           } else if (isRev) {
             pillCls = 'bg-red-500/20 text-red-300 border border-red-500/30';
             pillText = `🔴 Доработка (${s.score}/100)`;
             commentHtml = `<div class="text-[11px] text-red-300 bg-red-500/10 p-2.5 rounded-xl border border-red-500/20">
-              <strong>Замечание преподавателя:</strong> ${s.teacher_comment || 'Требуется исправить ошибки в коде и отправить работу повторно.'}
+              <strong>Замечание проверки:</strong> ${s.teacher_comment || 'Требуется исправить ошибки в коде и отправить работу повторно.'}
             </div>`;
           } else {
             commentHtml = `<div class="text-[11px] text-indigo-300 bg-dark-950/60 p-2.5 rounded-xl border border-white/10">
-              <strong>Рецензия преподавателя:</strong> ${s.teacher_comment || 'Практическое решение успешно зачтено преподавателем.'}
+              <strong>Рецензия ИИ:</strong> ${s.teacher_comment || 'Практическое решение успешно зачтено.'}
             </div>`;
           }
 

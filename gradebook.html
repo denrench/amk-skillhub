@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="css/workshop.css"/>
   <link rel="stylesheet" href="css/photoreal-tools.css?v=26"/>
   <script src="js/courses-catalog-lite.js"></script>
-  <script src="js/app-logistics.js?v=13"></script>
+  <script src="js/app-logistics.js?v=14"></script>
   <script src="js/theme.js?v=27"></script>
   <script src="js/i18n.js"></script>
   <link rel="stylesheet" href="css/calm.css?v=4">
@@ -38,7 +38,6 @@
         <a href="index.html" class="hover:text-white">Главная</a>
         <a href="tasks.html" class="hover:text-white">Практикум</a>
         <a href="simulator.html" class="hover:text-white">3D-тренажёры</a>
-        <a href="teacher.html" class="hover:text-white">Преподавателю</a>
         <a href="profile.html" class="hover:text-white">Профиль</a>
       </nav>
       <div class="flex items-center gap-2">
@@ -76,7 +75,7 @@
     </div>
 
     <div id="gb-notice" class="hidden p-4 rounded-2xl bg-slate-900/85 border border-cyan-500/30 text-sm text-slate-200 flex flex-wrap items-center justify-between gap-3">
-      <span id="gb-notice-text">Войдите в аккаунт студента или преподавателя, чтобы загрузить реальные оценки.</span>
+      <span id="gb-notice-text">Войдите в аккаунт, чтобы увидеть свои оценки.</span>
       <a href="auth.html" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs">Войти в систему →</a>
     </div>
 
@@ -149,19 +148,7 @@
             tbody.innerHTML = '<tr><td colspan="5" class="py-8 px-4 text-center text-slate-400">Необходима авторизация для просмотра оценок.</td></tr>';
             return;
           }
-          if (user.role === 'teacher' || user.role === 'admin') {
-            const jRes = await fetch('/api/teacher/journal');
-            const jData = await jRes.json();
-            const list = Array.isArray(jData.entries) ? jData.entries : (Array.isArray(jData) ? jData : []);
-            rows = list.map((e) => ({
-              student: e.student_name || e.full_name || 'Студент',
-              group: e.group_name || '',
-              specialty: e.specialty || e.course_slug || 'it',
-              lesson: e.lesson_title || e.task_title || `Урок #${e.task_number || e.lesson_id || 1}`,
-              status: e.status || 'graded',
-              score: e.grade ?? e.score ?? '—',
-            }));
-          } else {
+          {
             const pRes = await fetch(`/api/user/profile/${user.id}`);
             const pData = await pRes.json();
             const subs = Array.isArray(pData.submissions) ? pData.submissions : [];

@@ -172,7 +172,7 @@
           Текущий индекс честности снижен до <strong style="color:#fb7185;">${score}%</strong>.
         </p>
         <p style="font-size:12px;color:#94a3b8;line-height:1.5;margin:0 0 18px;padding:10px 12px;border-radius:12px;background:rgba(244,63,94,0.08);border:1px solid rgba(244,63,94,0.22);">
-          При низком индексе самостоятельности ИИ-экзаменатор автоматически ограничивает итоговую оценку и передаёт пометку преподавателю. Пожалуйста, выполняйте урок самостоятельно в этой вкладке.
+          При низком индексе самостоятельности ИИ-экзаменатор автоматически ограничивает итоговую оценку и ставит пометку в зачётке. Пожалуйста, выполняйте урок самостоятельно в этой вкладке.
         </p>
         <button type="button" id="amk-ac-strict-ok" style="width:100%;padding:11px 16px;border-radius:12px;border:none;background:linear-gradient(90deg,#e11d48,#f43f5e);color:#fff;font-weight:800;font-size:13px;cursor:pointer;">
           Понятно, продолжаю самостоятельно

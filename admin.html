@@ -46,7 +46,6 @@
 
     <div class="hidden md:flex items-center gap-3">
       <a href="index.html" class="px-3.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-semibold border border-white/10 transition-colors">На сайт</a>
-      <a href="teacher.html" class="px-3.5 py-1.5 rounded-xl bg-indigo-500/20 text-indigo-300 hover:bg-indigo-500/30 text-xs font-bold border border-indigo-500/30 transition-colors">Кабинет преподавателя</a>
       <a href="student.html" class="px-3.5 py-1.5 rounded-xl bg-cyan-500/20 text-cyan-300 hover:bg-cyan-500/30 text-xs font-bold border border-cyan-500/30 transition-colors">Кабинет студента</a>
     </div>
 
@@ -77,10 +76,6 @@
         <a href="index.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-300 hover:bg-white/5 font-semibold text-xs border border-white/5">
           <span class="material-symbols-outlined text-[18px]">home</span>
           <span>Главная страница</span>
-        </a>
-        <a href="teacher.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-indigo-500/20 text-indigo-300 font-bold text-xs border border-indigo-500/30">
-          <span class="material-symbols-outlined text-[18px]">co_present</span>
-          <span>Кабинет преподавателя</span>
         </a>
         <a href="gradebook.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-300 hover:bg-white/5 font-semibold text-xs border border-white/5">
           <span class="material-symbols-outlined text-[18px]">fact_check</span>
@@ -131,11 +126,6 @@
         <div class="text-[10px] text-indigo-300 mt-1">В 5 специальностях</div>
       </div>
       <div class="p-5 rounded-2xl bg-dark-900 border border-white/10">
-        <div class="text-xs text-slate-400">Преподавателей</div>
-        <div class="text-2xl font-black text-amber-400 mt-1" id="stat-teachers">—</div>
-        <div class="text-[10px] text-amber-300 mt-1">Аттестованные кураторы</div>
-      </div>
-      <div class="p-5 rounded-2xl bg-dark-900 border border-white/10">
         <div class="text-xs text-slate-400">Сдано практик</div>
         <div class="text-2xl font-black text-emerald-400 mt-1" id="stat-submissions">—</div>
         <div class="text-[10px] text-emerald-300 mt-1">С автопроверкой</div>
@@ -158,7 +148,6 @@
           <select id="admin-role-filter" onchange="filterAdminUsers()" class="px-3 py-2 rounded-xl bg-dark-850 border border-white/10 text-white text-xs">
             <option value="all">Все роли</option>
             <option value="student">Студенты</option>
-            <option value="teacher">Преподаватели</option>
             <option value="admin">Администраторы</option>
           </select>
         </div>
@@ -204,7 +193,7 @@
   </main>
 
   <script src="js/courses-catalog-lite.js"></script>
-  <script src="js/app-logistics.js?v=13"></script>
+  <script src="js/app-logistics.js?v=14"></script>
   <script>
     let adminUsersList = [];
 
@@ -246,7 +235,6 @@
           adminUsersList = data.users;
           document.getElementById('stat-total-users').textContent = String(adminUsersList.length);
           document.getElementById('stat-students').textContent = String(adminUsersList.filter(u => u.role === 'student').length);
-          document.getElementById('stat-teachers').textContent = String(adminUsersList.filter(u => u.role === 'teacher').length);
           document.getElementById('stat-submissions').textContent = data.total_submissions !== undefined ? String(data.total_submissions) : '—';
           renderAdminUsersTable(adminUsersList);
         }
@@ -269,16 +257,15 @@
             <span>${escapeHtml(u.full_name || 'Без имени')}</span>
           </td>
           <td class="p-3 font-mono text-[11px] text-slate-400">${escapeHtml(u.email)}</td>
-          <td class="p-3 text-slate-300">${escapeHtml(u.group_name || 'Кафедра АМК')}</td>
+          <td class="p-3 text-slate-300">${escapeHtml(u.group_name || '—')}</td>
           <td class="p-3">
-            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${u.role === 'admin' ? 'bg-red-500/20 text-red-300 border border-red-500/30' : (u.role === 'teacher' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30' : 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30')}">
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${u.role === 'admin' ? 'bg-red-500/20 text-red-300 border border-red-500/30' : 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30'}">
               ${escapeHtml(u.role ? u.role.toUpperCase() : '')}
             </span>
           </td>
           <td class="p-3 text-right">
             <select onchange="changeUserRole(${Number(u.id)}, this.value)" class="px-2.5 py-1 rounded-lg bg-dark-850 border border-white/10 text-white text-[11px]">
               <option value="student" ${u.role === 'student' ? 'selected' : ''}>Студент</option>
-              <option value="teacher" ${u.role === 'teacher' ? 'selected' : ''}>Преподаватель</option>
               <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Администратор</option>
             </select>
           </td>

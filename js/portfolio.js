@@ -329,7 +329,7 @@
                   ${passBadge}
                   <span class="px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 text-[10px] font-bold border border-purple-500/30">${scoreTxt}</span>
                 </div>
-                <div class="text-[11px] text-slate-400 cv-text-muted">Проверка куратора: ${esc(ex.teacher_status || 'pending')}${ex.teacher_comment ? ' • ' + esc(ex.teacher_comment) : ''}</div>
+                <div class="text-[11px] text-slate-400 cv-text-muted">Проверка: ${esc(ex.teacher_status || 'pending')}${ex.teacher_comment ? ' • ' + esc(ex.teacher_comment) : ''}</div>
               </div>
             </div>
           `;

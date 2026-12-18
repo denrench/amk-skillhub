@@ -22,8 +22,8 @@
   <link rel="stylesheet" href="css/tailwind.min.css"/>
   <script src="js/vendor/three.min.js"></script>
   <script src="js/courses-catalog.js"></script>
-  <script src="js/i18n.js?v=19"></script>
-  <script src="js/app-logistics.js?v=13"></script>
+  <script src="js/i18n.js?v=20"></script>
+  <script src="js/app-logistics.js?v=14"></script>
   <script src="js/workshop-models.js"></script>
   <script src="js/eduspace-3d-engine.js"></script>
   <script src="js/lesson-interactives.js"></script>
@@ -1407,10 +1407,10 @@
         <!-- COURSE HEADER WITH DROPDOWN & ANIMATED PROGRESS -->
         <section class="course-header-card" aria-labelledby="course-main-title">
           <div>
-            <!-- Curator with avatar, clean spacing -->
+            <!-- Course code + AI check -->
             <div class="curator-row reveal reveal--up" data-reveal="up" style="--i:2">
-              <span class="curator-avatar" id="curator-initials">ВМ</span>
-              <span id="course-code-label">06130100 · Куратор: Власов Михаил Григорьевич</span>
+              <span class="curator-avatar" id="curator-initials">ИИ</span>
+              <span id="course-code-label">06130100 · Проверка работ: ИИ</span>
             </div>
 
             <!-- Title + Course Dropdown Switcher (No stacking-context trap!) -->
@@ -1695,20 +1695,13 @@
     function updateCourseHeaderUI() {
       const user = window.EduSpace.getActiveUser();
       const course = window.EduSpace.getCourseBySlug(currentSpec);
-      const curatorName = course.curator || 'Власов М. Г.';
-      const initials = window.I18n.toUpper(
-        curatorName.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('')
-      );
 
       const locTitle = window.I18n.t(`course.catalog.${currentSpec}.title`);
       const locShort = window.I18n.t(`course.catalog.${currentSpec}.shortTitle`);
       const locDesc = window.I18n.t(`course.catalog.${currentSpec}.description`);
 
-      document.getElementById('curator-initials').textContent = initials || 'КР';
-      document.getElementById('course-code-label').textContent = window.I18n.t('course.curatorLine', {
-        code: course.code,
-        curator: curatorName
-      });
+      document.getElementById('curator-initials').textContent = window.I18n.getLocale?.() === 'kk' ? 'ЖИ' : 'ИИ';
+      document.getElementById('course-code-label').textContent = window.I18n.t('course.curatorLine', { code: course.code });
       document.getElementById('course-main-title').textContent = locTitle || course.title;
       document.getElementById('course-main-desc').textContent = locDesc || course.description;
       document.getElementById('breadcrumb-course-name').textContent = locShort || course.short_title || course.title;

@@ -127,7 +127,7 @@
     "mobileBtn": "Продолжить · Урок {num}"
   },
   "course": {
-    "curatorLine": "{code} · Куратор: {curator}",
+    "curatorLine": "{code} · Проверка работ: ИИ",
     "switchCourseBtn": "Сменить курс",
     "switchCourseAria": "Сменить курс обучения",
     "primaryCtaStart": "Начать урок {num}",
@@ -403,7 +403,7 @@
     "mobileBtn": "Жалғастыру · {num}-сабақ"
   },
   "course": {
-    "curatorLine": "{code} · Куратор: {curator}",
+    "curatorLine": "{code} · Жұмыстарды ЖИ тексереді",
     "switchCourseBtn": "Курсты ауыстыру",
     "switchCourseAria": "Оқу курсын ауыстыру",
     "primaryCtaStart": "{num}-сабақты бастау",

@@ -9,10 +9,10 @@
   <link rel="stylesheet" href="css/academy.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="js/supabase-config.js?v=2" defer></script>
-  <script src="js/auth-supabase.js?v=2" defer></script>
+  <script src="js/auth-supabase.js?v=3" defer></script>
   <script src="js/prism-fx.js" defer></script>
   <script src="js/theme.js?v=27"></script>
-  <script src="js/i18n.js?v=19"></script>
+  <script src="js/i18n.js?v=20"></script>
   <link rel="stylesheet" href="css/photoreal-tools.css?v=26">
   <link rel="stylesheet" href="css/calm.css?v=4">
   <link rel="stylesheet" href="css/mobile.css?v=1">
@@ -57,8 +57,7 @@
       <form class="fields" id="form-register" data-view="register" hidden>
         <h2>Регистрация</h2>
         <fieldset class="auth-row">
-          <legend class="visually-hidden">Кто вы</legend>
-          <label>Роль<select name="role"><option value="student">Студент</option><option value="teacher">Преподаватель</option></select></label>
+          <legend class="visually-hidden">Направление обучения</legend>
           <label>Направление<select name="specialty_slug"><option value="it">Веб-дизайн</option><option value="graphic_design">Графический дизайн</option><option value="autoelectric">Автоэлектрика</option><option value="hvac">Холодильное оборудование</option><option value="automechanic">Автомеханика</option></select></label>
         </fieldset>
         <div class="auth-row">
@@ -66,9 +65,7 @@
           <label>Имя<input name="first_name" autocomplete="given-name" required maxlength="40"></label>
         </div>
         <label><span>Отчество <span class="muted">— если есть</span></span><input name="middle_name" autocomplete="additional-name" maxlength="40"></label>
-        <label data-for-role="student">Учебная группа<input name="group_name" placeholder="Например, ИС-21" maxlength="40" required></label>
-        <label data-for-role="teacher" hidden><span>Служебный код <span class="muted">— выдаёт учебная часть</span></span><input name="teacher_code" autocomplete="off" maxlength="64" disabled></label>
-        <label data-for-role="teacher" hidden><span>Кафедра <span class="muted">— необязательно</span></span><input name="department" maxlength="80" disabled></label>
+        <label>Учебная группа<input name="group_name" placeholder="Например, ИС-21" maxlength="40" required></label>
         <label>Почта<input name="email" type="email" maxlength="254" autocomplete="email" required></label>
         <label>Пароль<span class="pw-field"><input id="register-password" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="72" aria-describedby="register-pw-rules"><button type="button" class="pw-toggle" data-pw-toggle aria-pressed="false" aria-label="Показать пароль">Показать</button></span></label>
         <ul class="pw-rules" id="register-pw-rules" data-pw-rules="register-password" aria-live="polite">

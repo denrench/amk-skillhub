@@ -904,7 +904,7 @@
               <span class="font-bold text-sm text-white">${escapeHtml(c.title)}</span>
               ${isCurrent ? '<span class="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-indigo-500 to-purple-600 text-white text-[10px] font-bold shadow-glow-indigo">Активный курс</span>' : ''}
             </div>
-            <p class="text-xs text-slate-400">Куратор: ${escapeHtml(c.curator)} • ${total} практических уроков</p>
+            <p class="text-xs text-slate-400">${total} практических уроков • проверка работ ИИ</p>
             <div class="pt-1 flex items-center gap-3">
               <div class="flex-1 bg-dark-950/80 h-2 rounded-full overflow-hidden max-w-xs border border-white/5">
                 <div class="bg-gradient-to-r from-indigo-500 to-purple-600 h-full rounded-full" style="width:${Math.max(0, Math.min(100, pct))}%"></div>
@@ -1005,7 +1005,7 @@
               <th class="p-3">${escapeHtml(tr('modal.grades.colCourse', 'Курс'))}</th>
               <th class="p-3">${escapeHtml(tr('modal.grades.colScore', 'Балл'))}</th>
               <th class="p-3">${escapeHtml(tr('modal.grades.colStatus', 'Статус'))}</th>
-              <th class="p-3">${escapeHtml(tr('modal.grades.colComment', 'Комментарий куратора'))}</th>
+              <th class="p-3">${escapeHtml(tr('modal.grades.colComment', 'Комментарий проверки'))}</th>
             </tr>
           </thead>
           <tbody>${rowsHtml}</tbody>
@@ -1093,7 +1093,7 @@
     openModal(`📅 Расписание учебных занятий — ${grp}`, `
       <div class="flex items-center justify-between pb-3 border-b border-white/10 text-xs">
         <span class="font-bold text-indigo-300 bg-indigo-950/60 border border-indigo-500/30 px-3 py-1 rounded-full">${escapeHtml(course.short_title)} (${escapeHtml(grp)})</span>
-        <span class="text-slate-400 font-medium">Куратор: ${escapeHtml(course.curator)}</span>
+        <span class="text-slate-400 font-medium">Проверка работ: ИИ</span>
       </div>
       <div class="space-y-2.5 text-xs">
         <div class="p-3.5 rounded-xl bg-dark-900/60 border border-white/10">
@@ -1105,8 +1105,8 @@
           <p class="text-slate-300 mt-1">Выполнение практической задачи, отладка по логам автотестов и отправка работы.</p>
         </div>
         <div class="p-3.5 rounded-xl bg-dark-900/60 border border-white/10">
-          <div class="font-bold text-white flex justify-between"><span>Пятница • Код-ревью и разбор ошибок с куратором</span><span class="text-indigo-400 font-mono">15:00 – 16:30</span></div>
-          <p class="text-slate-300 mt-1">Персональная обратная связь преподавателя и выставление баллов в ведомость.</p>
+          <div class="font-bold text-white flex justify-between"><span>Пятница • Код-ревью и разбор ошибок с ИИ</span><span class="text-indigo-400 font-mono">15:00 – 16:30</span></div>
+          <p class="text-slate-300 mt-1">Персональная обратная связь от ИИ и баллы в вашей зачётке.</p>
         </div>
       </div>
       <div class="pt-2 flex justify-end gap-2">
@@ -1135,8 +1135,8 @@
         },
         {
           type: 'info',
-          title: tr('modal.notifications.curatorTitle', `Куратор курса: ${course.curator}`, { curator: course.curator }),
-          body: tr('modal.notifications.curatorBody', 'Ближайший дедлайн отправки первого практического задания — через 2 дня. Вопросы можно задать в чате.'),
+          title: tr('modal.notifications.aiCheckTitle', 'Работы проверяет ИИ'),
+          body: tr('modal.notifications.aiCheckBody', 'Ближайший дедлайн отправки первого практического задания — через 2 дня. Вопросы можно задать ИИ-тьютору.'),
           created_at: '09:15'
         }
       ];
@@ -1335,7 +1335,7 @@
       viewer = -1;
       appendMessage({
         sender_id: 999,
-        sender_name: tr('modal.chat.curatorRole', `Куратор курса · ${course.curator}`, { curator: course.curator }),
+        sender_name: tr('modal.chat.aiRole', 'ИИ-тьютор AMK SkillHub'),
         body: tr('modal.chat.welcomeMessage', `Здравствуйте! Добро пожаловать на курс «${locTitle}». Здесь вы можете задать вопрос по текущему уроку, разбору ошибок или дедлайнам.`, { course: locTitle })
       });
       status.textContent = tr('modal.chat.guestStatus', 'AI Тьютор AMK SkillHub (Онлайн)');
@@ -1346,7 +1346,7 @@
         if (!body) return;
         appendMessage({ sender_id: -1, sender_name: tr('modal.chat.youLabel', 'Вы (Студент)'), body });
         input.value = '';
-        status.textContent = tr('modal.chat.sentStatus', 'Сообщение доставлено куратору.');
+        status.textContent = tr('modal.chat.sentStatus', 'Сообщение отправлено.');
       });
       return;
     }
@@ -1528,16 +1528,13 @@
     const user = getActiveUser();
     let rows = [];
 
-    if (user && user.role === 'teacher') {
-      const res = await apiRequest('/api/teacher/journal');
-      rows = (res.data && res.data.journal) || [];
-    } else if (user) {
+    if (user) {
       const res = await apiRequest(`/api/user/profile/${user.id}`);
       rows = ((res.data && res.data.submissions) || []).map(s => Object.assign({ student_name: user.full_name, group_name: user.group_name }, s));
     }
 
     const bom = '\uFEFF';
-    let csv = bom + '№;ФИО Студента;Группа;Курс;Урок;Название модуля;Балл;Оценка;Статус;Комментарий преподавателя\n';
+    let csv = bom + '№;ФИО Студента;Группа;Курс;Урок;Название модуля;Балл;Оценка;Статус;Комментарий проверки\n';
 
     if (rows.length === 0) {
       csv += `1;${user ? user.full_name : 'Нет данных'};${user ? user.group_name : '—'};${user ? user.specialty_slug : '—'};—;Нет сданных работ;0;—;Старт с нуля;—\n`;
@@ -1643,7 +1640,7 @@
           <a href="auth.html?mode=login" class="academy-action w-full justify-center">
             Войти в аккаунт
           </a>
-          <a href="auth.html?mode=register${targetRole === 'teacher' ? '&role=teacher' : ''}" class="w-full py-2.5 px-4 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-slate-200 font-bold text-xs transition-colors block">
+          <a href="auth.html?mode=register" class="w-full py-2.5 px-4 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-slate-200 font-bold text-xs transition-colors block">
             Создать аккаунт
           </a>
           <a href="learn.html" class="w-full py-2 px-4 rounded-xl text-slate-400 hover:text-white font-semibold text-xs transition-colors block">Открыть учебник без аккаунта</a>
@@ -1700,7 +1697,7 @@
       path.endsWith('tasks.html') || path.endsWith('/tasks') ||
       path.endsWith('simulator.html') || path.endsWith('/simulator') ||
       path.endsWith('profile.html') || path.endsWith('/profile');
-    const isProtectedTeacher = path.endsWith('teacher.html') || path.endsWith('/teacher') || path.endsWith('gradebook.html') || path.endsWith('/gradebook');
+    const isProtectedTeacher = path.endsWith('gradebook.html') || path.endsWith('/gradebook'); // журнал оценок — только своих
 
     const isPublicCatalog = path.endsWith('tasks.html') || path.endsWith('/tasks') || path.endsWith('simulator.html') || path.endsWith('/simulator');
     if (isProtectedStudent && !isPublicCatalog && !user) {
@@ -1729,7 +1726,7 @@
       const isPublicPage = !isProtectedStudent && !isProtectedTeacher && !path.endsWith('auth.html');
 
       if (isPublicPage) {
-        const cabHref = user.role === 'teacher' ? 'teacher.html' : 'student.html';
+        const cabHref = 'student.html';
         document.querySelectorAll('header a').forEach(a => {
           const txt = (a.textContent || '').trim().toLowerCase();
 
@@ -1976,7 +1973,7 @@
         { id: 'first_step', title: 'Первый шаг в AMK SkillHub', desc: 'Сдано первое практическое задание курса', xp: 50, icon: 'school', color: '#06b6d4' },
         { id: 'quiz_master', title: 'Эрудит AMK SkillHub', desc: 'Сдан проверочный тест на 3/3 баллов', xp: 50, icon: 'psychology', color: '#818cf8' },
         { id: 'high_five', title: 'Твёрдая пятёрка', desc: 'Успешно сдано 5 заданий специализации', xp: 150, icon: 'stars', color: '#10b981' },
-        { id: 'perfect_score', title: 'Высший балл (100/100)', desc: 'Идеальная оценка от куратора курса', xp: 100, icon: 'military_tech', color: '#f59e0b' },
+        { id: 'perfect_score', title: 'Высший балл (100/100)', desc: 'Идеальная оценка за практическую работу', xp: 100, icon: 'military_tech', color: '#f59e0b' },
         { id: 'streak_master', title: 'Хранитель серии', desc: 'Серия непрерывного обучения 3+ дня', xp: 100, icon: 'local_fire_department', color: '#ef4444' },
         { id: 'color_architect', title: 'Архитектор цвета', desc: 'Завершена интерактивная миссия колористики', xp: 200, icon: 'palette', color: '#ec4899' },
         { id: 'course_champion', title: 'Покоритель курса', desc: 'Успешно сданы все 20 уроков курса', xp: 300, icon: 'workspace_premium', color: '#a855f7' }
@@ -2101,7 +2098,6 @@
     { title: 'Автоэлектрика и диагностика (20 модулей)', desc: 'Мультиметр, осциллограф, CAN-шина, OBD-II, BCM', url: 'tasks.html?specialty=autoelectric', icon: 'electric_meter', category: 'Специальность' },
     { title: 'Холодильное оборудование и HVAC (20 модулей)', desc: 'Фреоны, вакуумирование, перегрев, инверторы, ПНР', url: 'tasks.html?specialty=hvac', icon: 'ac_unit', category: 'Специальность' },
     { title: 'Автомеханика и ТО (20 модулей)', desc: 'ДВС, ГРМ, подвеска, ШРУС, регламентное ТО', url: 'tasks.html?specialty=automechanic', icon: 'build', category: 'Специальность' },
-    { title: 'Электронная ведомость оценок', desc: 'Сводный академический журнал всех студентов', url: 'teacher.html?tab=matrix', icon: 'grid_on', category: 'Учебная часть' },
     { title: 'Реестр проверки сертификатов', desc: 'Государственная проверка подлинности с QR-кодом', url: 'verify.html', icon: 'verified_user', category: 'Сертификация' },
     { title: 'Тарифные планы и подписка Pro', desc: 'Kaspi QR, оплата картой, доступ к модулям 4–20', url: 'pricing.html', icon: 'diamond', category: 'Финансы' },
     { title: 'Личный кабинет слушателя', desc: 'Профиль, статистика, зачётная книжка', url: 'profile.html', icon: 'person', category: 'Профиль' }

@@ -57,12 +57,12 @@
   </style>
 
   <script src="js/courses-catalog-lite.js"></script>
-  <script src="js/app-logistics.js?v=13"></script>
+  <script src="js/app-logistics.js?v=14"></script>
   <link rel="stylesheet" href="css/style.css"/>
   <link rel="stylesheet" href="css/components.css"/>
   <link rel="stylesheet" href="css/workshop.css">
   <script src="js/theme.js?v=27"></script>
-  <script src="js/i18n.js?v=19"></script>
+  <script src="js/i18n.js?v=20"></script>
   <link rel="stylesheet" href="css/photoreal-tools.css?v=26">
   <link rel="stylesheet" href="css/calm.css?v=4">
   <link rel="stylesheet" href="css/mobile.css?v=1">
@@ -351,7 +351,7 @@
             </div>
             <h3 class="font-extrabold text-xl leading-snug text-white">Именной сертификат и выписка оценок AMK SkillHub</h3>
             <p class="text-xs text-slate-300 leading-relaxed">
-              Документ формируется автоматически на ваше ФИО с указанием всех сданных уроков, оценок Gemini AI, итогового среднего балла и уникального номера для проверки преподавателем.
+              Документ формируется автоматически на ваше ФИО с указанием всех сданных уроков, оценок Gemini AI, итогового среднего балла и уникального номера для проверки подлинности.
             </p>
             <div class="p-3.5 rounded-2xl bg-black/35 border border-white/10 flex items-center justify-between text-xs">
               <div>
@@ -381,7 +381,7 @@
       <section class="bg-dark-850/80 backdrop-blur-xl rounded-3xl border border-white/10 shadow-2xl overflow-hidden">
         <div class="p-6 border-b border-white/10 flex items-center justify-between flex-wrap gap-2">
           <div>
-            <h2 class="font-extrabold text-lg text-white">История сданных работ и оценок преподавателя</h2>
+            <h2 class="font-extrabold text-lg text-white">История сданных работ и оценок</h2>
             <p class="text-xs text-slate-400">Полный перечень ваших отправленных практических работ по всем курсам</p>
           </div>
           <a href="tasks.html" class="text-xs font-bold text-indigo-400 hover:text-indigo-300 hover:underline no-print">Перейти к модулям →</a>
@@ -395,7 +395,7 @@
                 <th class="p-4">Курс</th>
                 <th class="p-4">Балл и оценка</th>
                 <th class="p-4">Статус</th>
-                <th class="p-4">Рецензия преподавателя</th>
+                <th class="p-4">Рецензия</th>
               </tr>
             </thead>
             <tbody id="profile-transcript-tbody" class="divide-y divide-white/5"></tbody>
@@ -429,12 +429,6 @@
       document.querySelectorAll('[data-user-name]').forEach(el => { el.textContent = user.full_name; });
       document.querySelectorAll('[data-user-initials]').forEach(el => { el.textContent = user.initials || 'СТ'; });
 
-      if (user.role === 'teacher') {
-        document.getElementById('header-back-link').href = 'teacher.html';
-        document.getElementById('nav-back-dashboard').href = 'teacher.html';
-        document.getElementById('prof-role-badge').textContent = 'Преподаватель';
-      }
-
       const res = await window.EduSpace.api(`/api/user/profile/${user.id}`);
       if (!res.ok || !res.data.success) return;
       profilePayload = res.data;
@@ -446,12 +440,10 @@
       const subs = res.data.submissions || [];
 
       document.getElementById('prof-academic-line').textContent =
-        p.role === 'teacher'
-          ? `${p.group_name || 'Кафедра профильных дисциплин'} • Куратор курсов AMK SkillHub`
-          : `Курс: ${course.code} — ${course.title} • Группа ${p.group_name || 'ИС-21'}`;
+        `Курс: ${course.code} — ${course.title} • Группа ${p.group_name || 'ИС-21'}`;
 
       document.getElementById('prof-meta-line').textContent =
-        `Email: ${p.email} • ${p.student_id ? `Студенческий ID: ${p.student_id}` : 'Аккаунт сотрудника кафедры'}`;
+        `Email: ${p.email} • ${p.student_id ? `Студенческий ID: ${p.student_id}` : 'Студенческий ID ещё не присвоен'}`;
 
       const totalModules = Number(stats.total_modules) || 20;
       const passedCount = Number(stats.passed_count) || 0;
@@ -586,7 +578,7 @@
 
           <div class="pt-3 flex items-center justify-between text-[11px] text-slate-400 border-t border-white/10">
             <span>Стандарт: <strong class="text-white">ГОСО РК ТиПО</strong></span>
-            <span>Куратор: <strong class="text-white">${escapeHtml(course && course.curator)}</strong></span>
+            <span>Проверка работ: <strong class="text-white">ИИ</strong></span>
           </div>
         </div>
         <div class="pt-3 flex flex-wrap items-center justify-between gap-2">

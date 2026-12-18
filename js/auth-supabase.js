@@ -16,7 +16,7 @@
     hvac: 'Холодильное оборудование',
     automechanic: 'Автомеханика'
   };
-  const ROLES = { student: 'Студент', teacher: 'Преподаватель', admin: 'Администратор' };
+  const ROLES = { student: 'Студент', admin: 'Администратор' };
   const TABS = ['login', 'register', 'reset'];
   const RESEND_COOLDOWN = 60;
 
@@ -109,24 +109,6 @@
     });
   }
 
-  /* ---------- роль в форме регистрации ---------- */
-  function bindRole() {
-    const form = $('#form-register');
-    const apply = () => {
-      const teacher = form.elements.role.value === 'teacher';
-      $$('[data-for-role="teacher"]', form).forEach(el => { el.hidden = !teacher; });
-      $$('[data-for-role="student"]', form).forEach(el => { el.hidden = teacher; });
-      form.elements.teacher_code.required = teacher;
-      form.elements.teacher_code.disabled = !teacher;
-      form.elements.department.disabled = !teacher;
-      form.elements.group_name.required = !teacher;
-      form.elements.group_name.disabled = teacher;
-    };
-    form.elements.role.addEventListener('change', apply);
-    if (params.get('role') === 'teacher') form.elements.role.value = 'teacher';
-    apply();
-  }
-
   /* ---------- письмо отправлено: повторная отправка ---------- */
   function showSent(email, kind) {
     pendingEmail = email;
@@ -173,8 +155,8 @@
     $('[data-acc-email]').textContent = user.email;
     $('[data-acc-role]').textContent = ROLES[role] || role;
     $('[data-acc-spec]').textContent = SPECIALTIES[p.specialty_slug] || '—';
-    $('[data-acc-group]').textContent = (role === 'teacher' ? p.department : p.group_name) || '—';
-    $('[data-acc-group-label]').textContent = role === 'teacher' ? 'Кафедра' : 'Группа';
+    $('[data-acc-group]').textContent = p.group_name || '—';
+    $('[data-acc-group-label]').textContent = 'Группа';
     $('[data-acc-number]').textContent = (profile && profile.student_number) || '—';
     $('[data-acc-number-row]').hidden = role !== 'student';
     try {
@@ -192,7 +174,7 @@
       busy(form, true);
       try { await handler(form, data); }
       catch (e) { tell(russian(e), 'error'); }
-      finally { busy(form, false); if (form.id === 'form-register') bindRoleReset(); }
+      finally { busy(form, false); }
     });
   }
 
@@ -215,13 +197,6 @@
       const problem = passwordProblem(d.password);
       if (problem) { tell(problem, 'error'); form.elements.password.focus(); return; }
       const email = d.email.trim();
-      const teacher = d.role === 'teacher';
-      if (teacher) {
-        tell('Проверяем служебный код…');
-        const { data: ok, error } = await client.rpc('check_teacher_code', { code: d.teacher_code || '' });
-        if (error) throw error;
-        if (!ok) { tell('Неверный служебный код преподавателя. Его выдаёт учебная часть.', 'error'); form.elements.teacher_code.focus(); return; }
-      }
       tell('Создаём аккаунт…');
       const { data, error } = await client.auth.signUp({
         email,
@@ -232,11 +207,8 @@
             first_name: d.first_name.trim(),
             last_name: d.last_name.trim(),
             middle_name: (d.middle_name || '').trim(),
-            role: teacher ? 'teacher' : 'student',
             specialty_slug: d.specialty_slug,
-            group_name: teacher ? '' : (d.group_name || '').trim(),
-            department: teacher ? (d.department || '').trim() : '',
-            teacher_code: teacher ? d.teacher_code : ''
+            group_name: (d.group_name || '').trim()
           }
         }
       });
@@ -247,7 +219,6 @@
         return;
       }
       form.reset();
-      bindRoleReset();
       if (data.session) { await showAccount(data.user); return; }
       tell('');
       showSent(email, 'signup');
@@ -297,15 +268,9 @@
     $$('[data-tab]').forEach(btn => btn.addEventListener('click', () => { tell(''); show(btn.dataset.tab); }));
   }
 
-  function bindRoleReset() {
-    const form = $('#form-register');
-    form.elements.role.dispatchEvent(new Event('change'));
-  }
-
   /* ---------- запуск ---------- */
   async function boot() {
     bindPasswordUi();
-    bindRole();
     const cfg = window.AMK_SUPABASE || {};
     const mode = params.get('mode');
     const initial = TABS.includes(mode) ? mode : 'login';
