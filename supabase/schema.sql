@@ -127,3 +127,55 @@ create trigger on_auth_user_created after insert on auth.users
 -- insert into private.teacher_codes (code_hash, note)
 -- values (private.teacher_code_hash('КОД'), 'кафедра ...')
 -- on conflict do nothing;
+
+-- ---------- 5. Прогресс уроков ----------
+-- Одна строка на урок: прочитана ли глава учебника и оценка практикума.
+-- Сайт хранит то же самое в localStorage и синхронизирует с этой таблицей (js/amk-cloud.js).
+create table if not exists public.lesson_progress (
+  user_id         uuid not null references auth.users (id) on delete cascade,
+  specialty       text not null check (specialty in ('it', 'graphic_design', 'autoelectric', 'hvac', 'automechanic')),
+  lesson          int  not null check (lesson between 1 and 60),
+  chapter_read    boolean not null default false,
+  grade_5         int  check (grade_5 is null or grade_5 between 2 and 5),
+  score_100       int  check (score_100 is null or score_100 between 0 and 100),
+  title           text check (title is null or char_length(title) <= 200),
+  elapsed_seconds int  check (elapsed_seconds is null or elapsed_seconds between 0 and 86400),
+  feedback        text check (feedback is null or char_length(feedback) <= 4000),
+  updated_at      timestamptz not null default now(),
+  primary key (user_id, specialty, lesson)
+);
+
+alter table public.lesson_progress enable row level security;
+
+drop policy if exists "progress: read own" on public.lesson_progress;
+create policy "progress: read own" on public.lesson_progress
+  for select to authenticated using ((select auth.uid()) = user_id);
+
+drop policy if exists "progress: insert own" on public.lesson_progress;
+create policy "progress: insert own" on public.lesson_progress
+  for insert to authenticated with check ((select auth.uid()) = user_id);
+
+drop policy if exists "progress: update own" on public.lesson_progress;
+create policy "progress: update own" on public.lesson_progress
+  for update to authenticated
+  using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+
+-- Преподаватель видит прогресс студентов (для журнала). Роль берётся из profiles, а её
+-- пользователь сам поменять не может (см. права на update выше).
+create or replace function public.is_teacher() returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.profiles where id = (select auth.uid()) and role in ('teacher', 'admin'))
+$$;
+revoke all on function public.is_teacher() from public;
+grant execute on function public.is_teacher() to authenticated;
+
+drop policy if exists "progress: teachers read" on public.lesson_progress;
+create policy "progress: teachers read" on public.lesson_progress
+  for select to authenticated using (public.is_teacher());
+
+drop trigger if exists lesson_progress_touch on public.lesson_progress;
+create trigger lesson_progress_touch before update on public.lesson_progress
+  for each row execute function public.touch_updated_at();
+
+grant select, insert, update on public.lesson_progress to authenticated;
+revoke all on public.lesson_progress from anon;
