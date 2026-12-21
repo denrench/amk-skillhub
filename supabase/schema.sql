@@ -430,7 +430,7 @@ language plpgsql security definer set search_path = '' as $$
 declare
   meta    jsonb := coalesce(new.raw_user_meta_data, '{}'::jsonb);
   spec    text  := coalesce(nullif(meta->>'specialty_slug', ''), 'it');
-  teacher boolean := meta->>'account_type' = 'teacher';
+  teacher boolean := coalesce(meta->>'account_type', '') = 'teacher';  -- coalesce: иначе NULL и «not teacher» тоже NULL
   code    text  := nullif(btrim(coalesce(meta->>'join_code', '')), '');
 begin
   if spec not in ('it', 'graphic_design', 'autoelectric', 'hvac', 'automechanic') then
@@ -482,7 +482,7 @@ drop table if exists private.reviewer_invites;
 drop table if exists private.teacher_codes;
 drop function if exists private.teacher_code_hash(text);
 -- Бывшие «проверяющие» становятся преподавателями (без пространства — создадут своё)
-update public.profiles set role = 'teacher' where role = 'reviewer';
 alter table public.profiles drop constraint if exists profiles_role_check;
+update public.profiles set role = 'teacher' where role = 'reviewer';
 alter table public.profiles add constraint profiles_role_check check (role in ('student', 'teacher', 'admin'));
 alter table public.profiles drop column if exists department;
