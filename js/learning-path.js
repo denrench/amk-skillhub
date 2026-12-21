@@ -94,12 +94,23 @@
     return `learn.html?course=${encodeURIComponent(spec)}&lesson=${Number(num)}`;
   }
 
+  // Уроки, переписанные в формате v2 (lesson.html). Значение — версия файла урока для сброса кеша.
+  const V2 = {
+    'automechanic:1': 1,
+    'automechanic:2': 1,
+    'automechanic:3': 1
+  };
+  function hasV2(spec, num) { return !!V2[key(spec, num)]; }
+
   function lessonHref(spec, num) {
+    if (hasV2(spec, num)) return `lesson.html?spec=${encodeURIComponent(spec)}&n=${Number(num)}`;
     return `lesson_player.html?catalog=1&specialty=${encodeURIComponent(spec)}&task=${Number(num)}`;
   }
 
   /** Куда вести студента, который хочет «продолжить» урок num */
   function nextStepHref(spec, num) {
+    // В уроке v2 теория встроена — учебник не обязателен
+    if (hasV2(spec, num)) return lessonHref(spec, num);
     return stage(spec, num) === 'read' ? chapterHref(spec, num) : lessonHref(spec, num);
   }
 
@@ -155,7 +166,7 @@
   else document.addEventListener('DOMContentLoaded', injectStyles);
 
   window.LearningPath = {
-    SPECS, t, isChapterRead, markChapterRead, lessonGrade, stage,
+    SPECS, V2, hasV2, t, isChapterRead, markChapterRead, lessonGrade, stage,
     chapterHref, lessonHref, nextStepHref, gateHtml,
   };
 })();

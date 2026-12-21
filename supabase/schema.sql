@@ -486,3 +486,29 @@ alter table public.profiles drop constraint if exists profiles_role_check;
 update public.profiles set role = 'teacher' where role = 'reviewer';
 alter table public.profiles add constraint profiles_role_check check (role in ('student', 'teacher', 'admin'));
 alter table public.profiles drop column if exists department;
+
+
+-- ---------- 6. Лимит запросов к ИИ (Edge Function ai-mentor) ----------
+-- Счётчик запросов на пользователя в сутки. Клиент таблицу не видит и не пишет:
+-- её меняет только функция ai_take, которую вызывает Edge Function с service_role.
+create table if not exists private.ai_usage (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  day date not null default (now() at time zone 'utc')::date,
+  kind text not null check (kind in ('mentor', 'evaluate')),
+  count int not null default 0,
+  primary key (user_id, day, kind)
+);
+
+create or replace function public.ai_take(p_user uuid, p_limit int, p_kind text)
+returns boolean language plpgsql security definer set search_path = public, private as $$
+declare n int;
+begin
+  insert into private.ai_usage as u (user_id, day, kind, count)
+  values (p_user, (now() at time zone 'utc')::date, p_kind, 1)
+  on conflict (user_id, day, kind) do update set count = u.count + 1
+  returning u.count into n;
+  -- Проверок практики меньше, чем вопросов наставнику: треть общего лимита
+  return n <= case when p_kind = 'evaluate' then greatest(10, p_limit / 3) else p_limit end;
+end $$;
+revoke all on function public.ai_take(uuid, int, text) from public, anon, authenticated;
+grant execute on function public.ai_take(uuid, int, text) to service_role;

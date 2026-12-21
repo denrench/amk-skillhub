@@ -40,10 +40,25 @@
   <script src="js/starter-lesson.js"></script>
   <script src="js/pro-workshop-25.js?v=14"></script>
   <script src="js/workshop-models.js?v=14"></script>
-  <script src="js/lesson-3d-demo.js?v=20"></script>
+  <script src="js/lesson-3d-demo.js?v=21"></script>
   <script src="js/lesson-interactives.js"></script>
   <script src="js/anti-cheat.js"></script>
-  <script src="js/learning-path.js?v=1"></script>
+  <script src="js/learning-path.js?v=2"></script>
+  <script>
+    // Урок переписан в новом формате (v2) — открываем новую страницу урока
+    (function () {
+      try {
+        var q = new URLSearchParams(location.search);
+        var spec = q.get('specialty') || q.get('course');
+        var n = Number(q.get('task') || q.get('lesson'));
+        if (spec && n && !q.get('legacy') && window.LearningPath && LearningPath.hasV2 && LearningPath.hasV2(spec, n)) {
+          location.replace('lesson.html?spec=' + encodeURIComponent(spec) + '&n=' + n + (q.get('preview') ? '&preview=1' : ''));
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <script src="js/lesson/grades.js?v=1"></script>
+  <script src="js/lesson/ai-client.js?v=1"></script>
   <link rel="stylesheet" href="css/workshop.css">
   <script src="js/prism-fx.js" defer></script>
   <script src="js/theme.js?v=27"></script>
@@ -187,7 +202,7 @@
                 AI Тьютор AMK SkillHub
                 <span id="lp-ai-status-badge" class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-slate-500/20 text-slate-300 border border-slate-500/30">Проверка...</span>
               </h3>
-              <p class="text-[11px] text-slate-400">Обученный RAG-наставник · Gemini AI</p>
+              <p id="lp-ai-sub" class="text-[11px] text-slate-400">Наставник по текущему уроку</p>
             </div>
           </div>
           <div class="flex items-center gap-2">
@@ -339,44 +354,10 @@
       }
     }, 1000);
 
+    // Зачётка и признак «настоящий ИИ» — общие модули js/lesson/grades.js и js/lesson/ai-client.js
+    function lpIsAiProvider(p) { return window.AMKAI ? window.AMKAI.isAiProvider(p) : false; }
     function savePracticumGradeRecord(spec, num, title, grade5, score100, elapsedSec, feedback, answerText, evaluation) {
-      try {
-        const KEY = 'amk_practicum_grades_v1';
-        const raw = localStorage.getItem(KEY);
-        const list = raw ? JSON.parse(raw) : [];
-        const id = `${spec}:${num}`;
-        const rec = {
-          id,
-          specialty: spec,
-          lesson_num: Number(num),
-          title: String(title || `Урок ${num}`).replace(/^Урок\s*\d+\.\s*/i, ''),
-          grade_5: Math.max(2, Math.min(5, Number(grade5) || 4)),
-          score_100: Math.max(0, Math.min(100, Number(score100) || 80)),
-          elapsed_seconds: Number(elapsedSec || 0),
-          feedback: String(feedback || ''),
-          updated_at: new Date().toISOString()
-        };
-        // Ответ и разбор ИИ — их видит проверяющий в журнале проверок (review.html)
-        if (answerText) rec.answer_text = String(answerText).slice(0, 20000);
-        if (evaluation && typeof evaluation === 'object') {
-          const list = (v) => (Array.isArray(v) ? v.slice(0, 12).map(x => String(x).slice(0, 400)) : []);
-          rec.ai_report = {
-            verdict: String(evaluation.verdict_title || '').slice(0, 300),
-            strengths: list(evaluation.strengths),
-            improvements: list(evaluation.improvements),
-            trust_score: Number.isFinite(Number(evaluation.trust_score)) ? Number(evaluation.trust_score) : null,
-            integrity: String(evaluation.integrity_report || '').slice(0, 600),
-            time: String(evaluation.time_analysis || '').slice(0, 200),
-            provider: String(evaluation.provider || 'ИИ').slice(0, 120),
-            kind: evaluation.kind || 'practical'
-          };
-        }
-        const idx = list.findIndex(x => x && x.id === id);
-        if (idx >= 0) list[idx] = rec;
-        else list.push(rec);
-        list.sort((a, b) => (a.specialty === b.specialty ? a.lesson_num - b.lesson_num : a.specialty.localeCompare(b.specialty)));
-        localStorage.setItem(KEY, JSON.stringify(list));
-      } catch (e) {}
+      return window.AMKGrades && window.AMKGrades.save(spec, num, title, grade5, score100, elapsedSec, feedback, answerText, evaluation);
     }
     let savedProgress = {};
 
@@ -594,27 +575,25 @@
       };
     }
 
-    async function refreshAiTutorHealthBadge() {
+    function lpSetAiBadge(ok, text) {
       const badge = document.getElementById('lp-ai-status-badge');
       const banner = document.getElementById('lp-ai-blocked-banner');
-      if (!badge) return;
-      try {
-        const res = await fetch(`${lpApiBase()}/api/health`, { credentials: 'same-origin' });
-        if (!res.ok) return;
-        const health = await res.json();
-        if (health && health.ai === 'blocked') {
-          badge.textContent = 'BLOCKED • Нет ключа';
-          badge.className = 'px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30';
-          if (banner) {
-            banner.classList.remove('hidden');
-            banner.textContent = 'AI-наставник заблокирован (BLOCKED): не задан API-ключ LLM (AI_PROVIDER_UNCONFIGURED). Укажите ключ в настройках или переменных окружения.';
-          }
-        } else {
-          badge.textContent = 'Онлайн';
-          badge.className = 'px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
-          if (banner) banner.classList.add('hidden');
-        }
-      } catch (_) {}
+      if (badge) {
+        badge.textContent = ok ? 'Онлайн' : 'Недоступен';
+        badge.className = ok
+          ? 'px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+          : 'px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30';
+      }
+      if (banner) {
+        banner.classList.toggle('hidden', !!ok);
+        if (!ok) banner.textContent = text || 'ИИ-наставник сейчас недоступен.';
+      }
+    }
+
+    async function refreshAiTutorHealthBadge() {
+      if (!window.AMKAI) return;
+      const st = await window.AMKAI.status();
+      lpSetAiBadge(st.ok, window.AMKAI.reasonText(st.reason));
     }
 
     document.addEventListener('DOMContentLoaded', async () => {
@@ -1592,9 +1571,9 @@
       const tools = (cat && cat.tools) || 'профильный инструментарий';
       const summary = stripHtmlText((cat && cat.summary) || (currentLesson && currentLesson.blocks?.[0]?.content) || '');
       const theoryChunks = parseTheoryChunksFromHtml(cat && cat.theory, cleanTitle, tools);
-      const chunk0 = stripHtmlText(theoryChunks[0]?.content || '');
-      const chunk1 = stripHtmlText(theoryChunks[1]?.content || '');
-      const chunk2 = stripHtmlText(theoryChunks[2]?.content || '');
+      const chunk0 = stripHtmlText(theoryChunks[0]?.text || theoryChunks[0]?.content || '');
+      const chunk1 = stripHtmlText(theoryChunks[1]?.text || theoryChunks[1]?.content || '');
+      const chunk2 = stripHtmlText(theoryChunks[2]?.text || theoryChunks[2]?.content || '');
 
       const specIntros = {
         it: 'В современной веб-разработке мелочи решают всё: от скорости открытия сайта до удобства на мобильных экранах.',
@@ -1614,7 +1593,7 @@
 
       const step3Text = chunk2
         ? `Итог и стандарт мастера: ${chunk2.slice(0, 320)} После просмотра закрепите понимание в интерактивном тренажёре и сформулируйте собственное решение для проверки ИИ.`
-        : `Когда все параметры приведены к норме с помощью ${tools}, система работает стабильно и без сбоев. Переходите к интерактивному тренажёру, а затем опишите своё решение для оценки Gemini AI.`;
+        : `Когда все параметры приведены к норме с помощью ${tools}, система работает стабильно и без сбоев. Переходите к интерактивному тренажёру, а затем опишите своё решение для проверки.`;
 
       return [
         {
@@ -1844,11 +1823,6 @@
     }
 
     function awardInteractiveBonus(state) {
-      const comboBadge = document.getElementById('lp-combo-badge');
-      if (comboBadge) {
-        comboBadge.classList.remove('hidden');
-        comboBadge.textContent = `+${state?.bonus_xp || 15} бонус XP`;
-      }
       lpBuddy('happy', 'Тренажёр пройден! Можно дальше.');
       return syncBlockState(state || { interactive_done: true }, true);
     }
@@ -2164,7 +2138,7 @@
         <div class="space-y-6 animate-fade-in">
           <div>
             <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-              Самостоятельная практика · Проверка Gemini AI
+              Самостоятельная практика · Проверка по критериям
             </span>
             <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-3">${escapeHtml(b.title || `Практическое задание: ${cleanTitle}`)}</h2>
           </div>
@@ -2370,7 +2344,7 @@
 
     function selectMatchRight(shuffledIdx) {
       if (selectedLeft === null) {
-        alert('Сначала выберите элемент слева');
+        if (typeof lpBuddy === 'function') lpBuddy('think', 'Сначала выберите элемент слева, потом пару справа.');
         return;
       }
       const pair = window._shuffledRight[shuffledIdx];
@@ -2445,7 +2419,7 @@
                 <span class="text-[9px] opacity-80">${s100}%</span>
               </div>
               <div>
-                <div class="text-[10px] font-mono uppercase tracking-wider text-cyan-300 font-bold">Вердикт ИИ-экзаменатора · ${escapeHtml(ev.provider || 'Gemini AI')}</div>
+                <div class="text-[10px] font-mono uppercase tracking-wider text-cyan-300 font-bold">${lpIsAiProvider(ev.provider) ? 'Вердикт ИИ-экзаменатора' : 'Проверка по критериям'} · ${escapeHtml(ev.provider || 'Автопроверка')}</div>
                 <h4 class="text-base font-extrabold text-white mt-0.5">${escapeHtml(ev.verdict_title || (ok ? 'Задание зачтено' : 'Нужна доработка'))}</h4>
               </div>
             </div>
@@ -2472,52 +2446,13 @@
       `;
     }
 
-    // Офлайн-проверка практики: ищем в ответе ключевые слова каждого критерия ТЗ
-    const LP_STOP_WORDS = new Set(('проверено проверен проверена наличие описана описано описан измерено измерен выполнено выполнен '
-      + 'соблюдены соблюдено стандарты стандарт оформления оформление регламент сдачи сдача также который которые которая '
-      + 'этого этой этом через после перед между более менее всех всего очень можно нужно должен должна должны '
-      + 'работы работа задания задание урока данного данные согласно является будет были было есть').split(/\s+/));
-
-    function lpStem(w) { return w.length > 6 ? w.slice(0, w.length > 8 ? 6 : 5) : w; }
-
-    function lpTokens(text) {
-      return String(text || '').toLowerCase().replace(/ё/g, 'е')
-        .split(/[^a-zа-я0-9+.,]+/i).map(t => t.replace(/[.,]+$/, ''))
-        .filter(t => t && (/\d/.test(t) ? t.length >= 2 : t.length >= 4) && !LP_STOP_WORDS.has(t));
-    }
-
-    function lpOfflineCriteriaCheck(answer, criteria) {
-      const ansStems = new Set(lpTokens(answer).map(lpStem));
-      const words = String(answer || '').trim().split(/\s+/).filter(Boolean).length;
-      const list = (criteria || []).map(c => String(c)).filter(Boolean);
-      const coveredList = [], missedList = [];
-      let techTotal = 0, techCovered = 0;
-      const generic = [];
-      list.forEach(c => {
-        const keys = [...new Set(lpTokens(c).map(lpStem))].filter(k => !/^амк$/.test(k));
-        if (!keys.length) { generic.push(c); return; } // общий пункт вроде «оформление» — решим ниже
-        techTotal++;
-        const hits = keys.filter(k => ansStems.has(k)).length;
-        const ok = hits >= Math.min(2, keys.length) || hits / keys.length >= 0.5;
-        if (ok) techCovered++;
-        (ok ? coveredList : missedList).push(c);
-      });
-      // Общие пункты засчитываются только к развёрнутому ответу, где раскрыта техническая часть
-      generic.forEach(c => ((techCovered > 0 && words >= 25) ? coveredList : missedList).push(c));
-      const covered = coveredList.length;
-      // Оценку ставим по техническим критериям: «вода» без терминов не проходит
-      const cov = techTotal ? techCovered / techTotal : (words >= 20 ? 0.5 : 0);
-      let grade5 = cov >= 0.75 && words >= 25 ? 5 : cov >= 0.5 && words >= 15 ? 4 : cov >= 0.34 && words >= 12 ? 3 : 2;
-      if (words < 8) grade5 = 2;
-      const score100 = Math.max(20, Math.min(100, Math.round(25 + cov * 65 + Math.min(10, words / 5))));
-      return { words, covered, total: list.length || 1, coveredList, missedList, grade5, score100 };
-    }
-
     async function savePracticeSolution() {
       const inputEl = document.getElementById('practical-code-input');
       const val = (inputEl && inputEl.value) ? inputEl.value : '';
       if (!val.trim()) {
-        alert('Напишите ваше самостоятельное решение перед проверкой ИИ.');
+        const st0 = document.getElementById('practice-status');
+        if (st0) { st0.textContent = 'Напишите решение — пустой ответ не проверяется.'; st0.className = 'text-xs text-amber-300 font-bold'; }
+        inputEl && inputEl.focus();
         return;
       }
       const st = document.getElementById('practice-status');
@@ -2525,7 +2460,7 @@
       const verdictBox = document.getElementById('lp-ai-verdict-box');
       if (btn) btn.disabled = true;
       if (st) {
-        st.textContent = '🤖 Gemini AI проверяет ваше решение, критерии и время работы...';
+        st.textContent = 'Проверяем решение по критериям задания и времени работы…';
         st.className = 'text-xs text-cyan-300 font-bold animate-pulse';
       }
 
@@ -2533,7 +2468,6 @@
       const { spec, num } = getLpVideoSpecAndNum();
       const catLesson = getCatalogLessonFor(spec, num);
       const cleanTitle = (currentLesson?.title || (catLesson && catLesson.title) || `Урок ${num}`).replace(/^Урок\s*\d+\.\s*/i, '');
-      const userObj = (typeof window.getActiveUser === 'function') ? window.getActiveUser() : null;
       const gameState = savedProgress['b3_theory']?.state || {};
       const labState = savedProgress['b4_interactive']?.state || {};
       const interactiveDone = Boolean(gameState.game_completed || labState.lab_mode || labState.sequence_solved || labState.starterPassed);
@@ -2543,65 +2477,15 @@
         ? window.AMKAntiCheat.getReport()
         : null;
 
-      let evaluation = null;
-      try {
-        const res = await fetch(`${lpApiBase()}/api/ai/evaluate-lesson`, {
-          method: 'POST',
-          credentials: 'include',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            specialty: spec,
-            lesson_num: num,
-            lesson_title: cleanTitle,
-            task_prompt: b.task_description || b.prompt || '',
-            criteria: b.guidelines || b.criteria || [],
-            solution_text: val,
-            elapsed_seconds: lpElapsedSeconds,
-            interactive_score: interactiveScore,
-            interactive_done: interactiveDone,
-            integrity: integrityReport,
-            user_id: userObj ? userObj.id : undefined
-          })
-        });
-        const data = await res.json().catch(() => ({}));
-        if (data && data.evaluation) evaluation = data.evaluation;
-      } catch (e) {}
-
-      if (!evaluation) {
-        // Сервера с ИИ нет (например, на github.io) — проверяем по критериям задания, а не по числу слов
-        const crit = lpOfflineCriteriaCheck(val, b.guidelines || b.criteria || []);
-        const words = crit.words;
-        const trust = integrityReport ? integrityReport.trust_score : 100;
-        let g5 = crit.grade5;
-        let s100 = crit.score100;
-        if (trust < 45) { g5 = 2; s100 = Math.min(s100, 45); }
-        else if (trust < 70) { g5 = Math.min(g5, 3); s100 = Math.min(s100, 68); }
-        else if (trust < 85) { g5 = Math.min(g5, 4); s100 = Math.min(s100, 84); }
-        const mins = Math.floor(lpElapsedSeconds / 60);
-        const secs = lpElapsedSeconds % 60;
-        evaluation = {
-          grade_5: g5,
-          score_100: s100,
-          passed: g5 >= 3,
-          trust_score: trust,
-          integrity_report: trust >= 85
-            ? 'Контроль самостоятельности пройден чисто.'
-            : `Индекс честности ${trust}% — зафиксированы нарушения режима самостоятельности.`,
-          verdict_title: trust < 45
-            ? 'Работа не зачтена: зафиксированы признаки списывания'
-            : (g5 < 3 ? 'Пока не зачтено: раскройте больше критериев'
-              : (g5 >= 4 ? 'Хорошее самостоятельное решение' : 'Зачтено, можно дополнить')),
-          time_analysis: `Затрачено времени: ${mins} мин ${secs} сек.`,
-          feedback: g5 >= 3
-            ? `Раскрыто критериев: ${crit.covered} из ${crit.total}. Ответ записан в зачётку практикума.`
-            : `Раскрыто критериев: ${crit.covered} из ${crit.total}. Допишите решение по пунктам ТЗ и отправьте снова.`,
-          strengths: crit.coveredList.length
-            ? crit.coveredList.map(c => `Раскрыто: ${c}`)
-            : [`Написано самостоятельно (${words} слов)`],
-          improvements: crit.missedList.map(c => `Не раскрыто: ${c}`),
-          provider: 'Автопроверка по критериям (без ИИ)'
-        };
-      }
+      const evaluation = await window.AMKAI.evaluate({
+        spec, num, title: cleanTitle,
+        task: b.task_description || b.prompt || '',
+        criteria: b.guidelines || b.criteria || [],
+        solution: val,
+        elapsed: lpElapsedSeconds,
+        integrity: integrityReport,
+        context: { interactive_done: interactiveDone, interactive_score: interactiveScore }
+      });
 
       lpLastAiEvaluation = evaluation;
       savePracticumGradeRecord(spec, num, cleanTitle, evaluation.grade_5, evaluation.score_100, lpElapsedSeconds, evaluation.feedback, val, evaluation);
@@ -2612,7 +2496,7 @@
         verdictBox.innerHTML = renderAiVerdictCard(evaluation);
       }
       if (st) {
-        const who = /без ИИ/.test(evaluation.provider || '') ? 'Автопроверка' : 'ИИ';
+        const who = lpIsAiProvider(evaluation.provider) ? 'ИИ' : 'Автопроверка';
         st.textContent = evaluation.passed
           ? `✓ ${who}: оценка ${evaluation.grade_5}/5 (${evaluation.score_100}%), записано в зачётку.`
           : `${who}: ${evaluation.grade_5}/5 — пока не зачтено. Допишите решение и отправьте снова.`;
@@ -2962,17 +2846,9 @@
     let lpAiHistory = [];
 
     async function sendLpAiFeedback(helpful, btnEl) {
-      try {
-        const { spec, num } = getLpVideoSpecAndNum();
-        fetch(`${lpApiBase()}/api/ai/feedback`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ helpful: Boolean(helpful), specialty: spec, lesson_id: num })
-        }).catch(() => {});
-      } catch (_) {}
       if (btnEl && btnEl.parentElement) {
         const bar = btnEl.parentElement;
-        bar.textContent = helpful ? '✓ Спасибо! Учтено в обучении ИИ' : '↻ Переобъясняю проще...';
+        bar.textContent = helpful ? '✓ Спасибо за отзыв' : '↻ Переобъясняю проще...';
         bar.className = 'mt-2 text-[10px] font-semibold text-emerald-300';
       }
       if (!helpful) {
@@ -3040,78 +2916,33 @@
 
       try {
         const block = currentLesson ? currentLesson.blocks[currentBlockIdx] : null;
-        const csrf = await lpEnsureCsrf();
-        const headers = { 'Content-Type': 'application/json' };
-        if (csrf) headers['X-CSRF-Token'] = csrf;
-        const urlP = new URLSearchParams(window.location.search);
-        const courseSlug = (currentLesson && (currentLesson.course_slug || currentLesson.specialty_slug))
-          || urlP.get('specialty') || urlP.get('course') || 'it';
-        const tutorContext = {
-          block_id: block ? block.id : '',
-          block_type: block ? block.type : '',
-          block_title: block ? block.title : '',
-          selected_part: window.__active3dSelectedPart || null,
-          disassembled_parts: Array.isArray(window.__active3dDisassembledParts) ? window.__active3dDisassembledParts : [],
-          simulator_state: window.__activeSimulatorState || null,
-          recent_errors: Array.isArray(window.__recentSimErrors) ? window.__recentSimErrors : []
-        };
-        let activeUser = null;
-        try {
-          activeUser = JSON.parse(sessionStorage.getItem('eduspace_user') || localStorage.getItem('eduspace_user') || 'null');
-        } catch (_) {}
-        const userApiKey = sessionStorage.getItem('amk.user_llm_key') || '';
-        const rawLid = currentLesson ? currentLesson.id : 1;
-        const numLid = parseInt(String(rawLid).replace(/\D+/g, ''), 10) || 1;
-        const reqBody = {
-          lesson_id: numLid,
-          block_id: block ? block.id : '',
-          course_slug: courseSlug,
+        const { spec, num } = getLpVideoSpecAndNum();
+        const cat = getCatalogLessonFor(spec, num);
+        const r = await window.AMKAI.mentor({
+          mode: 'chat',
+          lesson: { spec, num, title: (currentLesson && currentLesson.title) || (cat && cat.title) || '' },
+          block: block ? { type: block.type, title: block.title || '' } : null,
+          focus: {
+            summary: cat ? String(cat.summary || '').slice(0, 600) : '',
+            task: cat ? String(cat.task_prompt || '').slice(0, 600) : '',
+            selected_part: window.__active3dSelectedPart || null,
+            recent_errors: Array.isArray(window.__recentSimErrors) ? window.__recentSimErrors.slice(-5) : []
+          },
           message: question,
-          question: question,
-          history: lpAiHistory.slice(-6),
-          context: tutorContext,
-          user_id: activeUser ? activeUser.id : null,
-          user_email: activeUser ? activeUser.email : null
-        };
-        if (userApiKey) reqBody.user_api_key = userApiKey;
-        const res = await fetch(`${lpApiBase()}/api/ai/tutor`, {
-          method: 'POST',
-          credentials: lpApiBase() ? 'include' : 'same-origin',
-          headers,
-          body: JSON.stringify(reqBody)
+          history: lpAiHistory.slice(-6)
         });
-        let data = {};
-        try { data = await res.json(); } catch (_) {}
         document.getElementById(loadingId)?.remove();
-
-        if (res.ok && (data.success || data.ok)) {
-          const replyMsg = (data.reply && data.reply.message) || data.reply || data.message || 'Ответ получен.';
-          const replyStr = typeof replyMsg === 'string' ? replyMsg : JSON.stringify(replyMsg);
-          lpAiHistory.push({ role: 'user', content: question }, { role: 'assistant', content: replyStr });
+        if (r.ok) {
+          lpAiHistory.push({ role: 'user', content: question }, { role: 'assistant', content: r.reply });
           if (lpAiHistory.length > 10) lpAiHistory = lpAiHistory.slice(-10);
-          appendLpTutorReplyMsg(container, replyStr, true);
+          appendLpTutorReplyMsg(container, r.reply, true);
         } else {
-          const badge = document.getElementById('lp-ai-status-badge');
-          const banner = document.getElementById('lp-ai-blocked-banner');
-          const keyTrigger = document.getElementById('lp-ai-key-trigger');
-          if (res.status === 503 && keyTrigger) {
-            keyTrigger.classList.remove('hidden');
-          }
-          if (res.status === 503 && badge) {
-            badge.textContent = 'BLOCKED • Нет ключа';
-            badge.className = 'px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30';
-          }
-          const blockedMsg = data.message || 'AI-наставник недоступен (BLOCKED): не задан API-ключ LLM (AI_PROVIDER_UNCONFIGURED).';
-          if (res.status === 503 && banner) {
-            banner.classList.remove('hidden');
-            banner.textContent = blockedMsg;
-          }
-          appendLpTutorReplyMsg(container, `[BLOCKED] ${blockedMsg}`);
+          lpSetAiBadge(false, r.reasonText);
+          appendLpTutorReplyMsg(container, r.reasonText, false);
         }
       } catch (err) {
         document.getElementById(loadingId)?.remove();
-        const fallbackMsg = 'AI-наставник временно недоступен: ошибка соединения с сервером.';
-        appendLpTutorReplyMsg(container, fallbackMsg);
+        appendLpTutorReplyMsg(container, 'Наставник временно недоступен: нет связи с сервером.', false);
       }
     }
   </script>
