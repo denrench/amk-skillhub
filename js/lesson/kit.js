@@ -223,6 +223,8 @@
           lBtns[i].classList.add('is-ok');
           solved++;
           sel = null;
+          // Номер пары на обеих карточках — видно, что с чем сопоставлено
+          [b, lBtns[i]].forEach((x) => x.prepend(h('span.lk-pair-n', String(solved))));
           fb.className = 'lk-fb is-ok';
           fb.innerHTML = `<b>Пара найдена.</b> ${cfg.pairs[i][2] || ''}`;
           if (solved === cfg.pairs.length) {

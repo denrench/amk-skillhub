@@ -152,11 +152,12 @@
     frame.append(bar, stage);
     el.append(frame);
     if (b.task) el.prepend(h('div.lv-task', { html: b.task }));
-    const res = b.render(stage, {
+    const labApi = {
       K, state: api.state, save: api.save,
       complete: (r) => api.complete(r || { score: 1 }),
       focus: api.focus, done: api.done
-    });
+    };
+    const res = b.bench ? K.bench(stage, b.bench, labApi) : b.render(stage, labApi);
     return res && res.destroy;
   });
 

@@ -351,3 +351,27 @@ body.lv-has-full { overflow: hidden; }
 
 .lv-ch-part + .lv-ch-part { margin-top: 22px; padding-top: 18px; border-top: 1px dashed var(--nv-line); }
 .lv-ch-step { font: 600 11px var(--nv-font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--nv-accent); margin-bottom: 10px; }
+
+/* Измерительный стенд (LKit.bench) */
+.lk-bench-setup { margin-bottom: 16px; }
+.lk-bench-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.lk-bench-top { display: grid; grid-template-columns: minmax(0, 240px) minmax(0, 1fr); gap: 20px; align-items: start; }
+.lk-bench-dev { display: grid; place-items: center; padding: 14px; border-radius: 16px; background: var(--nv-bg-2); min-height: 150px; }
+.lk-bench-dev > small { font: 600 11px var(--nv-font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--nv-muted); }
+.lk-bench-num { font: 700 34px var(--nv-font-mono); color: var(--nv-ink); padding: 14px 18px; border-radius: 10px; background: #0b1410; color: #7ef0b2; box-shadow: inset 0 0 0 1px #1d3a2b; font-variant-numeric: tabular-nums; }
+.lk-bench-side { display: grid; gap: 8px; }
+.lk-bench-pts { display: flex; flex-wrap: wrap; gap: 6px; }
+.lk-bench-pt { padding: 9px 12px; border-radius: 10px; border: 1px dashed var(--nv-line-2); background: transparent; color: var(--nv-ink); font: 600 13px var(--nv-font-sans); cursor: pointer; text-align: left; }
+.lk-bench-pt.is-done { border-style: solid; background: var(--nv-bg-2); color: var(--nv-muted); }
+.lk-bench-pt:hover { border-color: var(--sp, var(--nv-accent)); }
+.lk-bench-msg { padding: 12px 14px; border-radius: 10px; background: var(--nv-bg-2); min-height: 22px; }
+.lk-bench-msg .lk-bad { color: var(--nv-err); font-weight: 600; }
+.lk-bench-table { width: 100%; border-collapse: collapse; margin: 18px 0 8px; font: 500 14px var(--nv-font-mono); }
+.lk-bench-table th, .lk-bench-table td { padding: 8px; border-bottom: 1px solid var(--nv-line); text-align: right; }
+.lk-bench-table th:first-child { text-align: left; font-family: var(--nv-font-sans); color: var(--nv-muted); font-weight: 600; }
+.lk-bench-table thead th { color: var(--nv-muted); font: 600 11px var(--nv-font-mono); text-transform: uppercase; letter-spacing: .06em; }
+.lk-bench-table td.is-bad { color: var(--nv-err); font-weight: 700; }
+.lk-bench-q { margin-top: 16px; }
+@media (max-width: 620px) { .lk-bench-top { grid-template-columns: 1fr; } .lk-bench-num { font-size: 26px; } }
+
+.lk-pair-n { display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin-right: 8px; border-radius: 50%; background: var(--nv-ok); color: #06140c; font: 700 11px var(--nv-font-mono); vertical-align: 1px; }

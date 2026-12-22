@@ -98,7 +98,24 @@
   const V2 = {
     'automechanic:1': 1,
     'automechanic:2': 1,
-    'automechanic:3': 1
+    'automechanic:3': 1,
+    'automechanic:4': 1,
+    'automechanic:5': 1,
+    'automechanic:6': 1,
+    'automechanic:7': 1,
+    'automechanic:8': 1,
+    'automechanic:9': 1,
+    'automechanic:10': 1,
+    'automechanic:11': 1,
+    'automechanic:12': 1,
+    'automechanic:13': 1,
+    'automechanic:14': 1,
+    'automechanic:15': 1,
+    'automechanic:16': 1,
+    'automechanic:17': 1,
+    'automechanic:18': 1,
+    'automechanic:19': 1,
+    'automechanic:20': 1
   };
   function hasV2(spec, num) { return !!V2[key(spec, num)]; }
 
