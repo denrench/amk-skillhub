@@ -56,6 +56,7 @@
       .sim-shell-wrap { padding-left: 18rem !important; }
       .sim-top-bar { left: 18rem !important; }
     }
+    body.ai-drawer-open :is(.sk-root, .sk-bubble, .sk-peek, #skg) { display: none !important; }
   </style>
 
   <script src="js/courses-catalog.js"></script>
@@ -1382,15 +1383,17 @@
     // AI-COPILOT MENTORING ENGINE
     // ==========================================
     let aiDrawerOpen = false;
-    let aiPromptCount = parseInt(localStorage.getItem('eduspace_ai_count') || '0', 10);
+    let aiBusy = false;
+    const aiHistory = [];
 
     function toggleAiAssistantDrawer() {
       aiDrawerOpen = !aiDrawerOpen;
       const drawer = document.getElementById('ai-assistant-drawer');
+      document.body.classList.toggle('ai-drawer-open', aiDrawerOpen);
       if (drawer) {
         if (aiDrawerOpen) {
           drawer.classList.remove('translate-x-full');
-          if (!document.getElementById('ai-chat-messages').hasChildNodes()) {
+          if (!document.getElementById('ai-chat-messages').children.length) {
             initAiChatGreeting();
           }
           document.getElementById('ai-chat-input').focus();
@@ -1403,15 +1406,10 @@
     function initAiChatGreeting() {
       const user = window.EduSpace.getActiveUser();
       const course = window.EduSpace.getCourseBySlug ? window.EduSpace.getCourseBySlug(activeSpecialty) : { short_title: 'Курс' };
-      const isPro = (user && user.subscription_tier === 'pro');
-      const quotaLabel = document.getElementById('ai-quota-label');
-      if (quotaLabel) {
-        quotaLabel.textContent = isPro ? 'Тариф Pro: безлимитные подсказки 24/7 💎' : `Бесплатный план: использовано ${aiPromptCount}/3`;
-      }
-
+      updateAiStatus();
       const nameSafe = escapeHtml(user ? (user.first_name || user.full_name) : 'Студент');
       const courseSafe = escapeHtml(course.short_title);
-      appendAiMessage('assistant', `Здравствуйте, ${nameSafe}! Я ваш интеллектуальный AI-Куратор по направлению <strong>«${courseSafe}»</strong>.<br/><br/>Я знаю все требования Модуля №${Number(activeTaskNumber)}, критерии автотестов и стандарты колледжа АМК. Чем могу помочь прямо сейчас?`, true);
+      appendAiMessage('assistant', `Здравствуйте, ${nameSafe}! Я AI-Куратор по направлению <strong>«${courseSafe}»</strong>.<br/><br/>Вижу задание урока №${Number(activeTaskNumber)}, его критерии и ваш черновик. Подскажу, куда смотреть, но готовый ответ не дам. Я могу ошибаться: важное сверяйте с преподавателем.`, true);
     }
 
     function appendAiMessage(role, text, isTrustedHtml = false) {
@@ -1433,94 +1431,81 @@
       if (isTrustedHtml) {
         body.innerHTML = text;
       } else {
-        body.textContent = String(text || '');
+        body.textContent = String(text || '').replace(/\*\*(.+?)\*\*/g, '$1');
+        body.style.whiteSpace = 'pre-line';
       }
       inner.appendChild(body);
       bubble.appendChild(inner);
       cont.appendChild(bubble);
       cont.scrollTop = cont.scrollHeight;
+      return bubble;
     }
 
-    async function sendAiQuickPrompt(type) {
-      const user = window.EduSpace.getActiveUser();
-      const isPro = (user && user.subscription_tier === 'pro');
+    // Связь с ИИ: тот же сервис ai-mentor, что в уроках (js/lesson/ai-client.js); дневной лимит считает сервер
+    async function updateAiStatus() {
+      const label = document.getElementById('ai-quota-label');
+      if (!label) return;
+      label.textContent = 'Проверяю связь...';
+      const st = window.AMKAI ? await window.AMKAI.status() : { ok: false };
+      label.textContent = st.ok ? 'На связи' : (window.AMKAI ? window.AMKAI.reasonText(st.reason) : 'ИИ сейчас недоступен.');
+    }
 
-      if (!isPro && aiPromptCount >= 3) {
-        appendAiMessage('assistant', `⚠️ Вы использовали лимит (3 из 3) бесплатных подсказок AI-Куратора на сегодня.<br/><br/>Чтобы получать неограниченную помощь при решении практических задач — <a href="pricing.html?plan=pro" class="text-amber-400 underline font-bold">активируйте тариф Pro (4 990 ₸)</a>.`, true);
+    function aiTaskFocus() {
+      const text = (id) => ((document.getElementById(id) || {}).textContent || '').trim();
+      const cat = activeLessonCatalog || {};
+      const code = document.getElementById('solution-code');
+      return {
+        task: (text('practice-prompt-text') || cat.task_prompt || cat.summary || '').slice(0, 900),
+        criteria: (Array.isArray(cat.criteria) ? cat.criteria.join('; ') : '').slice(0, 600),
+        student_draft: (code ? code.value.trim() : '').slice(0, 1600)
+      };
+    }
+
+    async function askCurator(shown, request) {
+      if (aiBusy) return;
+      aiBusy = true;
+      appendAiMessage('user', shown);
+      const thinking = appendAiMessage('assistant', 'Думаю...');
+      let r;
+      try {
+        r = window.AMKAI ? await window.AMKAI.mentor(Object.assign({
+          mode: 'chat', message: shown, history: aiHistory.slice(-6),
+          lesson: { spec: activeSpecialty, num: activeTaskNumber, title: (activeLessonCatalog && activeLessonCatalog.title) || '' },
+          block: { type: 'practice', title: 'Практическое задание' },
+          focus: aiTaskFocus()
+        }, request)) : { ok: false };
+      } catch (err) {
+        r = { ok: false };
+      } finally {
+        aiBusy = false;
+      }
+      if (thinking) thinking.remove();
+      appendAiMessage('assistant', r.ok ? r.reply : (r.reasonText || 'ИИ сейчас недоступен.'));
+      if (r.ok) aiHistory.push({ role: 'user', content: shown }, { role: 'assistant', content: r.reply });
+    }
+
+    function sendAiQuickPrompt(type) {
+      const prompts = {
+        hint: ['Дай подсказку к заданию', { mode: 'hint', hint_level: 2 }],
+        bug: ['Проверь мой черновик: в чём ошибка?', {}],
+        explain: ['Объясни суть задания простыми словами', { mode: 'explain' }],
+        checklist: ['Что проверить перед сдачей работы?', {}]
+      };
+      if (type === 'bug' && !aiTaskFocus().student_draft) {
+        appendAiMessage('assistant', 'Черновик пока пустой. Напишите решение во вкладке практики, и я помогу найти ошибку.');
         return;
       }
-
-      aiPromptCount++;
-      localStorage.setItem('eduspace_ai_count', aiPromptCount);
-      const quotaLabel = document.getElementById('ai-quota-label');
-      if (quotaLabel && !isPro) quotaLabel.textContent = `Бесплатный план: использовано ${aiPromptCount}/3`;
-
-      const code = document.getElementById('solution-code') ? document.getElementById('solution-code').value.trim() : '';
-      const promptLabels = {
-        hint: 'Дай полезную подсказку по решению текущего модуля',
-        bug: 'Проанализируй мой код и объясни, в чём ошибка',
-        explain: 'Объясни теоретическую суть этого практического задания простыми словами',
-        checklist: 'Какой чек-лист нужно выполнить перед сдачей решения на проверку?'
-      };
-
-      appendAiMessage('user', promptLabels[type] || 'Подскажи решение');
-
-      const res = await window.EduSpace.api('/api/ai/chat', {
-        method: 'POST',
-        body: {
-          prompt: promptLabels[type] || 'Подскажи решение',
-          specialty: activeSpecialty,
-          task_number: activeTaskNumber,
-          user_code: code,
-          prompt_type: type
-        }
-      });
-      if (res && res.ok && res.data && res.data.reply) {
-        appendAiMessage('assistant', res.data.reply);
-      } else {
-        const msg = (res && res.data && res.data.message)
-          ? res.data.message
-          : 'AI-наставник временно недоступен (API-ключ LLM не настроен или требуется авторизация).';
-        appendAiMessage('assistant', msg);
-      }
+      const p = prompts[type] || prompts.hint;
+      return askCurator(p[0], p[1]);
     }
 
-    async function handleAiUserSubmit(e) {
+    function handleAiUserSubmit(e) {
       e.preventDefault();
       const input = document.getElementById('ai-chat-input');
       const val = (input.value || '').trim();
-      if (!val) return;
+      if (!val || aiBusy) return;
       input.value = '';
-
-      const user = window.EduSpace.getActiveUser();
-      const isPro = (user && user.subscription_tier === 'pro');
-      if (!isPro && aiPromptCount >= 3) {
-        appendAiMessage('assistant', '⚠️ Лимит бесплатных запросов исчерпан. Перейдите на Тариф Pro для безлимитного AI-наставника.');
-        return;
-      }
-
-      aiPromptCount++;
-      localStorage.setItem('eduspace_ai_count', aiPromptCount);
-      appendAiMessage('user', val);
-
-      const code = document.getElementById('code-editor') ? document.getElementById('code-editor').value : '';
-      const res = await window.EduSpace.api('/api/ai/chat', {
-        method: 'POST',
-        body: {
-          message: val,
-          specialty: activeSpecialty,
-          task_number: activeTaskNumber,
-          user_code: code
-        }
-      });
-      if (res && res.ok && res.data && res.data.reply) {
-        appendAiMessage('assistant', res.data.reply);
-      } else {
-        const msg = (res && res.data && res.data.message)
-          ? res.data.message
-          : 'AI-наставник недоступен: не задан API-ключ LLM (укажите в настройках или переменных окружения).';
-        appendAiMessage('assistant', msg);
-      }
+      return askCurator(val, {});
     }
 
   </script>
@@ -1543,9 +1528,9 @@
         <div>
           <div class="text-sm font-extrabold text-white flex items-center gap-2">
             <span>AI-Куратор AMK SkillHub</span>
-            <span class="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 text-[10px] font-bold border border-indigo-500/30">AI Pro</span>
+            <span class="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 text-[10px] font-bold border border-indigo-500/30">ИИ</span>
           </div>
-          <div class="text-[11px] text-slate-400" id="ai-quota-label">Бесплатный доступ: 3 подсказки в день</div>
+          <div class="text-[11px] text-slate-400" id="ai-quota-label"></div>
         </div>
       </div>
       <button type="button" onclick="toggleAiAssistantDrawer()" class="p-2 rounded-xl hover:bg-white/10 text-slate-400 hover:text-white transition-colors">
@@ -1582,11 +1567,12 @@
           <span class="material-symbols-outlined text-[18px]">send</span>
         </button>
       </form>
-      <div class="text-[10px] text-slate-500 text-center">AI-Куратор анализирует код и критерии программы АМК в реальном времени</div>
+      <div class="text-[10px] text-slate-500 text-center">Отвечает ИИ, он может ошибаться</div>
     </div>
   </div>
 
   <script src="js/eduspace-animations.js" defer></script>
   <script src="js/amk-cloud.js?v=5" defer></script>
+  <script src="js/lesson/ai-client.js?v=2" defer></script>
 </body>
 </html>

@@ -135,7 +135,35 @@ def t_tutor_window(browser, base):
             c.close()
 
 
+def t_curator(browser, base):
+    """«AI-Куратор» в тренажёре: отвечает через ai-mentor, видит задание, при сбое говорит честно."""
+    for works in (True, False):
+        c, p = page(browser, base, 'simulator.html?specialty=automechanic&task=2')
+        try:
+            p.wait_for_function('window.AMKCloud && AMKCloud.user() && window.AMKAI', timeout=15000)
+            if works:
+                p.evaluate("() => { __fakeFunctions['ai-mentor'] = (b) => b.mode === 'ping' ? {ok:true, model:'m'} : {ok:true, model:'m', reply:'Смотрите <b>зазор</b>'}; }")
+            p.click('#btn-ai-toggle')
+            p.wait_for_function('document.querySelector("#ai-chat-messages").innerText.includes("Здравствуйте")', timeout=5000)
+            want = 'Смотрите <b>зазор</b>' if works else 'ещё не подключён'
+            has = 't => document.querySelector("#ai-chat-messages").innerText.includes(t)'
+            p.evaluate("() => { document.getElementById('solution-code').value = ''; sendAiQuickPrompt('bug'); }")
+            p.wait_for_function(has, arg='Черновик пока пустой', timeout=5000)
+            for i in range(5 if works else 1):  # раньше после 3 вопросов куратор замолкал навсегда
+                p.fill('#ai-chat-input', f'Вопрос {i}')
+                p.press('#ai-chat-input', 'Enter')
+                p.wait_for_function('([t, n]) => !aiBusy && document.querySelector("#ai-chat-messages").innerText.split(t).length > n', arg=[want, i + 1], timeout=10000)
+            calls = p.evaluate("__fakeCalls.filter(x => x.fn === 'ai-mentor')")
+            check('s@test.local' not in str(calls), 'почта студента ушла в ИИ')
+            asks = p.evaluate("JSON.stringify(__fakeCalls.filter(x => x.fn === 'ai-mentor' && !JSON.stringify(x).includes('ping')))")
+            check('"task":""' not in asks and '"task"' in asks, 'куратор не видит задание')
+            check(not [f for f in c.failed if '/api/ai' in f], 'запрос к старому серверу')
+        finally:
+            c.close()
+
+
 TESTS = [
+    ('ИИ: куратор в тренажёре', t_curator),
     ('ИИ: окно наставника в практикуме', t_tutor_window),
     ('кабинет: прогресс, долги, оценки, группа', t_cabinet),
     ('кабинет: гость, ошибка, без группы, преподаватель', t_cabinet_states),
