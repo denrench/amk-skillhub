@@ -155,7 +155,6 @@
         if (error) throw error;
         rows = data.filter((r) => r.grade_5).sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at)));
         render();
-        document.addEventListener('amk:auth', () => { if ((cloud.user() || {}).id !== user.id) location.reload(); });
       }
 
       const toggle = (e) => { const tr = e.target.closest('tr[data-key]'); if (!tr) return false; const k = tr.dataset.key; open = open === k ? null : k; render(); const again = tbody.querySelector(`tr[data-key="${k}"]`); if (again) again.focus(); return true; };
@@ -166,6 +165,6 @@
       document.addEventListener('DOMContentLoaded', () => boot().catch(() => message('Не удалось загрузить оценки. Обновите страницу.')));
     })();
   </script>
-  <script src="js/amk-cloud.js?v=4" defer></script>
+  <script src="js/amk-cloud.js?v=5" defer></script>
 </body>
 </html>

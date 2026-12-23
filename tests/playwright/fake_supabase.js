@@ -43,13 +43,19 @@
     return api;
   }
 
+  const listeners = [];
+  // Смена пользователя без перезагрузки, как событие настоящего supabase-js
+  window.__fakeAuth = (u) => {
+    if (u) localStorage.setItem('__fake_user', JSON.stringify(u)); else localStorage.removeItem('__fake_user');
+    return Promise.all(listeners.map((cb) => cb(u ? 'SIGNED_IN' : 'SIGNED_OUT', u ? { user: u } : null)));
+  };
   const session = user ? { user, access_token: 'fake-jwt' } : null;
   const client = {
     auth: {
       getSession: async () => ({ data: { session } }),
       getUser: async () => ({ data: { user } }),
-      onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
-      signOut: async () => ({ error: null })
+      onAuthStateChange: (cb) => (listeners.push(cb), { data: { subscription: { unsubscribe() {} } } }),
+      signOut: async () => { await window.__fakeAuth(null); return { error: null }; }
     },
     from: query,
     rpc: async () => ({ data: null, error: null }),

@@ -77,7 +77,7 @@ def t_cabinet_states(browser, base):
 
 def t_local_result_reaches_cabinet(browser, base):
     c = Ctx(browser, base, user=USER, webgl=False, storage={
-        '__fakedb': json.dumps(db()),
+        '__fakedb': json.dumps(db()), 'amk_progress_owner': 'u1',
         'amk_practicum_grades_v1': json.dumps([{'id': 'automechanic:5', 'specialty': 'automechanic', 'lesson_num': 5, 'title': 'Сдано здесь', 'grade_5': 4, 'score_100': 80}])})
     try:
         p = c.goto('gradebook.html', wait='domcontentloaded')

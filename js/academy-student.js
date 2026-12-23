@@ -145,8 +145,6 @@
     $('[data-dashboard]').hidden = false;
     $('[data-logout]').hidden = false;
     await showGroup(client, user.id);
-    // Вход или выход в другой вкладке — показываем кабинет нужного человека
-    document.addEventListener('amk:auth', () => { if ((cloud.user() || {}).id !== user.id) location.reload(); });
   }
 
   $('[data-reload]').addEventListener('click', () => location.reload());

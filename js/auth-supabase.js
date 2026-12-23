@@ -281,6 +281,7 @@
     });
 
     $('[data-logout]').addEventListener('click', async () => {
+      if (window.AMKCloud) await window.AMKCloud.flush(); // сначала отправляем несохранённые оценки
       await client.auth.signOut();
       try { localStorage.removeItem('amk.account'); } catch (e) {}
       tell('Вы вышли из аккаунта.', 'ok');
