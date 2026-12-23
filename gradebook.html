@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="css/workshop.css?v=1"/>
   <link rel="stylesheet" href="css/photoreal-tools.css?v=27"/>
   <script src="js/courses-catalog-lite.js"></script>
+  <script src="js/learning-path.js?v=3"></script>
   <script src="js/app-logistics.js?v=15"></script>
   <script src="js/theme.js?v=28"></script>
   <script src="js/i18n.js"></script>
@@ -40,10 +41,6 @@
         <a href="simulator.html" class="hover:text-white">3D-тренажёры</a>
         <a href="profile.html" class="hover:text-white">Профиль</a>
       </nav>
-      <div class="flex items-center gap-2">
-        <button type="button" data-lang-btn="ru" class="px-2.5 py-1 rounded-lg text-xs font-bold border border-white/15 text-slate-200">РУС</button>
-        <button type="button" data-lang-btn="kk" class="px-2.5 py-1 rounded-lg text-xs font-bold border border-white/15 text-slate-200">ҚАЗ</button>
-      </div>
     </div>
   </header>
 
@@ -51,11 +48,11 @@
     <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
       <div>
         <p class="text-xs font-bold uppercase tracking-widest text-cyan-400">AMK SkillHub · Учебная аналитика</p>
-        <h1 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Журнал успеваемости и оценок</h1>
-        <p class="text-sm text-slate-400 mt-1">Актуальные оценки, баллы практикума и статус проверки по специальностям колледжа.</p>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Мои оценки</h1>
+        <p class="text-sm text-slate-400 mt-1">Все сданные уроки: оценка, балл и комментарий проверки. Нажмите на строку, чтобы раскрыть комментарий.</p>
       </div>
       <div class="flex flex-wrap gap-2">
-        <input id="gb-search" type="search" placeholder="Поиск студента или темы..." aria-label="Поиск" class="px-3 py-2 rounded-xl bg-slate-900/90 border border-white/15 text-sm text-white placeholder-slate-400 min-w-[220px]"/>
+        <input id="gb-search" type="search" placeholder="Поиск по теме урока" aria-label="Поиск" class="px-3 py-2 rounded-xl bg-slate-900/90 border border-white/15 text-sm text-white placeholder-slate-400 min-w-[220px]"/>
         <select id="gb-spec" aria-label="Фильтр по специальности" class="px-3 py-2 rounded-xl bg-slate-900/90 border border-white/15 text-sm text-white">
           <option value="all">Все специальности</option>
           <option value="it">Веб-дизайн (IT)</option>
@@ -68,15 +65,15 @@
     </div>
 
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4" id="gb-kpis">
-      <div class="p-4 rounded-2xl bg-slate-900/80 border border-white/10"><div class="text-xs text-slate-400">Записей в журнале</div><div id="kpi-total" class="text-2xl font-extrabold text-cyan-400 mt-1">—</div></div>
-      <div class="p-4 rounded-2xl bg-slate-900/80 border border-white/10"><div class="text-xs text-slate-400">Проверено</div><div id="kpi-graded" class="text-2xl font-extrabold text-emerald-400 mt-1">—</div></div>
-      <div class="p-4 rounded-2xl bg-slate-900/80 border border-white/10"><div class="text-xs text-slate-400">На проверке</div><div id="kpi-pending" class="text-2xl font-extrabold text-amber-400 mt-1">—</div></div>
-      <div class="p-4 rounded-2xl bg-slate-900/80 border border-white/10"><div class="text-xs text-slate-400">Средний балл</div><div id="kpi-avg" class="text-2xl font-extrabold text-indigo-400 mt-1">—</div></div>
+      <div class="p-4 rounded-2xl bg-slate-900/80 border border-white/10"><div class="text-xs text-slate-400">Сдано работ</div><div id="kpi-total" class="text-2xl font-extrabold text-cyan-400 mt-1">—</div></div>
+      <div class="p-4 rounded-2xl bg-slate-900/80 border border-white/10"><div class="text-xs text-slate-400">Зачтено</div><div id="kpi-graded" class="text-2xl font-extrabold text-emerald-400 mt-1">—</div></div>
+      <div class="p-4 rounded-2xl bg-slate-900/80 border border-white/10"><div class="text-xs text-slate-400">Нужно пересдать</div><div id="kpi-pending" class="text-2xl font-extrabold text-amber-400 mt-1">—</div></div>
+      <div class="p-4 rounded-2xl bg-slate-900/80 border border-white/10"><div class="text-xs text-slate-400">Средняя оценка</div><div id="kpi-avg" class="text-2xl font-extrabold text-indigo-400 mt-1">—</div></div>
     </div>
 
     <div id="gb-notice" class="hidden p-4 rounded-2xl bg-slate-900/85 border border-cyan-500/30 text-sm text-slate-200 flex flex-wrap items-center justify-between gap-3">
       <span id="gb-notice-text">Войдите в аккаунт, чтобы увидеть свои оценки.</span>
-      <a href="auth.html" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs">Войти в систему →</a>
+      <a id="gb-notice-link" href="auth.html?mode=login" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs">Войти в систему →</a>
     </div>
 
     <div class="rounded-2xl bg-slate-900/80 border border-white/10 overflow-hidden">
@@ -84,9 +81,9 @@
         <table class="w-full text-left border-collapse text-sm">
           <thead>
             <tr class="border-b border-white/10 text-xs uppercase tracking-wider text-slate-400 bg-slate-950/60">
-              <th class="py-3 px-4">Студент / Группа</th>
+              <th class="py-3 px-4">Сдано</th>
               <th class="py-3 px-4">Специальность</th>
-              <th class="py-3 px-4">Урок / Задание</th>
+              <th class="py-3 px-4">Урок</th>
               <th class="py-3 px-4">Статус</th>
               <th class="py-3 px-4 text-right">Оценка / Балл</th>
             </tr>
@@ -100,77 +97,73 @@
   </main>
 
   <script>
+    // Журнал студента: свои строки lesson_progress из Supabase. Журнал группы для преподавателя — review.html.
     (function () {
-      const tbody = document.getElementById('gb-tbody');
-      const searchEl = document.getElementById('gb-search');
-      const specEl = document.getElementById('gb-spec');
-      const noticeEl = document.getElementById('gb-notice');
-      let rows = [];
+      const $ = (id) => document.getElementById(id);
+      const SPEC = { it: 'Веб-дизайн', graphic_design: 'Графический дизайн', autoelectric: 'Автоэлектрика', hvac: 'Холодильное оборудование', automechanic: 'Автомеханика' };
+      const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const fmtDate = (iso) => { const d = new Date(iso); return isNaN(d) ? '—' : d.toLocaleDateString('ru-RU'); };
+      const tbody = $('gb-tbody'), searchEl = $('gb-search'), specEl = $('gb-spec');
+      let rows = [], open = null;
+
+      const message = (text) => { tbody.innerHTML = `<tr><td colspan="5" class="py-8 px-4 text-center text-slate-400">${esc(text)}</td></tr>`; };
+      function notice(text, linkText, href) {
+        $('gb-notice-text').textContent = text;
+        $('gb-notice-link').textContent = linkText;
+        $('gb-notice-link').setAttribute('href', href);
+        $('gb-notice').classList.remove('hidden');
+      }
+
+      function detail(r) {
+        const rep = r.ai_report && typeof r.ai_report === 'object' ? r.ai_report : {};
+        const list = (title, arr) => Array.isArray(arr) && arr.length ? `<p class="font-bold mt-3">${title}</p><ul class="list-disc pl-5">${arr.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
+        return `<tr id="gb-detail"><td colspan="5" class="py-4 px-4 text-slate-300">
+          <p class="whitespace-pre-line">${esc(r.feedback || 'Комментария к этой работе нет.')}</p>
+          ${list('Сильные стороны', rep.strengths)}${list('Что доработать', rep.improvements)}
+          <p class="mt-3"><a class="text-cyan-400 font-bold" href="${esc(window.LearningPath.lessonHref(r.specialty, r.lesson))}">${r.grade_5 < 3 ? 'Пересдать урок' : 'Открыть урок'} →</a></p></td></tr>`;
+      }
 
       function render() {
-        const q = (searchEl.value || '').trim().toLowerCase();
-        const sp = specEl.value;
-        const filtered = rows.filter((r) => {
-          const matchSpec = sp === 'all' || r.specialty === sp;
-          const hay = `${r.student || ''} ${r.group || ''} ${r.lesson || ''}`.toLowerCase();
-          return matchSpec && (!q || hay.includes(q));
-        });
-
-        document.getElementById('kpi-total').textContent = String(filtered.length);
-        const graded = filtered.filter((r) => r.score !== null && r.score !== undefined && r.score !== '—');
-        document.getElementById('kpi-graded').textContent = String(graded.length);
-        document.getElementById('kpi-pending').textContent = String(filtered.filter((r) => r.status === 'submitted').length);
-        const nums = graded.map((r) => Number(r.score)).filter((n) => !Number.isNaN(n));
-        document.getElementById('kpi-avg').textContent = nums.length ? (nums.reduce((a, b) => a + b, 0) / nums.length).toFixed(1) : '—';
-
-        if (!filtered.length) {
-          tbody.innerHTML = '<tr><td colspan="5" class="py-8 px-4 text-center text-slate-400">Записи не найдены.</td></tr>';
-          return;
-        }
-        tbody.innerHTML = filtered.slice(0, 120).map((r) => `
-          <tr class="hover:bg-white/[0.03]">
-            <td class="py-3 px-4 font-semibold">${r.student || 'Студент'} <span class="text-xs text-slate-400">${r.group || ''}</span></td>
-            <td class="py-3 px-4 text-slate-300">${r.specialty || '—'}</td>
-            <td class="py-3 px-4">${r.lesson || '—'}</td>
-            <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-md text-xs font-bold bg-white/5 border border-white/10">${r.status || '—'}</span></td>
-            <td class="py-3 px-4 text-right font-mono font-bold text-cyan-400">${r.score ?? '—'}</td>
-          </tr>
-        `).join('');
+        const q = searchEl.value.trim().toLowerCase(), sp = specEl.value;
+        const list = rows.filter((r) => (sp === 'all' || r.specialty === sp) && (!q || `урок ${r.lesson} ${r.title || ''}`.toLowerCase().includes(q)));
+        const failed = list.filter((r) => r.grade_5 < 3).length;
+        $('kpi-total').textContent = list.length;
+        $('kpi-graded').textContent = list.length - failed;
+        $('kpi-pending').textContent = failed;
+        $('kpi-avg').textContent = list.length ? (list.reduce((s, r) => s + r.grade_5, 0) / list.length).toFixed(1).replace('.', ',') : '—';
+        if (!list.length) return message(rows.length ? 'По этим условиям ничего не найдено.' : 'Оценок пока нет. Они появятся здесь после первого сданного урока.');
+        tbody.innerHTML = list.map((r) => {
+          const key = `${r.specialty}:${r.lesson}`, ok = r.grade_5 >= 3;
+          return `<tr class="hover:bg-white/[0.03]" style="cursor:pointer" tabindex="0" data-key="${esc(key)}" aria-expanded="${open === key}">
+            <td class="py-3 px-4 text-slate-400">${fmtDate(r.updated_at)}</td>
+            <td class="py-3 px-4 text-slate-300">${esc(SPEC[r.specialty] || r.specialty)}</td>
+            <td class="py-3 px-4 font-semibold">№${Number(r.lesson)} ${esc(r.title || '')}</td>
+            <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-md text-xs font-bold bg-white/5 border border-white/10 ${ok ? 'text-emerald-400' : 'text-amber-400'}">${ok ? 'Зачтено' : 'Не зачтено'}</span></td>
+            <td class="py-3 px-4 text-right font-mono font-bold text-cyan-400">${Number(r.grade_5)}${r.score_100 == null ? '' : ` / ${Number(r.score_100)}`}</td></tr>${open === key ? detail(r) : ''}`;
+        }).join('');
       }
 
       async function boot() {
-        try {
-          const sRes = await fetch('/api/auth/session');
-          const sess = await sRes.json();
-          const user = sess && sess.user;
-          if (!user) {
-            noticeEl.classList.remove('hidden');
-            tbody.innerHTML = '<tr><td colspan="5" class="py-8 px-4 text-center text-slate-400">Необходима авторизация для просмотра оценок.</td></tr>';
-            return;
-          }
-          {
-            const pRes = await fetch(`/api/user/profile/${user.id}`);
-            const pData = await pRes.json();
-            const subs = Array.isArray(pData.submissions) ? pData.submissions : [];
-            rows = subs.map((s) => ({
-              student: user.full_name || user.username,
-              group: user.group_name || '',
-              specialty: s.specialty || 'it',
-              lesson: s.lesson_title || `Задание #${s.task_number || 1}`,
-              status: s.status || 'submitted',
-              score: s.grade ?? s.score ?? '—',
-            }));
-          }
-          render();
-        } catch (err) {
-          noticeEl.classList.remove('hidden');
-          tbody.innerHTML = '<tr><td colspan="5" class="py-8 px-4 text-center text-slate-400">Сервер API недоступен (статический режим).</td></tr>';
-        }
+        const cloud = window.AMKCloud;
+        const client = cloud && await cloud.ready;
+        if (!client) return message('Не удалось подключиться к серверу аккаунтов. Проверьте интернет и обновите страницу.');
+        const user = cloud.user();
+        if (!user) { notice('Войдите в аккаунт, чтобы увидеть свои оценки.', 'Войти →', 'auth.html?mode=login'); return message('Оценки видны только после входа.'); }
+        if (cloud.isTeacher()) notice('Здесь только ваши собственные работы. Оценки студентов — в журнале проверок.', 'Журнал студентов →', 'review.html');
+        await cloud.syncProgress(); // сначала отправляем то, что сдано на этом устройстве
+        const { data, error } = await client.from('lesson_progress').select('*').eq('user_id', user.id);
+        if (error) throw error;
+        rows = data.filter((r) => r.grade_5).sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at)));
+        render();
+        document.addEventListener('amk:auth', () => { if ((cloud.user() || {}).id !== user.id) location.reload(); });
       }
 
+      const toggle = (e) => { const tr = e.target.closest('tr[data-key]'); if (!tr) return false; const k = tr.dataset.key; open = open === k ? null : k; render(); const again = tbody.querySelector(`tr[data-key="${k}"]`); if (again) again.focus(); return true; };
+      tbody.addEventListener('click', toggle);
+      tbody.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest('a') && toggle(e)) e.preventDefault(); });
       searchEl.addEventListener('input', render);
       specEl.addEventListener('change', render);
-      boot();
+      document.addEventListener('DOMContentLoaded', () => boot().catch(() => message('Не удалось загрузить оценки. Обновите страницу.')));
     })();
   </script>
   <script src="js/amk-cloud.js?v=4" defer></script>

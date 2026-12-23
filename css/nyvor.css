@@ -1224,3 +1224,6 @@ html.nv-motion .amk-mobile-nav-sheet:not([hidden]) .amk-mobile-nav-links a:nth-c
   .nv-specs dd { font-size: 0.8rem; }
   :root[data-theme] .section-head { margin-bottom: 1.5rem; padding-bottom: 1.1rem; }
 }
+
+/* Личный кабинет: ссылки списков читаются на любой теме */
+:root[data-theme] .dashboard-list li a { color: inherit !important; text-decoration-color: var(--nv-accent, #ff6b2c) !important; }

@@ -10,7 +10,7 @@
   window.__fakeFunctions = window.__fakeFunctions || {};
 
   function query(table) {
-    const st = { table, filters: [], op: 'select', rows: null, opts: null, single: false };
+    const st = { table, filters: [], ins: [], op: 'select', rows: null, opts: null, single: false };
     const exec = () => {
       const db = load();
       const all = db[table] || [];
@@ -25,14 +25,15 @@
         db[table] = all; save(db);
         return { data: st.rows, error: null };
       }
-      let out = all.filter(x => st.filters.every(([k, v]) => x[k] === v));
+      let out = all.filter(x => st.filters.every(([k, v]) => x[k] === v) && st.ins.every(([k, vals]) => vals.includes(x[k])));
+      if ((window.__fakeFail || JSON.parse(localStorage.getItem('__fake_fail') || '[]')).includes(table)) return { data: null, error: { message: 'fake failure' } };
       if (st.single) return { data: out[0] || null, error: null };
       return { data: out, error: null };
     };
     const api = {
       select() { return api; },
       eq(k, v) { st.filters.push([k, v]); return api; },
-      in() { return api; }, order() { return api; }, limit() { return api; }, not() { return api; },
+      in(k, vals) { st.ins.push([k, vals]); return api; }, order() { return api; }, limit() { return api; }, not() { return api; },
       maybeSingle() { st.single = true; return api; },
       single() { st.single = true; return api; },
       upsert(rows, opts) { st.op = 'upsert'; st.rows = Array.isArray(rows) ? rows : [rows]; st.opts = opts; return api; },

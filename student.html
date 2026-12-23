@@ -9,13 +9,10 @@
   <link rel="stylesheet" href="css/academy.css?v=1">
   <link rel="stylesheet" href="css/starter-lesson.css?v=1">
   <link rel="stylesheet" href="css/workshop.css?v=1">
-  <script src="js/vendor/three.min.js" defer></script>
   <script src="js/academy-lessons.js?v=2" defer></script>
   <script src="js/courses-catalog-lite.js" defer></script>
-  <script src="js/workshop-models.js" defer></script>
-  <script src="js/eduspace-3d-engine.js" defer></script>
-  <script src="js/lesson-interactives.js" defer></script>
-  <script src="js/academy-student.js" defer></script>
+  <script src="js/learning-path.js?v=3" defer></script>
+  <script src="js/academy-student.js?v=2" defer></script>
   <script src="js/prism-fx.js" defer></script>
   <script src="js/theme.js?v=28"></script>
   <script src="js/i18n.js?v=20"></script>
@@ -25,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
-  <link rel="stylesheet" href="css/nyvor.css?v=18">
+  <link rel="stylesheet" href="css/nyvor.css?v=19">
   <script src="js/nyvor-ui.js?v=5" defer></script>
 </head>
 <body>
@@ -82,23 +79,29 @@
             </div>
             <div class="dashboard-progress">
               <span class="dashboard-count" data-count>—</span>
-              <progress data-progress aria-label="Прогресс учебника" max="20" value="0" hidden></progress>
-              <span>уроков в текущем курсе</span>
+              <progress data-progress aria-label="Сдано уроков" max="20" value="0" hidden></progress>
+              <span>уроков сдано</span>
             </div>
           </section>
           <section class="card dashboard-panel">
-            <h2>Практикум</h2>
-            <p data-practice-status class="muted" role="status">Загружаем задания…</p>
+            <h2>Что сдать</h2>
+            <p data-practice-status class="muted" role="status">Загружаем уроки…</p>
             <ul class="dashboard-list" data-practice-list></ul>
-            <div><a class="button" data-practice-link href="tasks.html">Все задания</a></div>
+            <div><a class="button" data-practice-link href="tasks.html">Все уроки</a></div>
           </section>
         </div>
-        <aside class="stack" aria-label="Настройки и объявления">
+        <aside class="stack" aria-label="Оценки и группа">
           <section class="card dashboard-panel">
-            <h2>Объявления</h2>
-            <p class="muted" data-notice-status role="status">Загружаем объявления…</p>
-            <ul class="dashboard-list dashboard-notices" data-notice-list></ul>
-            <div><button type="button" class="button" data-read-notices hidden>Отметить прочитанными</button></div>
+            <h2>Мои оценки</h2>
+            <p class="muted" data-grades-status role="status">Загружаем оценки…</p>
+            <ul class="dashboard-list" data-grades-list></ul>
+            <div><a class="button" href="gradebook.html">Весь журнал</a></div>
+          </section>
+          <section class="card dashboard-panel">
+            <h2>Моя группа</h2>
+            <p class="muted" data-group-status role="status">Загружаем группу…</p>
+            <ul class="dashboard-list" data-group-list></ul>
+            <div data-group-join hidden><a class="button" href="auth.html">Вступить по коду</a></div>
           </section>
           <section class="card dashboard-panel">
             <h2>Учебные инструменты</h2>
