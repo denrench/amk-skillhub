@@ -56,7 +56,7 @@
 
       const tabs = Object.keys(LABELS).map((k) => {
         const act = k === spec;
-        return `<button type="button" data-ec-spec="${k}" style="padding:7px 12px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer;border:1px solid ${act ? '#38bdf8' : 'rgba(255,255,255,0.12)'};background:${act ? 'rgba(56,189,248,0.16)' : 'rgba(15,23,42,0.75)'};color:${act ? '#e0f2fe' : '#94a3b8'};">${LABELS[k]}</button>`;
+        return `<button type="button" data-ec-spec="${k}" style="padding:7px 12px;border-radius:10px;font-size:0.75rem;font-weight:700;cursor:pointer;border:1px solid ${act ? '#38bdf8' : 'rgba(255,255,255,0.12)'};background:${act ? 'rgba(56,189,248,0.16)' : 'rgba(15,23,42,0.75)'};color:${act ? '#e0f2fe' : '#94a3b8'};">${LABELS[k]}</button>`;
       }).join('');
 
       let body = '';
@@ -64,8 +64,8 @@
         body = `
           <div style="padding:18px;border-radius:14px;background:rgba(16,185,129,0.1);border:1px solid rgba(52,211,153,0.35);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;">
             <div>
-              <div style="font-size:16px;font-weight:800;color:#6ee7b7;">Результат: ${score} из ${list.length} · +${score * 50} XP</div>
-              <p style="margin:4px 0 0;font-size:13px;color:#cbd5e1;">Отлично! Закрепите практику на настоящих 3D-стендах по специальности «${LABELS[spec]}».</p>
+              <div style="font-size:1rem;font-weight:800;color:#6ee7b7;">Результат: ${score} из ${list.length} · +${score * 50} XP</div>
+              <p style="margin:4px 0 0;font-size:0.8125rem;color:#cbd5e1;">Отлично! Закрепите практику на настоящих 3D-стендах по специальности «${LABELS[spec]}».</p>
             </div>
             <div style="display:flex;gap:10px;flex-wrap:wrap;">
               <a href="simulator.html?specialty=${spec}&task=1" class="button primary" style="text-decoration:none;">Открыть 3D-симулятор →</a>
@@ -80,20 +80,20 @@
             if (i === cur.ans) { bg = 'rgba(16,185,129,0.18)'; brd = '#34d399'; col = '#6ee7b7'; }
             else if (i === picked) { bg = 'rgba(244,63,94,0.18)'; brd = '#fb7185'; col = '#fda4af'; }
           }
-          return `<button type="button" data-ec-opt="${i}" ${picked !== null ? 'disabled' : ''} style="text-align:left;padding:11px 14px;border-radius:12px;border:1px solid ${brd};background:${bg};color:${col};font-size:13.5px;font-weight:600;cursor:${picked === null ? 'pointer' : 'default'};">${o}</button>`;
+          return `<button type="button" data-ec-opt="${i}" ${picked !== null ? 'disabled' : ''} style="text-align:left;padding:11px 14px;border-radius:12px;border:1px solid ${brd};background:${bg};color:${col};font-size:0.8438rem;font-weight:600;cursor:${picked === null ? 'pointer' : 'default'};">${o}</button>`;
         }).join('');
 
         body = `
           <div style="display:flex;flex-direction:column;gap:12px;">
-            <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#94a3b8;font-family:monospace;">
+            <div style="display:flex;align-items:center;justify-content:space-between;font-size:0.75rem;color:#94a3b8;font-family:monospace;">
               <span>ВОПРОС ${qIdx + 1} ИЗ ${list.length}</span>
               <span style="color:#38bdf8;font-weight:700;">XP: ${score * 50}</span>
             </div>
-            <div style="font-size:16px;font-weight:700;color:#f8fafc;">${cur.q}</div>
+            <div style="font-size:1rem;font-weight:700;color:#f8fafc;">${cur.q}</div>
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;">${opts}</div>
             ${picked !== null ? `
               <div style="padding:10px 14px;border-radius:12px;background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.3);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
-                <span style="font-size:13px;color:#e0f2fe;">${cur.tip}</span>
+                <span style="font-size:0.8125rem;color:#e0f2fe;">${cur.tip}</span>
                 <button type="button" id="ec-next" class="button primary">${qIdx + 1 < list.length ? 'Следующий вопрос →' : 'Показать результат →'}</button>
               </div>
             ` : ''}

@@ -116,7 +116,7 @@ AMKLessonV2.define({
         {
           h: 'Подбор толкателя',
           html: `<p>У 1ZZ-FE зазор регулируют не винтом, а <b>толщиной толкателя</b>. Чтобы его заменить, снимают распредвал. Новую толщину считают по формуле из руководства:</p>
-<p style="font:600 16px var(--nv-font-mono)">впуск: N = T + (A − 0.20)<br>выпуск: N = T + (A − 0.30)</p>
+<p style="font:600 calc(16px * var(--lv-k, 1)) var(--nv-font-mono)">впуск: N = T + (A − 0.20)<br>выпуск: N = T + (A − 0.30)</p>
 <p>где <b>T</b> — толщина снятого толкателя (меряют микрометром), <b>A</b> — измеренный зазор, <b>N</b> — нужная толщина нового толкателя. 0.20 и 0.30 — середины допусков.</p>
 <p>Толкатели выпускают 35 размеров: от 5.060 до 5.740 мм с шагом 0.020 мм. Берут ближайший к N размер, затем после сборки снова проверяют зазор.</p>
 <p><b>Пример.</b> Выпуск: A = 0.42, T = 5.400. N = 5.400 + (0.42 − 0.30) = 5.520 мм. Толкатель 5.520 есть в ряду, его и ставят.</p>`,
@@ -252,10 +252,10 @@ AMKLessonV2.define({
         const css = document.createElement('style');
         css.textContent = `.am-cyls{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
 .am-blades{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
-.am-blade{min-width:58px;padding:10px 8px;border-radius:8px;border:1px solid var(--nv-line);background:linear-gradient(180deg,var(--nv-bg-2),var(--nv-surface));color:var(--nv-ink);font:600 13px var(--nv-font-mono);cursor:pointer}
+.am-blade{min-width:58px;padding:10px 8px;border-radius:8px;border:1px solid var(--nv-line);background:linear-gradient(180deg,var(--nv-bg-2),var(--nv-surface));color:var(--nv-ink);font:600 calc(13px * var(--lv-k, 1)) var(--nv-font-mono);cursor:pointer}
 .am-blade.is-sel{border-color:var(--nv-accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--nv-accent) 30%,transparent)}
 .am-feel{padding:12px 14px;border-radius:10px;background:var(--nv-bg-2);margin:4px 0 10px;min-height:22px}
-.am-table{width:100%;border-collapse:collapse;margin:18px 0 10px;font:500 14px var(--nv-font-mono)}
+.am-table{width:100%;border-collapse:collapse;margin:18px 0 10px;font:500 calc(14px * var(--lv-k, 1)) var(--nv-font-mono)}
 .am-table th,.am-table td{padding:8px;border-bottom:1px solid var(--nv-line);text-align:center}.am-table th:first-child{text-align:left;font-family:var(--nv-font-sans);color:var(--nv-muted);font-weight:600}
 .am-table td.low{color:var(--nv-err);font-weight:700}`;
         el.append(css);

@@ -182,14 +182,14 @@
         <div id="academy-course-3d-hub"></div>
         <div class="academy-search-bar" style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0 10px;">
           <div style="position:relative;flex:1 1 240px;min-width:0;">
-            <span aria-hidden="true" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);opacity:0.65;pointer-events:none;font-size:14px;">🔍</span>
-            <input type="search" id="academy-lesson-search" placeholder="Поиск темы или номера главы..." aria-label="Поиск по главам курса" style="width:100%;padding:10px 14px 10px 36px;border-radius:12px;border:1px solid var(--line, rgba(148,163,184,0.28));background:var(--bg-elev, rgba(15,23,42,0.55));color:var(--ink, #f8fafc);font-size:14px;font-weight:600;outline:none;">
+            <span aria-hidden="true" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);opacity:0.65;pointer-events:none;font-size:0.875rem;">🔍</span>
+            <input type="search" id="academy-lesson-search" placeholder="Поиск темы или номера главы..." aria-label="Поиск по главам курса" style="width:100%;padding:10px 14px 10px 36px;border-radius:12px;border:1px solid var(--line, rgba(148,163,184,0.28));background:var(--bg-elev, rgba(15,23,42,0.55));color:var(--ink, #f8fafc);font-size:0.875rem;font-weight:600;outline:none;">
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;" role="group" aria-label="Фильтр глав">
-            <button type="button" class="button academy-filter-btn" data-filter="all" aria-pressed="true" style="min-height:38px;padding:6px 12px;font-size:12px;">Все (${list.length})</button>
-            <button type="button" class="button academy-filter-btn" data-filter="todo" aria-pressed="false" style="min-height:38px;padding:6px 12px;font-size:12px;">К изучению</button>
-            <button type="button" class="button academy-filter-btn" data-filter="done" aria-pressed="false" style="min-height:38px;padding:6px 12px;font-size:12px;">Пройдены (${doneCount})</button>
-            <button type="button" class="button academy-filter-btn" data-filter="bookmarked" aria-pressed="false" style="min-height:38px;padding:6px 12px;font-size:12px;">★ Закладки</button>
+            <button type="button" class="button academy-filter-btn" data-filter="all" aria-pressed="true" style="min-height:38px;padding:6px 12px;font-size:0.75rem;">Все (${list.length})</button>
+            <button type="button" class="button academy-filter-btn" data-filter="todo" aria-pressed="false" style="min-height:38px;padding:6px 12px;font-size:0.75rem;">К изучению</button>
+            <button type="button" class="button academy-filter-btn" data-filter="done" aria-pressed="false" style="min-height:38px;padding:6px 12px;font-size:0.75rem;">Пройдены (${doneCount})</button>
+            <button type="button" class="button academy-filter-btn" data-filter="bookmarked" aria-pressed="false" style="min-height:38px;padding:6px 12px;font-size:0.75rem;">★ Закладки</button>
           </div>
         </div>
         <div id="academy-lessons-list">${rows}</div>

@@ -144,6 +144,28 @@
     return on;
   }
 
+  /* ── Крупный текст для проектора и доски; выбор запоминается на этом устройстве ── */
+  const BOARD_KEY = 'amk_lesson_board';
+  function boardButton() {
+    const btn = h('button.lv-board-btn', { type: 'button', title: 'Крупный текст для проектора и доски' }, 'Для доски');
+    const apply = (on) => {
+      document.body.classList.toggle('lv-board', on);
+      btn.setAttribute('aria-pressed', String(on));
+      window.dispatchEvent(new Event('resize'));
+    };
+    let on = false;
+    try { on = localStorage.getItem(BOARD_KEY) === '1'; } catch (e) {}
+    apply(on);
+    btn.addEventListener('click', () => {
+      on = !on;
+      try { localStorage.setItem(BOARD_KEY, on ? '1' : '0'); } catch (e) {}
+      apply(on);
+      // На доске панель наставника легла бы поверх урока — прячем, открыть можно кнопкой
+      if (on && window.AMKMentor && document.querySelector('.lv-mentor.is-open')) window.AMKMentor.toggle(false);
+    });
+    return btn;
+  }
+
   /* ── Оболочка ── */
   function shell() {
     const app = document.getElementById('lv-app');
@@ -166,6 +188,7 @@
         h('button.lv-integrity', { type: 'button', 'data-amk-integrity-badge': '', title: 'Контроль самостоятельности', onclick: () => window.AMKAntiCheat && window.AMKAntiCheat.openProctorLogModal && window.AMKAntiCheat.openProctorLogModal() },
           h('span', { 'data-amk-integrity-score': '' }, '100%')),
         ui.ring,
+        boardButton(),
         h('button.lv-mentor-btn', { type: 'button', 'aria-controls': 'lv-mentor', onclick: () => window.AMKMentor && window.AMKMentor.toggle() }, 'Наставник')));
     const body = h('div.lv-body', ui.rail, h('main.lv-main', ui.stage, ui.foot));
     app.append(head, body);

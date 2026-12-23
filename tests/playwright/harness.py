@@ -33,6 +33,8 @@ class _Quiet(http.server.SimpleHTTPRequestHandler):
 def start_server():
     handler = functools.partial(_Quiet, directory=ROOT)
     socketserver.ThreadingTCPServer.allow_reuse_address = True
+    # По умолчанию очередь — 5 соединений: под нагрузкой браузер терял часть скриптов страницы
+    socketserver.ThreadingTCPServer.request_queue_size = 128
     srv = socketserver.ThreadingTCPServer(('127.0.0.1', 0), handler)
     srv.daemon_threads = True
     threading.Thread(target=srv.serve_forever, daemon=True).start()

@@ -242,14 +242,14 @@ AMKLessonV2.define({
         const css = document.createElement('style');
         css.textContent = `.am-lab-top{display:grid;grid-template-columns:180px minmax(0,1fr);gap:18px;align-items:center;margin-bottom:16px}
 .am-dial{display:grid;place-items:center;aspect-ratio:1;border-radius:50%;border:6px solid var(--nv-line-2);background:radial-gradient(circle,var(--nv-surface),var(--nv-bg-2))}
-.am-dial-v{font:700 26px var(--nv-font-mono);color:var(--nv-ink)}.am-dial small{color:var(--nv-muted);font-size:11px;margin-top:-40px}
+.am-dial-v{font:700 calc(26px * var(--lv-k, 1)) var(--nv-font-mono);color:var(--nv-ink)}.am-dial small{color:var(--nv-muted);font-size:calc(12px * var(--lv-k, 1));margin-top:-40px}
 .am-feel{padding:12px 14px;border-radius:10px;background:var(--nv-bg-2);margin-top:10px}
 .am-grid{display:grid;grid-template-columns:minmax(110px,.8fr) 1fr 1fr;gap:8px;align-items:center}
-.am-gh{font:600 12px var(--nv-font-mono);color:var(--nv-muted)}
-.am-cell{padding:12px;border-radius:10px;border:1px dashed var(--nv-line-2);background:transparent;color:var(--nv-muted);font:600 14px var(--nv-font-mono);cursor:pointer}
+.am-gh{font:600 calc(12px * var(--lv-k, 1)) var(--nv-font-mono);color:var(--nv-muted)}
+.am-cell{padding:12px;border-radius:10px;border:1px dashed var(--nv-line-2);background:transparent;color:var(--nv-muted);font:600 calc(14px * var(--lv-k, 1)) var(--nv-font-mono);cursor:pointer}
 .am-cell.is-done{border-style:solid;color:var(--nv-ink);background:var(--nv-bg-2)}
 .am-verdict{margin-top:16px}
-@media(max-width:620px){.am-lab-top{grid-template-columns:120px 1fr}.am-dial-v{font-size:18px}}`;
+@media(max-width:620px){.am-lab-top{grid-template-columns:120px 1fr}.am-dial-v{font-size:calc(18px * var(--lv-k, 1))}}`;
         el.append(css);
       },
       async autotest(el, t) {

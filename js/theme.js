@@ -401,9 +401,9 @@
       overlay.id = 'amk-nyvor-splash';
       overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;background:radial-gradient(circle at 50% 35%,#0f172a,#050814 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#f8fafc;font-family:Inter,system-ui,sans-serif;transition:opacity 320ms ease;';
       overlay.innerHTML = '<img src="assets/nyvor-monogram.svg" alt="NyVor" width="64" height="64" style="border-radius:16px;box-shadow:0 0 32px rgba(56,189,248,0.4);"/>'
-        + '<div style="font-size:22px;font-weight:900;letter-spacing:0.06em;">AMK SkillHub <span style="color:#38bdf8;">× NyVor</span></div>'
-        + '<div style="font-size:12px;color:#94a3b8;letter-spacing:0.14em;text-transform:uppercase;">Будущее начинается с навыков · THE FUTURE BEGINS WITH SKILLS</div>'
-        + '<button type="button" id="amk-splash-skip" style="margin-top:8px;padding:6px 16px;border-radius:999px;border:1px solid rgba(56,189,248,0.4);background:rgba(15,23,42,0.8);color:#bae6fd;font-size:11px;font-weight:700;cursor:pointer;">Пропустить →</button>';
+        + '<div style="font-size:1.375rem;font-weight:900;letter-spacing:0.06em;">AMK SkillHub <span style="color:#38bdf8;">× NyVor</span></div>'
+        + '<div style="font-size:0.75rem;color:#94a3b8;letter-spacing:0.14em;text-transform:uppercase;">Будущее начинается с навыков · THE FUTURE BEGINS WITH SKILLS</div>'
+        + '<button type="button" id="amk-splash-skip" style="margin-top:8px;padding:6px 16px;border-radius:999px;border:1px solid rgba(56,189,248,0.4);background:rgba(15,23,42,0.8);color:#bae6fd;font-size:0.6875rem;font-weight:700;cursor:pointer;">Пропустить →</button>';
       document.body.appendChild(overlay);
       var closeSplash = function () {
         if (!overlay.parentNode) return;
@@ -630,8 +630,8 @@
       sc.async = false; // выполнить строго по порядку: сначала skilly.js, потом mascot.js
       document.head.appendChild(sc);
     }
-    if (!window.AMKSkilly && !document.querySelector('script[src*="js/skilly.js"]')) add('amk-skilly-lib', 'js/skilly.js?v=1');
-    add('amk-skilly-js', 'js/mascot.js?v=4');
+    if (!window.AMKSkilly && !document.querySelector('script[src*="js/skilly.js?v=2"]')) add('amk-skilly-lib', 'js/skilly.js?v=2');
+    add('amk-skilly-js', 'js/mascot.js?v=5');
   }
 
   if (document.readyState === 'loading') {

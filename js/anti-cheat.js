@@ -111,7 +111,7 @@
       'border:1.5px solid rgba(244, 63, 94, 0.55)',
       'box-shadow:0 20px 50px -15px rgba(244, 63, 94, 0.45), 0 0 0 1px rgba(255,255,255,0.06)',
       'color:#f8fafc',
-      'font-size:12px',
+      'font-size:0.75rem',
       'line-height:1.45',
       'backdrop-filter:blur(16px)',
       'display:none',
@@ -131,11 +131,11 @@
     const iconColor = isSevere ? '#fb7185' : '#fbbf24';
     const score = computeTrustScore();
     el.innerHTML = `
-      <span class="material-symbols-outlined" style="color:${iconColor};font-size:22px;flex-shrink:0;margin-top:1px;">${isSevere ? 'gpp_bad' : 'warning'}</span>
+      <span class="material-symbols-outlined" style="color:${iconColor};font-size:1.375rem;flex-shrink:0;margin-top:1px;">${isSevere ? 'gpp_bad' : 'warning'}</span>
       <div style="min-width:0;flex:1;">
-        <div style="font-weight:800;font-size:12px;color:${iconColor};letter-spacing:0.02em;">${escapeText(title)}</div>
+        <div style="font-weight:800;font-size:0.75rem;color:${iconColor};letter-spacing:0.02em;">${escapeText(title)}</div>
         <div style="color:#e2e8f0;margin-top:3px;">${escapeText(message)}</div>
-        <div style="margin-top:6px;font-family:monospace;font-size:10px;color:#94a3b8;">
+        <div style="margin-top:6px;font-family:monospace;font-size:0.625rem;color:#94a3b8;">
           Индекс самостоятельности: <strong style="color:${getStatusMeta(score).color};">${score}%</strong> · Фиксируется для ИИ-проверки
         </div>
       </div>
@@ -160,21 +160,21 @@
       <div style="max-width:440px;width:100%;background:#0f172a;border:1.5px solid rgba(244,63,94,0.6);border-radius:24px;padding:24px;color:#f8fafc;box-shadow:0 24px 64px rgba(0,0,0,0.6);">
         <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
           <div style="width:44px;height:44px;border-radius:14px;background:rgba(244,63,94,0.18);border:1px solid rgba(244,63,94,0.45);display:flex;align-items:center;justify-content:center;color:#fb7185;flex-shrink:0;">
-            <span class="material-symbols-outlined" style="font-size:26px;">gpp_bad</span>
+            <span class="material-symbols-outlined" style="font-size:1.625rem;">gpp_bad</span>
           </div>
           <div>
-            <div style="font-size:11px;font-family:monospace;color:#fb7185;font-weight:800;text-transform:uppercase;">AMK Anti-Cheat Proctoring</div>
-            <h3 style="margin:2px 0 0;font-size:16px;font-weight:800;color:#fff;">Зафиксированы частые уходы со вкладки</h3>
+            <div style="font-size:0.6875rem;font-family:monospace;color:#fb7185;font-weight:800;text-transform:uppercase;">AMK Anti-Cheat Proctoring</div>
+            <h3 style="margin:2px 0 0;font-size:1rem;font-weight:800;color:#fff;">Зафиксированы частые уходы со вкладки</h3>
           </div>
         </div>
-        <p style="font-size:13px;color:#cbd5e1;line-height:1.55;margin:0 0 14px;">
+        <p style="font-size:0.8125rem;color:#cbd5e1;line-height:1.55;margin:0 0 14px;">
           Вы покидали страницу урока уже <strong>${state.tabSwitches} раз(а)</strong> (всего вне урока: <strong>${state.awaySeconds} сек</strong>).
           Текущий индекс честности снижен до <strong style="color:#fb7185;">${score}%</strong>.
         </p>
-        <p style="font-size:12px;color:#94a3b8;line-height:1.5;margin:0 0 18px;padding:10px 12px;border-radius:12px;background:rgba(244,63,94,0.08);border:1px solid rgba(244,63,94,0.22);">
+        <p style="font-size:0.75rem;color:#94a3b8;line-height:1.5;margin:0 0 18px;padding:10px 12px;border-radius:12px;background:rgba(244,63,94,0.08);border:1px solid rgba(244,63,94,0.22);">
           При низком индексе самостоятельности ИИ-экзаменатор автоматически ограничивает итоговую оценку и ставит пометку в зачётке. Пожалуйста, выполняйте урок самостоятельно в этой вкладке.
         </p>
-        <button type="button" id="amk-ac-strict-ok" style="width:100%;padding:11px 16px;border-radius:12px;border:none;background:linear-gradient(90deg,#e11d48,#f43f5e);color:#fff;font-weight:800;font-size:13px;cursor:pointer;">
+        <button type="button" id="amk-ac-strict-ok" style="width:100%;padding:11px 16px;border-radius:12px;border:none;background:linear-gradient(90deg,#e11d48,#f43f5e);color:#fff;font-weight:800;font-size:0.8125rem;cursor:pointer;">
           Понятно, продолжаю самостоятельно
         </button>
       </div>
@@ -191,12 +191,12 @@
     const meta = getStatusMeta(score);
     const evRows = state.events.length
       ? state.events.slice(-10).reverse().map(ev => `
-          <div style="display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);font-size:11px;">
+          <div style="display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);font-size:0.6875rem;">
             <span style="color:#e2e8f0;">${escapeText(ev.detail)}</span>
             <span style="font-family:monospace;color:#94a3b8;shrink:0;">${escapeText(ev.time)}</span>
           </div>
         `).join('')
-      : '<div style="font-size:12px;color:#34d399;padding:10px;border-radius:12px;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.25);">✓ Нарушений не зафиксировано. Вы проходите урок честно и самостоятельно!</div>';
+      : '<div style="font-size:0.75rem;color:#34d399;padding:10px;border-radius:12px;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.25);">✓ Нарушений не зафиксировано. Вы проходите урок честно и самостоятельно!</div>';
 
     const overlay = document.createElement('div');
     overlay.id = 'amk-ac-log-modal';
@@ -205,33 +205,33 @@
       <div style="max-width:460px;width:100%;background:#0f172a;border:1px solid ${meta.border};border-radius:24px;padding:22px;color:#f8fafc;box-shadow:0 24px 64px rgba(0,0,0,0.6);">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;">
           <div style="display:flex;align-items:center;gap:10px;">
-            <span class="material-symbols-outlined" style="color:${meta.color};font-size:24px;">${meta.icon}</span>
+            <span class="material-symbols-outlined" style="color:${meta.color};font-size:1.5rem;">${meta.icon}</span>
             <div>
-              <div style="font-size:10px;font-family:monospace;color:#94a3b8;text-transform:uppercase;font-weight:700;">AMK Anti-Cheat Proctoring</div>
-              <div style="font-size:15px;font-weight:800;color:#fff;">Индекс честности: <span style="color:${meta.color};">${score}%</span></div>
+              <div style="font-size:0.625rem;font-family:monospace;color:#94a3b8;text-transform:uppercase;font-weight:700;">AMK Anti-Cheat Proctoring</div>
+              <div style="font-size:0.9375rem;font-weight:800;color:#fff;">Индекс честности: <span style="color:${meta.color};">${score}%</span></div>
             </div>
           </div>
           <button type="button" id="amk-ac-log-close" style="background:rgba(255,255,255,0.08);border:none;color:#cbd5e1;width:32px;height:32px;border-radius:10px;cursor:pointer;font-weight:800;">✕</button>
         </div>
-        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px;font-size:11px;">
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px;font-size:0.6875rem;">
           <div style="padding:10px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);">
             <div style="color:#94a3b8;">Уходов со вкладки</div>
-            <div style="font-family:monospace;font-size:15px;font-weight:800;color:${state.tabSwitches ? '#fbbf24' : '#34d399'};">${state.tabSwitches} (${state.awaySeconds}с)</div>
+            <div style="font-family:monospace;font-size:0.9375rem;font-weight:800;color:${state.tabSwitches ? '#fbbf24' : '#34d399'};">${state.tabSwitches} (${state.awaySeconds}с)</div>
           </div>
           <div style="padding:10px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);">
             <div style="color:#94a3b8;">Попыток вставки</div>
-            <div style="font-family:monospace;font-size:15px;font-weight:800;color:${state.pasteAttempts ? '#fb7185' : '#34d399'};">${state.pasteAttempts}</div>
+            <div style="font-family:monospace;font-size:0.9375rem;font-weight:800;color:${state.pasteAttempts ? '#fb7185' : '#34d399'};">${state.pasteAttempts}</div>
           </div>
           <div style="padding:10px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);">
             <div style="color:#94a3b8;">Копирований / DevTools</div>
-            <div style="font-family:monospace;font-size:15px;font-weight:800;color:${(state.copyAttempts + state.devtoolsAttempts) ? '#fbbf24' : '#34d399'};">${state.copyAttempts} / ${state.devtoolsAttempts}</div>
+            <div style="font-family:monospace;font-size:0.9375rem;font-weight:800;color:${(state.copyAttempts + state.devtoolsAttempts) ? '#fbbf24' : '#34d399'};">${state.copyAttempts} / ${state.devtoolsAttempts}</div>
           </div>
           <div style="padding:10px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);">
             <div style="color:#94a3b8;">Ручной набор клавиш</div>
-            <div style="font-family:monospace;font-size:15px;font-weight:800;color:#38bdf8;">${state.keystrokes}</div>
+            <div style="font-family:monospace;font-size:0.9375rem;font-weight:800;color:#38bdf8;">${state.keystrokes}</div>
           </div>
         </div>
-        <div style="font-size:11px;font-weight:700;color:#94a3b8;margin-bottom:6px;">Журнал контроля</div>
+        <div style="font-size:0.6875rem;font-weight:700;color:#94a3b8;margin-bottom:6px;">Журнал контроля</div>
         <div style="display:flex;flex-direction:column;gap:6px;max-height:170px;overflow-y:auto;">${evRows}</div>
       </div>
     `;

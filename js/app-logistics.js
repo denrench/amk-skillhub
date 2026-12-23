@@ -832,9 +832,9 @@
     modal.style.cssText = `border-radius:18px;width:100%;max-width:${maxW};max-height:88vh;display:flex;flex-direction:column;overflow:hidden;margin:auto;opacity:0;transform:scale(0.95) translateY(8px);transition:opacity 220ms cubic-bezier(0.22, 1, 0.36, 1), transform 220ms cubic-bezier(0.22, 1, 0.36, 1);`;
     modal.innerHTML = `
       <div class="edu-modal-header px-6 py-4 flex items-center justify-between shrink-0" style="padding:16px 22px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;gap:12px;">
-        <h3 id="edu-modal-title" class="edu-modal-title font-bold text-base flex items-center gap-2" style="margin:0;font-weight:800;font-size:16px;display:flex;align-items:center;gap:8px;">${escapeHtml(title)}</h3>
+        <h3 id="edu-modal-title" class="edu-modal-title font-bold text-base flex items-center gap-2" style="margin:0;font-weight:800;font-size:1rem;display:flex;align-items:center;gap:8px;">${escapeHtml(title)}</h3>
         <button type="button" onclick="closeModal()" aria-label="Закрыть окно" class="edu-modal-close rounded-xl flex items-center justify-center transition-colors" style="width:40px;height:40px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;">
-          <span class="material-symbols-outlined text-[20px]" style="font-size:20px;">close</span>
+          <span class="material-symbols-outlined text-[20px]" style="font-size:1.25rem;">close</span>
         </button>
       </div>
       <div class="edu-modal-body p-6 overflow-y-auto overscroll-contain space-y-4 text-sm flex-1" style="padding:22px;overflow-y:auto;flex:1;">
@@ -2389,7 +2389,7 @@
     if (!document.body || document.querySelector('footer')) return;
     const f = document.createElement('footer');
     f.className = 'amk-unified-footer';
-    f.style.cssText = 'margin-top:auto;padding:18px 20px;border-top:1px solid rgba(255,255,255,0.08);background:rgba(6,11,24,0.85);color:#94a3b8;font-size:12px;';
+    f.style.cssText = 'margin-top:auto;padding:18px 20px;border-top:1px solid rgba(255,255,255,0.08);background:rgba(6,11,24,0.85);color:#94a3b8;font-size:0.75rem;';
     f.innerHTML = '<div style="max-width:1280px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">'
       + '<span><strong style="color:#f8fafc;">AMK SkillHub × NyVor</strong> · Алматинский многопрофильный колледж · Данилов Данил (ПО25-2Б) · Алматы, 2026</span>'
       + '<span style="display:flex;gap:14px;flex-wrap:wrap;">'

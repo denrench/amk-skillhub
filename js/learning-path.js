@@ -96,22 +96,22 @@
 
   // Уроки, переписанные в формате v2 (lesson.html). Значение — версия файла урока для сброса кеша.
   const V2 = {
-    'automechanic:1': 1,
-    'automechanic:2': 1,
-    'automechanic:3': 1,
-    'automechanic:4': 1,
+    'automechanic:1': 2,
+    'automechanic:2': 2,
+    'automechanic:3': 2,
+    'automechanic:4': 2,
     'automechanic:5': 1,
     'automechanic:6': 1,
     'automechanic:7': 1,
     'automechanic:8': 1,
     'automechanic:9': 1,
-    'automechanic:10': 1,
+    'automechanic:10': 2,
     'automechanic:11': 1,
     'automechanic:12': 1,
     'automechanic:13': 1,
     'automechanic:14': 1,
-    'automechanic:15': 1,
-    'automechanic:16': 1,
+    'automechanic:15': 2,
+    'automechanic:16': 2,
     'automechanic:17': 1,
     'automechanic:18': 1,
     'automechanic:19': 1,
@@ -161,7 +161,7 @@
     style.textContent = `
       .lpath-gate{max-width:640px;margin:48px auto;padding:28px;border-radius:24px;background:rgba(15,23,42,.92);border:1px solid rgba(99,102,241,.4);color:#e2e8f0;box-shadow:0 20px 60px rgba(0,0,0,.35);font-family:inherit}
       .lpath-gate h2{margin:6px 0 10px;font-size:1.35rem;line-height:1.3;color:#fff;font-weight:800}
-      .lpath-eyebrow{margin:0;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#67e8f9}
+      .lpath-eyebrow{margin:0;font-size:.79rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#67e8f9}
       .lpath-text{margin:0 0 18px;color:#94a3b8;line-height:1.6;font-size:.92rem}
       .lpath-steps{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:16px}
       .lpath-step{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-size:.78rem;font-weight:700;border:1px solid rgba(148,163,184,.3);color:#cbd5e1}

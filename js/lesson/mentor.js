@@ -49,7 +49,7 @@
       ui.msgs, ui.chips, form);
     document.getElementById('lv-app').querySelector('.lv-body').append(panel);
     ui.panel = panel;
-    if (window.matchMedia('(min-width: 1180px)').matches) panel.classList.add('is-open');
+    if (window.matchMedia('(min-width: 1180px)').matches && !document.body.classList.contains('lv-board')) panel.classList.add('is-open');
     window.AMKAI.status().then((s) => { ai = s; drawStatus(); }).catch(() => { ai = { ok: false, reason: 'error' }; drawStatus(); });
     document.addEventListener('amk:auth', () => window.AMKAI.status(true).then((s) => { ai = s; drawStatus(); }));
   }

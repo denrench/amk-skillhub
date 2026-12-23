@@ -298,8 +298,8 @@ AMKLessonV2.define({
         css.textContent = `.am-lab-top{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:20px;align-items:center}
 .am-lab-g{display:grid;place-items:center;padding:10px;border-radius:16px;background:var(--nv-bg-2)}
 .am-lab-ctrl{display:grid;gap:8px;align-content:start}.am-cyls{display:flex;flex-wrap:wrap;gap:6px}
-.am-strokes{font:600 13px var(--nv-font-mono);color:var(--nv-muted);min-height:20px}
-.am-table{width:100%;border-collapse:collapse;margin:18px 0 10px;font:500 14px var(--nv-font-mono)}
+.am-strokes{font:600 calc(13px * var(--lv-k, 1)) var(--nv-font-mono);color:var(--nv-muted);min-height:20px}
+.am-table{width:100%;border-collapse:collapse;margin:18px 0 10px;font:500 calc(14px * var(--lv-k, 1)) var(--nv-font-mono)}
 .am-table th,.am-table td{padding:8px;border-bottom:1px solid var(--nv-line);text-align:center}.am-table th:first-child{text-align:left;font-family:var(--nv-font-sans);color:var(--nv-muted);font-weight:600}
 .am-table td.low{color:var(--nv-err);font-weight:700}
 @media(max-width:620px){.am-lab-top{grid-template-columns:1fr}}`;

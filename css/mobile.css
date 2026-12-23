@@ -18,7 +18,7 @@ a, button, [role="button"], summary, label { -webkit-tap-highlight-color: rgba(9
   /* :root повышает специфичность, чтобы перебить .text-[10px] и прочие утилиты */
   :root input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
   :root select,
-  :root textarea { font-size: 16px !important; }
+  :root textarea { font-size: 1rem !important; }
 }
 
 @media (max-width: 640px) {
@@ -46,12 +46,12 @@ a, button, [role="button"], summary, label { -webkit-tap-highlight-color: rgba(9
   :root[data-theme] button.px-2\.5.py-1 { min-height: 36px; }
 
   /* ---------- Читаемость: 9–10px → 11–12px ---------- */
-  .text-\[9px\] { font-size: 11px !important; }
-  .text-\[10px\] { font-size: 11px !important; }
-  .text-\[11px\] { font-size: 12px !important; }
-  :root[data-theme] .lang-dot { font-size: 12px !important; }
-  :root[data-theme] .pr-tab-course { font-size: 11.5px !important; }
-  :root[data-theme] .lp-lock-hint { font-size: 11.5px !important; }
+  .text-\[9px\] { font-size: 0.7812rem !important; }
+  .text-\[10px\] { font-size: 0.7812rem !important; }
+  .text-\[11px\] { font-size: 0.75rem !important; }
+  :root[data-theme] .lang-dot { font-size: 0.75rem !important; }
+  :root[data-theme] .pr-tab-course { font-size: 0.7812rem !important; }
+  :root[data-theme] .lp-lock-hint { font-size: 0.7812rem !important; }
 
   /* ---------- Главная ---------- */
   /* Кнопки героя: в одну колонку на всю ширину (было: 2 колонки, вторая переносилась) */
@@ -66,7 +66,7 @@ a, button, [role="button"], summary, label { -webkit-tap-highlight-color: rgba(9
   :root[data-theme] .lp-footer { padding-bottom: env(safe-area-inset-bottom, 0); }
 
   /* ---------- Скилли-гид: пузырь короче, не закрывает пол-экрана ---------- */
-  #skg .skl-say { max-width: 190px; font-size: 13px; }
+  #skg .skl-say { max-width: 190px; font-size: 0.8125rem; }
 }
 
 /* Шапки страниц на Tailwind (инструменты, кабинеты, тарифы…): кнопок справа много,
@@ -77,7 +77,7 @@ a, button, [role="button"], summary, label { -webkit-tap-highlight-color: rgba(9
 
 /* Очень узкие экраны (iPhone SE, 320–360px) */
 @media (max-width: 360px) {
-  :root[data-theme] .topbar .brand { font-size: 15px; }
+  :root[data-theme] .topbar .brand { font-size: 0.9375rem; }
   :root[data-theme] .lang-dot { min-width: 34px !important; }
   .container { padding-left: 12px !important; padding-right: 12px !important; }
 }
