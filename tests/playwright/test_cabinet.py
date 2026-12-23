@@ -115,7 +115,28 @@ def t_gradebook(browser, base):
             c.close()
 
 
+def t_tutor_window(browser, base):
+    """Окно «AI Тьютор» в практикуме: ответ приходит от функции ai-mentor, без старого сервера и без почты студента."""
+    for works in (True, False):
+        c, p = page(browser, base, 'tasks.html?specialty=automechanic')
+        try:
+            p.wait_for_function('window.AMKCloud && AMKCloud.user() && window.openAiTutorModal', timeout=15000)
+            if works:
+                p.evaluate("() => { __fakeFunctions['ai-mentor'] = (b) => b.mode === 'ping' ? {ok:true, model:'m'} : {ok:true, model:'m', reply:'Проверьте зазор'}; }")
+            p.evaluate('() => { openAiTutorModal(); }')
+            p.fill('#edu-ai-chat-input', 'Как мерить?')
+            p.press('#edu-ai-chat-input', 'Enter')
+            want = 'Проверьте зазор' if works else 'ещё не подключён'
+            p.wait_for_function('t => document.querySelector("#edu-ai-chat-box").innerText.includes(t)', arg=want, timeout=10000)
+            sent = p.evaluate("JSON.stringify(__fakeCalls.filter(x => x.fn === 'ai-mentor'))")
+            check('s@test.local' not in sent, 'почта студента ушла в ИИ')
+            check(not [f for f in c.failed if '/api/ai' in f], 'запрос к старому серверу')
+        finally:
+            c.close()
+
+
 TESTS = [
+    ('ИИ: окно наставника в практикуме', t_tutor_window),
     ('кабинет: прогресс, долги, оценки, группа', t_cabinet),
     ('кабинет: гость, ошибка, без группы, преподаватель', t_cabinet_states),
     ('журнал: оценка с устройства уходит в облако', t_local_result_reaches_cabinet),

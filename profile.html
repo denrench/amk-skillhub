@@ -57,12 +57,12 @@
   </style>
 
   <script src="js/courses-catalog-lite.js"></script>
-  <script src="js/app-logistics.js?v=15"></script>
+  <script src="js/app-logistics.js?v=16"></script>
   <link rel="stylesheet" href="css/style.css"/>
   <link rel="stylesheet" href="css/components.css?v=1"/>
   <link rel="stylesheet" href="css/workshop.css?v=1">
   <script src="js/theme.js?v=28"></script>
-  <script src="js/i18n.js?v=20"></script>
+  <script src="js/i18n.js?v=21"></script>
   <link rel="stylesheet" href="css/photoreal-tools.css?v=27">
   <link rel="stylesheet" href="css/calm.css?v=5">
   <link rel="stylesheet" href="css/mobile.css?v=2">
@@ -351,7 +351,7 @@
             </div>
             <h3 class="font-extrabold text-xl leading-snug text-white">Именной сертификат и выписка оценок AMK SkillHub</h3>
             <p class="text-xs text-slate-300 leading-relaxed">
-              Документ формируется автоматически на ваше ФИО с указанием всех сданных уроков, оценок Gemini AI, итогового среднего балла и уникального номера для проверки подлинности.
+              Документ формируется автоматически на ваше ФИО с указанием всех сданных уроков, оценок ИИ, итогового среднего балла и уникального номера для проверки подлинности.
             </p>
             <div class="p-3.5 rounded-2xl bg-black/35 border border-white/10 flex items-center justify-between text-xs">
               <div>
@@ -799,7 +799,7 @@
         const badges = [
           { icon: 'rocket_launch', title: 'Старт в AMK', desc: 'Аккаунт активирован', ok: true, col: '#38bdf8' },
           { icon: 'psychology', title: 'Зачёт от ИИ', desc: 'Сдан первый урок ИИ', ok: passedCount >= 1, col: '#34d399' },
-          { icon: 'stars', title: 'Отличник 5/5', desc: 'Оценка 5 от Gemini AI', ok: hasFive || avgPct >= 88, col: '#fbbf24' },
+          { icon: 'stars', title: 'Отличник 5/5', desc: 'Оценка 5 от ИИ', ok: hasFive || avgPct >= 88, col: '#fbbf24' },
           { icon: 'bolt', title: 'Марафон 3+', desc: 'Пройдено 3+ уроков', ok: passedCount >= 3, col: '#c084fc' },
           { icon: 'workspace_premium', title: 'Профи курса', desc: 'Средний балл ≥ 4.5', ok: avg5 >= 4.5 && passedCount >= 2, col: '#f472b6' },
           { icon: 'school', title: 'Выпускник', desc: 'Все 20 модулей курса', ok: passedCount >= 20, col: '#2dd4bf' }
@@ -815,7 +815,7 @@
         `).join('');
       }
 
-      // Merge local Gemini AI grades into transcript table if empty
+      // Merge local grades into transcript table if empty
       const tbody = document.getElementById('profile-transcript-tbody');
       if (tbody && localGrades.length && (!tbody.children.length || tbody.textContent.includes('ещё не сдали'))) {
         tbody.innerHTML = localGrades.map(g => `
@@ -824,7 +824,7 @@
             <td class="p-4 text-slate-300 font-mono uppercase text-[11px]">${escapeHtml(g.specialty)}</td>
             <td class="p-4 font-mono font-black text-emerald-400">Оценка ${g.grade_5} (${g.score_100}%)</td>
             <td class="p-4"><span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold">Проверено ИИ</span></td>
-            <td class="p-4 text-slate-300 max-w-xs truncate">${escapeHtml(g.feedback || 'Зачтено Gemini AI')}</td>
+            <td class="p-4 text-slate-300 max-w-xs truncate">${escapeHtml(g.feedback || 'Зачтено')}</td>
           </tr>
         `).join('');
       }

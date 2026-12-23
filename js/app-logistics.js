@@ -1167,6 +1167,20 @@
     openModal(tr('modal.notifications.title', '🔔 Центр уведомлений'), `<div class="space-y-2.5">${listHtml}</div>`);
   }
 
+  // Клиент ИИ (js/lesson/ai-client.js) нужен только в этом окне — грузим по требованию
+  let aiClientP = null;
+  function loadAiClient() {
+    if (window.AMKAI) return Promise.resolve(window.AMKAI);
+    if (!aiClientP) aiClientP = new Promise((resolve, reject) => {
+      const el = document.createElement('script');
+      el.src = 'js/lesson/ai-client.js?v=2';
+      el.onload = () => resolve(window.AMKAI);
+      el.onerror = () => { aiClientP = null; reject(new Error('ai-client')); };
+      document.head.appendChild(el);
+    });
+    return aiClientP;
+  }
+
   async function openAiTutorModal() {
     const user = getActiveUser();
     const spec = window.currentSpec || (user && user.specialty_slug) || 'it';
@@ -1177,10 +1191,10 @@
         <div class="px-4 py-2.5 border-b border-white/10 flex items-center justify-between gap-2 bg-indigo-950/30">
           <div class="flex items-center gap-2 text-xs">
             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span class="font-bold text-slate-100">Gemini AI Наставник</span>
+            <span class="font-bold text-slate-100">ИИ-наставник</span>
             <span class="text-slate-400">· ${escapeHtml(locTitle)}</span>
           </div>
-          <span id="edu-ai-modal-status" class="text-[11px] text-emerald-300 font-semibold">Онлайн</span>
+          <span id="edu-ai-modal-status" class="text-[11px] text-emerald-300 font-semibold">Проверяем связь…</span>
         </div>
         <div id="edu-ai-chat-box" class="flex-1 p-4 overflow-y-auto space-y-3 text-sm" role="log" aria-label="Диалог с AI Тьютором">
           <article class="rounded-2xl border border-indigo-500/30 bg-indigo-950/40 p-3.5 max-w-[90%]">
@@ -1216,7 +1230,7 @@
       }
       const label = document.createElement('div');
       label.className = role === 'user' ? 'text-[10px] font-bold text-indigo-100 mb-1' : 'text-[11px] font-bold text-cyan-300 mb-1';
-      label.textContent = role === 'user' ? 'Вы' : 'AI Тьютор · Gemini';
+      label.textContent = role === 'user' ? 'Вы' : 'ИИ-наставник';
       const p = document.createElement('p');
       p.className = 'text-xs sm:text-sm whitespace-pre-wrap break-words leading-relaxed m-0';
       p.textContent = text;
@@ -1225,6 +1239,11 @@
       box.scrollTop = box.scrollHeight;
       return item;
     }
+
+    const history = [];
+    loadAiClient().then((AI) => AI.status()).then((st) => {
+      if (statusEl) statusEl.textContent = st.ok ? 'На связи' : window.AMKAI.reasonText(st.reason);
+    }).catch(() => { if (statusEl) statusEl.textContent = 'Недоступен'; });
 
     async function askAi(question) {
       if (!question || (sendBtn && sendBtn.disabled)) return;
@@ -1235,26 +1254,15 @@
       const thinking = appendBubble('ai', 'Анализирую вопрос и контекст курса...');
 
       try {
-        const base = typeof apiBase === 'function' ? apiBase() : '';
-        const res = await fetch(base + '/api/ai/tutor', {
-          method: 'POST',
-          credentials: 'include',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            question,
-            specialty: spec,
-            lesson_id: 1,
-            course_title: locTitle,
-            user_id: user ? user.id : undefined,
-            user_email: user ? user.email : undefined,
-            block_context: `Курс: ${locTitle} (${spec}). Режим наставника AMK SkillHub.`
-          })
+        const AI = await loadAiClient();
+        const r = await AI.mentor({
+          mode: 'chat', message: question, history: history.slice(-6),
+          lesson: { spec, title: locTitle }, block: { type: 'course', title: 'Общие вопросы по курсу' }
         });
-        const data = await res.json().catch(() => ({}));
         thinking.remove();
-        const reply = data.answer || data.reply || data.message || data.error || 'Не удалось получить ответ от AI. Попробуйте уточнить вопрос.';
-        appendBubble('ai', reply);
-        if (statusEl) statusEl.textContent = data.provider ? `Онлайн (${data.provider})` : 'Онлайн';
+        appendBubble('ai', r.ok ? r.reply : r.reasonText);
+        if (r.ok) history.push({ role: 'user', content: question }, { role: 'assistant', content: r.reply });
+        if (statusEl) statusEl.textContent = r.ok ? 'На связи' : 'Недоступен';
       } catch (err) {
         thinking.remove();
         appendBubble('ai', 'Не удалось связаться с сервером AI. Проверьте подключение и попробуйте ещё раз.');
@@ -2309,7 +2317,7 @@
     }).join('');
     openModal(trRm('modal.roadmap.title', '🚀 Дорожная карта курса: ' + locCourseShort, { course: locCourseShort }), `
       <div class="space-y-4 text-xs">
-        <p class="text-slate-300">${escRm(trRm('modal.roadmap.subtitle', 'Персональная траектория из 20 интерактивных уроков AMK SkillHub с лабораторными симуляторами и проверкой решений через Gemini AI.'))}</p>
+        <p class="text-slate-300">${escRm(trRm('modal.roadmap.subtitle', 'Персональная траектория из 20 интерактивных уроков AMK SkillHub с лабораторными симуляторами и проверкой решений через ИИ.'))}</p>
         <div class="space-y-2.5 max-h-[60vh] overflow-y-auto pr-1">
           ${nodesHtml}
         </div>

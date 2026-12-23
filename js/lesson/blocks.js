@@ -324,7 +324,7 @@
       status.textContent = 'Проверяем решение…';
       const ev = await window.AMKAI.evaluate({
         spec: api.lesson.spec, num: api.lesson.num, title: api.lesson.title,
-        task: K.stripTags(b.task), criteria: b.criteria, rubric: b.rubric, solution: val, elapsed: api.elapsed(),
+        task: K.stripTags(b.task) + (b.data ? '\n\nДанные к заданию:\n' + b.data.map(([k, v]) => `${k}: ${K.stripTags(String(v))}`).join('\n') : ''), criteria: b.criteria, rubric: b.rubric, solution: val, elapsed: api.elapsed(),
         context: { hints_used: st.hints }
       });
       // Подсказки снижают максимум: каждая −5 баллов
@@ -362,6 +362,7 @@
       if (ev.improvements && ev.improvements.length) box.append(h('ul.lv-crit-rep', ev.improvements.map((s) => h('li.bad', '✗ ', s))));
     }
     box.append(h('p.lv-integrity-line', `Честность ${ev.trust_score}% · ${ev.time_analysis || ''}`));
+    if (ai) box.append(h('p.lv-muted', 'Работу проверил ИИ, он может ошибаться. Если не согласны с оценкой, покажите работу преподавателю: он видит её в журнале проверок.'));
     if (!ai) box.append(h('p.lv-muted', 'Автопроверка ищет в ответе признаки каждого пункта. Итоговую оценку может пересмотреть преподаватель в журнале проверок.'));
     return box;
   }

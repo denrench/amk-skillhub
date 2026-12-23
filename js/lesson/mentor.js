@@ -169,7 +169,7 @@
     if (r.ok) {
       history.push({ role: 'user', content: text || LABELS[mode] }, { role: 'assistant', content: r.reply });
       history = history.slice(-10);
-      say('bot', md(r.reply), `ИИ · ${r.model || 'Gemini'}`);
+      say('bot', md(r.reply), `ИИ · ${r.model || 'наставник'}`);
     } else {
       ai = { ok: false, reason: r.reason };
       drawStatus();

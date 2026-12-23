@@ -2,7 +2,7 @@
  * AMK SkillHub · клиент ИИ (проверка практики и наставник урока)
  *
  * ИИ работает только на сервере: Supabase Edge Function `ai-mentor` (supabase/functions/ai-mentor).
- * Ключ Gemini хранится в секретах Supabase, в браузер не попадает. Функция пускает только
+ * Модель работает в Cloudflare Workers AI, её ключ хранится в секретах Supabase, в браузер не попадает. Функция пускает только
  * вошедших пользователей (JWT сессии) и считает лимит запросов.
  *
  * Если функция не развёрнута, пользователь не вошёл или лимит исчерпан:
@@ -88,7 +88,7 @@
     const call = c.functions.invoke(FN, { body }).then(({ data, error }) => {
       if (error) {
         const st = error.context && error.context.status;
-        return { ok: false, reason: ({ 404: 'not-deployed', 429: 'rate-limit', 503: 'no-key', 401: 'signed-out' })[st] || (data && data.error) || error.message || 'error' };
+        return { ok: false, reason: ({ 404: 'not-deployed', 429: 'rate-limit', 503: 'no-key', 401: 'signed-out', 502: 'model-error' })[st] || (data && data.error) || error.message || 'error' };
       }
       if (!data || data.ok === false) return { ok: false, reason: (data && data.error) || 'empty' };
       return Object.assign({ ok: true }, data);
@@ -127,6 +127,7 @@
       'not-deployed': 'ИИ-сервис ещё не подключён администратором.',
       'rate-limit': 'Лимит запросов к ИИ на сегодня исчерпан.',
       'no-key': 'ИИ-сервис не настроен: нет ключа модели.',
+      'model-error': 'ИИ сейчас не отвечает, попробуйте позже.',
       timeout: 'ИИ не ответил вовремя.'
     })[r] || 'ИИ сейчас недоступен.';
   }
@@ -158,7 +159,7 @@
       elapsed_seconds: payload.elapsed || 0,
       integrity: integrity ? { trust_score: trust, events: integrity.events || integrity.summary || null } : null,
       context: payload.context || null
-    }, 45000);
+    }, 60000);
     if (r.ok && r.evaluation) {
       const ev = r.evaluation;
       const [g5, s100] = capByTrust(Math.max(2, Math.min(5, Math.round(Number(ev.grade_5) || 2))), Math.max(0, Math.min(100, Math.round(Number(ev.score_100) || 0))), trust);

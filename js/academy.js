@@ -281,7 +281,7 @@
             <p class="eyebrow">Шаг 2 — интерактивный урок</p>
             <h2 data-cta-title>${passed ? 'Учебник прочитан — урок открыт' : 'Дочитайте текст, чтобы открыть урок'}</h2>
             <p class="muted" data-cta-text>${passed
-              ? 'В уроке: игра по теме, 3D-модель, практическое задание с проверкой Gemini AI и итоговый тест. Оценка попадёт в калькулятор среднего балла.'
+              ? 'В уроке: игра по теме, 3D-модель, практическое задание с проверкой ИИ и итоговый тест. Оценка попадёт в калькулятор среднего балла.'
               : 'Урок практикума опирается на этот текст. Прочитайте его до конца в спокойном темпе — прогресс засчитывается сам. Можно также прослушать главу целиком.'}</p>
             <div class="reading-meter" ${passed ? 'hidden' : ''} style="margin-top:0.85rem;">
               <div style="display:flex;justify-content:space-between;font-size:0.84rem;font-weight:700;">
@@ -399,7 +399,7 @@
       const titleEl = root.querySelector('[data-cta-title]');
       if (titleEl) titleEl.textContent = 'Учебник прочитан — урок открыт';
       const textEl = root.querySelector('[data-cta-text]');
-      if (textEl) textEl.textContent = 'В уроке: игра по теме, 3D-модель, практическое задание с проверкой Gemini AI и итоговый тест. Оценка попадёт в калькулятор среднего балла.';
+      if (textEl) textEl.textContent = 'В уроке: игра по теме, 3D-модель, практическое задание с проверкой ИИ и итоговый тест. Оценка попадёт в калькулятор среднего балла.';
       const syncEl = root.querySelector('[data-sync]');
       if (syncEl) syncEl.textContent = '✓ Учебник прочитан. Урок практикума открыт.';
       root.querySelector('#practice-cta')?.classList.add('nv-success');

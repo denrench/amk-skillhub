@@ -498,6 +498,7 @@ create table if not exists private.ai_usage (
   count int not null default 0,
   primary key (user_id, day, kind)
 );
+alter table private.ai_usage enable row level security;
 
 create or replace function public.ai_take(p_user uuid, p_limit int, p_kind text)
 returns boolean language plpgsql security definer set search_path = public, private as $$
