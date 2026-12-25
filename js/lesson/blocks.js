@@ -157,7 +157,7 @@
       complete: (r) => api.complete(r || { score: 1 }),
       focus: api.focus, done: api.done
     };
-    const res = b.bench ? K.bench(stage, b.bench, labApi) : b.render(stage, labApi);
+    const res = b.bench ? K.bench(stage, b.bench, labApi) : b.circuit ? K.circuit(stage, b.circuit, labApi) : b.scope ? K.scope(stage, b.scope, labApi) : b.render(stage, labApi);
     return res && res.destroy;
   });
 

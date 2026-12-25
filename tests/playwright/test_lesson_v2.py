@@ -3,6 +3,7 @@ import json
 import os
 import re
 
+from answers_autoelectric import AUTOELECTRIC
 from harness import Ctx, check
 
 SHOTS = os.environ.get('AMK_SHOTS')  # папка для скриншотов (необязательно)
@@ -130,6 +131,8 @@ PRACTICE_ANSWERS = {
                           '5. Из-за износа цилиндра и колец масло попадает в камеру сгорания и сгорает — отсюда расход и сизый дым.'),
 }
 
+PRACTICE_ANSWERS.update(AUTOELECTRIC)
+
 
 def pass_block(p, spec, n, btype, lesson):
     """Проходит текущий блок «как студент», зная правильные ответы из файла урока."""
@@ -158,6 +161,9 @@ def pass_block(p, spec, n, btype, lesson):
         cur = p.evaluate("() => AMKLessonV2.get().blocks.findIndex(b => b.id === new URLSearchParams(location.search).get('b'))")
         if lesson['blocks'][cur].get('bench') is not None:
             solve_bench(p)
+            return None
+        if any(lesson['blocks'][cur].get(k) is not None for k in ('circuit', 'scope')):
+            solve_electro(p)
             return None
         ok = p.evaluate("""async (i) => {
             const b = AMKLessonV2.get().blocks[i];
@@ -264,6 +270,39 @@ def solve_bench(p):
         solve_kind(p, root, q['kind'], q['cfg'])
 
 
+def solve_electro(p):
+    """Схема с мультиметром и осциллограф: те же кнопки, точки и курсоры, что у студента."""
+    if p.locator('.lk-circ').count():
+        tasks = p.evaluate('() => document.querySelector(".lk-circ").__tasks')
+        for i, t in enumerate(tasks):
+            for k, want in t['ctl'].items():
+                if p.evaluate('(k) => !!document.querySelector(".lk-circ").__ctl[k]', k) != want:
+                    p.locator(f'.lk-circ [data-ctl="{k}"]').click()
+            p.locator(f'.lk-circ [data-mode="{t["mode"]}"]').click()
+            if t['mode'] == 'A':
+                p.locator(f'.lk-ce-part[data-part="{t["part"]}"]').dispatch_event('click')
+            else:
+                p.locator(f'.lk-ce-node[data-node="{t["a"]}"]').click()
+                p.locator(f'.lk-ce-node[data-node="{t["b"]}"]').click()
+            done = p.locator('.lk-circ tbody tr').nth(i).inner_text()
+            check('✓' in done, f'замер {i} не записан: {done!r} / {p.locator(".lk-circ .lk-bench-msg").inner_text()}')
+        root_sel = '.lk-circ'
+    else:
+        for i, (a, b) in enumerate(p.evaluate('() => document.querySelector(".lk-scope").__auto')):
+            p.locator('.lk-el-task').nth(i).click()
+            for k, v in ((0, a), (1, b)):
+                p.locator('.lk-osc-r').nth(k).evaluate('(r, v) => { r.value = v; r.dispatchEvent(new Event("input")); }', v)
+            p.locator('.lk-scope > .lk-row .lk-btn--primary').click()
+            done = p.locator('.lk-scope tbody tr').nth(i).inner_text()
+            check('✓' in done, f'курсоры {i} не записаны: {done!r} / {p.locator(".lk-scope .lk-bench-msg").inner_text()}')
+        root_sel = '.lk-scope'
+    qs = p.evaluate('(s) => document.querySelector(s).__bench.q', root_sel)
+    for k, q in enumerate(qs):
+        root = p.locator('.lk-bench-q').nth(k)
+        root.wait_for(timeout=5000)
+        solve_kind(p, root, q['kind'], q['cfg'])
+
+
 def lesson_json(p):
     return p.evaluate("""() => JSON.parse(JSON.stringify(AMKLessonV2.get(), (k, v) => typeof v === 'function' ? undefined : v))""")
 
@@ -286,7 +325,7 @@ def t_full_pass(browser, base):
                     p.locator('.lv-foot .lv-nav--primary').click()
                 p.wait_for_timeout(250)
             rec = p.evaluate(f"() => AMKGrades.get('{spec}', {n})")
-            check(rec and rec['grade_5'] >= 3, f'оценка не записана: {rec}')
+            check(rec and rec['grade_5'] >= (5 if spec == 'autoelectric' else 3), f'оценка не записана или занижена: {rec}')
             check(rec.get('answer_text') and rec['ai_report']['kind'] == 'practical', 'нет ответа практики в зачётке')
             check('breakdown' in rec['ai_report'], 'нет раскладки оценки')
             res = p.evaluate('() => AMKCloud.syncProgress()')

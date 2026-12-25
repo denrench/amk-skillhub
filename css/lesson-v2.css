@@ -411,3 +411,38 @@ body.lv-has-full { overflow: hidden; }
   .lv-page .l3d-step p { font-size: calc(14px * var(--lv-k)); }
   .lv-page .l3d-btn, .lv-page .l3d-ctrl { font-size: calc(12.5px * var(--lv-k)); }
 }
+
+/* ── Схема с мультиметром и осциллограф (js/lesson/electro.js) ── */
+.lk-ce-wrap, .lk-osc-wrap { border-radius: 16px; background: var(--nv-bg-2); border: 1px solid var(--nv-line); overflow-x: auto; margin-bottom: 16px; }
+.lk-ce { display: block; width: 100%; min-width: 560px; height: auto; }
+.lk-ce-wire { stroke: var(--nv-ink-2); stroke-width: 2.4; fill: none; }
+.lk-ce-hit { stroke: transparent; stroke-width: 26; fill: none; cursor: pointer; }
+.lk-ce-sym { fill: none; stroke: var(--nv-ink); stroke-width: 2.4; stroke-linecap: round; }
+.lk-ce-sym .bg { fill: var(--nv-bg-2); stroke: none; }
+.lk-ce-sym .m { fill: var(--nv-ink); stroke: none; font: 700 16px var(--nv-font-mono); text-anchor: middle; }
+.lk-ce-t { fill: var(--nv-ink-2); font: 600 14px var(--nv-font-sans); }
+.lk-ce-part.is-on .lk-ce-sym circle { fill: rgba(240, 194, 75, .45); }
+.lk-ce-part.is-clamp .lk-ce-wire { stroke: var(--nv-sp-elec); stroke-width: 6; }
+.lk-ce-node { cursor: pointer; outline: none; }
+.lk-ce-node .hit { fill: transparent; }
+.lk-ce-node .dot { fill: var(--nv-bg-2); stroke: var(--nv-accent); stroke-width: 3; }
+.lk-ce-node text { fill: var(--nv-ink); font: 700 15px var(--nv-font-mono); paint-order: stroke; stroke: var(--nv-bg-2); stroke-width: 4px; }
+.lk-ce-node:hover .hit, .lk-ce-node:focus-visible .hit { fill: rgba(255, 106, 43, .22); }
+.lk-ce-node.is-red .dot { fill: #e5484d; stroke: #e5484d; r: 9px; }
+.lk-ce-node.is-black .dot { fill: #111; stroke: #9aa0a6; r: 9px; }
+.lk-osc-wrap { background: #0b1410; border-color: #1d3a2b; }
+.lk-osc { display: block; width: 100%; height: auto; touch-action: pan-y; cursor: ew-resize; }
+.lk-osc .g { stroke: #1d3a2b; stroke-width: 1; }
+.lk-osc .w { fill: none; stroke-width: 2.2; stroke-linejoin: round; }
+.lk-osc path.c0 { stroke: #7ef0b2; } .lk-osc path.c1 { stroke: #ffd166; }
+.lk-osc text { font: 600 14px var(--nv-font-mono); paint-order: stroke; stroke: #0b1410; stroke-width: 4px; }
+.lk-osc text.c0 { fill: #7ef0b2; } .lk-osc text.c1 { fill: #ffd166; } .lk-osc text.ax { fill: #8fb3a1; }
+.lk-osc .cur { stroke-width: 2; stroke-dasharray: 6 4; } .lk-osc .k0 { stroke: #ff7b72; } .lk-osc .k1 { stroke: #79c0ff; }
+.lk-osc-ctl { display: grid; gap: 8px; font: 600 calc(14px * var(--lv-k)) var(--nv-font-sans); }
+.lk-osc-ctl label { display: grid; grid-template-columns: 7em 1fr; align-items: center; gap: 10px; }
+.lk-osc-r { width: 100%; min-height: 28px; accent-color: var(--nv-accent); }
+.lk-osc-read { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 12px 0; font: 500 calc(15px * var(--lv-k)) var(--nv-font-mono); font-variant-numeric: tabular-nums; }
+.lk-el-task { background: none; border: 0; padding: 6px 8px; margin: -6px -8px; border-radius: 8px; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.lk-el-task.is-sel { color: var(--nv-ink); background: var(--nv-bg-2); box-shadow: inset 3px 0 0 var(--nv-accent); }
+.lk-ce-hint { display: none; margin: -8px 0 14px; color: var(--nv-ink-2); font-size: calc(14px * var(--lv-k)); }
+@media (max-width: 620px) { .lk-ce-hint { display: block; } .lk-osc-ctl label { grid-template-columns: 1fr; gap: 2px; } }

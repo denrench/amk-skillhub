@@ -115,7 +115,27 @@
     'automechanic:17': 1,
     'automechanic:18': 1,
     'automechanic:19': 1,
-    'automechanic:20': 1
+    'automechanic:20': 1,
+    'autoelectric:1': 1,
+    'autoelectric:2': 1,
+    'autoelectric:3': 1,
+    'autoelectric:4': 1,
+    'autoelectric:5': 1,
+    'autoelectric:6': 1,
+    'autoelectric:7': 1,
+    'autoelectric:8': 1,
+    'autoelectric:9': 1,
+    'autoelectric:10': 1,
+    'autoelectric:11': 1,
+    'autoelectric:12': 1,
+    'autoelectric:13': 1,
+    'autoelectric:14': 1,
+    'autoelectric:15': 1,
+    'autoelectric:16': 1,
+    'autoelectric:17': 1,
+    'autoelectric:18': 1,
+    'autoelectric:19': 1,
+    'autoelectric:20': 1
   };
   function hasV2(spec, num) { return !!V2[key(spec, num)]; }
 
