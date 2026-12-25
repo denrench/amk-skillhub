@@ -135,7 +135,27 @@
     'autoelectric:17': 1,
     'autoelectric:18': 1,
     'autoelectric:19': 1,
-    'autoelectric:20': 1
+    'autoelectric:20': 1,
+    'hvac:1': 1,
+    'hvac:2': 1,
+    'hvac:3': 1,
+    'hvac:4': 1,
+    'hvac:5': 1,
+    'hvac:6': 1,
+    'hvac:7': 1,
+    'hvac:8': 1,
+    'hvac:9': 1,
+    'hvac:10': 1,
+    'hvac:11': 1,
+    'hvac:12': 1,
+    'hvac:13': 1,
+    'hvac:14': 1,
+    'hvac:15': 1,
+    'hvac:16': 1,
+    'hvac:17': 1,
+    'hvac:18': 1,
+    'hvac:19': 1,
+    'hvac:20': 1
   };
   function hasV2(spec, num) { return !!V2[key(spec, num)]; }
 

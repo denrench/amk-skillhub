@@ -66,7 +66,7 @@
       dev.append(h('small', ins.label || 'Прибор'), val);
       setDev = (x, u, d) => { val.textContent = fmt(x, u || ins.unit, d); };
     }
-    const msg = h('div.lk-bench-msg', { 'aria-live': 'polite' }, ready() ? 'Выберите точку замера.' : 'Сначала подготовьте автомобиль и прибор.');
+    const msg = h('div.lk-bench-msg', { 'aria-live': 'polite' }, ready() ? 'Выберите точку замера.' : 'Сначала подготовьте рабочее место и прибор.');
     const pts = h('div.lk-bench-pts');
     top.append(dev, h('div.lk-bench-side', h('small.lv-kicker2', 'Точки замера'), pts, msg));
     root.append(top);
