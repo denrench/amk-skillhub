@@ -175,7 +175,27 @@
     'it:17': 1,
     'it:18': 1,
     'it:19': 1,
-    'it:20': 1
+    'it:20': 1,
+    'graphic_design:1': 1,
+    'graphic_design:2': 1,
+    'graphic_design:3': 1,
+    'graphic_design:4': 1,
+    'graphic_design:5': 1,
+    'graphic_design:6': 1,
+    'graphic_design:7': 1,
+    'graphic_design:8': 1,
+    'graphic_design:9': 1,
+    'graphic_design:10': 1,
+    'graphic_design:11': 1,
+    'graphic_design:12': 1,
+    'graphic_design:13': 1,
+    'graphic_design:14': 1,
+    'graphic_design:15': 1,
+    'graphic_design:16': 1,
+    'graphic_design:17': 1,
+    'graphic_design:18': 1,
+    'graphic_design:19': 1,
+    'graphic_design:20': 1
   };
   function hasV2(spec, num) { return !!V2[key(spec, num)]; }
 

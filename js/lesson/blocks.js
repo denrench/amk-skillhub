@@ -175,7 +175,7 @@
     });
     // Без WebGL Three.js не нужен: сцена урока покажет текстовый разбор шагов
     l3dP = (window.THREE || !withThree ? Promise.resolve() : load('js/vendor/three.min.js'))
-      .then(() => (window.AMKLesson3D ? null : load('js/lesson-3d-demo.js?v=22')))
+      .then(() => (window.AMKLesson3D ? null : load('js/lesson-3d-demo.js?v=23')))
       .catch((e) => { l3dP = null; throw e; });
     return l3dP;
   }

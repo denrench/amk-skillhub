@@ -67,7 +67,7 @@
             g.add(sign(T, lw, lh, 640, label(n), 0, n.shape === 'sphere' ? -w / 2 - 0.1 : 0, (n.shape === 'box' || !n.shape ? d / 2 : w / 2) + 0.004));
           }
         }
-        P.def({ id: n.id, name: n.name, desc: n.desc, cat: 'Веб', exp: n.exp || [0, 0, n.at[2] * 0.9] });
+        P.def({ id: n.id, name: n.name, desc: n.desc, cat: web.cat || 'Веб', exp: n.exp || [0, 0, n.at[2] * 0.9] });
       });
       const nets = {};
       (web.links || []).forEach(([a, b, color, flow], i) => {

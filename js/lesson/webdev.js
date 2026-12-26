@@ -10,7 +10,8 @@
  *     solution: (V) => ({ 'style.css': '…' }), variants, questions, after } }
  *
  * panel: поля слева, живой макет справа, проверки по значениям.
- *   lab: { type:'lab', panel: { fields:[{ id, t, type:'num'|'sel'|'tog', … }], start:(V)=>({}), measure?: async (v,V)=>({}),
+ *   Предмет с атрибутом data-drag="полеX,полеY" внутри <svg> двигают мышью и стрелками (drag: true — подсказка об этом).
+ *   lab: { type:'lab', panel: { fields:[{ id, t, type:'num'|'sel'|'tog'|'color', hidden?, … }], start:(V)=>({}), measure?: async (v,V)=>({}),
  *     render:(v,V,m)=>'html', readouts?:(v,V,m)=>[[t, значение]], checks:[{ id, t, hint, ok:(v,V,m)=>true|'…' }], solution, … } }
  */
 (function () {
@@ -315,6 +316,23 @@ ${by(/\.css$/).map((c) => `<style>${c.replace(/<\/style/gi, '<\\/style')}</style
   }
 
   /* ── Панель свойств: числа и переключатели управляют живым макетом ── */
+  /* ── Помощники холста для уроков дизайна ── */
+  const rgb = (hex) => [1, 3, 5].map((i) => parseInt(String(hex).slice(i, i + 2), 16));
+  const lumHex = (hex) => { const v = rgb(hex).map((x) => { x /= 255; return x <= 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+  let pen = null;
+  K.gd = {
+    rgb,
+    contrast: (a, b) => { const [x, y] = [lumHex(a), lumHex(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); },
+    // Приблизительный показ краски на экране; точный цвет даёт профиль типографии
+    cmyk: (c, m, y, k) => '#' + [c, m, y].map((x) => Math.round(255 * (1 - x / 100) * (1 - k / 100)).toString(16).padStart(2, '0')).join(''),
+    art: (w, h, body, max) => `<svg viewBox="0 0 ${w} ${h}" style="display:block;width:100%;max-width:${max || w}px;${w / h > 1.15 ? `min-width:${Math.min(max || w, 560)}px;` : ''}margin:14px auto;background:#fff" font-family="system-ui,sans-serif">${body}</svg>`,
+    // Предмет, который двигают мышью, пальцем или стрелками: ids — поля X и Y
+    drag: (ids, name, body) => `<g data-drag="${ids}" tabindex="0" role="button" aria-label="${esc(name)}: двигайте стрелками">${body}</g>`,
+    width: (s, px, weight) => { pen = pen || document.createElement('canvas').getContext('2d'); if (!pen) return s.length * px * 0.55; pen.font = `${weight || 400} ${px}px system-ui,sans-serif`; return pen.measureText(s).width; },
+    hit: (a, b, gap = 0) => a.x < b.x + b.w + gap && b.x < a.x + a.w + gap && a.y < b.y + b.h + gap && b.y < a.y + a.h + gap,
+    inside: (a, b) => a.x >= b.x - 0.01 && a.y >= b.y - 0.01 && a.x + a.w <= b.x + b.w + 0.01 && a.y + a.h <= b.y + b.h + 0.01
+  };
+
   function panel(el, cfg, api) {
     const V = pickVariant(cfg, api);
     const st = api.state;
@@ -325,7 +343,7 @@ ${by(/\.css$/).map((c) => `<style>${c.replace(/<\/style/gi, '<\\/style')}</style
     const shadow = host.attachShadow({ mode: 'open' });
     const ro = h('dl.lk-panel-ro');
     const list = h('ol.lk-code-tests');
-    const msg = h('div.lk-bench-msg', { 'aria-live': 'polite' }, 'Меняйте свойства: макет обновляется сразу.');
+    const msg = h('div.lk-bench-msg', { 'aria-live': 'polite' }, cfg.drag ? 'Двигайте предметы на холсте мышью, пальцем или стрелками (Shift — быстрее). Свойства меняются вместе с ними. На телефоне широкий холст листается вбок.' : 'Меняйте свойства: макет обновляется сразу.');
     const run = h('button.lk-btn.lk-btn--primary', { type: 'button' }, 'Проверить');
     const hint = h('button.lk-btn', { type: 'button' }, 'Подсказка');
     const qbox = h('div.lk-bench-qs');
@@ -334,12 +352,49 @@ ${by(/\.css$/).map((c) => `<style>${c.replace(/<\/style/gi, '<\\/style')}</style
     const res = {};
     let m = {};
     let turn = 0;
+    // Перетаскивание: сдвиг на экране переводится в единицы холста
+    let held = null;
+    const field = (id) => cfg.fields.find((f) => f.id === id);
+    const put = (id, x) => {
+      const f = field(id);
+      if (!f) return;
+      const s = f.step || 1;
+      st.v[id] = Number(Math.min(f.max, Math.max(f.min, Math.round(x / s) * s)).toFixed(3));
+      const i = form.querySelector(`[data-f="${id}"]`);
+      if (i) i.value = st.v[id];
+    };
+    shadow.addEventListener('pointerdown', (e) => {
+      const g = e.target.closest && e.target.closest('[data-drag]');
+      if (!g) return;
+      e.preventDefault();
+      held = g.dataset.drag;
+      const [ix, iy] = held.split(',');
+      const k = g.getScreenCTM().a || 1;
+      const from = { x: e.clientX, y: e.clientY, vx: st.v[ix], vy: st.v[iy] };
+      const move = (q) => { if (ix) put(ix, from.vx + (q.clientX - from.x) / k); if (iy) put(iy, from.vy + (q.clientY - from.y) / k); draw(); };
+      const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); api.save(); };
+      window.addEventListener('pointermove', move);
+      window.addEventListener('pointerup', up);
+      window.addEventListener('pointercancel', up);
+      g.focus({ preventScroll: true });
+    });
+    shadow.addEventListener('keydown', (e) => {
+      const g = e.target.closest && e.target.closest('[data-drag]');
+      const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+      if (!g || !d) return;
+      e.preventDefault();
+      held = g.dataset.drag;
+      held.split(',').forEach((id, i) => { const f = field(id); if (f && d[i]) put(id, st.v[id] + d[i] * (f.step || 1) * (e.shiftKey ? 10 : 1)); });
+      api.save();
+      draw();
+    });
     async function draw() {
       const k = ++turn;
       const got = cfg.measure ? await cfg.measure(st.v, V) : {};
       if (k !== turn) return;
       m = got;
-      shadow.innerHTML = `<style>*{box-sizing:border-box}:host{display:block;font:16px/1.4 system-ui,sans-serif;color:#16181d}</style>${cfg.render(st.v, V, m)}`;
+      shadow.innerHTML = `<style>*{box-sizing:border-box}:host{display:block;overflow-x:auto;font:16px/1.4 system-ui,sans-serif;color:#16181d}[data-drag]{cursor:move;touch-action:none;outline:none}[data-drag]:focus-visible{outline:3px solid #2563eb;outline-offset:3px}</style>${cfg.render(st.v, V, m)}`;
+      if (held) { const t = shadow.querySelector(`[data-drag="${held}"]`); if (t && shadow.activeElement !== t) t.focus({ preventScroll: true }); }
       ro.innerHTML = '';
       (cfg.readouts ? cfg.readouts(st.v, V, m) : []).forEach(([t, x]) => ro.append(h('div', h('dt', t), h('dd', String(x)))));
     }
@@ -347,12 +402,18 @@ ${by(/\.css$/).map((c) => `<style>${c.replace(/<\/style/gi, '<\\/style')}</style
       form.innerHTML = '';
       let g = null;
       cfg.fields.forEach((f) => {
+        if (f.hidden) return; // точка есть только на холсте
         if (f.group !== g) { g = f.group; if (g) form.append(h('small.lv-kicker2', g)); }
-        const set = (x) => { st.v[f.id] = x; api.save(); draw(); };
+        const set = (x) => { held = null; st.v[f.id] = x; api.save(); draw(); };
         if (f.type === 'num') {
           const i = h('input.lk-panel-in', { type: 'number', min: f.min, max: f.max, step: f.step || 1, value: st.v[f.id], 'data-f': f.id });
           i.addEventListener('input', () => { const x = Number(i.value); if (i.value !== '' && x >= f.min && x <= f.max) set(x); });
           form.append(h('label', h('span', f.t), i, f.unit ? h('i', f.unit) : null));
+        } else if (f.type === 'color') {
+          const code2 = h('i', st.v[f.id]);
+          const i = h('input.lk-panel-in.lk-panel-color', { type: 'color', value: st.v[f.id], 'data-f': f.id });
+          i.addEventListener('input', () => { code2.textContent = i.value; set(i.value); });
+          form.append(h('label.is-color', h('span', f.t), i, code2));
         } else if (f.type === 'sel') {
           const s = h('select.lk-panel-in', { 'data-f': f.id }, f.options.map(([v, t]) => h('option', { value: v, selected: v === st.v[f.id] }, t)));
           s.addEventListener('change', () => set(s.value));

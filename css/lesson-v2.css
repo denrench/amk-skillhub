@@ -501,3 +501,5 @@ select.lk-panel-in { grid-column: 2 / -1; }
   .lk-panel-f { grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 8px 28px; }
   .lk-panel-f > :not(label) { grid-column: 1 / -1; }
 }
+.lk-panel-f label.is-color { grid-template-columns: minmax(0, 1fr) 64px 5.6em; } .lk-panel-f label.is-color i { font: 600 calc(13px * var(--lv-k)) var(--nv-font-mono); }
+.lk-panel-f .lk-panel-color { padding: 3px !important; height: 40px; cursor: pointer; }

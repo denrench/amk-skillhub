@@ -6,6 +6,7 @@ import re
 from answers_autoelectric import AUTOELECTRIC
 from answers_hvac import HVAC
 from answers_it import IT
+from answers_design import DESIGN
 from harness import Ctx, check
 
 SHOTS = os.environ.get('AMK_SHOTS')  # папка для скриншотов (необязательно)
@@ -136,6 +137,7 @@ PRACTICE_ANSWERS = {
 PRACTICE_ANSWERS.update(AUTOELECTRIC)
 PRACTICE_ANSWERS.update(HVAC)
 PRACTICE_ANSWERS.update(IT)
+PRACTICE_ANSWERS.update(DESIGN)
 
 
 def pass_block(p, spec, n, btype, lesson):
@@ -348,7 +350,7 @@ def t_full_pass(browser, base):
                     p.locator('.lv-foot .lv-nav--primary').click()
                 p.wait_for_timeout(250)
             rec = p.evaluate(f"() => AMKGrades.get('{spec}', {n})")
-            check(rec and rec['grade_5'] >= (5 if spec in ('autoelectric', 'hvac', 'it') else 3), f'оценка не записана или занижена: {rec}')
+            check(rec and rec['grade_5'] >= (5 if spec in ('autoelectric', 'hvac', 'it', 'graphic_design') else 3), f'оценка не записана или занижена: {rec}')
             check(rec.get('answer_text') and rec['ai_report']['kind'] == 'practical', 'нет ответа практики в зачётке')
             check('breakdown' in rec['ai_report'], 'нет раскладки оценки')
             res = p.evaluate('() => AMKCloud.syncProgress()')

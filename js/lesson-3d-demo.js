@@ -24,7 +24,7 @@
     'js/studio3d-mech-real.js?v=23',
     'js/studio3d-elec.js?v=12',
     'js/studio3d-cold.js?v=2',
-    'js/studio3d-web.js?v=1'
+    'js/studio3d-web.js?v=2'
   ];
   let depsPromise = null;
   function loadDeps() {
