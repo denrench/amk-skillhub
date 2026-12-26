@@ -17,6 +17,7 @@ ctx.AMKLessonV2 = ctx.window.AMKLessonV2 = { define: (x) => L.push(x) };
 ctx.LKit = ctx.window.LKit;
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync('js/lesson/electro.js', 'utf8'), ctx);
+vm.runInContext(fs.readFileSync('js/lesson/webdev.js', 'utf8'), ctx);
 fs.readdirSync(dir).sort().forEach((f) => { try { vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), ctx, { filename: f }); } catch (e) { errs.push(`${f}: ${e.message}`); } });
 
 const partNames = new Set();
@@ -50,6 +51,13 @@ for (const l of L) {
   for (const b of l.blocks) {
     if (b.type === 'theory') b.steps.forEach((s, i) => s.check && quiz(s.check, `теория ${i + 1}`));
     if (b.type === 'review') { b.questions.forEach((q) => quiz(q, 'итог')); if (!b.predict_reveal) errs.push(at('нет predict_reveal')); }
+    if (b.type === 'workshop3d' && b.scene) {
+      const ids = b.scene.web.nodes.map((n) => n.id);
+      ids.forEach((i) => partNames.add(i));
+      b.scene.steps.forEach((s) => (s.hl || []).forEach((i) => { if (!ids.includes(i)) errs.push(at(`3D: шаг подсвечивает ${i}`)); }));
+      (b.scene.web.links || []).forEach((x) => { if (!ids.includes(x[0]) || !ids.includes(x[1])) errs.push(at(`3D: связь ${x[0]}–${x[1]}`)); });
+      b.tasks.forEach((t) => t.options.forEach((o) => { if (!ids.includes(o.id)) errs.push(at(`3D: нет детали ${o.id}`)); }));
+    }
     if (b.type === 'workshop3d') b.tasks.forEach((t) => { if (!t.options.some((o) => o.id === t.part)) errs.push(at(`3D: ${t.part} нет в вариантах`)); t.options.forEach((o) => { if (!partNames.has(o.id)) errs.push(at(`3D: нет детали ${o.id}`)); }); if (!t.explain || !t.why) errs.push(at('3D: нет объяснения')); });
     if (b.type === 'challenge') (b.parts || [b]).forEach((p) => kind(p.kind, p.cfg, 'испытание'));
     if (b.type === 'practice') b.criteria.forEach((c) => {
@@ -58,6 +66,17 @@ for (const l of L) {
       (c.keys || []).forEach((k) => { if (/[\\?*^$[\]{}]/.test(k)) errs.push(at(`практика: регулярное выражение в ключе «${k}»`)); });
     });
     if (b.type !== 'lab') continue;
+    const w = b.code || b.panel;
+    if (w) {
+      w.variants.forEach((V, vi) => {
+        (w.tests || w.checks).forEach((t) => { if (!t.id || !t.t || !t.hint) errs.push(at(`код: у проверки ${t.id} нет текста или подсказки`)); });
+        const s = w.solution(V);
+        if (b.code) Object.keys(s).forEach((k) => { if (!w.files.some((f) => f.name === k && !f.ro)) errs.push(at(`код: решение меняет ${k}`)); });
+        w.questions(V, {}).forEach((q) => kind(q.kind, q.cfg, `лаборатория, вариант ${vi}`));
+        if (/undefined|NaN/.test(w.after(V))) errs.push(at('after: undefined'));
+      });
+      continue;
+    }
     const c = b.circuit || b.scope || b.bench;
     if (!c) continue;
     const log = [];

@@ -5,6 +5,7 @@ import re
 
 from answers_autoelectric import AUTOELECTRIC
 from answers_hvac import HVAC
+from answers_it import IT
 from harness import Ctx, check
 
 SHOTS = os.environ.get('AMK_SHOTS')  # папка для скриншотов (необязательно)
@@ -134,6 +135,7 @@ PRACTICE_ANSWERS = {
 
 PRACTICE_ANSWERS.update(AUTOELECTRIC)
 PRACTICE_ANSWERS.update(HVAC)
+PRACTICE_ANSWERS.update(IT)
 
 
 def pass_block(p, spec, n, btype, lesson):
@@ -166,6 +168,9 @@ def pass_block(p, spec, n, btype, lesson):
             return None
         if any(lesson['blocks'][cur].get(k) is not None for k in ('circuit', 'scope')):
             solve_electro(p)
+            return None
+        if any(lesson['blocks'][cur].get(k) is not None for k in ('code', 'panel')):
+            solve_web(p)
             return None
         ok = p.evaluate("""async (i) => {
             const b = AMKLessonV2.get().blocks[i];
@@ -272,6 +277,22 @@ def solve_bench(p):
         solve_kind(p, root, q['kind'], q['cfg'])
 
 
+def solve_web(p):
+    """Редактор кода и панель свойств: сначала проверка заготовки, затем решение и вопросы."""
+    root = '.lv-lab-stage :is(.lk-code, .lk-panel)'
+    p.wait_for_selector(root)
+    btn = p.locator(root).get_by_role('button', name='Проверить', exact=True)
+    btn.click()
+    p.wait_for_selector(root + ' .is-bad', timeout=20000)
+    p.evaluate('(s) => document.querySelector(s).__set()', root)
+    btn.click()
+    p.wait_for_function('(s) => { const r = document.querySelector(s); return !r.querySelector(".is-bad") && r.querySelector(".lk-bench-q"); }', arg=root, timeout=30000)
+    for k, q in enumerate(p.evaluate('(s) => document.querySelector(s).__bench.q', root)):
+        box = p.locator(root + ' .lk-bench-q').nth(k)
+        box.wait_for(timeout=5000)
+        solve_kind(p, box, q['kind'], q['cfg'])
+
+
 def solve_electro(p):
     """Схема с мультиметром и осциллограф: те же кнопки, точки и курсоры, что у студента."""
     if p.locator('.lk-circ').count():
@@ -327,7 +348,7 @@ def t_full_pass(browser, base):
                     p.locator('.lv-foot .lv-nav--primary').click()
                 p.wait_for_timeout(250)
             rec = p.evaluate(f"() => AMKGrades.get('{spec}', {n})")
-            check(rec and rec['grade_5'] >= (5 if spec in ('autoelectric', 'hvac') else 3), f'оценка не записана или занижена: {rec}')
+            check(rec and rec['grade_5'] >= (5 if spec in ('autoelectric', 'hvac', 'it') else 3), f'оценка не записана или занижена: {rec}')
             check(rec.get('answer_text') and rec['ai_report']['kind'] == 'practical', 'нет ответа практики в зачётке')
             check('breakdown' in rec['ai_report'], 'нет раскладки оценки')
             res = p.evaluate('() => AMKCloud.syncProgress()')

@@ -157,7 +157,7 @@
       complete: (r) => api.complete(r || { score: 1 }),
       focus: api.focus, done: api.done
     };
-    const res = b.bench ? K.bench(stage, b.bench, labApi) : b.circuit ? K.circuit(stage, b.circuit, labApi) : b.scope ? K.scope(stage, b.scope, labApi) : b.render(stage, labApi);
+    const res = b.bench ? K.bench(stage, b.bench, labApi) : b.circuit ? K.circuit(stage, b.circuit, labApi) : b.scope ? K.scope(stage, b.scope, labApi) : b.code ? K.code(stage, b.code, labApi) : b.panel ? K.panel(stage, b.panel, labApi) : b.render(stage, labApi);
     return res && res.destroy;
   });
 
@@ -175,7 +175,7 @@
     });
     // Без WebGL Three.js не нужен: сцена урока покажет текстовый разбор шагов
     l3dP = (window.THREE || !withThree ? Promise.resolve() : load('js/vendor/three.min.js'))
-      .then(() => (window.AMKLesson3D ? null : load('js/lesson-3d-demo.js?v=21')))
+      .then(() => (window.AMKLesson3D ? null : load('js/lesson-3d-demo.js?v=22')))
       .catch((e) => { l3dP = null; throw e; });
     return l3dP;
   }

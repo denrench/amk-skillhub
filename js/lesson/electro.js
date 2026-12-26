@@ -378,6 +378,7 @@
     return {};
   }
 
+  K.labKit = { pickVariant, askAll };
   K.circuit = circuit;
   K.scope = scope;
   K.solveCircuit = solve;

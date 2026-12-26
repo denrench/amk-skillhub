@@ -23,7 +23,8 @@
     'js/vendor/GLTFLoader.js',
     'js/studio3d-mech-real.js?v=23',
     'js/studio3d-elec.js?v=12',
-    'js/studio3d-cold.js?v=2'
+    'js/studio3d-cold.js?v=2',
+    'js/studio3d-web.js?v=1'
   ];
   let depsPromise = null;
   function loadDeps() {
@@ -43,6 +44,7 @@
     if (!window.AMKMechReal) need.push(VENDOR[3]);
     if (!window.AMKMechReal || !window.AMKMechReal.has('battery')) need.push(VENDOR[4]);
     if (!window.AMKMechReal || !window.AMKMechReal.has('cycle')) need.push(VENDOR[5]);
+    if (!window.AMKMechReal || !window.AMKMechReal.has('web')) need.push(VENDOR[6]);
     depsPromise = need.reduce((p, src) => p.then(() => load(src)), Promise.resolve())
       .catch((e) => { depsPromise = null; throw e; });
     return depsPromise;
@@ -1880,7 +1882,7 @@
 
       const parts = {};
       const api = {
-        THREE: T, root, scene: sc,
+        THREE: T, root, scene: sc, web: scene.web,
         loadGLB,
         registerPart: (p) => { p.basePos = p.group.position.clone(); parts[p.id] = p; }
       };
@@ -1910,7 +1912,7 @@
         if (renderer.forceContextLoss) renderer.forceContextLoss();
       });
 
-      window.AMKMechReal.mount(api, scene.model, () => disposed).then((ctl) => {
+      window.AMKMechReal.mount(api, scene.model || (scene.web && 'web'), () => disposed).then((ctl) => {
         if (disposed || !ctl) return;
         q('.l3d-load').remove();
         q('.l3d-credit').textContent = ctl.credit;

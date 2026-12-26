@@ -59,11 +59,13 @@ class Ctx:
         if not webgl:
             init += ("const _gc=HTMLCanvasElement.prototype.getContext;"
                      "HTMLCanvasElement.prototype.getContext=function(t){if(/webgl/i.test(t))return null;return _gc.apply(this,arguments)};")
-        self.ctx.add_init_script(init + FAKE_JS)
+        # В песочнице лаборатории кода подмена не нужна: там нет доступа к localStorage
+        self.ctx.add_init_script("if (window.origin !== 'null') {" + init + FAKE_JS + '\n}')
         self.ctx.route('**/*', self._route)
         self.page = self.ctx.new_page()
         self.page.on('console', lambda m: m.type == 'error' and self.errors.append(m.text))
-        self.page.on('pageerror', lambda e: self.errors.append('pageerror: ' + str(e)))
+        # Ошибки учебного кода в песочнице (about:srcdoc) — часть урока, а не поломка сайта
+        self.page.on('pageerror', lambda e: any(m in (e.stack or '') for m in ('about:srcdoc', 'sandbox/')) or self.errors.append('pageerror: ' + str(e)))
         self.page.on('requestfailed', lambda r: (r.url.startswith(base)) and self.failed.append(r.url))
         self.page.on('response', lambda r: (r.url.startswith(base) and r.status >= 400) and self.failed.append(f'{r.status} {r.url}'))
 
