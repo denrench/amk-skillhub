@@ -560,12 +560,7 @@
             id: 'b7_assessment',
             type: 'assessment',
             title: 'Итоговый проверочный тест',
-            questions: (catLesson && catLesson.quiz && catLesson.quiz.length) ? catLesson.quiz.map(q => ({
-              question: q.q,
-              options: q.options,
-              correct: q.correct,
-              explain: q.explain || ''
-            })) : [
+            questions: (catLesson && catLesson.quiz && catLesson.quiz.length) ? lpPrepareQuiz(catLesson.quiz) : [
               { question: 'Закрепление темы: выберите верное утверждение', options: ['Верно', 'Неверно'], correct: 0 }
             ]
           },
@@ -986,7 +981,7 @@
             } else if (copy.type === 'assessment') {
               if (!Array.isArray(copy.questions) || !copy.questions.length) {
                 copy.questions = (catLesson && Array.isArray(catLesson.quiz) && catLesson.quiz.length)
-                  ? catLesson.quiz.map(q => ({ question: q.q, options: q.options, correct: q.correct, explain: q.explain || '' }))
+                  ? lpPrepareQuiz(catLesson.quiz)
                   : [{ question: `Выберите ключевой стандарт выполнения темы «${cleanTitle}»:`, options: ['Соблюдение регламента и критериев ТЗ', 'Отказ от проверки качества'], correct: 0 }];
               }
             } else if (copy.type === 'summary') {
@@ -2262,11 +2257,11 @@
 
       const total = questions.length || 1;
       const hasSavedScore = (savedQuiz.score !== undefined);
-      const savedPassed = hasSavedScore && (Number(savedQuiz.score) / total) * 100 >= LP_PASS_PCT;
+      const savedPassed = hasSavedScore && ((Number(savedQuiz.score) / total) * 100 >= LP_PASS_PCT || (total === 3 && Number(savedQuiz.score) >= 2));
       const evalBoxCls = hasSavedScore ? (savedPassed ? 'lp-quiz-result is-pass' : 'lp-quiz-result is-fail') : 'lp-quiz-result hidden';
       const evalBoxContent = !hasSavedScore ? '' : savedPassed
         ? `<strong>Зачёт: ${Number(savedQuiz.score)} из ${questions.length} верно.</strong><p>Нажмите «Далее», чтобы завершить урок.</p>`
-        : `<strong>Прошлая попытка: ${Number(savedQuiz.score)} из ${questions.length}.</strong><p>Нужно минимум ${LP_PASS_PCT}%. Попробуйте ещё раз.</p>`;
+        : `<strong>Прошлая попытка: ${Number(savedQuiz.score)} из ${questions.length}.</strong><p>${questions.length === 3 ? "Можно ошибиться не больше одного раза." : `Нужно минимум ${LP_PASS_PCT}%.`} Попробуйте ещё раз.</p>`;
 
       return `
         <div class="lp-quiz animate-fade-in">
@@ -2475,6 +2470,35 @@
       + 'этого этой этом через после перед между более менее всех всего очень можно нужно должен должна должны '
       + 'работы работа задания задание урока данного данные согласно является будет были было есть').split(/\s+/));
 
+    // Тест урока: в каталоге верный ответ всегда первый или второй вариант — угадывается без знаний.
+    // Перемешиваем варианты (порядок постоянный для каждого вопроса) и убираем шаблонный
+    // вопрос «Какое требование контроля качества…», если по теме есть хотя бы 3 других вопроса.
+    function lpPrepareQuiz(quiz) {
+      const list = (Array.isArray(quiz) ? quiz : []).filter(q => q && Array.isArray(q.options) && q.options.length);
+      const isGeneric = q => /^Какое требование контроля качества обязательно/.test(q.q || q.question || '');
+      const topical = list.filter(q => !isGeneric(q));
+      const use = topical.length >= 3 ? topical : list;
+      return use.map(q => {
+        const text = q.q || q.question || '';
+        const correct = Number(q.correct_index !== undefined ? q.correct_index : q.correct) || 0;
+        let s = 0;
+        for (let i = 0; i < text.length; i++) s = (s * 31 + text.charCodeAt(i)) % 233280;
+        const rnd = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
+        const idx = q.options.map((_, i) => i);
+        for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+        if (idx.length > 1 && idx[0] === correct && rnd() < 0.6) { // верный реже стоит первым
+          const k = 1 + Math.floor(rnd() * (idx.length - 1));
+          [idx[0], idx[k]] = [idx[k], idx[0]];
+        }
+        return {
+          question: text,
+          options: idx.map(i => q.options[i]),
+          correct: idx.indexOf(correct),
+          explain: q.explain || ''
+        };
+      });
+    }
+
     function lpStem(w) { return w.length > 6 ? w.slice(0, w.length > 8 ? 6 : 5) : w; }
 
     function lpTokens(text) {
@@ -2681,7 +2705,8 @@
       });
 
       const pct = questions.length ? Math.round((correct / questions.length) * 100) : 100;
-      const passed = pct >= LP_PASS_PCT;
+      // В коротком тесте (3 вопроса) допускается одна ошибка — как раньше при 3 из 4
+      const passed = pct >= LP_PASS_PCT || (questions.length === 3 && correct >= 2);
       const g5 = pct >= 88 ? 5 : (pct >= 70 ? 4 : (pct >= 50 ? 3 : 2));
       const { spec, num } = getLpVideoSpecAndNum();
       const catLesson = getCatalogLessonFor(spec, num);
@@ -2693,7 +2718,7 @@
       box.className = passed ? 'lp-quiz-result is-pass' : 'lp-quiz-result is-fail';
       box.innerHTML = passed
         ? `<strong>Зачёт: ${correct} из ${questions.length} верно (${pct}%, оценка ${g5}/5).</strong><p>Оценка сохранена. Нажмите «Далее», чтобы завершить урок.</p>`
-        : `<strong>Пока не зачёт: ${correct} из ${questions.length} (${pct}%).</strong><p>Нужно минимум ${LP_PASS_PCT}%. Исправьте ответы, отмеченные красным, и сдайте снова.</p>`;
+        : `<strong>Пока не зачёт: ${correct} из ${questions.length} (${pct}%).</strong><p>${questions.length === 3 ? "Можно ошибиться не больше одного раза." : `Нужно минимум ${LP_PASS_PCT}%.`} Исправьте ответы, отмеченные красным, и сдайте снова.</p>`;
       if (window.AMKTheme && window.AMKTheme.playSfx) window.AMKTheme.playSfx(passed ? 'success' : 'error');
       const attempts = Number(savedProgress[b.id]?.state?.attempts || 0) + 1;
       lpBuddy(passed ? 'happy' : 'sad', passed
