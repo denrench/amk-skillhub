@@ -309,13 +309,58 @@
       // Скилли встаёт в правый нижний угол: слева у рабочих страниц боковое меню,
       // а на телефоне кнопки в карточках прижаты влево. Если угол занят своей
       // плавающей кнопкой (ИИ-помощник в тренажёре) — уходит влево.
-      var right = !cornerTaken(w, h, gap);
+      var right = dodgeSide ? dodgeSide === 'right' : !cornerTaken(w, h, gap);
       root.style.left = right ? (window.innerWidth - w - 8) + 'px' : '16px'; root.style.top = (window.innerHeight - h - gap) + 'px'; root.style.bottom = 'auto'; return;
     }
     var x = Math.max(4, Math.min(window.innerWidth - w - 4, p.x * window.innerWidth));
     var y = Math.max(60, Math.min(window.innerHeight - h - 4, p.y * window.innerHeight));
     root.style.left = x + 'px'; root.style.top = y + 'px'; root.style.bottom = 'auto';
   }
+  // Скилли не должен закрывать кнопки и поля ввода, которые прокрутились под него:
+  // сначала уходит в другой нижний угол, а если занят и он — становится полупрозрачным
+  // и пропускает нажатия сквозь себя.
+  var dodgeSide = null, dodgeTimer = 0;
+  var CONTROL_SEL = 'button, a[href], input, textarea, select, [role="button"], [contenteditable="true"]';
+  function coversControl() {
+    var r = root.getBoundingClientRect();
+    if (!r.width || !r.height) return false;
+    var prev = root.style.pointerEvents;
+    root.style.pointerEvents = 'none';
+    var hit = false;
+    for (var ix = 1; ix <= 3 && !hit; ix++) {
+      for (var iy = 1; iy <= 3 && !hit; iy++) {
+        var x = r.left + (r.width * ix) / 4, y = r.top + (r.height * iy) / 4;
+        var el = document.elementFromPoint(x, y);
+        if (el && !root.contains(el) && el !== bubble && !(bubble && bubble.contains(el)) && el.closest && el.closest(CONTROL_SEL)) hit = true;
+      }
+    }
+    root.style.pointerEvents = prev;
+    return hit;
+  }
+  function setGhost(on) {
+    root.style.opacity = on ? '0.35' : '';
+    root.style.pointerEvents = on ? 'none' : '';
+  }
+  function dodge() {
+    if (root.classList.contains('is-hidden')) return;
+    var saved = LS.get('amk.skilly.pos', null);
+    setGhost(false);
+    if (!coversControl()) return;
+    if (!saved) {
+      var cur = root.getBoundingClientRect().left + root.offsetWidth / 2 > window.innerWidth / 2 ? 'right' : 'left';
+      dodgeSide = cur === 'right' ? 'left' : 'right';
+      place(null);
+      if (!coversControl()) return;
+      dodgeSide = cur;
+      place(null);
+    }
+    setGhost(true);
+  }
+  function scheduleDodge() {
+    clearTimeout(dodgeTimer);
+    dodgeTimer = setTimeout(dodge, 220);
+  }
+
   function savePos() {
     var r = root.getBoundingClientRect();
     LS.set('amk.skilly.pos', { x: r.left / window.innerWidth, y: r.top / window.innerHeight });
@@ -628,7 +673,12 @@
       if (!typing && e.key.length === 1) { word = (word + e.key.toLowerCase()).slice(-6); if (word === 'skilly' || word === 'скилли') { word = ''; party(); } }
     });
 
-    window.addEventListener('resize', function () { place(LS.get('amk.skilly.pos', null)); if (bubble.classList.contains('on')) positionBubble(); });
+    window.addEventListener('resize', function () { place(LS.get('amk.skilly.pos', null)); if (bubble.classList.contains('on')) positionBubble(); scheduleDodge(); });
+    // Прокрутка в любом контейнере (в уроке листается не окно, а панель шага) и фокус на поле
+    document.addEventListener('scroll', scheduleDodge, { passive: true, capture: true });
+    document.addEventListener('focusin', scheduleDodge);
+    document.addEventListener('click', scheduleDodge, true);
+    setTimeout(scheduleDodge, 1800);
     document.addEventListener('amk:theme', function () { /* цвет обложки берётся из --accent автоматически */ });
     window.addEventListener('eduspace:localeChanged', function () { root.setAttribute('aria-label', tr('name')); peek.textContent = '📘 ' + tr('hidden'); });
   }

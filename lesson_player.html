@@ -47,7 +47,7 @@
   <script src="js/learning-path.js?v=1"></script>
   <link rel="stylesheet" href="css/workshop.css">
   <script src="js/prism-fx.js" defer></script>
-  <script src="js/theme.js?v=29"></script>
+  <script src="js/theme.js?v=30"></script>
   <script src="js/skilly.js?v=1"></script>
   <script src="js/i18n.js?v=18"></script>
   <link rel="stylesheet" href="css/photoreal-tools.css?v=27">
@@ -588,23 +588,30 @@
       const badge = document.getElementById('lp-ai-status-badge');
       const banner = document.getElementById('lp-ai-blocked-banner');
       if (!badge) return;
+      const setOffline = () => {
+        badge.textContent = 'Офлайн';
+        badge.title = 'Сервер ИИ недоступен. Практику проверит автопроверка по критериям задания.';
+        badge.className = 'px-1.5 py-0.5 rounded text-[9px] font-bold bg-slate-500/20 text-slate-300 border border-slate-500/30';
+      };
       try {
         const res = await fetch(`${lpApiBase()}/api/health`, { credentials: 'same-origin' });
-        if (!res.ok) return;
+        if (!res.ok) { setOffline(); return; }
         const health = await res.json();
         if (health && health.ai === 'blocked') {
-          badge.textContent = 'BLOCKED • Нет ключа';
+          badge.textContent = 'Нет ключа ИИ';
+          badge.title = 'ИИ не подключён: на сервере не задан ключ. Практику проверит автопроверка по критериям.';
           badge.className = 'px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30';
           if (banner) {
             banner.classList.remove('hidden');
-            banner.textContent = 'AI-наставник заблокирован (BLOCKED): не задан API-ключ LLM (AI_PROVIDER_UNCONFIGURED). Укажите ключ в настройках или переменных окружения.';
+            banner.textContent = 'ИИ-наставник сейчас не подключён: на сервере не задан ключ ИИ. Практику проверит автопроверка по критериям задания. Свой ключ можно указать в настройках тьютора.';
           }
         } else {
           badge.textContent = 'Онлайн';
+          badge.title = 'ИИ-наставник подключён';
           badge.className = 'px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
           if (banner) banner.classList.add('hidden');
         }
-      } catch (_) {}
+      } catch (_) { setOffline(); }
     }
 
     document.addEventListener('DOMContentLoaded', async () => {
@@ -2925,7 +2932,7 @@
         sessionStorage.setItem('amk.user_llm_key', key);
         const badge = document.getElementById('lp-ai-status-badge');
         if (badge) {
-          badge.textContent = 'LIVE • Ключ сессии';
+          badge.textContent = 'Онлайн · ваш ключ';
           badge.className = 'px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
         }
       } else {
@@ -2981,7 +2988,7 @@
       bubble.className = 'p-3.5 rounded-2xl bg-white/5 border border-white/10 text-slate-200 max-w-[85%] leading-relaxed';
       const msgBody = document.createElement('div');
       msgBody.className = 'whitespace-pre-line';
-      msgBody.textContent = text;
+      msgBody.textContent = String(text || '').replace(/^\[BLOCKED\]\s*/, '');
       bubble.appendChild(msgBody);
       if (withFeedback && !String(text || '').startsWith('[BLOCKED]')) {
         const fbBar = document.createElement('div');
@@ -3089,10 +3096,10 @@
             keyTrigger.classList.remove('hidden');
           }
           if (res.status === 503 && badge) {
-            badge.textContent = 'BLOCKED • Нет ключа';
+            badge.textContent = 'Нет ключа ИИ';
             badge.className = 'px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30';
           }
-          const blockedMsg = data.message || 'AI-наставник недоступен (BLOCKED): не задан API-ключ LLM (AI_PROVIDER_UNCONFIGURED).';
+          const blockedMsg = res.status === 503 ? (data.message || 'ИИ-наставник сейчас не подключён: на сервере не задан ключ ИИ. Загляните в шпаргалку урока или спросите преподавателя.') : 'ИИ-наставник сейчас недоступен: нет связи с сервером. Загляните в шпаргалку урока или спросите преподавателя.';
           if (res.status === 503 && banner) {
             banner.classList.remove('hidden');
             banner.textContent = blockedMsg;
@@ -3101,7 +3108,7 @@
         }
       } catch (err) {
         document.getElementById(loadingId)?.remove();
-        const fallbackMsg = 'AI-наставник временно недоступен: ошибка соединения с сервером.';
+        const fallbackMsg = '[BLOCKED] ИИ-наставник сейчас недоступен: нет связи с сервером. Загляните в шпаргалку урока или спросите преподавателя.';
         appendLpTutorReplyMsg(container, fallbackMsg);
       }
     }
