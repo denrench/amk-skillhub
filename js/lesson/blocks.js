@@ -253,16 +253,41 @@
       loading.remove();
       if (gone) return;
       if (!window.AMKLesson3D) { gl = false; drawTask(); return; }
-      dispose = window.AMKLesson3D.mount(mount, b.spec || api.lesson.spec, b.num || api.lesson.num, {
-        scene: b.scene || null,
-        autoplay: b.autoplay,
-        onPick: pick,
-        onReady: (m) => {
-          model = m;
-          if (b.onReady) b.onReady(m);
-          drawTask();
-        }
-      });
+      const spec = b.spec || api.lesson.spec;
+      const num = b.num || api.lesson.num;
+      const showScheme = () => {
+        if (dispose) dispose();
+        mount.innerHTML = '';
+        model = null;
+        dispose = window.AMKLesson3D.mount(mount, spec, num, {
+          scene: b.scene || null,
+          autoplay: b.autoplay,
+          onPick: pick,
+          onReady: (m) => {
+            model = m;
+            if (b.onReady) b.onReady(m);
+            drawTask();
+          }
+        });
+      };
+      showScheme();
+      // У урока есть и подробный интерактивный стенд (SCENES[spec][num]) — даём переключиться на него.
+      // Задания «найдите деталь» относятся к схеме, поэтому на стенде их список скрыт.
+      if (gl && b.scene && window.AMKLesson3D.has && window.AMKLesson3D.has(spec, num)) {
+        let onBench = false;
+        const sw = h('button.lv-nav', { type: 'button', title: 'Переключить 3D-вид' }, 'Подробный стенд');
+        sw.addEventListener('click', () => {
+          onBench = !onBench;
+          sw.textContent = onBench ? 'Вернуться к схеме и заданиям' : 'Подробный стенд';
+          taskBox.hidden = onBench;
+          if (!onBench) { showScheme(); return; }
+          if (dispose) dispose();
+          mount.innerHTML = '';
+          model = null;
+          dispose = window.AMKLesson3D.mount(mount, spec, num, {});
+        });
+        bar.append(sw);
+      }
       if (!gl) drawTask();
     }).catch((e) => {
       loading.remove();
