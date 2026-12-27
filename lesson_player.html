@@ -63,6 +63,10 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
   <link rel="stylesheet" href="css/nyvor.css?v=14">
   <script src="js/nyvor-ui.js?v=3" defer></script>
+  <style>
+    /* Название урока в шапке: максимум 2 строки с многоточием, полный текст — в подсказке */
+    #lp-lesson-title { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.25; max-width: min(46vw, 28rem); }
+  </style>
 </head>
 <body class="workshop h-full flex flex-col overflow-x-hidden bg-slate-950 text-slate-100">
   <a class="academy-skip" href="#academy-main">К содержимому</a>
@@ -1116,7 +1120,7 @@
       const canGate = LP && LP.SPECS.includes(pathSpec) && pathNum >= 1 && pathNum <= 20 && params.get('preview') !== '1';
       if (canGate && LP.stage(pathSpec, pathNum) === 'read') {
         const cleanTitle = String(currentLesson.title || '').replace(/^Урок\s*\d+\.\s*/i, '');
-        document.getElementById('lp-lesson-title').textContent = currentLesson.title;
+        { const tEl = document.getElementById('lp-lesson-title'); tEl.textContent = currentLesson.title; tEl.title = currentLesson.title; }
         document.getElementById('lp-block-canvas').innerHTML = LP.gateHtml(pathSpec, pathNum, cleanTitle);
         document.getElementById('ai-tutor-drawer')?.classList.add('hidden');
         document.getElementById('lp-prev-btn')?.closest('footer')?.classList.add('hidden');
@@ -1154,7 +1158,7 @@
         };
       }
 
-      document.getElementById('lp-lesson-title').textContent = currentLesson.title;
+      { const tEl = document.getElementById('lp-lesson-title'); tEl.textContent = currentLesson.title; tEl.title = currentLesson.title; }
       document.getElementById('lp-course-badge').textContent = currentLesson.course_slug ? currentLesson.course_slug.toUpperCase() : 'КУРС';
       document.getElementById('lp-module-title').textContent = currentLesson.module_title || currentLesson.course_title || 'Модуль обучения';
       document.getElementById('lp-xp-badge').textContent = `+${currentLesson.xp_reward || 60} XP`;
