@@ -2435,7 +2435,7 @@
                 <span class="text-[9px] opacity-80">${s100}%</span>
               </div>
               <div>
-                <div class="text-[10px] font-mono uppercase tracking-wider text-cyan-300 font-bold">Вердикт ИИ-экзаменатора · ${escapeHtml(ev.provider || 'Gemini AI')}</div>
+                <div class="text-[10px] font-mono uppercase tracking-wider text-cyan-300 font-bold">${/без ИИ/.test(ev.provider || "") ? "Автопроверка по критериям · сервер ИИ недоступен" : "Вердикт ИИ-экзаменатора · " + escapeHtml(ev.provider || "Gemini AI")}</div>
                 <h4 class="text-base font-extrabold text-white mt-0.5">${escapeHtml(ev.verdict_title || (ok ? 'Задание зачтено' : 'Нужна доработка'))}</h4>
               </div>
             </div>
@@ -2473,7 +2473,8 @@
     function lpTokens(text) {
       return String(text || '').toLowerCase().replace(/ё/g, 'е')
         .split(/[^a-zа-я0-9+.,]+/i).map(t => t.replace(/[.,]+$/, ''))
-        .filter(t => t && (/\d/.test(t) ? t.length >= 2 : t.length >= 4) && !LP_STOP_WORDS.has(t));
+        // Латинские термины бывают короткими (PNG, JPG, SVG, RGB, ppi, CSS) — их не отбрасываем
+        .filter(t => t && (/\d/.test(t) ? t.length >= 2 : (/^[a-z+.]+$/.test(t) ? t.length >= 3 : t.length >= 4)) && !LP_STOP_WORDS.has(t));
     }
 
     function lpOfflineCriteriaCheck(answer, criteria) {
