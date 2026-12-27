@@ -522,7 +522,7 @@
           {
             id: 'b2_objectives',
             type: 'objectives',
-            title: 'Чему вы научитесь',
+            title: 'Что проверит ИИ в вашей работе',
             items: criteriaList
           },
           {
@@ -823,7 +823,7 @@
 
     const LP_STEP_LINES = {
       hook: 'Новый кейс! Прочитай и выбери, в чём, по-твоему, дело.',
-      objectives: 'Вот что ты сегодня освоишь. Поехали!',
+      objectives: 'По этим пунктам ИИ проверит твою работу. Поехали!',
       theory: 'Игра на 3 раунда. Жизней 3, подсказка — справа сверху.',
       interactive: 'Тренажёр: тут всё можно крутить и нажимать.',
       workshop: 'Задачи из мастерской. Проверяю сразу — считай и расставляй!',
@@ -1451,7 +1451,7 @@
           </div>
           <div>
             <h4 class="text-sm font-bold text-white">${escapeHtml(it)}</h4>
-            <p class="text-xs text-slate-400 mt-0.5">Практический измеримый навык</p>
+            <p class="text-xs text-slate-400 mt-0.5">Критерий ${idx + 1} из ${items.length}</p>
           </div>
         </div>
       `).join('');
@@ -1460,10 +1460,10 @@
         <div class="space-y-6 animate-fade-in">
           <div>
             <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
-              Результаты обучения
+              Критерии оценки
             </span>
-            <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-3">${escapeHtml(b.title || 'Чему вы научитесь')}</h2>
-            <p class="text-xs text-slate-400 mt-1">По окончании данного урока вы овладеете следующими компетенциями:</p>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-3">${escapeHtml(b.title || 'Что проверит ИИ в вашей работе')}</h2>
+            <p class="text-xs text-slate-400 mt-1">В конце урока вы сдадите практическую работу. ИИ проверит её по каждому пункту ниже, поставит оценку и объяснит, что исправить.</p>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
