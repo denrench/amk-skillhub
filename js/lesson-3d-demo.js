@@ -2308,6 +2308,14 @@
   .l3d-cap .l3d-tt{font:800 13px/1.3 system-ui,sans-serif;color:#e2e8f0;background:rgba(2,6,23,.72);padding:6px 10px;border-radius:10px;border:1px solid rgba(148,163,184,.2);max-width:70%}
   .l3d-ro{position:absolute;right:12px;bottom:12px;min-width:190px;background:rgba(2,6,23,.8);border:1px solid rgba(148,163,184,.22);border-radius:12px;padding:8px 10px;font:600 11.5px/1.45 system-ui,sans-serif;color:#cbd5e1;backdrop-filter:blur(4px)}
   .l3d-ro:empty{display:none}
+  .l3d-ro{cursor:pointer;transition:opacity .2s}
+  .l3d-ro.is-min>:not(.l3d-ro-title){display:none}
+  .l3d-ro.is-min .l3d-ro-title{margin:0}
+  .l3d-ro-title::after{content:' ▾';color:#64748b;font-weight:700}
+  .l3d-ro.is-min .l3d-ro-title::after{content:' ▸'}
+  .l3d.l3d-narrow .l3d-ro{min-width:0;max-width:62%;font-size:10px;line-height:1.35;padding:5px 7px;right:6px;bottom:6px}
+  .l3d.l3d-narrow .l3d-ro .l3d-legend,.l3d.l3d-narrow .l3d-ro .l3d-note{display:none}
+  .l3d.l3d-narrow .l3d-cap .l3d-tt{font-size:11.5px;max-width:100%}
   .l3d-ro-title{font-weight:800;color:#67e8f9;margin-bottom:3px}
   .l3d-row{display:flex;justify-content:space-between;gap:10px;align-items:center}
   .l3d-row b{color:#f1f5f9;font-weight:800}
@@ -2483,6 +2491,8 @@
         const w = stageEl.clientWidth;
         const h = stageEl.clientHeight;
         if (!w || !h) return;
+        // Компактный вид по ширине самого стенда, а не окна: стенд бывает и в узкой колонке
+        wrap.classList.toggle('l3d-narrow', w < 560);
         renderer.setSize(w, h);
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
@@ -2710,6 +2720,9 @@
 
         // ── Кадр ──
         const roEl = q('.l3d-ro');
+        // Нажатие на панель показаний сворачивает её до заголовка — чтобы открыть модель
+        roEl.title = 'Нажмите, чтобы свернуть или развернуть показания';
+        roEl.addEventListener('click', () => roEl.classList.toggle('is-min'));
         let roTimer = 0;
         let last = performance.now();
         const R = new T.Matrix4();
