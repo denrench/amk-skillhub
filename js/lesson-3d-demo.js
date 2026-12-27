@@ -19,8 +19,8 @@
     'js/studio3d-mech-real.js?v=23',
     'js/studio3d-elec.js?v=12',
     'js/studio3d-cold.js?v=2',
-    'js/studio3d-web.js?v=28',
-    'js/studio3d-gd.js?v=23'
+    'js/studio3d-web.js?v=35',
+    'js/studio3d-gd.js?v=30'
   ];
   let depsPromise = null;
   function loadDeps() {
@@ -1677,9 +1677,9 @@
   // перестраивать геометрию блока на каждом кадре не нужно.
   const webTick = (ctx) => { const k = JSON.stringify(ctx.state); if (k !== ctx._wk) { ctx._wk = k; set(ctx, Object.assign({}, ctx.state)); } };
   const webInit = (o) => (ctx) => { Object.assign(ctx.state, JSON.parse(JSON.stringify(o))); ctx._wk = ''; };
-  const WB = { model: 'web_box', zoom: 0.8, flow: true, tick: webTick, cam: { dir: [0, 0.14, 1.25], focus: 'main', zoom: 1.08 } };
-  const WF = { model: 'web_flex', zoom: 0.82, flow: true, tick: webTick, cam: { dir: [0, 0.14, 1.25], focus: 'main', zoom: 1.08 } };
-  const WE = { model: 'web_export', zoom: 0.82, flow: true, tick: webTick, cam: { dir: [0.12, 0.25, 1.2], focus: 'main', zoom: 0.95 } };
+  const WB = { model: 'web_box', zoom: 0.8, flow: true, noGlow: true, ghostOp: 0.6, tick: webTick, cam: { dir: [0, 0.14, 1.25], focus: 'main', zoom: 1.08 } };
+  const WF = { model: 'web_flex', zoom: 0.82, flow: true, noGlow: true, ghostOp: 0.6, tick: webTick, cam: { dir: [0, 0.14, 1.25], focus: 'main', zoom: 1.08 } };
+  const WE = { model: 'web_export', zoom: 0.82, flow: true, noGlow: true, ghostOp: 0.6, tick: webTick, cam: { dir: [0.12, 0.25, 1.2], focus: 'main', zoom: 0.95 } };
   const kbTxt = (kb) => (kb >= 1024 ? (kb / 1024).toFixed(1) + ' MB' : Math.round(kb) + ' KB');
   const seg = (label, opts, keys, prop, value) => ({ type: 'buttons', label, options: opts, value: value || 0, on: (v, ctx) => { ctx.state[prop] = keys[v]; } });
   const rng = (label, min, max, value, prop) => ({ type: 'range', label, min, max, value, on: (v, ctx) => { ctx.state[prop] = v; } });
@@ -2775,7 +2775,8 @@
             const isHl = hl.includes(p.id);
             let op = 1;
             if (p.isShell) op = 1 - xrayK * 0.86;
-            if (s.ghost && hl.length && !isHl) op = Math.min(op, 0.22);
+            // scene.ghostOp: насколько гасить остальные детали (у плоских веб-стендов мягче — чтобы текст читался)
+            if (s.ghost && hl.length && !isHl) op = Math.min(op, scene.ghostOp || 0.22);
             mats[p.id].forEach((r) => {
               const m = r.m;
               const tr = op < 0.99;

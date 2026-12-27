@@ -138,11 +138,15 @@
       pgG.add(page);
       P.def({ id: 'part_wb_page', name: 'Страница браузера', cat: 'Документ', spec: 'Фон body · сетка 8 px', desc: 'Холст, на котором браузер раскладывает блоки. Включите сетку: отступы, кратные 8 px, ложатся ровно по клеткам — так макет выглядит аккуратно на любом экране.', exp: [0, 0, -0.12] });
 
-      const marMat = std(T, 0xf59e0b, 0, 0.6, { transparent: true, opacity: 0.38, depthWrite: false });
-      const borMat = std(T, 0x1d4ed8, 0.3, 0.45);
-      const padMat = std(T, 0x22c55e, 0, 0.6, { transparent: true, opacity: 0.5, depthWrite: false });
+      // Слои блочной модели — «плоские» цвета, как в DevTools: основной цвет даёт свечение,
+      // свет только оттеняет объём. Без этого яркий свет и тонмаппинг выбеливают их в пастель.
+      const setFlat = (m, hex) => { m.color.setHex(hex).multiplyScalar(0.12); m.emissive.setHex(hex).multiplyScalar(0.85); };
+      const flatMat = (hex, rough, extra) => { const m = std(T, hex, 0, 1, Object.assign({ toneMapped: false, envMapIntensity: 0 }, extra || {})); setFlat(m, hex); m.userData.live = true; return m; };
+      const marMat = flatMat(0xf59e0b, 0.6, { transparent: true, opacity: 0.42, depthWrite: false });
+      const borMat = flatMat(0x1d4ed8, 0.45);
+      const padMat = flatMat(0x22c55e, 0.6, { transparent: true, opacity: 0.6, depthWrite: false });
       const conTex = canvasTex(T, 512, 160);
-      const conMat = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5, metalness: 0, emissive: 0x000000 });
+      const conMat = flatMat(0x4f46e5, 0.5);
       const conFaceMat = new T.MeshBasicMaterial({ map: conTex.tex, transparent: true, toneMapped: false });
       const mkLayer = (id, mat) => {
         const g = P.g(id);
@@ -253,8 +257,8 @@
         const key = (st.press > 0 ? 'p' : st.state) + st.clicks + (st.xss || '');
         if (key !== curState) {
           curState = key;
-          conMat.color.setHex(st.xss === 'raw' ? 0xdc2626 : (st.xss === 'safe' ? 0x475569 : S.fill));
-          padMat.color.setHex(S.fill === 0x4f46e5 ? 0x22c55e : 0x4ade80);
+          setFlat(conMat, st.xss === 'raw' ? 0xdc2626 : (st.xss === 'safe' ? 0x475569 : S.fill));
+          setFlat(padMat, S.fill === 0x4f46e5 ? 0x22c55e : 0x4ade80);
           drawFace(S.fill, S.ink);
         }
         // Анимация: transform двигает только слой (GPU), left — пересчитывает макет каждый кадр
@@ -783,6 +787,20 @@
           g.addColorStop(1, cmyk ? '#2a8f9e' : '#06b6d4');
           c.fillStyle = g; c.fillRect(0, 0, W, H);
         }
+        if (st.w === st.h) {
+          // Квадратный артборд — иконка: знак по центру и подпись размера по бокам
+          const S = 400;
+          const x0 = (W - S) / 2;
+          const y0 = (H - S) / 2;
+          c.save(); c.setLineDash([12, 10]); c.strokeStyle = st.transparent ? '#64748b' : 'rgba(255,255,255,.7)'; c.lineWidth = 4; c.strokeRect(x0, y0, S, S); c.restore();
+          c.fillStyle = cmyk ? '#d9488f' : '#ff2d95'; c.beginPath(); rrPath(c, x0 + 40, y0 + 40, S - 80, S - 80, 70); c.fill();
+          c.fillStyle = '#ffffff'; c.font = '900 230px system-ui,sans-serif';
+          const tw = c.measureText('N').width;
+          c.fillText('N', (W - tw) / 2, y0 + S / 2 + 82);
+          c.fillStyle = st.transparent ? '#0f172a' : '#ffffff'; c.font = '800 34px system-ui,sans-serif';
+          c.fillText(`${st.w} × ${st.h}`, 40, H / 2 + 12);
+          c.fillText('icon.' + st.fmt, W - 210, H / 2 + 12);
+        } else {
         // Логотип: круг и знак
         c.fillStyle = cmyk ? '#d9488f' : '#ff2d95';
         c.beginPath(); c.arc(200, 256, 120, 0, PI * 2); c.fill();
@@ -799,6 +817,7 @@
         c.fillStyle = '#ffffff';
         c.font = '800 40px system-ui,sans-serif';
         c.fillText('Записаться', 420, 392);
+        }
         if (calc.alphaBug) {
           c.strokeStyle = '#ef4444'; c.lineWidth = 8; c.strokeRect(6, 6, W - 12, H - 12);
           c.fillStyle = '#ef4444'; c.font = '800 34px system-ui,sans-serif';
@@ -845,7 +864,9 @@
           ph = st.h * st.scale;
         }
         const qk = st.fmt === 'jpg' || st.fmt === 'webp' ? Math.pow(st.q / 80, 1.6) : 1;
-        let bytes = st.fmt === 'svg' ? 14 * 1024 : pw * ph * BPP[st.fmt] * qk * (st.transparent && st.fmt === 'png' ? 1.25 : 1);
+        // SVG весит по числу узлов, а не пикселей: иконка ~1,5 КБ, баннер с текстом ~14 КБ
+        const isIcon = st.w === st.h;
+        let bytes = st.fmt === 'svg' ? (isIcon ? 1.6 : 14) * 1024 : pw * ph * BPP[st.fmt] * qk * (st.transparent && st.fmt === 'png' ? 1.25 : 1);
         if (st.mode === 'print' && st.color === 'cmyk' && st.fmt === 'tiff') bytes *= 4 / 3;
         calc.px = [pw, ph];
         calc.kb = bytes / 1024;
@@ -875,7 +896,7 @@
         const ft = fileTag.c;
         ft.clearRect(0, 0, 256, 96);
         ft.fillStyle = 'rgba(2,6,23,.85)'; ft.fillRect(0, 0, 256, 96);
-        text(ft, 'banner.' + st.fmt, 12, 38, '#e2e8f0', '800 28px system-ui,sans-serif');
+        text(ft, (st.w === st.h ? 'icon.' : 'banner.') + st.fmt, 12, 38, '#e2e8f0', '800 28px system-ui,sans-serif');
         text(ft, sizeTxt, 12, 78, heavy ? BADC : OKC, '900 32px system-ui,sans-serif');
         fileTag.tex.needsUpdate = true;
         const c = scr.c;
