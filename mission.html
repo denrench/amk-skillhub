@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Миссия 01: Архитектор цвета — AMK SkillHub Neo</title>
+  <meta name="description" content="Практическая миссия AMK SkillHub: реальное задание по специальности, которое проверяет ИИ.">
   <link rel="icon" type="image/svg+xml" href="assets/eduspace-logo.svg?v=2" />
   <link rel="stylesheet" href="css/tailwind.min.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -149,9 +150,9 @@
       header > div { flex-wrap: nowrap; gap: 6px; padding-left: 10px; padding-right: 10px; }
     }
   </style>
-  <script src="js/theme.js?v=28"></script>
+  <script src="js/theme.js?v=29"></script>
   <script src="js/i18n.js?v=18"></script>
-  <link rel="stylesheet" href="css/photoreal-tools.css?v=26">
+  <link rel="stylesheet" href="css/photoreal-tools.css?v=27">
   <link rel="stylesheet" href="css/calm.css?v=4">
   <link rel="stylesheet" href="css/mobile.css?v=1">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1032,8 +1033,8 @@
               </div>
 
               <div class="p-4 rounded-2xl bg-neo-surface/70 border border-white/10 space-y-1">
-                <div class="text-xs font-bold text-neo-cyan">Комментарий куратора:</div>
-                <p id="stage6-teacher-comment" class="text-xs text-neo-gray leading-relaxed">
+                <div class="text-xs font-bold text-neo-cyan">Отзыв ИИ и куратора:</div>
+                <p id="stage6-teacher-comment" class="text-xs text-neo-gray leading-relaxed whitespace-pre-line">
                   Работа сохранена на сервере. Статус обновится автоматически после проверки.
                 </p>
               </div>
@@ -1092,7 +1093,7 @@
 
             <div class="neo-card p-5 rounded-2xl space-y-1">
               <div class="text-xs text-neo-gray">Комментарий преподавателя</div>
-              <div id="stage7-teacher-feedback" class="text-xs font-semibold text-neo-white leading-relaxed">
+              <div id="stage7-teacher-feedback" class="whitespace-pre-line text-xs font-semibold text-neo-white leading-relaxed">
                 Ожидает проверки преподавателем профильной кафедры.
               </div>
             </div>
@@ -2033,7 +2034,7 @@
             missionState.awardedEvents.push('stage_5_submit');
           }
           if (data.xp_gained > 0) showXpGainAnimation(data.xp_gained);
-          showMissionToast('Работа отправлена преподавателю!', data.message, 'success');
+          showMissionToast(data.ai_review ? 'ИИ проверил работу' : 'Работа отправлена преподавателю!', data.message, 'success');
           await goToStage(6);
         } else {
           showMissionToast('Ошибка отправки', data.message || 'Не удалось отправить работу.', 'error');
@@ -2081,9 +2082,9 @@
         pill.className = 'px-4 py-2 rounded-xl bg-neo-success/20 border border-neo-success/40 text-neo-success font-extrabold text-xs flex items-center gap-2';
         stText.textContent = sub.status;
         scoreVal.textContent = `${sub.score} / 100`;
-        scoreVal.className = 'text-2xl font-black text-neo-success font-mono';
+        scoreVal.className = (Number(sub.score) >= 60 ? 'text-2xl font-black text-neo-success font-mono' : 'text-2xl font-black text-amber-300 font-mono');
         letterVal.textContent = sub.grade_letter || 'A';
-        tComment.textContent = sub.teacher_comment || 'Работа проверена преподавателем.';
+        tComment.textContent = sub.teacher_comment || 'Работа проверена.';
       }
     }
 

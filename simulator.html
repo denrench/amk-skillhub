@@ -13,6 +13,7 @@
   <meta name="twitter:card" content="summary_large_image"/>
 
   <title>Интерактивный урок и тренажёр — AMK SkillHub | Цифровая образовательная платформа АМК</title>
+  <meta name="description" content="Тренажёр AMK SkillHub: решите задание, запустите автотесты и получите проверку работы ИИ.">
   <link rel="icon" type="image/svg+xml" href="assets/eduspace-logo.svg?v=2"/>
 
   <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
@@ -75,9 +76,9 @@
   <script src="js/anti-cheat.js"></script>
   <link rel="stylesheet" href="css/workshop.css">
   <script src="js/prism-fx.js" defer></script>
-  <script src="js/theme.js?v=28"></script>
+  <script src="js/theme.js?v=29"></script>
   <script src="js/i18n.js?v=18"></script>
-  <link rel="stylesheet" href="css/photoreal-tools.css?v=26">
+  <link rel="stylesheet" href="css/photoreal-tools.css?v=27">
   <link rel="stylesheet" href="css/calm.css?v=4">
   <link rel="stylesheet" href="css/mobile.css?v=1">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -460,7 +461,7 @@
                   <span class="material-symbols-outlined text-[20px]">check_circle</span>
                 </div>
                 <div>
-                  <a id="uploaded-file-link" href="#" target="_blank" class="text-xs font-bold text-emerald-300 hover:underline"></a>
+                  <a id="uploaded-file-link" href="#" target="_blank" rel="noopener" aria-label="Открыть загруженный файл" class="text-xs font-bold text-emerald-300 hover:underline"></a>
                   <div class="text-[10px] text-slate-400" id="uploaded-file-size"></div>
                 </div>
               </div>
@@ -525,6 +526,9 @@
 
               <!-- Auto-Tester Terminal Output -->
               <div id="console-output" class="hidden rounded-2xl bg-dark-950 border border-white/15 p-4 font-mono text-xs space-y-2 shadow-inner"></div>
+
+              <!-- Отзыв ИИ о сданной работе -->
+              <div id="ai-review-card" class="hidden rounded-2xl border border-white/15 p-4 text-sm space-y-3" aria-live="polite"></div>
 
               <!-- Action Bar -->
               <div class="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
@@ -914,6 +918,36 @@
       return report;
     }
 
+    // Карточка с отзывом ИИ после сдачи: оценка, по пунктам — что получилось и что исправить
+    function renderAiReviewCard(review, score, letter) {
+      const box = document.getElementById('ai-review-card');
+      if (!box) return;
+      if (!review) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+      const statusLabel = { passed: '✓ выполнено', partial: '◐ частично', needs_work: '✕ доработать' };
+      const checks = (review.criteria_checks || []).map((c) => `
+        <li class="flex gap-2"><span class="shrink-0 font-bold">${escapeHtml(statusLabel[c.status] || c.status || '')}</span>
+        <span>${escapeHtml(c.criterion || '')}${c.comment ? ' — ' + escapeHtml(c.comment) : ''}</span></li>`).join('');
+      const list = (items, title) => items && items.length
+        ? `<div><div class="font-bold mb-1">${title}</div><ul class="list-disc pl-5 space-y-1">${items.map((x) => `<li>${escapeHtml(x)}</li>`).join('')}</ul></div>`
+        : '';
+      box.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="font-bold">🤖 Проверка ИИ</div>
+          <div class="font-mono font-bold">${Number(score) || 0}/100 · оценка ${escapeHtml(letter || '—')}</div>
+        </div>
+        <p>${escapeHtml(review.draft_feedback || '')}</p>
+        ${checks ? `<div><div class="font-bold mb-1">Требования задания</div><ul class="space-y-1">${checks}</ul></div>` : ''}
+        ${list(review.strengths, 'Что получилось')}
+        ${list(review.improvements, 'Что исправить')}
+        <p class="text-xs opacity-70">Оценку поставил ИИ. Преподаватель может её уточнить — его комментарий появится в зачётке.</p>`;
+      box.classList.remove('hidden');
+      box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
     async function submitLessonWork(awaitTeacher = false) {
       const user = window.EduSpace.getActiveUser();
       if (!user) return;
@@ -954,6 +988,7 @@
           specialty_slug: activeSpecialty,
           task_number: activeTaskNumber,
           task_title: activeTaskServer ? activeTaskServer.title : `Урок №${activeTaskNumber}`,
+          task_description: activeTaskServer ? (activeTaskServer.description || '') : '',
           score: finalScore,
           time_spent_seconds: elapsedSec,
           submitted_code: code,
@@ -973,6 +1008,7 @@
 
       if (res.ok && res.data.success) {
         showToast(res.data.message, 'success');
+        renderAiReviewCard(res.data.ai_review, res.data.score, res.data.grade_letter);
         await initLessonPlayer();
       } else {
         showToast((res.data && res.data.error) || 'Ошибка при отправке решения', 'error');

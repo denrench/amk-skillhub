@@ -397,8 +397,10 @@
 }
 
 .s3d-tray-btn {
-  height: 34px;
-  padding: 0 0.45rem;
+  /* Длинные названия («Иммобилайзер», «Тепловой насос») переносятся на 2 строки, а не обрезаются */
+  min-height: 34px;
+  padding: 4px 0.4rem;
+  line-height: 1.15;
   border: 1px solid transparent;
   border-radius: 8px;
   background: transparent;
@@ -406,9 +408,6 @@
   font-size: 0.76rem;
   font-weight: 700;
   cursor: pointer;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
   transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
 
@@ -965,3 +964,25 @@
 .s3d-bcable.is-on { border-color: #22c55e; background: rgba(34, 197, 94, 0.1); }
 .s3d-bcable small { display: block; color: var(--muted); font-weight: 600; font-size: 0.68rem; }
 .s3d-bslots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.3rem; }
+
+/* Кнопка «Установить / Снять» сборщика ПК всегда на виду:
+   прилипает к низу прокручиваемой панели, даже если список деталей длинный */
+.s3d-bactions {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.55rem 0 0.15rem;
+  background: var(--bg-elev);
+  box-shadow: 0 -12px 14px -10px rgba(0, 0, 0, 0.45);
+}
+.s3d-bactions > .s3d-btn { width: 100%; }
+:root[data-theme="light"] .s3d-bactions {
+  background: #ffffff;
+  box-shadow: 0 -12px 14px -10px rgba(15, 23, 42, 0.12);
+}
+@media (max-width: 1080px) {
+  .s3d-bactions { position: static; box-shadow: none; }
+}

@@ -3474,7 +3474,7 @@ def submit_task():
             "message": "Требуется тариф Pro для сдачи модулей 4–20."
         }), 403
 
-    cursor.execute('SELECT id, title, unlock_day, unlock_date_text FROM tasks WHERE specialty_slug = ? AND task_number = ?', (specialty_slug, task_number))
+    cursor.execute('SELECT id, title, unlock_day, unlock_date_text, description, max_score FROM tasks WHERE specialty_slug = ? AND task_number = ?', (specialty_slug, task_number))
     task = cursor.fetchone()
 
     if task:
@@ -3514,6 +3514,37 @@ def submit_task():
     student_name = u_row['full_name'] if u_row else (data.get('student_name') or 'Студент')
     group_name = u_row['group_name'] if u_row and u_row['group_name'] else (data.get('group_name') or 'ИС-21')
     student_id = u_row['student_id'] if u_row and u_row['student_id'] else (data.get('student_id') or f'KZ-AMK-2026-{10000 + user_id}')
+
+    # ИИ проверяет каждую сданную студентом работу: оценку ставит сервер, а не браузер.
+    # Без автотестов балл — оценка ИИ; с автотестами — 60% автотесты + 40% ИИ.
+    # Если ключ ИИ не настроен или провайдер не ответил — работа, как и раньше, ждёт преподавателя.
+    ai_review = None
+    ai_review_error = None
+    clean_text = (submitted_code or student_comment or '').strip()
+    if session_user_role == 'student' and len(clean_text) >= 10:
+        try:
+            from eduspace_ai import review_submission_ai
+            ai_review = review_submission_ai(
+                {"submitted_code": submitted_code, "student_comment": student_comment},
+                {
+                    "title": task_title,
+                    "description": (task['description'] if task and task['description'] else data.get('task_description') or ''),
+                    "specialty": COURSES_BY_SLUG.get(specialty_slug, {}).get('short_title', specialty_slug),
+                    "criteria": data.get('criteria') or [],
+                    "max_score": 100,
+                },
+            )
+        except Exception as exc:
+            ai_review_error = str(exc)
+            print(f"[WARN] AI review on submit failed: {exc}")
+    if ai_review:
+        ai_score = max(0, min(100, int(ai_review.get('recommended_score', 0))))
+        if autotest_total > 0:
+            autotest_score = int(round((autotest_passed / autotest_total) * 100))
+            score = int(round(autotest_score * 0.6 + ai_score * 0.4))
+        else:
+            score = ai_score
+        await_teacher = False
 
     if await_teacher:
         grade_letter = "—"
@@ -3565,6 +3596,16 @@ def submit_task():
         ))
         sub_id = cursor.lastrowid
 
+    if ai_review:
+        # Отзыв ИИ сохраняем в комментарии к работе: его видят студент и преподаватель,
+        # преподаватель может поправить оценку и дописать свой комментарий
+        lines = ["Проверка ИИ: " + ai_review.get('draft_feedback', '')]
+        if ai_review.get('strengths'):
+            lines.append("Получилось: " + "; ".join(ai_review['strengths']))
+        if ai_review.get('improvements'):
+            lines.append("Исправить: " + "; ".join(ai_review['improvements']))
+        cursor.execute("UPDATE task_submissions SET teacher_comment = ? WHERE id = ?", ("\n".join(lines), sub_id))
+
     if len((submitted_code or student_comment or '').strip()) >= 10:
         cursor.execute("""
         INSERT INTO lesson_progress (user_id, specialty_slug, task_number, status, quiz_score, quiz_total, draft_code, updated_at)
@@ -3596,17 +3637,22 @@ def submit_task():
         "score": score,
         "grade_letter": grade_letter,
         "status": status,
+        "ai_review": ai_review,
+        "ai_checked": bool(ai_review),
         "message": (
-            f"Работа отправлена преподавателю на проверку (автотесты: {score}/100)!"
+            "Работа отправлена преподавателю на проверку."
             if await_teacher else
-            f"Работа проверена! Результат: {score}/100 баллов (оценка {grade_letter})."
+            (f"ИИ проверил работу: {score}/100 баллов (оценка {grade_letter}). Преподаватель может уточнить оценку."
+             if ai_review else
+             f"Работа проверена! Результат: {score}/100 баллов (оценка {grade_letter}).")
         ),
         "result": {
             "score": score,
             "grade_letter": grade_letter,
             "status": status,
             "task_title": task_title,
-            "submission_id": sub_id
+            "submission_id": sub_id,
+            "ai_review": ai_review
         }
     })
 
@@ -5853,6 +5899,36 @@ def submit_mission_project():
         }, ensure_ascii=False, indent=2)
         status_text = "Зачтено (100/100)"
         grade_letter = "A"
+        mission_score = 100
+        mission_comment = ""
+
+        # Ответы миссии тоже проверяет ИИ: балл ставит он, а не «100 за любой ответ».
+        # Если ИИ недоступен — остаётся прежнее правило зачёта.
+        mission_ai_review = None
+        if session_role == 'student':
+            try:
+                from eduspace_ai import review_submission_ai
+                mission_ai_review = review_submission_ai(
+                    {"submitted_code": json.dumps(answers, ensure_ascii=False, indent=2), "student_comment": explanation_str},
+                    {
+                        "title": task_title,
+                        "description": (t_row['title'] if t_row else ''),
+                        "specialty": course_meta['short_title'],
+                        "max_score": 100,
+                    },
+                )
+            except Exception as exc:
+                print(f"[WARN] AI review on mission submit failed: {exc}")
+        if mission_ai_review:
+            mission_score = max(0, min(100, int(mission_ai_review.get('recommended_score', 0))))
+            grade_letter = "A" if mission_score >= 90 else "B" if mission_score >= 75 else "C" if mission_score >= 60 else "F"
+            status_text = f"Проверено ИИ ({mission_score}/100)" if mission_score >= 60 else "На доработке"
+            parts = ["Проверка ИИ: " + mission_ai_review.get('draft_feedback', '')]
+            if mission_ai_review.get('strengths'):
+                parts.append("Получилось: " + "; ".join(mission_ai_review['strengths']))
+            if mission_ai_review.get('improvements'):
+                parts.append("Исправить: " + "; ".join(mission_ai_review['improvements']))
+            mission_comment = "\n".join(parts)
 
         cursor.execute("""
             SELECT id FROM task_submissions
@@ -5863,33 +5939,35 @@ def submit_mission_project():
             sub_id = existing_sub['id']
             cursor.execute("""
                 UPDATE task_submissions
-                SET student_name = ?, group_name = ?, task_title = ?, score = 100, grade_letter = ?,
+                SET student_name = ?, group_name = ?, task_title = ?, score = ?, grade_letter = ?,
                     status = ?, submitted_code = ?, student_comment = ?, autotest_passed = 4,
-                    autotest_total = 4, quiz_score = 4, updated_at = CURRENT_TIMESTAMP
+                    autotest_total = 4, quiz_score = 4, teacher_comment = ?, updated_at = CURRENT_TIMESTAMP
                 WHERE id = ?
             """, (
-                student_name, group_name, task_title, grade_letter,
-                status_text, submitted_code_str, explanation_str, sub_id
+                student_name, group_name, task_title, mission_score, grade_letter,
+                status_text, submitted_code_str, explanation_str, mission_comment, sub_id
             ))
         else:
             cursor.execute("""
                 INSERT INTO task_submissions (
                     user_id, student_id, student_name, group_name, task_id, specialty_slug,
                     task_number, task_title, score, grade_letter, status, time_spent_seconds,
-                    submitted_code, repo_url, student_comment, autotest_passed, autotest_total, quiz_score
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 100, ?, ?, 600, ?, '', ?, 4, 4, 4)
+                    submitted_code, repo_url, student_comment, autotest_passed, autotest_total, quiz_score,
+                    teacher_comment
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 600, ?, '', ?, 4, 4, 4, ?)
             """, (
                 user_id, student_id, student_name, group_name, task_id, specialty_slug,
-                task_number, task_title, grade_letter, status_text,
-                submitted_code_str, explanation_str
+                task_number, task_title, mission_score, grade_letter, status_text,
+                submitted_code_str, explanation_str, mission_comment
             ))
             sub_id = cursor.lastrowid
 
         conn.commit()
         return jsonify({
             "success": True,
-            "passed": True,
-            "score": 100,
+            "passed": mission_score >= 60,
+            "score": mission_score,
+            "ai_review": mission_ai_review,
             "mission_id": eff_mission_id,
             "specialty": specialty_slug,
             "submission": {
@@ -5897,10 +5975,10 @@ def submit_mission_project():
                 "task_title": task_title,
                 "status": status_text,
                 "is_pending_review": False,
-                "score": 100,
+                "score": mission_score,
                 "grade_letter": grade_letter,
                 "student_comment": explanation_str,
-                "teacher_comment": ""
+                "teacher_comment": mission_comment
             },
             "xp_gained": xp_gained,
             "mission_xp": new_mission_xp,
@@ -6058,6 +6136,40 @@ def submit_mission_project():
     status_text = "Отправлено на проверку"
     grade_letter = "—"
     initial_score = 0
+    palette_comment = ""
+
+    # Палитру и обоснование сначала проверяет ИИ; без ИИ работа ждёт преподавателя, как раньше
+    palette_ai_review = None
+    if session_role == 'student':
+        try:
+            from eduspace_ai import review_submission_ai
+            palette_ai_review = review_submission_ai(
+                {"submitted_code": submitted_code_str, "student_comment": explanation},
+                {
+                    "title": task_title,
+                    "description": f"Проект «{project_name}»: подобрать палитру из 3–6 цветов с ролями (фон, текст, акцент и т. п.) по схеме гармонии «{harmony_type}» и обосновать выбор.",
+                    "specialty": course_meta['short_title'],
+                    "criteria": [
+                        "Цвета соответствуют заявленной схеме гармонии",
+                        "Роли цветов распределены осмысленно (фон, текст, акцент)",
+                        "Контраст текста и фона достаточен для чтения (WCAG AA)",
+                        "Обоснование объясняет выбор, а не повторяет список цветов",
+                    ],
+                    "max_score": 100,
+                },
+            )
+        except Exception as exc:
+            print(f"[WARN] AI review on palette mission failed: {exc}")
+    if palette_ai_review:
+        initial_score = max(0, min(100, int(palette_ai_review.get('recommended_score', 0))))
+        grade_letter = "A" if initial_score >= 90 else "B" if initial_score >= 75 else "C" if initial_score >= 60 else "F"
+        status_text = f"Проверено ИИ ({initial_score}/100)" if initial_score >= 60 else "На доработке"
+        parts = ["Проверка ИИ: " + palette_ai_review.get('draft_feedback', '')]
+        if palette_ai_review.get('strengths'):
+            parts.append("Получилось: " + "; ".join(palette_ai_review['strengths']))
+        if palette_ai_review.get('improvements'):
+            parts.append("Исправить: " + "; ".join(palette_ai_review['improvements']))
+        palette_comment = "\n".join(parts)
 
     if existing_sub:
         sub_id = existing_sub['id']
@@ -6065,23 +6177,24 @@ def submit_mission_project():
             UPDATE task_submissions
             SET student_name = ?, group_name = ?, task_title = ?, score = ?, grade_letter = ?,
                 status = ?, submitted_code = ?, student_comment = ?, autotest_passed = 4,
-                autotest_total = 4, quiz_score = 3, updated_at = CURRENT_TIMESTAMP
+                autotest_total = 4, quiz_score = 3, teacher_comment = ?, updated_at = CURRENT_TIMESTAMP
             WHERE id = ?
         """, (
             student_name, group_name, task_title, initial_score, grade_letter,
-            status_text, submitted_code_str, explanation, sub_id
+            status_text, submitted_code_str, explanation, palette_comment, sub_id
         ))
     else:
         cursor.execute("""
             INSERT INTO task_submissions (
                 user_id, student_id, student_name, group_name, task_id, specialty_slug,
                 task_number, task_title, score, grade_letter, status, time_spent_seconds,
-                submitted_code, repo_url, student_comment, autotest_passed, autotest_total, quiz_score
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 900, ?, '', ?, 4, 4, 3)
+                submitted_code, repo_url, student_comment, autotest_passed, autotest_total, quiz_score,
+                teacher_comment
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 900, ?, '', ?, 4, 4, 3, ?)
         """, (
             user_id, student_id, student_name, group_name, task_id, specialty_slug,
             task_number, task_title, initial_score, grade_letter, status_text,
-            submitted_code_str, explanation
+            submitted_code_str, explanation, palette_comment
         ))
         sub_id = cursor.lastrowid
 
@@ -6092,15 +6205,20 @@ def submit_mission_project():
 
     return jsonify({
         "success": True,
-        "message": "Палитра и обоснование отправлены преподавателю! Статус: Ожидает проверки.",
+        "message": (
+            f"ИИ проверил палитру: {initial_score}/100. Преподаватель может уточнить оценку."
+            if palette_ai_review else
+            "Палитра и обоснование отправлены преподавателю! Статус: Ожидает проверки."
+        ),
+        "ai_review": palette_ai_review,
         "submission": {
             "id": sub_id,
             "status": status_text,
-            "is_pending_review": True,
-            "score": None,
-            "grade_letter": "—",
+            "is_pending_review": not palette_ai_review,
+            "score": initial_score if palette_ai_review else None,
+            "grade_letter": grade_letter,
             "student_comment": explanation,
-            "teacher_comment": ""
+            "teacher_comment": palette_comment
         },
         "xp_gained": xp_gained_now,
         "mission_xp": mission_xp,

@@ -4,6 +4,7 @@
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Электронная ведомость и проверка оценок — AMK SkillHub | Цифровая образовательная платформа АМК</title>
+  <meta name="description" content="Кабинет преподавателя AMK SkillHub: ведомость группы, работы студентов и черновики оценок от ИИ.">
   <link rel="icon" type="image/svg+xml" href="assets/eduspace-logo.svg?v=2"/>
 
   <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
@@ -47,9 +48,9 @@
   <link rel="stylesheet" href="css/style.css"/>
   <link rel="stylesheet" href="css/components.css"/>
   <link rel="stylesheet" href="css/workshop.css">
-  <script src="js/theme.js?v=28"></script>
+  <script src="js/theme.js?v=29"></script>
   <script src="js/i18n.js?v=18"></script>
-  <link rel="stylesheet" href="css/photoreal-tools.css?v=26">
+  <link rel="stylesheet" href="css/photoreal-tools.css?v=27">
   <link rel="stylesheet" href="css/calm.css?v=4">
   <link rel="stylesheet" href="css/mobile.css?v=1">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1279,9 +1280,9 @@
               <label class="block font-bold text-slate-300 mb-1">Итоговый балл (0–100)</label>
               <input type="number" id="modal-grade-score" min="0" max="100" value="${Number(sub.score) || 95}" class="w-full px-3.5 py-2.5 rounded-xl border border-white/15 bg-dark-900 text-white font-bold text-sm" />
             </div>
-            <div class="sm:col-span-2">
-              <label class="block font-bold text-slate-300 mb-1">Рецензия / разбор ошибок для студента</label>
-              <input type="text" id="modal-grade-feedback" value="${teacherCommentEsc}" class="w-full px-3.5 py-2.5 rounded-xl border border-white/15 bg-dark-900 text-white" />
+            <div style="grid-column: 1 / -1;">
+              <label class="block font-bold text-slate-300 mb-1">Рецензия для студента (черновик ИИ можно поправить)</label>
+              <textarea id="modal-grade-feedback" rows="4" class="w-full px-3.5 py-2.5 rounded-xl border border-white/15 bg-dark-900 text-white leading-relaxed">${teacherCommentEsc}</textarea>
             </div>
           </div>
 

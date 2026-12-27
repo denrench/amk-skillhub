@@ -346,11 +346,20 @@ def _parse_review_json(raw_text, max_score, provider_name):
     draft_feedback = str(parsed.get("draft_feedback") or "").strip()
     if not draft_feedback:
         raise ValueError("draft_feedback must not be empty")
+
+    def _str_list(key):
+        val = parsed.get(key)
+        if not isinstance(val, list):
+            return []
+        return [str(x).strip() for x in val if str(x).strip()][:4]
+
     return {
         "recommended_score": score,
         "max_score": max_score,
         "criteria_checks": criteria,
         "draft_feedback": draft_feedback,
+        "strengths": _str_list("strengths"),
+        "improvements": _str_list("improvements"),
         "provider": provider_name,
     }
 
@@ -369,25 +378,41 @@ def review_submission_ai(submission_data, task_data, user_api_key="", provider="
     submission_data = submission_data or {}
     task_data = task_data or {}
     code_or_text = (submission_data.get("submitted_code") or submission_data.get("student_comment") or "").strip()
+    student_note = (submission_data.get("student_comment") or "").strip()
+    if student_note == code_or_text:
+        student_note = ""
     task_title = task_data.get("title", "Практическое задание")
+    task_description = str(task_data.get("description") or "").strip()
+    specialty = str(task_data.get("specialty") or "").strip()
+    criteria = task_data.get("criteria") or []
+    if isinstance(criteria, str):
+        criteria = [criteria]
     max_score = int(task_data.get("max_score", 100) or 100)
 
     system_prompt = (
-        "Ты — методист-эксперт образовательной платформы AMK SkillHub. "
-        "Оцени практическую работу студента объективно по критериям задания и техническим нормативам. "
+        "Ты — методист-эксперт образовательной платформы AMK SkillHub (колледж, обучение ТиПО). "
+        "Оцени практическую работу студента объективно по требованиям задания и техническим нормативам специальности. "
+        "Проверяй каждое требование задания отдельно; за общие слова без технической сути баллы не ставь. "
+        "Отзыв пиши студенту на «вы», простым языком, без воды: что получилось и что конкретно исправить. "
         "Строго верни только валидный JSON без markdown-обёртки вида:\n"
         "{\n"
         f'  "recommended_score": <целое число от 0 до {max_score}>,\n'
         f'  "max_score": {max_score},\n'
-        '  "criteria_checks": [{"criterion": "...", "status": "passed|partial|needs_work"}],\n'
-        '  "draft_feedback": "<конструктивный отзыв преподавателю и студенту>"\n'
+        '  "criteria_checks": [{"criterion": "...", "status": "passed|partial|needs_work", "comment": "..."}],\n'
+        '  "strengths": ["<что сделано хорошо>", "..."],\n'
+        '  "improvements": ["<что исправить, конкретным действием>", "..."],\n'
+        '  "draft_feedback": "<итоговый отзыв студенту в 2–4 предложениях>"\n'
         "}"
     )
     user_prompt = (
         f"Оцени практическую работу студента.\n"
-        f"Задание: {task_title}\n"
-        f"Максимальный балл: {max_score}\n"
-        f"Ответ / код студента:\n{code_or_text[:6000] if code_or_text else '(пустой ответ)'}"
+        + (f"Специальность: {specialty}\n" if specialty else "")
+        + f"Задание: {task_title}\n"
+        + (f"Описание задания:\n{task_description[:3000]}\n" if task_description else "")
+        + ("Критерии оценки:\n" + "\n".join(f"- {c}" for c in criteria[:12]) + "\n" if criteria else "")
+        + f"Максимальный балл: {max_score}\n"
+        + (f"Комментарий студента: {student_note[:1000]}\n" if student_note else "")
+        + f"Ответ / код студента:\n{code_or_text[:6000] if code_or_text else '(пустой ответ)'}"
     )
 
     last_error = None

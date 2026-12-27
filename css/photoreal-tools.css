@@ -3881,10 +3881,10 @@ body.workshop > header.fixed > .max-w-7xl > nav > a {
   color: #64748B !important;
 }
 
-/* ===== Планшеты и небольшие ноутбуки (769–1279px) =====
+/* ===== Планшеты и небольшие ноутбуки (769–1179px) =====
    Полное меню, переключатели языка/темы и кнопки входа не помещаются
    в одну строку и наезжают друг на друга — прячем меню в «бургер». */
-@media (min-width: 769px) and (max-width: 1279px) {
+@media (min-width: 769px) and (max-width: 1179px) {
   header nav.hidden.md\:flex {
     display: none !important;
   }
@@ -3892,8 +3892,9 @@ body.workshop > header.fixed > .max-w-7xl > nav > a {
     display: inline-flex !important;
   }
 }
-/* В шапке .topbar ещё и переключатели языка/темы — ей нужно больше места */
-@media (min-width: 769px) and (max-width: 1399px) {
+/* В шапке .topbar ещё и переключатели языка/темы: меню целиком помещается с 1180px
+   (замер в дизайне «Калибр»: 5 пунктов + язык + тема + вход ≈ 1080px, с запасом под казахский) */
+@media (min-width: 769px) and (max-width: 1179px) {
   .topbar nav {
     display: none !important;
   }

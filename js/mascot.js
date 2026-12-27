@@ -286,13 +286,31 @@
     }
     return inset;
   }
+  // Есть ли в правом нижнем углу другая плавающая кнопка или панель (не во всю ширину)
+  function cornerTaken(w, h, gap) {
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var box = { l: vw - w - 16, t: vh - h - gap - 8, r: vw, b: vh - gap + 8 };
+    var els = document.body.querySelectorAll('button, a, div, aside, nav');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el === root || root.contains(el) || el.id === 'skg' || (el.closest && el.closest('#skg'))) continue;
+      var cs = getComputedStyle(el);
+      if (cs.position !== 'fixed' || cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0) continue;
+      var r = el.getBoundingClientRect();
+      if (!r.width || !r.height || r.width > vw * 0.6) continue;
+      if (r.left < box.r && r.right > box.l && r.top < box.b && r.bottom > box.t) return true;
+    }
+    return false;
+  }
   function place(p) {
     var w = root.offsetWidth || 84, h = root.offsetHeight || 104;
     if (!p) {
       var gap = Math.max(baseBottom, bottomInset() + 10);
-      // на телефоне кнопки в карточках прижаты влево — Скилли встаёт справа
-      var phone = window.matchMedia && window.matchMedia('(max-width: 640px)').matches;
-      root.style.left = phone ? (window.innerWidth - w - 8) + 'px' : '16px'; root.style.top = (window.innerHeight - h - gap) + 'px'; root.style.bottom = 'auto'; return;
+      // Скилли встаёт в правый нижний угол: слева у рабочих страниц боковое меню,
+      // а на телефоне кнопки в карточках прижаты влево. Если угол занят своей
+      // плавающей кнопкой (ИИ-помощник в тренажёре) — уходит влево.
+      var right = !cornerTaken(w, h, gap);
+      root.style.left = right ? (window.innerWidth - w - 8) + 'px' : '16px'; root.style.top = (window.innerHeight - h - gap) + 'px'; root.style.bottom = 'auto'; return;
     }
     var x = Math.max(4, Math.min(window.innerWidth - w - 4, p.x * window.innerWidth));
     var y = Math.max(60, Math.min(window.innerHeight - h - 4, p.y * window.innerHeight));

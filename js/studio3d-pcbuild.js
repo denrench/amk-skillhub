@@ -1336,12 +1336,13 @@
     }
     const inst = step === 'storage' ? st.storage.includes(it.id) : st.inst[step] === it.id;
     const ramOk = step !== 'ram' || (st.pick.ramSlots || []).length === 0 || (st.pick.ramSlots || []).length === it.n;
+    // Деталь уже стоит — рядом с «Снять» сразу «Далее», чтобы не искать её внизу панели
+    const isLast = STEP_IDX[step] === STEPS.length - 1;
     const btn = inst
-      ? `<button type="button" class="s3d-btn danger" data-pcb-remove="${it.id}" style="flex:1">Снять</button>`
+      ? `<div style="display:flex;gap:.4rem"><button type="button" class="s3d-btn danger" data-pcb-remove="${it.id}">Снять</button>${isLast ? '' : '<button type="button" class="s3d-btn primary" data-pcb-nav="1" style="flex:1">Далее →</button>'}</div>`
       : `<button type="button" class="s3d-btn primary" data-pcb-install style="flex:1" ${ch.ok && ramOk ? '' : 'disabled'}>Установить</button>`;
     return `<div class="s3d-bopts">${list.map((x) => optCard(step, x)).join('')}</div>${extra}
-      <div style="display:flex;gap:.4rem">${btn}</div>
-      ${ch.ok && !inst ? '<div class="s3d-bhint">Можно нажать и на подсвеченное место на модели.</div>' : ''}`;
+      <div class="s3d-bactions">${btn}${ch.ok && !inst ? '<div class="s3d-bhint">Или нажмите на подсвеченное место на модели.</div>' : ''}</div>`;
   }
   function renderPanel() {
     if (!apiRef || !hostRef) return;

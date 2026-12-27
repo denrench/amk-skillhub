@@ -686,6 +686,15 @@ window.PhotorealShowcase = (function () {
         let triCount = 0;
         wrap.traverse((o) => {
           if (!o.isMesh) return;
+          // Битый атрибут в одной скачанной модели не должен ронять отрисовку всей витрины:
+          // пустые атрибуты удаляем, меш без вершин прячем
+          if (o.geometry && o.geometry.attributes) {
+            Object.keys(o.geometry.attributes).forEach((k) => {
+              if (!o.geometry.attributes[k]) o.geometry.deleteAttribute(k);
+            });
+            if (!o.geometry.attributes.position) { o.visible = false; return; }
+            if (o.isSkinnedMesh && (!o.geometry.attributes.skinIndex || !o.geometry.attributes.skinWeight)) { o.visible = false; return; }
+          }
           o.castShadow = true;
           o.receiveShadow = true;
           if (o.geometry) {

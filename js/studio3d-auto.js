@@ -72,7 +72,7 @@
   };
 
   const SUB_VIEWS = [
-    { id: 'car', label: 'Corvette C8 (Авто)', glb: 'assets/models/real/corvette-c8.glb' },
+    { id: 'car', label: 'Corvette C8', glb: 'assets/models/real/corvette-c8.glb' },
     { id: 'engine', modes: ['automechanic'], label: 'ДВС 1.8 R4', glb: 'assets/models/mech-cylinder.glb', title: 'ДВС Toyota 1ZZ-FE 1.8 DOHC · Разборка', sub: 'Реальная CAD-модель: 209 деталей — блок, ГБЦ, ГРМ, КШМ, смазка, навесное и весь крепёж', switchLabel: 'Вращение КШМ и валов', sliderLabel: 'Обороты ДВС', hasXray: true },
     { id: 'turbo', modes: ['automechanic'], label: 'Турбина', glb: 'assets/models/mech-turbo.glb', title: 'Турбокомпрессор и впуск', sub: 'Горячая/холодная улитки, картридж CHRA, вестгейт и интеркулер', switchLabel: 'Вращение ротора CHRA', sliderLabel: 'Нагрузка / Наддув', hasXray: false },
     { id: 'gearbox', modes: ['automechanic'], label: 'КПП', glb: 'assets/models/mech-transmission.glb', title: '5-ст. МКПП и привод колеса · Разборка', sub: 'Реальная CAD-модель: валы, шестерни 1–5, синхронизаторы, вилки, дифференциал, ШРУСы, тормоз и стойка', switchLabel: 'Вращение валов КПП', sliderLabel: 'Передача / Скорость', hasXray: true },
@@ -313,7 +313,7 @@
       const ctrlHtml = isCar ? `
         <div class="s3d-ctrl-card">
           <div class="s3d-ctrl-row">
-            <span>Цвет кузова RS</span>
+            <span>Цвет кузова</span>
             <div class="s3d-swatches">
               ${PAINT_COLORS.map(c => `<button type="button" class="s3d-swatch ${paintId === c.id ? 'is-active' : ''}" style="background:#${c.hex.toString(16).padStart(6, '0')};" data-car-paint="${c.id}" title="${c.label}" aria-label="${c.label}"></button>`).join('')}
             </div>
@@ -420,8 +420,8 @@
       let disposed = false;
 
       api.setBadge(mode === 'autoelectric'
-        ? 'Автоэлектрика · Showroom 3D Corvette C8 · Жгуты 12В и CAN'
-        : 'Автомеханика · Showroom 3D Corvette C8 · Полная разборка');
+        ? 'Автоэлектрика · Corvette C8 · Проводка 12 В и CAN'
+        : 'Автомеханика · Corvette C8 · Разборка по узлам');
       api.setPanelHeader(
         mode === 'autoelectric' ? 'Corvette C8 · Автоэлектрика' : 'Corvette C8 · Автомеханика',
         '3D-модель: Haris3D, Sketchfab · CC BY 4.0 · Кузов, двери, салон, мотор V8 за сиденьями, колёса, тормоза и проводка'
@@ -528,7 +528,7 @@
           if (!grp.children.length) return;
           api.registerPart({ id, name, category, spec, desc, group: grp, explodeVec, isShell: !!isShell });
         };
-        reg('c8_body', G.body, 'Кузов Corvette C8 (Clearcoat PBR)', 'Кузов (Экстерьер)', '4.63 м · Стеклопластик и углепластик · Лак Clearcoat', 'Кузов среднемоторного спорткара. Снимите его или включите «Рентген», чтобы увидеть салон, мотор за спинками сидений и подвеску.', [0, 1.55, 0], true);
+        reg('c8_body', G.body, 'Кузов Corvette C8', 'Кузов (экстерьер)', '4,63 м · Стеклопластик и углепластик · Прозрачный лак', 'Кузов среднемоторного спорткара. Снимите его или включите «Рентген», чтобы увидеть салон, мотор за спинками сидений и подвеску.', [0, 1.55, 0], true);
         reg('c8_door_l', G.door_l, 'Левая дверь', 'Кузов · Двери', 'Бескаркасное стекло · Электрозамок', 'Дверь с зеркалом, обивкой и стеклом. Электрический замок открывается кнопкой — без механической ручки.', [sideOf(G.door_l) * 1.05, 0.15, 0], true);
         reg('c8_door_r', G.door_r, 'Правая дверь', 'Кузов · Двери', 'Бескаркасное стекло · Электрозамок', 'Дверь с зеркалом, обивкой и стеклом.', [sideOf(G.door_r) * 1.05, 0.15, 0], true);
         reg('c8_frunk', G.frunk, 'Крышка переднего багажника (frunk)', 'Кузов · Крышки', 'Спереди нет мотора — там багажник', 'У среднемоторной машины спереди багажник, а не двигатель.', [0, 0.85, 0.55], true);
@@ -546,6 +546,10 @@
           xrayLocal = true;
           api.setXRay(true);
         }
+        // Проводка строится раньше, чем загружается машина, и регистрируется первой.
+        // В карточке по умолчанию должна быть сама машина: в автоэлектрике — оптика, в механике — кузов.
+        const firstId = mode === 'autoelectric' ? 'c8_lights' : 'c8_body';
+        if (api.parts.some((p) => p.id === firstId)) api.selectPart(firstId, false);
         renderPanel();
       }).catch((e) => console.warn('[studio3d-auto] Corvette C8:', e));
 
