@@ -41,7 +41,7 @@
   <script src="js/starter-lesson.js"></script>
   <script src="js/pro-workshop-25.js?v=14"></script>
   <script src="js/workshop-models.js?v=14"></script>
-  <script src="js/lesson-3d-demo.js?v=20"></script>
+  <script src="js/lesson-3d-demo.js?v=27"></script>
   <script src="js/lesson-interactives.js"></script>
   <script src="js/anti-cheat.js"></script>
   <script src="js/learning-path.js?v=1"></script>
@@ -1296,7 +1296,10 @@
             const disposeDemo = window.AMKLesson3D.mount(host, specSlug, orderNum);
             const more = document.createElement('div');
             more.className = 'mt-3 flex flex-wrap items-center gap-3 text-xs text-slate-400';
-            more.innerHTML = '<span>Реальная CAD-модель: шаги идут сами, их можно листать, вращать модель мышью и включать «Рентген» и «Разобрать».</span>' +
+            const demoNote = (specSlug === 'it' || specSlug === 'graphic_design')
+              ? 'Интерактивный 3D-стенд: шаги идут сами, их можно листать, вращать сцену мышью, менять настройки под сценой и включать «Разобрать».'
+              : 'Реальная CAD-модель: шаги идут сами, их можно листать, вращать модель мышью и включать «Рентген» и «Разобрать».';
+            more.innerHTML = '<span>' + demoNote + '</span>' +
               (model && window.WorkshopModels ? '<button type="button" class="px-3 py-1.5 rounded-lg border border-white/15 text-slate-200 hover:bg-white/10 font-bold">Другие 3D-модели курса →</button>' : '');
             stage.appendChild(more);
             disposeLessonModel = disposeDemo;

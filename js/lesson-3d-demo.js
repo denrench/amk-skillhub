@@ -1,5 +1,5 @@
 /**
- * AMK SkillHub — наглядные 3D-демонстрации в уроках автомеханика, автоэлектрика и холодильщика.
+ * AMK SkillHub — наглядные 3D-демонстрации в уроках автомеханика, автоэлектрика, холодильщика и веб-дизайна.
  *
  * Берёт реальные CAD-модели из 3D-студии (AMKMechReal: двигатель 1ZZ-FE, КПП с приводом,
  * тормоз, подвеска) и проигрывает по теме урока сценарий: шаги с подсказками, подсветка
@@ -17,7 +17,8 @@
     'js/vendor/GLTFLoader.js',
     'js/studio3d-mech-real.js?v=23',
     'js/studio3d-elec.js?v=12',
-    'js/studio3d-cold.js?v=2'
+    'js/studio3d-cold.js?v=2',
+    'js/studio3d-web.js?v=5'
   ];
   let depsPromise = null;
   function loadDeps() {
@@ -37,6 +38,7 @@
     if (!window.AMKMechReal) need.push(VENDOR[3]);
     if (!window.AMKMechReal || !window.AMKMechReal.has('battery')) need.push(VENDOR[4]);
     if (!window.AMKMechReal || !window.AMKMechReal.has('cycle')) need.push(VENDOR[5]);
+    if (!window.AMKMechReal || !window.AMKMechReal.has('web_box')) need.push(VENDOR[6]);
     depsPromise = need.reduce((p, src) => p.then(() => load(src)), Promise.resolve())
       .catch((e) => { depsPromise = null; throw e; });
     return depsPromise;
@@ -1667,6 +1669,333 @@
     16: HV_CHILLER, 17: HV_HEATPUMP, 18: HV_CTRL, 19: HV_RECOVERY, 20: HV_COP
   };
 
+  // ───────────────────────── IT · Web Design ─────────────────────────
+  // Стенды js/studio3d-web.js. Состояние сцены уходит в стенд только при изменении:
+  // перестраивать геометрию блока на каждом кадре не нужно.
+  const webTick = (ctx) => { const k = JSON.stringify(ctx.state); if (k !== ctx._wk) { ctx._wk = k; set(ctx, Object.assign({}, ctx.state)); } };
+  const webInit = (o) => (ctx) => { Object.assign(ctx.state, JSON.parse(JSON.stringify(o))); ctx._wk = ''; };
+  const WB = { model: 'web_box', zoom: 0.8, flow: true, tick: webTick, cam: { dir: [0, 0.14, 1.25], focus: 'main', zoom: 1.08 } };
+  const WF = { model: 'web_flex', zoom: 0.82, flow: true, tick: webTick, cam: { dir: [0, 0.14, 1.25], focus: 'main', zoom: 1.08 } };
+  const WE = { model: 'web_export', zoom: 0.82, flow: true, tick: webTick, cam: { dir: [0.12, 0.25, 1.2], focus: 'main', zoom: 0.95 } };
+  const kbTxt = (kb) => (kb >= 1024 ? (kb / 1024).toFixed(1) + ' MB' : Math.round(kb) + ' KB');
+  const seg = (label, opts, keys, prop, value) => ({ type: 'buttons', label, options: opts, value: value || 0, on: (v, ctx) => { ctx.state[prop] = keys[v]; } });
+  const rng = (label, min, max, value, prop) => ({ type: 'range', label, min, max, value, on: (v, ctx) => { ctx.state[prop] = v; } });
+  const tog = (label, value, prop) => ({ type: 'toggle', label, value, on: (v, ctx) => { ctx.state[prop] = v; } });
+  const exRo = (title) => (ctx) => {
+    const k = calcOf(ctx);
+    if (!k || !k.px) return '';
+    const s = ctx.state;
+    if (s.mode === 'print') {
+      return `<div class="l3d-ro-title">${title}</div>
+        ${row('Пикселей', `${k.px[0]} × ${k.px[1]}`)}
+        ${row('Разрешение', `${s.ppi} dpi`, s.ppi >= 300 ? OK : BAD)}
+        ${row('Вылеты', s.bleed ? `${s.bleed} мм` : 'нет', s.bleed >= 3 ? OK : BAD)}
+        ${row('Цвет', s.color === 'cmyk' ? 'CMYK' : 'RGB', s.color === 'cmyk' ? OK : BAD)}`;
+    }
+    return `<div class="l3d-ro-title">${title}</div>
+      ${row('Формат', String(s.fmt).toUpperCase())}
+      ${row('Пикселей', `${k.px[0]} × ${k.px[1]}`)}
+      ${row('Вес файла', kbTxt(k.kb), k.kb > 400 ? BAD : (k.kb > 150 ? WARN : OK))}
+      ${row('Загрузка 4G', k.sec.toFixed(2) + ' с', k.sec > 0.5 ? BAD : OK)}
+      ${k.alphaBug ? row('Прозрачность', 'потеряна', BAD) : ''}`;
+  };
+  const boxRo = (title) => (ctx) => {
+    const k = calcOf(ctx);
+    if (!k) return '';
+    const s = ctx.state;
+    if (s.anim) return `<div class="l3d-ro-title">${title}</div>${row('Свойство', s.gpu ? 'transform' : 'left', s.gpu ? OK : BAD)}${row('Кадров в секунду', String(Math.round(k.fps)), k.fps < 50 ? BAD : OK)}${row('Пересчёт макета', s.gpu ? 'нет' : 'каждый кадр', s.gpu ? OK : BAD)}`;
+    return `<div class="l3d-ro-title">${title}</div>
+      ${row('Полный размер', `${Math.round(k.outerW)} × ${Math.round(k.outerH)} px`)}
+      ${row('Под текст', `${Math.round(k.contentW)} px`)}
+      ${row('box-sizing', s.sizing === 'border' ? 'border-box' : 'content-box', s.sizing === 'border' ? OK : '')}
+      ${s.clicks ? row('Кликов', String(s.clicks), '#67e8f9') : ''}`;
+  };
+  const LOADT = { pending: 'ожидание', ok: '200 OK', error: 'ошибка' };
+  const flexRo = (title) => (ctx) => {
+    const k = calcOf(ctx);
+    if (!k) return '';
+    const s = ctx.state;
+    return `<div class="l3d-ro-title">${title}</div>
+      ${row('Ширина экрана', `${Math.round(s.width)} px`)}
+      ${row('Раскладка', s.mode === 'grid' ? `grid · ${k.mobile ? 1 : s.cols} кол.` : `flex · ${k.dir || s.dir}`)}
+      ${row('Элементов видно', String(k.shown))}
+      ${row('Переполнение', k.overflow ? 'да' : 'нет', k.overflow ? BAD : OK)}
+      ${s.load && s.load !== 'ok' ? row('Запрос', LOADT[k.load] || '—', k.load === 'error' ? BAD : (k.load === 'ok' ? OK : WARN)) : ''}`;
+  };
+  const wcFront = { dir: [0, 0.14, 1.25], focus: 'main', zoom: 1.08 };
+  const wcSide = { dir: [0.85, 0.35, 0.95], focus: 'main', zoom: 1.2 };
+  const wcScreen = { dir: [-0.3, 0.15, 1.2], focus: 'screen', zoom: 1.12 };
+  const wcZoom = { dir: [0.1, 0.1, 1.2], focus: 'zoom', zoom: 1.25 };
+  const BOXD = { w: 200, h: 56, pad: 16, mar: 24, bor: 2, rad: 12, sizing: 'content', grid: false, state: 'default', label: 'Купить', clicks: 0, anim: false, gpu: true, xss: null };
+  const FLEXD = { preset: 'header', dir: 'row', justify: 'space-between', align: 'center', gap: 16, wrap: false, width: 960, pad: 16, mode: 'flex', cols: 3, mq: false, hug: false, filter: 'all', load: 'ok' };
+  const EXD = { fmt: 'png', q: 80, scale: 1, w: 1200, h: 600, ppi: 72, transparent: false, mode: 'screen', mm: [210, 99], bleed: 0, color: 'rgb', zoom: 4 };
+  const FMT = ['PNG', 'JPG', 'WebP'];
+  const FMTK = ['png', 'jpg', 'webp'];
+  const JUST = ['start', 'center', 'space-between', 'end'];
+
+  const IT_PS = Object.assign({}, WE, {
+    title: 'Photoshop: экспорт баннера для сайта',
+    init: webInit(EXD),
+    readout: exRo('Export As · banner'),
+    controls: [seg('Формат', FMT, FMTK, 'fmt'), rng('Качество, %', 40, 100, 80, 'q'), seg('Плотность', ['1×', '2×'], [1, 2], 'scale')],
+    steps: [
+      { t: 'Артборд 1200 × 600 px', d: 'Баннер для сайта меряют в пикселях, а не в сантиметрах. Документ создают в RGB: экран светит цветом, а не печатает краской.', hl: ['part_ex_art'], ghost: true, cam: wcFront },
+      { t: '72 ppi — не главное', d: 'Для экрана важно число пикселей. 1200 × 600 px при 72 и при 300 ppi на сайте выглядят одинаково. Плотность важна только для печати.', hl: ['part_ex_screen'], ghost: true, cam: wcScreen },
+      { t: 'PNG: без потерь, но тяжёлый', d: 'PNG хранит каждый пиксель точно. Для фотографического баннера это сотни килобайт. Посмотрите на брусок файла — он красный.', hl: ['part_ex_file'], ghost: true, set: { fmt: 'png', scale: 1 } },
+      { t: 'WebP: в разы легче', d: 'WebP с качеством 75–80 % на глаз почти не отличить, а весит он в 5–10 раз меньше. Страница открывается быстрее, особенно с телефона.', hl: ['part_ex_file', 'part_ex_screen'], ghost: true, set: { fmt: 'webp', q: 80 } },
+      { t: 'Retina: экспорт 2×', d: 'На экранах высокой плотности картинка 1× выглядит мыльной. Экспортируют 2400 × 1200 px и показывают в блоке 1200 px. Вес вырастет — поэтому лучше WebP.', hl: ['part_ex_zoom', 'part_ex_file'], ghost: true, set: { fmt: 'webp', scale: 2 } },
+      { t: 'Проверка перед сдачей', d: 'Баннер для сайта: RGB, нужный размер в пикселях, WebP или PNG, вес до 150–200 KB. Меняйте формат и качество — следите за весом и временем загрузки.', hl: ['part_ex_art', 'part_ex_file', 'part_ex_screen'] }
+    ]
+  });
+  const IT_SVG = Object.assign({}, WE, {
+    title: 'Illustrator: векторная иконка и экспорт в SVG',
+    init: webInit(Object.assign({}, EXD, { fmt: 'svg', zoom: 6, transparent: true, w: 256, h: 256 })),
+    readout: exRo('Экспорт иконки'),
+    controls: [seg('Формат', ['SVG', 'PNG', 'JPG'], ['svg', 'png', 'jpg'], 'fmt'), rng('Увеличение', 1, 10, 6, 'zoom')],
+    steps: [
+      { t: 'Вектор — это формулы', d: 'Иконка в Illustrator состоит из кривых Безье: опорных точек и направляющих. Файл хранит формулы, а не пиксели, поэтому SVG весит несколько килобайт.', hl: ['part_ex_art'], ghost: true, cam: wcFront, set: { fmt: 'svg' } },
+      { t: 'Лупа: SVG при увеличении', d: 'Увеличьте логотип: края остаются гладкими при любом масштабе. Одна и та же иконка подходит и для кнопки 24 px, и для вывески.', hl: ['part_ex_zoom'], ghost: true, cam: wcZoom, set: { fmt: 'svg' } },
+      { t: 'Растр рассыпается на пиксели', d: 'Переключите на PNG: при увеличении появляются «лесенки». Растровую иконку пришлось бы экспортировать отдельно под каждый размер.', hl: ['part_ex_zoom'], ghost: true, cam: wcZoom, set: { fmt: 'png' } },
+      { t: 'Прозрачный фон', d: 'Иконка лежит на любом фоне сайта, поэтому фон прозрачный. JPG прозрачность не хранит — вокруг иконки появится белый прямоугольник.', hl: ['part_ex_art', 'part_ex_screen'], ghost: true, set: { fmt: 'jpg' } },
+      { t: 'Экспорт SVG', d: 'File → Export → Export As → SVG. Текст переводят в кривые (Create Outlines), лишние группы удаляют. Готовую иконку вставляют тегом <img> или прямо кодом <svg>.', hl: ['part_ex_file', 'part_ex_screen'], set: { fmt: 'svg' } }
+    ]
+  });
+  const IT_FRAME = Object.assign({}, WB, {
+    title: 'Figma: фрейм и сетка отступов 8 px',
+    init: webInit(Object.assign({}, BOXD, { grid: true, pad: 16, mar: 24, h: 48 })),
+    readout: boxRo('Frame · кнопка'),
+    controls: [tog('Сетка 8 px', true, 'grid'), rng('padding', 0, 40, 16, 'pad'), rng('margin', 0, 48, 24, 'mar')],
+    steps: [
+      { t: 'Фрейм — холст экрана', d: 'Frame (клавиша F) задаёт размер экрана: например, Desktop 1440 или iPhone 390 px. Внутри фрейма лежат все блоки макета.', hl: ['part_wb_page'], ghost: true, cam: wcFront },
+      { t: 'Сетка 8 px', d: 'Все отступы и размеры кратны 8: 8, 16, 24, 32. Глаз видит ровный ритм, а разработчик легко переносит размеры в CSS.', hl: ['part_wb_page', 'part_wb_margin'], ghost: true },
+      { t: 'Внутренний отступ 16', d: 'Отступ от текста до края кнопки — 16 px. Поставьте 13 — экран покажет, что отступы не кратны 8 и кнопка выпала из ритма.', hl: ['part_wb_padding'], ghost: true, cam: wcSide, ex: 1 },
+      { t: 'Расстояние до соседей 24', d: 'Внешний отступ отделяет кнопку от других блоков. Связанные элементы ставят ближе (8–16), разные группы — дальше (24–48).', hl: ['part_wb_margin'], ghost: true, ex: 1, cam: wcSide },
+      { t: 'Размеры на экране', d: 'Справа — те же размеры в CSS. Так дизайнер и верстальщик говорят на одном языке.', hl: ['part_wb_screen'], cam: wcScreen }
+    ]
+  });
+  const IT_AUTO = Object.assign({}, WF, {
+    title: 'Figma Auto Layout: кнопка по содержимому',
+    init: webInit(Object.assign({}, FLEXD, { preset: 'auto', width: 420, justify: 'start', gap: 8, pad: 16, hug: true })),
+    readout: flexRo('Auto Layout'),
+    controls: [rng('Gap', 0, 32, 8, 'gap'), rng('Padding', 0, 32, 16, 'pad'), tog('Hug contents', true, 'hug'), seg('Направление', ['→', '↓'], ['row', 'column'], 'dir')],
+    steps: [
+      { t: 'Shift + A', d: 'Выделите иконку и текст и нажмите Shift + A. Figma превращает их в Auto Layout — это тот же Flexbox: элементы встают в ряд с одинаковым промежутком.', hl: ['part_wf_items', 'part_wf_container'], cam: wcFront },
+      { t: 'Gap — промежуток', d: 'Расстояние между иконкой и текстом задаётся одним числом. Меняйте Gap: элементы раздвигаются, а кнопка растёт сама.', hl: ['part_wf_items'] },
+      { t: 'Padding — поля', d: 'Отступ от содержимого до края кнопки. В Auto Layout его задают один раз, а не двигают слои вручную.', hl: ['part_wf_container'] },
+      { t: 'Hug contents', d: 'Кнопка обнимает содержимое: поменяли текст — ширина пересчиталась. Выключите Hug — кнопка станет фиксированной ширины (Fixed).', hl: ['part_wf_container', 'part_wf_screen'] },
+      { t: 'Направление', d: 'Стрелка показывает ось. Горизонтальная — для кнопок и меню, вертикальная — для карточек и списков. В CSS это flex-direction.', hl: ['part_wf_container'], cam: wcScreen }
+    ]
+  });
+  const STATE_T = { default: 'Default', hover: 'Hover', pressed: 'Pressed', disabled: 'Disabled' };
+  const IT_COMP = Object.assign({}, WB, {
+    title: 'Figma Components: состояния кнопки',
+    init: webInit(Object.assign({}, BOXD, { h: 48 })),
+    readout: (ctx) => `<div class="l3d-ro-title">Вариант компонента</div>${row('State', STATE_T[ctx.state.state])}${row('Размер', 'у всех одинаковый', OK)}`,
+    controls: [seg('State', ['Default', 'Hover', 'Pressed', 'Disabled'], ['default', 'hover', 'pressed', 'disabled'], 'state')],
+    steps: [
+      { t: 'Мастер-компонент', d: 'Кнопку создают один раз (Ctrl + Alt + K). Все копии на макете связаны с мастером: поменяли цвет мастера — поменялись все кнопки.', hl: ['part_wb_content', 'part_wb_padding'], ghost: true, cam: wcFront, set: { state: 'default' } },
+      { t: 'Вариант Default', d: 'Обычное состояние: фирменный цвет, белый текст, хороший контраст.', hl: ['part_wb_content'], ghost: true, set: { state: 'default' } },
+      { t: 'Вариант Hover', d: 'Курсор над кнопкой: цвет светлее, кнопка чуть приподнимается. Пользователь видит, что на неё можно нажать.', hl: ['part_wb_content'], ghost: true, cam: wcSide, set: { state: 'hover' } },
+      { t: 'Pressed и Disabled', d: 'Нажатие — темнее и чуть меньше. Disabled — серый: действие сейчас недоступно. Размер у всех вариантов одинаковый, чтобы макет не прыгал.', hl: ['part_wb_content'], ghost: true, set: { state: 'pressed' } },
+      { t: 'Свойство State', d: 'Варианты собирают в один набор (Combine as variants) со свойством State. Переключайте его кнопками ниже — так же, как в панели свойств Figma.', hl: ['part_wb_content', 'part_wb_screen'] }
+    ]
+  });
+  const IT_HTML = Object.assign({}, WF, {
+    title: 'HTML: заголовок, абзац, картинка, кнопка',
+    init: webInit(Object.assign({}, FLEXD, { preset: 'html', dir: 'column', align: 'start', width: 600, gap: 16, pad: 24 })),
+    readout: flexRo('Документ'),
+    controls: [rng('Ширина окна', 360, 900, 600, 'width')],
+    steps: [
+      { t: 'Блоки идут сверху вниз', d: 'Обычный поток документа: каждый блочный тег начинается с новой строки. Порядок на экране — это порядок тегов в коде.', hl: ['part_wf_container'], cam: wcFront },
+      { t: '<h1> — главный заголовок', d: 'Один h1 на страницу. По нему поисковик и экранный диктор понимают, о чём страница. Подзаголовки — h2, h3 по порядку.', hl: ['part_wf_items'] },
+      { t: '<p> и <img>', d: 'Абзац текста — p. Картинка — img с атрибутами src и alt. Alt описывает картинку для незрячих и показывается, если файл не загрузился.', hl: ['part_wf_items'] },
+      { t: '<button>', d: 'Кнопку делают тегом button, а не div: её можно нажать с клавиатуры (Tab, Enter), и диктор говорит «кнопка».', hl: ['part_wf_items'] },
+      { t: 'Каркас страницы', d: 'Всё видимое лежит внутри <body>. Выше — <head> с title и meta charset="UTF-8". Меняйте ширину окна: блоки подстраиваются сами — это поток.', hl: ['part_wf_screen', 'part_wf_container'], cam: wcScreen }
+    ]
+  });
+  const IT_CSS = Object.assign({}, WB, {
+    title: 'CSS: отступы, рамка и скругление',
+    init: webInit(BOXD),
+    readout: boxRo('Блочная модель'),
+    controls: [rng('padding', 0, 40, 16, 'pad'), rng('border', 0, 12, 2, 'bor'), rng('margin', 0, 48, 24, 'mar'), rng('border-radius', 0, 40, 12, 'rad'), seg('box-sizing', ['content', 'border'], ['content', 'border'], 'sizing')],
+    steps: [
+      { t: 'Четыре слоя блока', d: 'Каждый элемент — коробка: содержимое, внутренний отступ (padding), рамка (border) и внешний отступ (margin). Слои разведены, чтобы был виден каждый.', hl: ['part_wb_content', 'part_wb_padding', 'part_wb_border', 'part_wb_margin'], ex: 1, cam: wcSide },
+      { t: 'padding — воздух внутри', d: 'Зелёный слой. Фон кнопки заливает и его. Увеличьте padding: кнопка растёт, текст не прилипает к краю.', hl: ['part_wb_padding'], ghost: true, ex: 1, cam: wcSide },
+      { t: 'border и border-radius', d: 'Рамку задают толщиной, стилем и цветом. border-radius скругляет углы всех слоёв сразу. Кнопки обычно скругляют на 8–12 px.', hl: ['part_wb_border'], ghost: true, ex: 1, cam: wcSide },
+      { t: 'margin — расстояние до соседей', d: 'Оранжевый прозрачный слой. Фон на него не заходит. Вертикальные margin соседних блоков схлопываются — остаётся больший.', hl: ['part_wb_margin'], ghost: true, ex: 1, cam: wcSide },
+      { t: 'Сколько займёт блок?', d: 'При content-box ширина = width + padding + border. Переключите на border-box — width станет полной шириной. Почти все сайты включают border-box для всех элементов.', hl: ['part_wb_screen'], cam: wcScreen }
+    ]
+  });
+  const IT_FLEX = Object.assign({}, WF, {
+    title: 'Flexbox: логотип и меню в шапке',
+    init: webInit(FLEXD),
+    readout: flexRo('header'),
+    controls: [seg('justify-content', ['start', 'center', 'between', 'end'], JUST, 'justify', 2), seg('align-items', ['start', 'center', 'end'], ['start', 'center', 'end'], 'align', 1), rng('gap', 0, 48, 16, 'gap')],
+    steps: [
+      { t: 'display: flex', d: 'Контейнер шапки ставит детей в ряд. Красная стрелка — главная ось. Без flex логотип и пункты меню встали бы столбиком.', hl: ['part_wf_container'], cam: wcFront },
+      { t: 'justify-content', d: 'Распределение вдоль оси. space-between прижимает логотип влево, кнопку «Войти» вправо, а остальное место делит между пунктами меню.', hl: ['part_wf_items'], set: { justify: 'space-between' } },
+      { t: 'align-items: center', d: 'Выравнивание поперёк оси. Логотип выше пунктов меню, но благодаря center все стоят по одной средней линии.', hl: ['part_wf_items'], set: { align: 'center' } },
+      { t: 'gap вместо margin', d: 'Промежуток между элементами задаётся одним свойством. Не нужно ставить margin каждому пункту и убирать его у последнего.', hl: ['part_wf_items'] },
+      { t: 'Пробуйте сами', d: 'Переключайте justify-content и align-items: раскладка и код на экране меняются вместе.', hl: ['part_wf_screen', 'part_wf_container'], cam: wcScreen }
+    ]
+  });
+  const IT_JS = Object.assign({}, WB, {
+    title: 'JavaScript: клик по кнопке',
+    init: webInit(Object.assign({}, BOXD, { label: 'Нажми' })),
+    readout: boxRo('addEventListener'),
+    controls: [{ type: 'toggle', label: 'Кликнуть по кнопке', value: false, on: (v, ctx) => { ctx.state.clicks = (ctx.state.clicks || 0) + 1; ctx.state.press = 0.25; } }],
+    steps: [
+      { t: 'Найти элемент', d: 'const btn = document.querySelector(".btn"). JavaScript находит кнопку на странице по селектору — как в CSS.', hl: ['part_wb_content'], ghost: true, cam: wcFront },
+      { t: 'Подписаться на событие', d: 'btn.addEventListener("click", () => { … }). Браузер запомнит функцию и вызовет её при каждом клике.', hl: ['part_wb_content', 'part_wb_screen'], ghost: true },
+      { t: 'Изменить страницу', d: 'Внутри обработчика меняют текст (textContent), класс (classList.toggle) или стиль. Нажмите кнопку ниже — счётчик кликов растёт прямо на кнопке.', hl: ['part_wb_content'], ghost: true, cam: wcSide },
+      { t: 'Не onclick в HTML', d: 'Атрибут onclick смешивает разметку и логику, и такой обработчик у элемента может быть только один. addEventListener позволяет повесить несколько и держать их в отдельном файле script.js.', hl: ['part_wb_screen'], cam: wcScreen }
+    ]
+  });
+  const IT_CARD = Object.assign({}, WF, {
+    title: 'Карточка продукта по макету',
+    init: webInit(Object.assign({}, FLEXD, { preset: 'card', dir: 'column', align: 'stretch', width: 340, gap: 12, pad: 20 })),
+    readout: flexRo('.card'),
+    controls: [rng('gap', 0, 32, 12, 'gap'), rng('padding', 0, 40, 20, 'pad'), seg('align-items', ['stretch', 'start', 'center'], ['stretch', 'start', 'center'], 'align')],
+    steps: [
+      { t: 'Разбор макета', d: 'Карточка — вертикальный Auto Layout в Figma, а значит flex-direction: column в CSS. Сверху вниз: фото, название, цена, кнопка.', hl: ['part_wf_container'], cam: wcFront },
+      { t: 'Отступы из макета', d: 'Padding и gap берут из панели Figma (Dev Mode), а не на глаз: на 4 px больше — и карточка уже не похожа на макет.', hl: ['part_wf_items'] },
+      { t: 'Кнопка на всю ширину', d: 'align-items: stretch растягивает детей на ширину карточки. Переключите на start — элементы сожмутся до содержимого.', hl: ['part_wf_items'] },
+      { t: 'Сверка с макетом', d: 'Положите скриншот вёрстки поверх макета с прозрачностью 50 %. Расхождения в отступах и размерах шрифта сразу видны.', hl: ['part_wf_screen', 'part_wf_container'], cam: wcScreen }
+    ]
+  });
+  const IT_MQ = Object.assign({}, WF, {
+    title: 'Адаптив: медиазапрос и мобильное меню',
+    init: webInit(Object.assign({}, FLEXD, { mq: true, width: 960 })),
+    readout: flexRo('@media'),
+    controls: [rng('Ширина экрана', 320, 1200, 960, 'width'), tog('Медиазапрос', true, 'mq'), tog('flex-wrap', false, 'wrap')],
+    steps: [
+      { t: 'Десктоп 960 px', d: 'Логотип, три пункта меню и кнопка помещаются в одну строку.', hl: ['part_wf_container'], cam: wcFront, set: { width: 960, mq: true } },
+      { t: 'Без медиазапроса', d: 'Экран 420 px, медиазапрос выключен: элементы сжимаются, текст не помещается, контейнер краснеет.', hl: ['part_wf_items'], set: { width: 420, mq: false } },
+      { t: '@media (max-width: 640px)', d: 'На узком экране меню прячется под кнопку-бургер, а шапка встаёт столбиком. Правило срабатывает только на маленьких экранах.', hl: ['part_wf_items', 'part_wf_container'], set: { width: 420, mq: true } },
+      { t: 'Mobile-First', d: 'Сначала пишут стили для телефона, а для широких экранов добавляют @media (min-width: …). Телефон не получает лишних правил.', hl: ['part_wf_screen'], cam: wcScreen },
+      { t: 'Проверьте сами', d: 'Двигайте ширину от 320 до 1200 px. Обычно проверяют 360, 768 и 1280 px — телефон, планшет и ноутбук.', hl: ['part_wf_container'], set: { width: 960 } }
+    ]
+  });
+  const IT_LAND = Object.assign({}, WF, {
+    title: 'Многосекционный лендинг',
+    init: webInit(Object.assign({}, FLEXD, { preset: 'landing', dir: 'column', align: 'stretch', width: 960, gap: 0, pad: 0 })),
+    readout: flexRo('index.html'),
+    controls: [rng('Ширина', 360, 1200, 960, 'width'), rng('Отступ между секциями', 0, 48, 0, 'gap')],
+    steps: [
+      { t: 'Каркас секций', d: '<header>, <main> с секциями hero и features, <footer>. Семантические теги помогают поиску и экранному диктору.', hl: ['part_wf_container'], cam: wcFront },
+      { t: 'Hero — первый экран', d: 'Заголовок, одна фраза о пользе и одна главная кнопка. Пользователь за 3 секунды понимает, что ему предлагают.', hl: ['part_wf_items'] },
+      { t: 'Ритм секций', d: 'Секции разделяют одинаковыми отступами — на сайте это 64 или 96 px. Двигайте ползунок: страница начинает «дышать».', hl: ['part_wf_items'], set: { gap: 24 } },
+      { t: 'Публикация на GitHub Pages', d: 'git add, commit, push — и в настройках репозитория Pages → ветка main. Через минуту сайт открывается по ссылке username.github.io/проект.', hl: ['part_wf_screen'], cam: wcScreen }
+    ]
+  });
+  const IT_GRID = Object.assign({}, WF, {
+    title: 'CSS Grid: адаптивная сетка карточек',
+    init: webInit(Object.assign({}, FLEXD, { preset: 'cards', mode: 'grid', cols: 3, width: 960, gap: 16, pad: 16, mq: true })),
+    readout: flexRo('.cards'),
+    controls: [seg('Колонок', ['1', '2', '3', '4'], [1, 2, 3, 4], 'cols', 2), rng('gap', 0, 40, 16, 'gap'), rng('Ширина', 320, 1200, 960, 'width')],
+    steps: [
+      { t: 'Двумерная сетка', d: 'Flexbox раскладывает по одной оси, Grid — сразу по строкам и колонкам. Карточки встают ровными рядами одной ширины.', hl: ['part_wf_items'], cam: wcFront },
+      { t: 'repeat(3, 1fr)', d: '1fr — одна доля свободного места. Три колонки по 1fr делят ширину поровну. Меняйте число колонок.', hl: ['part_wf_container', 'part_wf_screen'] },
+      { t: 'gap', d: 'Одинаковый промежуток между рядами и колонками. По краям его нет — не нужно убирать лишний margin.', hl: ['part_wf_items'] },
+      { t: 'Адаптив', d: 'repeat(auto-fit, minmax(240px, 1fr)) сам решает, сколько колонок поместится. Здесь на узком экране сетка уходит в одну колонку.', hl: ['part_wf_container'], set: { width: 420 } },
+      { t: 'grid-template-areas', d: 'Области сетки можно назвать: "header header" "sidebar main". Раскладка читается прямо в CSS, как схема.', hl: ['part_wf_screen'], cam: wcScreen, set: { width: 960 } }
+    ]
+  });
+  const IT_ANIM = Object.assign({}, WB, {
+    title: 'CSS-анимации: transform и GPU',
+    init: webInit(Object.assign({}, BOXD, { anim: true, gpu: true })),
+    readout: boxRo('Производительность'),
+    controls: [seg('Анимировать', ['transform', 'left'], [true, false], 'gpu'), tog('Анимация', true, 'anim')],
+    steps: [
+      { t: '@keyframes', d: 'Анимация описывает ключевые кадры: from и to или проценты. Промежуточные кадры браузер рисует сам.', hl: ['part_wb_content'], ghost: true, cam: wcFront, set: { anim: true, gpu: true } },
+      { t: 'transform — на видеокарте', d: 'Кнопка выносится в отдельный слой и двигается на GPU. Макет страницы не пересчитывается — стабильные 60 FPS.', hl: ['part_wb_content', 'part_wb_screen'], ghost: true, cam: wcSide, set: { gpu: true } },
+      { t: 'left — пересчёт каждый кадр', d: 'Свойство left меняет геометрию: браузер каждый кадр заново считает макет (Layout) и перерисовывает (Paint). Страница мигает фиолетовым — так выглядит пересчёт, кадры падают.', hl: ['part_wb_page', 'part_wb_screen'], ghost: true, set: { gpu: false } },
+      { t: 'transition', d: 'Для hover хватает transition: transform .2s ease. Анимируют только transform и opacity — их браузер обрабатывает дёшево.', hl: ['part_wb_content'], set: { gpu: true } },
+      { t: 'prefers-reduced-motion', d: 'Некоторых пользователей движение на экране укачивает. В @media (prefers-reduced-motion: reduce) анимации отключают.', hl: ['part_wb_screen'], cam: wcScreen }
+    ]
+  });
+  const IT_ES6 = Object.assign({}, WF, {
+    title: 'JavaScript ES6+: filter и map',
+    init: webInit(Object.assign({}, FLEXD, { preset: 'cards', mode: 'grid', cols: 3, width: 960, filter: 'all' })),
+    readout: flexRo('courses'),
+    controls: [seg('Фильтр', ['все', 'до 6000 ₸'], ['all', 'cheap'], 'filter')],
+    steps: [
+      { t: 'Массив объектов', d: 'Каждый курс — объект { title, price }. Все курсы — массив. Шесть карточек на сетке — шесть элементов массива.', hl: ['part_wf_items'], cam: wcFront, set: { filter: 'all' } },
+      { t: 'filter — оставить нужные', d: 'courses.filter(c => c.price < 6000) возвращает новый массив только с дешёвыми курсами. Исходный массив не меняется.', hl: ['part_wf_items', 'part_wf_screen'], set: { filter: 'cheap' } },
+      { t: 'map — превратить в HTML', d: 'map вызывает функцию для каждого элемента и собирает результаты. Шаблонная строка `${title}` вставляет значения в разметку.', hl: ['part_wf_screen'], cam: wcScreen, set: { filter: 'cheap' } },
+      { t: 'Деструктуризация', d: '({ title, price }) => … достаёт поля объекта прямо в параметрах. Код короче, и не нужно писать c.title и c.price.', hl: ['part_wf_screen'], set: { filter: 'all' } }
+    ]
+  });
+  const IT_FETCH = Object.assign({}, WF, {
+    title: 'Fetch API: загрузка данных и ошибки',
+    init: webInit(Object.assign({}, FLEXD, { preset: 'cards', mode: 'grid', cols: 3, width: 960, load: 'cycle' })),
+    readout: flexRo('fetch'),
+    controls: [seg('Ответ сервера', ['цикл', 'ожидание', 'успех', 'ошибка'], ['cycle', 'pending', 'ok', 'error'], 'load')],
+    steps: [
+      { t: 'Запрос уходит', d: 'fetch("/api/courses") отправляет запрос и сразу возвращает Promise. Страница не замирает: пока ответа нет, показывают серые заглушки (skeleton).', hl: ['part_wf_items'], cam: wcFront, set: { load: 'pending' } },
+      { t: 'await res.json()', d: 'await ждёт ответа, не блокируя браузер. res.json() превращает текст JSON в объекты — и карточки заполняются.', hl: ['part_wf_items', 'part_wf_screen'], set: { load: 'ok' } },
+      { t: 'Проверка res.ok', d: 'fetch не считает ошибкой ответ 404 или 500. Поэтому проверяют: if (!res.ok) throw new Error(res.status).', hl: ['part_wf_screen'], cam: wcScreen, set: { load: 'error' } },
+      { t: 'catch — понятное сообщение', d: 'Нет сети или сервер упал — блок catch показывает «Нет связи. Повторить?» вместо пустой страницы.', hl: ['part_wf_items'], set: { load: 'error' } },
+      { t: 'Все состояния', d: 'В интерфейсе всегда три состояния: загрузка, данные и ошибка. Переключайте ответ сервера кнопками.', hl: ['part_wf_container'], set: { load: 'cycle' } }
+    ]
+  });
+  const IT_XSS = Object.assign({}, WB, {
+    title: 'Web-безопасность: XSS и escapeHtml',
+    init: webInit(Object.assign({}, BOXD, { w: 260, xss: 'raw' })),
+    readout: (ctx) => { const raw = ctx.state.xss === 'raw'; return `<div class="l3d-ro-title">Вывод данных</div>${row('Способ', raw ? 'innerHTML' : 'textContent', raw ? BAD : OK)}${row('Чужой скрипт', raw ? 'выполнен' : 'не запущен', raw ? BAD : OK)}`; },
+    controls: [seg('Вывод', ['innerHTML', 'textContent'], ['raw', 'safe'], 'xss')],
+    steps: [
+      { t: 'Данные от пользователя', d: 'Имя, комментарий, поисковый запрос — всё это вводит пользователь. Злоумышленник вместо имени пишет HTML с кодом: <img src=x onerror=…>.', hl: ['part_wb_screen'], cam: wcScreen, set: { xss: 'raw' } },
+      { t: 'innerHTML — дыра', d: 'innerHTML разбирает строку как разметку. Картинка не грузится, срабатывает onerror — и чужой код читает cookie и действует от имени пользователя. Страница горит красным.', hl: ['part_wb_content', 'part_wb_page'], ghost: true, cam: wcFront, set: { xss: 'raw' } },
+      { t: 'textContent или escapeHtml', d: 'textContent выводит строку как текст: теги видны, но не работают. Если нужен HTML-шаблон, символы < > & " заменяют на &lt; &gt; &amp; &quot;.', hl: ['part_wb_content'], ghost: true, set: { xss: 'safe' } },
+      { t: 'CSRF и сервер', d: 'Сервер заново проверяет всё, что пришло, а формы защищает CSRF-токеном и cookie SameSite. Проверка только в браузере — не защита: её легко обойти.', hl: ['part_wb_screen'], cam: wcScreen }
+    ]
+  });
+  const IT_THREE = Object.assign({}, WB, {
+    title: 'Three.js: из чего собрана эта сцена',
+    init: webInit(BOXD),
+    readout: () => `<div class="l3d-ro-title">Эта сцена — Three.js</div>${row('Renderer', 'WebGL')}${row('Camera', 'Perspective 38°')}${row('Свет', 'Hemisphere + 2 Directional')}${row('Материалы', 'MeshStandard (PBR)')}`,
+    steps: [
+      { t: 'Scene — контейнер', d: 'Всё, что вы видите, лежит в объекте Scene: кнопка, страница, экран, свет. Сцену можно вращать мышью — это OrbitControls.', hl: ['part_wb_page', 'part_wb_content', 'part_wb_screen'], cam: wcSide },
+      { t: 'Mesh = геометрия + материал', d: 'Каждый слой кнопки — Mesh: ExtrudeGeometry (выдавленный скруглённый прямоугольник) и MeshStandardMaterial с цветом, металличностью и шероховатостью.', hl: ['part_wb_padding', 'part_wb_content'], ghost: true, ex: 1, cam: wcSide },
+      { t: 'Camera', d: 'PerspectiveCamera(38, ширина / высота, 0.05, 80): угол обзора, пропорции и границы видимости. Камера сама перелетает между шагами.', hl: ['part_wb_page'], ghost: true, cam: wcFront },
+      { t: 'Light', d: 'Без света MeshStandardMaterial остаётся чёрным. Здесь рассеянный свет неба, основной свет сверху с тенями и контровой сбоку, плюс HDR-карта окружения для отражений.', hl: ['part_wb_border', 'part_wb_content'], ghost: true, cam: wcSide },
+      { t: 'Цикл отрисовки', d: 'requestAnimationFrame вызывает renderer.render(scene, camera) около 60 раз в секунду. Если кадры проседают, эта сцена сама снижает разрешение.', hl: ['part_wb_screen'], cam: wcScreen }
+    ]
+  });
+  const IT_API = Object.assign({}, WF, {
+    title: 'Flask REST API: запрос, валидация, ответ',
+    init: webInit(Object.assign({}, FLEXD, { preset: 'cards', mode: 'grid', cols: 3, width: 960, load: 'ok' })),
+    readout: flexRo('GET /api/courses'),
+    controls: [seg('Ответ', ['200', 'ожидание', '400/500', 'цикл'], ['ok', 'pending', 'error', 'cycle'], 'load')],
+    steps: [
+      { t: 'Маршрут Flask', d: '@app.get("/api/courses") — функция берёт курсы из базы и возвращает jsonify(courses). Браузер получает JSON с кодом 200.', hl: ['part_wf_items'], cam: wcFront, set: { load: 'ok' } },
+      { t: 'SQLite или PostgreSQL', d: 'Данные хранятся в таблице courses. Запросы пишут с параметрами: execute("… WHERE id = ?", (id,)), а не склейкой строк — иначе SQL-инъекция.', hl: ['part_wf_screen'], cam: wcScreen },
+      { t: 'Валидация на сервере', d: 'POST с пустым названием или ценой −5 сервер отклоняет: код 400 и понятное сообщение. Проверка в браузере — для удобства, на сервере — для защиты.', hl: ['part_wf_items'], set: { load: 'error' } },
+      { t: 'Ожидание и ошибки', d: 'Фронтенд готов к трём ответам: ждём, получили данные, получили ошибку. Переключайте ответ сервера.', hl: ['part_wf_container'], set: { load: 'cycle' } }
+    ]
+  });
+  const IT_FINAL = Object.assign({}, WF, {
+    title: 'Выпускной проект: Full-Stack сервис',
+    init: webInit(Object.assign({}, FLEXD, { preset: 'cards', mode: 'grid', cols: 3, width: 1100, mq: true, load: 'ok' })),
+    readout: flexRo('Проект'),
+    controls: [rng('Ширина экрана', 320, 1200, 1100, 'width'), seg('Данные', ['успех', 'ожидание', 'ошибка'], ['ok', 'pending', 'error'], 'load')],
+    steps: [
+      { t: 'Макет и вёрстка', d: 'Макет в Figma, вёрстка на HTML и CSS Grid. Комиссия смотрит, совпадает ли вёрстка с макетом.', hl: ['part_wf_container'], cam: wcFront, set: { load: 'ok', width: 1100 } },
+      { t: 'Адаптив', d: 'Сервис работает и на телефоне: сетка уходит в одну колонку.', hl: ['part_wf_items'], set: { width: 400 } },
+      { t: 'Данные из API', d: 'Карточки приходят с сервера Flask через fetch. Покажите комиссии загрузку и ошибку — это признак зрелого проекта.', hl: ['part_wf_items', 'part_wf_screen'], set: { width: 1100, load: 'pending' } },
+      { t: 'Безопасность и 3D', d: 'Данные выводятся через textContent, сервер проверяет ввод. 3D-превью товара на Three.js загружается, только когда оно попадает на экран.', hl: ['part_wf_screen'], cam: wcScreen, set: { load: 'ok' } },
+      { t: 'Защита', d: 'Расскажите за 5 минут: задача, решение, демонстрация, что было сложно. Ссылки на GitHub и опубликованный сайт — на последнем слайде.', hl: ['part_wf_container'] }
+    ]
+  });
+
+  SCENES.it = {
+    1: IT_PS, 2: IT_SVG, 3: IT_FRAME, 4: IT_AUTO, 5: IT_COMP,
+    6: IT_HTML, 7: IT_CSS, 8: IT_FLEX, 9: IT_JS, 10: IT_CARD,
+    11: IT_MQ, 12: IT_LAND, 13: IT_GRID, 14: IT_ANIM, 15: IT_ES6,
+    16: IT_FETCH, 17: IT_XSS, 18: IT_THREE, 19: IT_API, 20: IT_FINAL
+  };
+
   // ───────────────────────── Вьюер ─────────────────────────
   const CSS = `
   .l3d{position:relative;border-radius:18px;overflow:hidden;border:1px solid rgba(148,163,184,.18);background:#0b1220}
@@ -1963,9 +2292,13 @@
         const aimCamera = (cam, instant) => {
           const dir = cam && cam.dir ? new T.Vector3(...cam.dir).normalize() : baseDir.clone();
           const fov = camera.fov * PI / 180;
-          const fit = sphere.radius / Math.sin(fov / 2) / Math.min(1, camera.aspect * 0.9);
+          // focus — узел стенда, на который навести камеру (ctl.hooks.focus → { c, r } или { c, w, h })
+          const f = cam && cam.focus && ctl.hooks && ctl.hooks.focus ? ctl.hooks.focus(cam.focus) : null;
+          const R0 = f ? f.r : sphere.radius;
+          const tanV = Math.tan(fov / 2);
+          const fit = f && f.w ? Math.max(f.h / 2 / tanV, f.w / 2 / (tanV * camera.aspect)) * 1.12 : R0 / Math.sin(fov / 2) / Math.min(1, camera.aspect * 0.9);
           const dist = fit * ((cam && cam.zoom) || scene.zoom || 0.95);
-          const tgt = sphere.center.clone();
+          const tgt = f ? new T.Vector3(...f.c) : sphere.center.clone();
           const pos = tgt.clone().addScaledVector(dir, dist);
           if (instant) {
             camera.position.copy(pos);
@@ -1978,6 +2311,7 @@
         };
         aimCamera(null, true);
         let userCam = false;
+        let pendingAim = null;
         controls.addEventListener('start', () => { userCam = true; camGoal.pos = null; });
 
         // ── Шаги ──
@@ -2012,8 +2346,11 @@
           const s = steps[idx];
           q('.l3d-step h4').textContent = `Шаг ${idx + 1} из ${steps.length}. ${s.t}`;
           q('.l3d-step p').textContent = s.d;
+          if (s.set) Object.assign(ctx.state, s.set);
           [...dots.children].forEach((d, k) => d.classList.toggle('on', k === idx));
-          if (s.cam || !userCam) aimCamera(s.cam, false);
+          const cam = s.cam || scene.cam;
+          // Камеру с focus наводим после кадра: стенд сначала применит новое состояние шага
+          if (cam || !userCam) { if (cam && cam.focus) pendingAim = cam; else aimCamera(cam, false); }
           syncToggles();
         };
         const curXray = () => (xrayUser !== null ? xrayUser : !!steps[idx].xray);
@@ -2119,6 +2456,7 @@
           ctx.omega = (scene.omega || 0) * spd;
           if (scene.tick) scene.tick(ctx, dt);
           if (scene.flow && ctl.update) ctl.update(dt, (ctx.flowSpeed === undefined ? 1 : ctx.flowSpeed) * spd);
+          if (pendingAim) { aimCamera(pendingAim, false); pendingAim = null; }
           if (scene.manualSpin || ctx.manualSpin) {
             ctl.spins.forEach((sp) => { sp.obj.rotation[sp.axis || 'x'] = sp.angle || 0; });
             if (ctl.cyl.length) { ctl.theta += dt * ctx.omega; ctl.apply(); }
