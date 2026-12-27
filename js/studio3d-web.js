@@ -57,6 +57,15 @@
     if (m.geometry) m.geometry.dispose();
     m.geometry = geo;
   }
+  // «Плоский» цвет, как на экране: основной тон даёт свечение, свет лишь оттеняет объём.
+  // Без этого яркий студийный свет и тонмаппинг выбеливают интерфейсные цвета в пастель.
+  function setFlat(m, hex) { m.color.setHex(hex).multiplyScalar(0.12); m.emissive.setHex(hex).multiplyScalar(0.85); }
+  function flatStd(T, hex, extra) {
+    const m = new T.MeshStandardMaterial(Object.assign({ color: hex, roughness: 1, metalness: 0, envMapIntensity: 0, toneMapped: false }, extra || {}));
+    setFlat(m, hex);
+    m.userData.live = true;
+    return m;
+  }
   function canvasTex(T, w, h) {
     const cv = document.createElement('canvas');
     cv.width = w;
@@ -94,11 +103,14 @@
     });
   }
   // Подпись на элементе: самый крупный шрифт, который помещается в 512 × 128
+  // (у квадратного холста — значок во всю высоту)
   function labelText(c, t) {
-    let fs = 96;
+    const W = c.canvas.width;
+    const H = c.canvas.height;
+    let fs = Math.round(H * 0.75);
     c.font = `800 ${fs}px system-ui,sans-serif`;
-    while (c.measureText(t).width > 490 && fs > 18) { fs -= 4; c.font = `800 ${fs}px system-ui,sans-serif`; }
-    c.fillText(t, (512 - c.measureText(t).width) / 2, 64 + fs * 0.36);
+    while (c.measureText(t).width > W - 22 && fs > 18) { fs -= 4; c.font = `800 ${fs}px system-ui,sans-serif`; }
+    c.fillText(t, (W - c.measureText(t).width) / 2, H / 2 + fs * 0.36);
   }
   const KW = '#c4b5fd';
   const NUM = '#fbbf24';
@@ -140,8 +152,7 @@
 
       // Слои блочной модели — «плоские» цвета, как в DevTools: основной цвет даёт свечение,
       // свет только оттеняет объём. Без этого яркий свет и тонмаппинг выбеливают их в пастель.
-      const setFlat = (m, hex) => { m.color.setHex(hex).multiplyScalar(0.12); m.emissive.setHex(hex).multiplyScalar(0.85); };
-      const flatMat = (hex, rough, extra) => { const m = std(T, hex, 0, 1, Object.assign({ toneMapped: false, envMapIntensity: 0 }, extra || {})); setFlat(m, hex); m.userData.live = true; return m; };
+      const flatMat = (hex, rough, extra) => flatStd(T, hex, extra);
       const marMat = flatMat(0xf59e0b, 0.6, { transparent: true, opacity: 0.42, depthWrite: false });
       const borMat = flatMat(0x1d4ed8, 0.45);
       const padMat = flatMat(0x22c55e, 0.6, { transparent: true, opacity: 0.6, depthWrite: false });
@@ -357,7 +368,7 @@
       { t: 'Курсы', w: 84, h: 34, c: '#334155' }, { t: 'Контакты', w: 104, h: 34, c: '#334155' },
       { t: 'Войти', w: 104, h: 44, c: '#f97316' }
     ],
-    auto: [{ t: '★', w: 28, h: 28, c: '#fbbf24' }, { t: 'Добавить', w: 104, h: 28, c: '#e2e8f0', ink: '#0f172a' }],
+    auto: [{ t: '★', w: 28, h: 28, c: '#fbbf24', ink: '#78350f' }, { t: 'Добавить', w: 104, h: 28, c: '#4338ca', ink: '#ffffff' }],
     html: [
       { t: '<h1> Заголовок', w: 520, h: 64, c: '#4f46e5' }, { t: '<p> Абзац текста', w: 520, h: 48, c: '#334155' },
       { t: '<img> Картинка', w: 520, h: 150, c: '#0e7490' }, { t: '<button> Кнопка', w: 180, h: 48, c: '#f97316' }
@@ -409,7 +420,7 @@
       })();
       wnG.add(mesh(T, new T.PlaneGeometry(winW, 0.05), new T.MeshBasicMaterial({ map: barTex.tex, toneMapped: false }), ox, winY + winH / 2 - 0.025, -0.043));
       P.def({ id: 'part_wf_window', name: 'Окно браузера', cat: 'Документ', spec: 'Ширина окна = ширина экрана', desc: 'Страница целиком. Раскладка внутри подстраивается под ширину окна — так ведёт себя сайт на телефоне и на ноутбуке.', exp: [0, 0, -0.15] });
-      const contMat = std(T, 0xf1f5f9, 0, 0.8);
+      const contMat = flatStd(T, 0xf1f5f9);
       const cont = mesh(T, new T.BoxGeometry(1, 1, 0.02), contMat, ox, topY - 0.1, -0.03);
       cont.scale.set(0.5, 0.2, 1);
       coG.add(cont);
@@ -439,11 +450,12 @@
         items.length = 0;
         (PRESETS[name] || []).forEach((d) => {
           const g = new T.Group();
-          const mat = std(T, new T.Color(d.c).getHex(), 0.05, 0.5);
+          const mat = flatStd(T, new T.Color(d.c).getHex());
           const b = new T.Mesh(boxGeo, mat);
           b.castShadow = true;
           g.add(b);
-          const tex = canvasTex(T, 512, 128);
+          const sq = d.w === d.h;
+          const tex = canvasTex(T, sq ? 256 : 512, sq ? 256 : 128);
           const lab = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: tex.tex, transparent: true, toneMapped: false }));
           g.add(lab);
           const c = tex.c;
@@ -451,7 +463,7 @@
           labelText(c, d.t);
           tex.tex.needsUpdate = true;
           itG.add(g);
-          items.push({ d, g, b, lab, mat, tex, cur: null, vis: 1 });
+          items.push({ d, g, b, lab, mat, tex, sq, cur: null, vis: 1 });
         });
       };
       const ctl = baseCtl(cfg.credit, null);
@@ -561,8 +573,8 @@
       const drawLoad = (it, phase) => {
         const c = it.tex.c;
         c.clearRect(0, 0, 512, 128);
-        if (phase === 'pending') { it.mat.color.setHex(0x94a3b8); return true; }
-        if (phase === 'error') { it.mat.color.setHex(0xdc2626); return true; }
+        if (phase === 'pending') { setFlat(it.mat, 0x94a3b8); return true; }
+        if (phase === 'error') { setFlat(it.mat, 0xdc2626); return true; }
         return false;
       };
       let acc = 1;
@@ -580,7 +592,7 @@
         cont.position.y = topY - cont.scale.y / 2;
         frame.scale.set(cont.scale.x, cont.scale.y, 1);
         frame.position.set(cont.position.x, cont.position.y, -0.018);
-        contMat.color.setHex(calc.overflow ? 0xfee2e2 : 0xf1f5f9);
+        setFlat(contMat, calc.overflow ? 0xfee2e2 : (preset === 'auto' ? 0x4f46e5 : 0xe2e8f0));
         const dir = calc.dir || st.dir;
         if (dir === 'column') {
           axis.rotation.z = PI;
@@ -598,7 +610,7 @@
           lastLoad = loadPhase;
           items.forEach((it) => {
             if (!drawLoad(it, loadPhase)) {
-              it.mat.color.set(it.d.c);
+              setFlat(it.mat, new T.Color(it.d.c).getHex());
               const c = it.tex.c;
               c.clearRect(0, 0, 512, 128);
               c.fillStyle = it.d.ink || '#ffffff';
@@ -623,11 +635,12 @@
           const s = Math.max(0.001, it.vis);
           it.b.scale.set(w * s, h * s, 0.03);
           it.b.position.set(left + (c.x + c.w / 2) * FX, topY - (c.y + c.h / 2) * FX, 0.005);
-          it.lab.scale.set(w * 0.94 * s, Math.min(h, w * 0.25) * 0.9 * s, 1);
+          if (it.sq) it.lab.scale.set(w * 0.86 * s, h * 0.86 * s, 1);
+          else it.lab.scale.set(w * 0.94 * s, Math.min(h, w * 0.25) * 0.9 * s, 1);
           it.lab.position.set(it.b.position.x, it.b.position.y, 0.0215);
           it.g.visible = it.vis > 0.02;
-          it.mat.emissive.setHex(loadPhase === 'pending' ? 0x64748b : 0x000000);
-          it.mat.emissiveIntensity = loadPhase === 'pending' ? pulse * 0.35 : 1;
+          // «Скелетон» при загрузке мерцает яркостью
+          it.mat.emissiveIntensity = loadPhase === 'pending' ? 0.6 + 0.4 * pulse : 1;
         });
         acc += dt;
         if (acc < 0.15) return;
