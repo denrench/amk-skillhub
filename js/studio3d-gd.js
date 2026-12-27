@@ -112,12 +112,12 @@
   }
   const EASE = {
     linear: (t) => t,
-    'ease-in': cubic(0.42, 0, 1, 1),
-    'ease-out': cubic(0, 0, 0.58, 1),
-    'ease-in-out': cubic(0.42, 0, 0.58, 1),
+    'ease-in': cubic(0.4, 0, 1, 1),
+    'ease-out': cubic(0, 0, 0.2, 1),
+    'ease-in-out': cubic(0.4, 0, 0.2, 1),
     spring: (t) => 1 - Math.exp(-6.5 * t) * Math.cos(11 * t)
   };
-  const EASE_CSS = { linear: 'linear', 'ease-in': 'cubic-bezier(.42,0,1,1)', 'ease-out': 'cubic-bezier(0,0,.58,1)', 'ease-in-out': 'cubic-bezier(.42,0,.58,1)', spring: 'linear(…) / spring' };
+  const EASE_CSS = { linear: 'linear', 'ease-in': 'cubic-bezier(.4,0,1,1)', 'ease-out': 'cubic-bezier(0,0,.2,1)', 'ease-in-out': 'cubic-bezier(.4,0,.2,1)', spring: 'linear(…) / spring' };
 
   // ───────────── Рисование ─────────────
   const SANS = 'system-ui,"Segoe UI",Arial,sans-serif';
@@ -269,7 +269,7 @@
       ctl.hooks.set = (o) => { Object.assign(st, o); dirty = true; };
       ctl.hooks.focus = (name) => {
         if (name === 'screen') { const p = scr.mesh.getWorldPosition(new T.Vector3()); return { c: [p.x, p.y, p.z], r: 0.36 }; }
-        return { c: [px + 0.06, py + 0.03, 0.02], w: PW + 0.2, h: PH + 0.24 };
+        return { c: [px + 0.2, py + 0.03, 0.02], w: PW + 0.5, h: PH + 0.24 };
       };
 
       const C = (id) => L[id].c;
@@ -662,12 +662,18 @@
           tx.fillText('КОНЦЕРТ', st.edgeText ? bl + 4 : 80, 180);
           tx.font = `700 30px ${SANS}`; tx.fillText('20 августа · 19:00', 82, 230);
           // Метки
-          dashed(gd, trim.x, trim.y, trim.w, trim.h, '#ef4444', 3, [12, 8]);
+          const band = (col) => { gd.fillStyle = col; gd.fillRect(0, 0, CW, bl); gd.fillRect(0, CH - bl, CW, bl); gd.fillRect(0, 0, bl, CH); gd.fillRect(CW - bl, 0, bl, CH); };
+          // Вылет: при 3 мм — полупрозрачная зона за линией реза (уйдёт в обрез), без вылетов — красная пустая кайма
+          band(st.bleed < 3 ? 'rgba(239,68,68,.45)' : 'rgba(255,255,255,.28)');
           const safe = bl + 34;
-          dashed(gd, safe, safe, CW - 2 * safe, CH - 2 * safe, '#22c55e', 2, [6, 6]);
-          if (st.bleed < 3) { gd.fillStyle = 'rgba(239,68,68,.25)'; gd.fillRect(0, 0, CW, bl); gd.fillRect(0, CH - bl, CW, bl); gd.fillRect(0, 0, bl, CH); gd.fillRect(CW - bl, 0, bl, CH); }
-          gd.fillStyle = '#ef4444'; gd.font = `800 18px ${SANS}`; gd.fillText('линия реза', trim.x + 8, CH - bl - 10);
-          gd.fillStyle = '#16a34a'; gd.fillText('безопасная зона', safe + 8, safe + 22);
+          dashed(gd, trim.x, trim.y, trim.w, trim.h, '#ffffff', 10, [22, 12]);
+          dashed(gd, trim.x, trim.y, trim.w, trim.h, '#ef4444', 6, [22, 12]);
+          dashed(gd, safe, safe, CW - 2 * safe, CH - 2 * safe, '#ffffff', 7, [12, 10]);
+          dashed(gd, safe, safe, CW - 2 * safe, CH - 2 * safe, '#22c55e', 4, [12, 10]);
+          const tag = (t, x, y, col) => { gd.font = `900 24px ${SANS}`; const w = gd.measureText(t).width + 20; rr(gd, x, y - 24, w, 34, 8, col); gd.fillStyle = '#ffffff'; gd.fillText(t, x + 10, y); };
+          tag('линия реза', trim.x + 12, CH - bl - 14, '#dc2626');
+          tag('безопасная зона', safe + 10, CH - safe - 52, '#16a34a');
+          tag(st.bleed < 3 ? 'нет вылетов!' : 'вылет 3 мм', CW - 210, bl - 2 + 26, st.bleed < 3 ? '#dc2626' : '#475569');
           const okB = st.bleed >= 3;
           const okD = st.dpi >= 300;
           calc.items = [
@@ -758,24 +764,36 @@
           b.fillStyle = surf; b.fillRect(0, 0, CW, CH);
           const im = C('part_gd_img');
           const tx = C('part_gd_text');
-          tx.fillStyle = mut; tx.font = `800 20px ${SANS}`; tx.fillText('color tokens', 40, 60);
-          [['primary', P], ['primary-hover', PH2], ['surface', surf], ['text', ink], ['muted', mut]].forEach(([n, c], i) => {
-            rr(im, 40 + i * 132, 80, 116, 80, 12, c, dark ? '#334155' : '#e2e8f0', 2);
-            tx.fillStyle = mut; tx.font = `600 15px ui-monospace,monospace`; tx.fillText(n, 40 + i * 132, 186);
+          const lab = (t, y) => { tx.fillStyle = mut; tx.font = `800 26px ${SANS}`; tx.fillText(t, 40, y); };
+          lab('color tokens', 64);
+          [['primary', P], ['hover', PH2], ['surface', surf], ['text', ink], ['muted', mut]].forEach(([n, c], i) => {
+            rr(im, 40 + i * 130, 84, 116, 104, 14, c, dark ? '#334155' : '#cbd5e1', 3);
+            tx.fillStyle = mut; tx.font = `700 20px ui-monospace,monospace`; tx.fillText(n, 44 + i * 130, 216);
           });
-          tx.fillStyle = mut; tx.font = `800 20px ${SANS}`; tx.fillText(`type scale · ×${st.ratio.toFixed(3)}`, 40, 250);
+          lab(`type scale · ×${st.ratio.toFixed(3)}`, 282);
           const names = ['h1', 'h2', 'h3', 'body', 'small'];
           let y = 290;
           names.forEach((n, i) => {
             const size = Math.round(16 * Math.pow(st.ratio, 3 - i));
-            tx.fillStyle = ink; tx.font = `${i < 3 ? 800 : 400} ${Math.min(size * 1.6, 120)}px ${SANS}`;
-            y += Math.min(size * 1.6, 120) + 8;
-            tx.fillText(`${n} ${size}px`, 40, y);
+            const px = Math.min(size * 2.2, 130);
+            tx.fillStyle = ink; tx.font = `${i < 3 ? 800 : 400} ${px}px ${SANS}`;
+            y += px + 10;
+            tx.fillText(`${n} · ${size}px`, 40, y);
           });
-          tx.fillStyle = mut; tx.font = `800 20px ${SANS}`; tx.fillText('spacing · 4 8 16 24 32', 40, y + 50);
-          [4, 8, 16, 24, 32].forEach((s, i) => { im.fillStyle = P; im.fillRect(40 + i * 90, y + 70, s * 2, s * 2); });
-          rr(im, 40, y + 160, 260, 70, 14, P);
-          tx.fillStyle = '#ffffff'; tx.font = `800 28px ${SANS}`; tx.fillText('Кнопка', 112, y + 205);
+          lab('spacing · 4 8 16 24 32', y + 56);
+          [4, 8, 16, 24, 32].forEach((sp, i) => { im.fillStyle = P; im.fillRect(40 + i * 96, y + 76, sp * 2.4, sp * 2.4); });
+          // Компонент из токенов: карточка с двумя кнопками
+          const cy = Math.max(y + 176, 700);
+          rr(im, 40, cy, CW - 80, CH - cy - 40, 22, dark ? '#1e293b' : '#f8fafc', dark ? '#334155' : '#cbd5e1', 3);
+          tx.fillStyle = ink; tx.font = `900 34px ${SANS}`; tx.fillText('Карточка курса', 72, cy + 56);
+          tx.fillStyle = mut; tx.font = `500 22px ${SANS}`; tx.fillText('Цвет, шрифт и отступы — только из токенов', 72, cy + 92);
+          const bh = Math.min(70, CH - cy - 160);
+          if (bh > 36) {
+            rr(im, 72, cy + 118, 250, bh, 14, P);
+            tx.fillStyle = '#ffffff'; tx.font = `800 28px ${SANS}`; tx.fillText('Записаться', 108, cy + 118 + bh * 0.64);
+            rr(im, 346, cy + 118, 220, bh, 14, 'rgba(0,0,0,0)', P, 4);
+            tx.fillStyle = P; tx.fillText('Подробнее', 378, cy + 118 + bh * 0.64);
+          }
           const cr = contrast('#ffffff', hslToHex(st.hue, 0.75, 0.55));
           calc.items = [
             ['Primary', hslToHex(st.hue, 0.75, 0.55), '#e2e8f0'],
@@ -833,13 +851,25 @@
           const gx = 70;
           const gy = 220;
           const gw = 580;
-          const gh = 420;
+          const gh = 400;
           gd.strokeStyle = '#334155'; gd.lineWidth = 2; gd.strokeRect(gx, gy, gw, gh);
-          tx.fillStyle = '#64748b'; tx.font = `700 20px ${SANS}`; tx.fillText('время →', gx + gw - 90, gy + gh + 30); tx.fillText('путь ↑', gx, gy - 12);
+          tx.fillStyle = '#64748b'; tx.font = `700 20px ${SANS}`; tx.fillText('время →', gx + gw - 90, gy + gh + 28); tx.fillText('путь ↑', gx, gy - 12);
           const f = EASE[st.ease];
           gd.strokeStyle = '#f97316'; gd.lineWidth = 5; gd.beginPath();
           for (let i = 0; i <= 120; i++) { const t = i / 120; const v = f(t); const x = gx + t * gw; const y = gy + gh - v * gh * 0.85; if (i) gd.lineTo(x, y); else gd.moveTo(x, y); }
           gd.stroke();
+          // Дорожка шара и «спейсинг»: положения через равные промежутки времени
+          const ty = gy + gh + 60;
+          gd.strokeStyle = '#334155'; gd.lineWidth = 6; gd.beginPath(); gd.moveTo(gx, ty); gd.lineTo(gx + gw, ty); gd.stroke();
+          for (let i = 0; i <= 10; i++) {
+            const v = f(i / 10);
+            const x = gx + v * gw;
+            gd.fillStyle = '#fb923c'; gd.beginPath(); gd.arc(x, ty, 11, 0, PI * 2); gd.fill();
+            gd.strokeStyle = 'rgba(251,146,60,.35)'; gd.lineWidth = 2; gd.beginPath(); gd.moveTo(gx + (i / 10) * gw, gy + gh); gd.lineTo(x, ty - 8); gd.stroke();
+          }
+          tx.fillStyle = '#94a3b8'; tx.font = `700 22px ${SANS}`;
+          tx.fillText('точки — положение шара через каждые 10 % времени', gx, ty + 52);
+          tx.fillText('густо = медленно, редко = быстро', gx, ty + 84);
           const good = st.ease === 'ease-out' || st.ease === 'ease-in-out' || st.ease === 'spring';
           const durOk = st.dur >= 150 && st.dur <= 500;
           calc.items = [
@@ -865,9 +895,26 @@
             rr(im, x, y, 260, 360, 34, '#0f172a');
             rr(im, x + 12, y + 14, 236, 332, 24, '#ffffff');
             tx.fillStyle = '#0f172a'; tx.font = `800 26px ${SANS}`; tx.fillText(name, x + 30, y + 60);
-            for (let k = 0; k < 3; k++) rr(im, x + 30, y + 86 + k * 52, 200, 36, 8, '#e2e8f0');
-            if (i === 3 && st.uxFix) { tx.fillStyle = '#16a34a'; tx.font = `800 18px ${SANS}`; tx.fillText('оплата в 1 шаг', x + 30, y + 266); }
-            if (i === 3 && !st.uxFix) { tx.fillStyle = '#b91c1c'; tx.font = `800 18px ${SANS}`; tx.fillText('форма из 11 полей', x + 30, y + 266); }
+            // Каркас содержимого экрана (wireframe)
+            const W1 = '#94a3b8';
+            const W2 = '#cbd5e1';
+            if (i === 0) {
+              rr(im, x + 30, y + 80, 200, 110, 12, '#a5b4fc');
+              im.fillStyle = '#6366f1'; im.beginPath(); im.moveTo(x + 60, y + 175); im.lineTo(x + 110, y + 115); im.lineTo(x + 150, y + 160); im.lineTo(x + 175, y + 135); im.lineTo(x + 215, y + 175); im.closePath(); im.fill();
+              rr(im, x + 30, y + 204, 170, 16, 6, W1); rr(im, x + 30, y + 230, 130, 14, 6, W2);
+            } else if (i === 1) {
+              for (let k = 0; k < 4; k++) { const cx = x + 30 + (k % 2) * 104; const cy = y + 78 + Math.floor(k / 2) * 98; rr(im, cx, cy, 96, 62, 10, k === 1 ? '#a5b4fc' : W2); rr(im, cx, cy + 68, 70, 12, 5, W1); }
+            } else if (i === 2) {
+              for (let k = 0; k < 2; k++) { const cy = y + 82 + k * 70; rr(im, x + 30, cy, 56, 56, 10, W2); rr(im, x + 98, cy + 8, 120, 14, 6, W1); rr(im, x + 98, cy + 32, 70, 12, 6, W2); }
+              tx.fillStyle = '#0f172a'; tx.font = `900 22px ${SANS}`; tx.fillText('Итого 12 400 ₸', x + 30, y + 250);
+            } else if (st.uxFix) {
+              rr(im, x + 30, y + 86, 200, 44, 10, '#0f172a'); tx.fillStyle = '#ffffff'; tx.font = `800 20px ${SANS}`; tx.fillText('Оплата по QR', x + 56, y + 115);
+              rr(im, x + 30, y + 142, 200, 44, 10, '#ffffff', W1, 3); tx.fillStyle = '#0f172a'; tx.fillText('Карта ···· 4242', x + 50, y + 171);
+              tx.fillStyle = '#16a34a'; tx.font = `800 20px ${SANS}`; tx.fillText('оплата в 1 шаг', x + 30, y + 266);
+            } else {
+              for (let k = 0; k < 11; k++) { const cx = x + 30 + (k % 2) * 104; const cy = y + 78 + Math.floor(k / 2) * 30; rr(im, cx, cy, 96, 22, 5, '#ffffff', W1, 2); }
+              tx.fillStyle = '#b91c1c'; tx.font = `800 20px ${SANS}`; tx.fillText('форма из 11 полей', x + 30, y + 266);
+            }
             rr(im, x + 30, y + 286, 200, 44, 12, '#4f46e5');
             tx.fillStyle = '#ffffff'; tx.font = `800 20px ${SANS}`; tx.fillText(i < 3 ? 'Дальше' : 'Оплатить', x + 80, y + 315);
             if (cur) {
@@ -1019,7 +1066,7 @@
         const pxW = 512;
         const pxH = Math.max(32, Math.round(512 * h / w));
         const t = canvasTex(T, pxW, pxH);
-        const mat = new T.MeshStandardMaterial({ map: t.tex, roughness: 0.85, metalness: 0, emissive: 0x000000 });
+        const mat = new T.MeshStandardMaterial({ map: t.tex, color: 0x9a9a9a, roughness: 0.85, metalness: 0, emissive: 0x000000, toneMapped: false });
         const m = new T.Mesh(new T.BoxGeometry(w, h, TH), [kraft, kraft, kraft, kraft, mat, kraft]);
         m.castShadow = true;
         faces.push({ t, mat, draw, w, h, name });
@@ -1110,7 +1157,7 @@
 
       // Студийный свет
       const key = new T.SpotLight(0xffffff, 0, 6, 0.5, 0.6, 1.2);
-      key.position.set(1.2, 1.9, 1.6);
+      key.position.set(-1.3, 1.9, 1.1);
       key.castShadow = true;
       key.shadow.mapSize.set(1024, 1024);
       root.add(key);
@@ -1222,7 +1269,7 @@
         tmpV.set(BW / 2, 0, -BD / 2).applyAxisAngle(new T.Vector3(0, 1, 0), spin.rotation.y);
         spin.position.x = lerp(ox, pivX - tmpV.x, smooth(0.9, 1, f));
         spin.position.z = lerp(0, -BD / 2 - tmpV.z, smooth(0.9, 1, f));
-        key.intensity = st.light * 2.2;
+        key.intensity = st.light * 0.9;
         key.target.position.set(ox + BW / 2, baseY + BH / 2, -BD / 2);
         acc += dt;
         if (acc < 0.2) return;

@@ -19,8 +19,8 @@
     'js/studio3d-mech-real.js?v=23',
     'js/studio3d-elec.js?v=12',
     'js/studio3d-cold.js?v=2',
-    'js/studio3d-web.js?v=12',
-    'js/studio3d-gd.js?v=7'
+    'js/studio3d-web.js?v=28',
+    'js/studio3d-gd.js?v=23'
   ];
   let depsPromise = null;
   function loadDeps() {
@@ -2002,9 +2002,9 @@
   // ───────────────────────── Графический дизайн ─────────────────────────
   // Стенды js/studio3d-gd.js: плакат из слоёв (режимы по темам), упаковка и студия PBR.
   const gdCam = { dir: [0, 0.1, 1.25], focus: 'main', zoom: 1.0 };
-  const GP = { model: 'gd_poster', zoom: 0.8, flow: true, tick: webTick, cam: gdCam };
-  const GK = { model: 'gd_pack', zoom: 0.8, flow: true, tick: webTick, cam: { dir: [0.25, 0.3, 1.2], focus: 'main', zoom: 1.0 } };
-  const GR = { model: 'gd_pbr', zoom: 0.8, flow: true, tick: webTick, cam: { dir: [0.1, 0.35, 1.2], focus: 'main', zoom: 1.0 } };
+  const GP = { model: 'gd_poster', zoom: 0.8, flow: true, noGlow: true, tick: webTick, cam: gdCam };
+  const GK = { model: 'gd_pack', zoom: 0.8, flow: true, noGlow: true, tick: webTick, cam: { dir: [0.25, 0.3, 1.2], focus: 'main', zoom: 1.0 } };
+  const GR = { model: 'gd_pbr', zoom: 0.8, flow: true, noGlow: true, tick: webTick, cam: { dir: [0.1, 0.35, 1.2], focus: 'main', zoom: 1.0 } };
   const gdSide = { dir: [0.9, 0.3, 0.9], focus: 'main', zoom: 1.15 };
   const gdScreen = { dir: [-0.3, 0.15, 1.2], focus: 'screen', zoom: 1.12 };
   const gdRo = (title) => (ctx) => {
@@ -2782,8 +2782,10 @@
               m.transparent = tr || r.tr;
               m.opacity = tr ? op : r.op;
               m.depthWrite = tr ? false : r.dw;
-              if (m.emissive && !tinted[p.id] && !(r.piston && pistonTinted[p.id]) && !(m.userData.live && !isHl)) {
-                if (isHl) { m.emissive.setHex(0x0ea5e9); m.emissiveIntensity = pulse; } else { m.emissive.copy(r.em); m.emissiveIntensity = r.ei; }
+              // scene.noGlow: стенд, где важен точный цвет (плакат, упаковка, материалы) — без голубого свечения
+              const glow = isHl && !scene.noGlow;
+              if (m.emissive && !tinted[p.id] && !(r.piston && pistonTinted[p.id]) && !(m.userData.live && !glow)) {
+                if (glow) { m.emissive.setHex(0x0ea5e9); m.emissiveIntensity = pulse; } else { m.emissive.copy(r.em); m.emissiveIntensity = r.ei; }
               }
             });
             const g = p.group;
