@@ -10,15 +10,23 @@
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
   // Детерминированное перемешивание (одинаковое при каждом открытии), гарантированно не совпадающее с ответом
+  // Перемешивание должно реально запутывать: не на своём месте — минимум 60% пунктов
   function shuffled(arr, seed) {
-    const idx = arr.map((_, i) => i);
-    let s = seed * 9301 + 49297;
-    const rnd = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
-    for (let i = idx.length - 1; i > 0; i--) {
-      const j = Math.floor(rnd() * (i + 1));
-      [idx[i], idx[j]] = [idx[j], idx[i]];
+    const n = arr.length;
+    const need = Math.ceil(n * 0.6);
+    const misplaced = (idx) => idx.filter((v, i) => v !== i).length;
+    for (let attempt = 0; attempt < 12; attempt++) {
+      const idx = arr.map((_, i) => i);
+      let s = (seed + attempt * 131) * 9301 + 49297;
+      const rnd = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
+      for (let i = idx.length - 1; i > 0; i--) {
+        const j = Math.floor(rnd() * (i + 1));
+        [idx[i], idx[j]] = [idx[j], idx[i]];
+      }
+      if (n < 2 || misplaced(idx) >= need) return idx;
     }
-    if (idx.length > 1 && idx.every((v, i) => v === i)) idx.push(idx.shift());
+    const idx = arr.map((_, i) => i);
+    idx.push(idx.shift()); // запасной вариант: сдвиг, все пункты не на месте
     return idx;
   }
 
