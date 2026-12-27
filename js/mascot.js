@@ -320,7 +320,8 @@
   // сначала уходит в другой нижний угол, а если занят и он — становится полупрозрачным
   // и пропускает нажатия сквозь себя.
   var dodgeSide = null, dodgeTimer = 0;
-  var CONTROL_SEL = 'button, a[href], input, textarea, select, [role="button"], [contenteditable="true"]';
+  // .l3d-ro — панель показаний 3D-стенда в уроке: её тоже нельзя закрывать
+  var CONTROL_SEL = 'button, a[href], input, textarea, select, [role="button"], [contenteditable="true"], .l3d-ro';
   function coversControl() {
     var r = root.getBoundingClientRect();
     if (!r.width || !r.height) return false;

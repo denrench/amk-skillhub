@@ -915,6 +915,9 @@
     });
   }
 
+  // Помощники для стендов дизайна (js/studio3d-gd.js)
+  window.AMKWebKit = { text, rrPath, canvasTex, standPanel, scrBg, labelText };
+
   const reg = window.AMKMechReal.register;
   reg('web_box', { custom: mountBox, credit: 'Интерактивный стенд: блочная модель CSS, состояния кнопки и анимация' });
   reg('web_flex', { custom: mountFlex, credit: 'Интерактивный стенд: Flexbox, Grid, адаптив и данные из JavaScript' });

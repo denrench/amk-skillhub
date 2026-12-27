@@ -1,5 +1,6 @@
 /**
- * AMK SkillHub — наглядные 3D-демонстрации в уроках автомеханика, автоэлектрика, холодильщика и веб-дизайна.
+ * AMK SkillHub — наглядные 3D-демонстрации в уроках автомеханика, автоэлектрика, холодильщика,
+ * веб-дизайна и графического дизайна.
  *
  * Берёт реальные CAD-модели из 3D-студии (AMKMechReal: двигатель 1ZZ-FE, КПП с приводом,
  * тормоз, подвеска) и проигрывает по теме урока сценарий: шаги с подсказками, подсветка
@@ -18,7 +19,8 @@
     'js/studio3d-mech-real.js?v=23',
     'js/studio3d-elec.js?v=12',
     'js/studio3d-cold.js?v=2',
-    'js/studio3d-web.js?v=5'
+    'js/studio3d-web.js?v=12',
+    'js/studio3d-gd.js?v=7'
   ];
   let depsPromise = null;
   function loadDeps() {
@@ -39,6 +41,7 @@
     if (!window.AMKMechReal || !window.AMKMechReal.has('battery')) need.push(VENDOR[4]);
     if (!window.AMKMechReal || !window.AMKMechReal.has('cycle')) need.push(VENDOR[5]);
     if (!window.AMKMechReal || !window.AMKMechReal.has('web_box')) need.push(VENDOR[6]);
+    if (!window.AMKMechReal || !window.AMKMechReal.has('gd_poster')) need.push(VENDOR[7]);
     depsPromise = need.reduce((p, src) => p.then(() => load(src)), Promise.resolve())
       .catch((e) => { depsPromise = null; throw e; });
     return depsPromise;
@@ -1994,6 +1997,306 @@
     6: IT_HTML, 7: IT_CSS, 8: IT_FLEX, 9: IT_JS, 10: IT_CARD,
     11: IT_MQ, 12: IT_LAND, 13: IT_GRID, 14: IT_ANIM, 15: IT_ES6,
     16: IT_FETCH, 17: IT_XSS, 18: IT_THREE, 19: IT_API, 20: IT_FINAL
+  };
+
+  // ───────────────────────── Графический дизайн ─────────────────────────
+  // Стенды js/studio3d-gd.js: плакат из слоёв (режимы по темам), упаковка и студия PBR.
+  const gdCam = { dir: [0, 0.1, 1.25], focus: 'main', zoom: 1.0 };
+  const GP = { model: 'gd_poster', zoom: 0.8, flow: true, tick: webTick, cam: gdCam };
+  const GK = { model: 'gd_pack', zoom: 0.8, flow: true, tick: webTick, cam: { dir: [0.25, 0.3, 1.2], focus: 'main', zoom: 1.0 } };
+  const GR = { model: 'gd_pbr', zoom: 0.8, flow: true, tick: webTick, cam: { dir: [0.1, 0.35, 1.2], focus: 'main', zoom: 1.0 } };
+  const gdSide = { dir: [0.9, 0.3, 0.9], focus: 'main', zoom: 1.15 };
+  const gdScreen = { dir: [-0.3, 0.15, 1.2], focus: 'screen', zoom: 1.12 };
+  const gdRo = (title) => (ctx) => {
+    const k = calcOf(ctx);
+    if (!k || !k.items) return '';
+    return `<div class="l3d-ro-title">${title}</div>${k.items.slice(0, 4).map(([a, b, c]) => row(a, String(b), c === '#e2e8f0' ? '' : c)).join('')}`;
+  };
+  const packRo = (title) => (ctx) => {
+    const k = calcOf(ctx);
+    if (!k) return '';
+    const s = ctx.state;
+    return `<div class="l3d-ro-title">${title}</div>${row('Сборка', Math.round(k.fold * 100) + ' %', k.fold > 0.95 ? OK : '')}${row('Покрытие', { matte: 'мат', gloss: 'глянец', foil: 'фольга', kraft: 'крафт' }[s.finish])}${row('Штамп', s.lines ? 'показан' : 'скрыт')}`;
+  };
+  const gdInit = (mode, o) => webInit(Object.assign({ mode, guides: true }, o || {}));
+  const fold = (label, v) => ({ type: 'range', label: label || 'Сборка, %', min: 0, max: 100, value: v || 0, on: (x, ctx) => { ctx.state.fold = x / 100; } });
+  const FIN = seg('Покрытие', ['мат', 'глянец', 'фольга', 'крафт'], ['matte', 'gloss', 'foil', 'kraft'], 'finish');
+  const LAY = ['part_gd_bg', 'part_gd_img', 'part_gd_text', 'part_gd_guides'];
+
+  const GD_COMP = Object.assign({}, GP, {
+    title: 'Композиция: правило третей и баланс',
+    init: gdInit('comp', { sx: 0.5, sy: 0.5, size: 0.3 }),
+    readout: gdRo('Композиция'),
+    controls: [{ type: 'range', label: 'Объект ↔', min: 10, max: 90, value: 50, on: (v, ctx) => { ctx.state.sx = v / 100; } }, { type: 'range', label: 'Объект ↕', min: 10, max: 90, value: 50, on: (v, ctx) => { ctx.state.sy = v / 100; } }, tog('Сетка третей', true, 'guides')],
+    steps: [
+      { t: 'Объект по центру', d: 'Солнце ровно в центре: макет спокойный, но статичный — взгляду некуда двигаться.', hl: ['part_gd_img'], set: { sx: 0.5, sy: 0.5 } },
+      { t: 'Сетка третей', d: 'Две вертикали и две горизонтали делят формат на девять частей. Четыре пересечения — «точки силы»: туда глаз смотрит в первую очередь.', hl: ['part_gd_guides'], set: { guides: true } },
+      { t: 'Объект на точке силы', d: 'Солнце в правой верхней трети: точка загорается зелёным. Композиция стала динамичной — появилось движение.', hl: ['part_gd_img', 'part_gd_guides'], set: { sx: 0.667, sy: 0.333 } },
+      { t: 'Оптический баланс', d: 'Красный крест — визуальный центр тяжести. Крупный тёмный объект «весит» больше. Заголовок слева уравновешивает солнце справа.', hl: ['part_gd_text', 'part_gd_img'], set: { sx: 0.667, sy: 0.667 } },
+      { t: 'Слои макета', d: 'Макет собран из слоёв: фон, изображение, текст и направляющие. Направляющие не печатаются.', hl: LAY, ex: 1, cam: gdSide },
+      { t: 'Попробуйте сами', d: 'Двигайте солнце ползунками. Цель — точка силы и уравновешенный центр тяжести; экран покажет результат.', hl: ['part_gd_screen'], cam: gdScreen }
+    ]
+  });
+  const GD_COLOR = Object.assign({}, GP, {
+    title: 'RGB, CMYK и Pantone',
+    init: gdInit('color', { space: 'rgb', pantone: false }),
+    readout: gdRo('Цвет'),
+    controls: [seg('Модель', ['RGB', 'CMYK'], ['rgb', 'cmyk'], 'space'), tog('Плашка Pantone', false, 'pantone')],
+    steps: [
+      { t: 'RGB — свет экрана', d: 'Экран смешивает красный, зелёный и синий свет. Сумма даёт белый — это аддитивная модель. Неоновые цвета на экране выглядят ярко.', hl: ['part_gd_img'], set: { space: 'rgb', pantone: false } },
+      { t: 'CMYK — краски на бумаге', d: 'Принтер кладёт голубую, пурпурную, жёлтую и чёрную краску. Краски поглощают свет — это субтрактивная модель. Охват цветов меньше, чем у экрана.', hl: ['part_gd_img'], set: { space: 'cmyk', pantone: false } },
+      { t: 'Цвета вне охвата', d: 'Неон, фуксия и небесный поблёкли, а значок «!» предупреждает: в CMYK такой цвет не напечатать. Так же предупреждает Photoshop (Gamut Warning).', hl: ['part_gd_guides', 'part_gd_img'], set: { space: 'cmyk' } },
+      { t: 'Pantone — готовая краска', d: 'Фирменный неон печатают отдельной смешанной краской Pantone. Цвет совпадает на любом тираже и в любой типографии.', hl: ['part_gd_img', 'part_gd_text'], set: { space: 'cmyk', pantone: true } },
+      { t: 'Правило', d: 'Для сайта и соцсетей — RGB. Для печати — CMYK, а фирменные цвета задают по веерам Pantone и проверяют пробным оттиском.', hl: ['part_gd_screen'], cam: gdScreen }
+    ]
+  });
+  const GD_TYPE = Object.assign({}, GP, {
+    title: 'Типографика: кернинг, трекинг, интерлиньяж',
+    init: gdInit('type', { track: 0, lead: 1.45, kern: false, pair: 0 }),
+    readout: gdRo('Текст'),
+    controls: [rng('Трекинг', -60, 220, 0, 'track'), { type: 'range', label: 'Интерлиньяж, %', min: 90, max: 220, value: 145, on: (v, ctx) => { ctx.state.lead = v / 100; } }, tog('Кернинг', false, 'kern'), seg('Пара', ['антиква+гротеск', 'гротеск', 'неудачная'], [0, 1, 2], 'pair')],
+    steps: [
+      { t: 'Кернинг — пары букв', d: 'Между A и V остаётся «дыра»: у этих букв наклонные стороны. Кернинг сдвигает конкретную пару. Красная зона — проблема, зелёная — исправлено.', hl: ['part_gd_text', 'part_gd_guides'], set: { kern: false } },
+      { t: 'Кернинг исправлен', d: 'Оптический кернинг сблизил A и V. Слово читается как одно целое.', hl: ['part_gd_text'], set: { kern: true } },
+      { t: 'Трекинг — вся строка', d: 'Трекинг меняет расстояние между всеми буквами. Заголовки капсом разрежают на 50–100 единиц, основной текст не трогают.', hl: ['part_gd_text'], set: { track: 80 } },
+      { t: 'Интерлиньяж', d: 'Расстояние между базовыми линиями (синие линии). Для текста — 120–150 % кегля. При 100 % строки слипаются, при 200 % — разваливаются.', hl: ['part_gd_text', 'part_gd_guides'], set: { lead: 1.0 } },
+      { t: 'Шрифтовые пары', d: 'Контраст классов работает: антиква в заголовке и гротеск в тексте. Две «характерные» гарнитуры спорят друг с другом — переключите пару.', hl: ['part_gd_text'], set: { lead: 1.45, pair: 2 } },
+      { t: 'Итог на экране', d: 'Экран проверяет интерлиньяж, трекинг, кернинг и пару шрифтов. Добейтесь «нормы».', hl: ['part_gd_screen'], cam: gdScreen, set: { pair: 0 } }
+    ]
+  });
+  const GD_BEZ = Object.assign({}, GP, {
+    title: 'Кривые Безье и булевы операции',
+    init: gdInit('bezier', { handle: 0.55, smoothPts: true, boolOp: 'none' }),
+    readout: gdRo('Контур'),
+    controls: [{ type: 'range', label: 'Рычаги', min: 0, max: 100, value: 55, on: (v, ctx) => { ctx.state.handle = v / 100; } }, tog('Гладкий узел', true, 'smoothPts'), seg('Pathfinder', ['—', 'Unite', 'Minus', 'Intersect'], ['none', 'union', 'minus', 'intersect'], 'boolOp')],
+    steps: [
+      { t: 'Узлы и рычаги', d: 'Белые квадраты — опорные точки, голубые кружки — рычаги (направляющие). Рычаг задаёт, куда и как сильно изгибается кривая. Инструмент Pen (P) в Illustrator, Безье (B) в CorelDRAW.', hl: ['part_gd_guides', 'part_gd_img'] },
+      { t: 'Длина рычага', d: 'Короткий рычаг — крутой изгиб, длинный — плавная дуга. Слишком длинные рычаги дают петли. Двигайте ползунок.', hl: ['part_gd_img', 'part_gd_guides'], set: { handle: 0.15 } },
+      { t: 'Гладкий и угловой узел', d: 'В гладком узле рычаги лежат на одной прямой — излома нет. Угловой узел (Alt-клик по рычагу) даёт острый угол.', hl: ['part_gd_img'], set: { handle: 0.55, smoothPts: false } },
+      { t: 'Булевы операции', d: 'Pathfinder строит новую форму из двух: объединение, вычитание и пересечение. Так из простых фигур собирают сложные знаки.', hl: ['part_gd_img'], set: { smoothPts: true, boolOp: 'minus' } },
+      { t: 'Меньше узлов — чище контур', d: 'Хорошая кривая — минимум узлов в крайних точках формы. Лишние узлы дают «бугры» при печати и резке.', hl: ['part_gd_screen'], cam: gdScreen, set: { boolOp: 'union' } }
+    ]
+  });
+  const GD_LOGO = Object.assign({}, GP, {
+    title: 'Логотип, охранное поле и брендбук',
+    init: gdInit('logo', { clear: true, logoPx: 64, version: 'color', intrude: false }),
+    readout: gdRo('Логотип'),
+    controls: [seg('Версия', ['цвет', 'моно', 'инверсия'], ['color', 'mono', 'inverse'], 'version'), rng('Мин. размер, px', 12, 96, 64, 'logoPx'), tog('Охранное поле', true, 'clear'), tog('Плашка рядом', false, 'intrude')],
+    steps: [
+      { t: 'Знак и надпись', d: 'Логотип — знак и логотип-надпись. В брендбуке фиксируют их пропорции и взаимное расположение.', hl: ['part_gd_img', 'part_gd_text'], set: { intrude: false } },
+      { t: 'Охранное поле', d: 'Свободная зона вокруг логотипа. Её задают через элемент самого знака (x), а не в миллиметрах — тогда правило работает при любом размере.', hl: ['part_gd_guides'], set: { clear: true } },
+      { t: 'Нарушение', d: 'Плашка скидки залезла в охранное поле — зона краснеет. Логотип теряет «воздух» и смешивается с рекламой.', hl: ['part_gd_guides', 'part_gd_img'], set: { intrude: true } },
+      { t: 'Версии логотипа', d: 'Цветная, монохромная (для факса, гравировки, штампа) и инверсия для тёмного фона. Все три описывают в брендбуке.', hl: ['part_gd_img', 'part_gd_bg'], set: { intrude: false, version: 'inverse' } },
+      { t: 'Минимальный размер', d: 'Ниже предела знак превращается в пятно. Уменьшите размер до 16 px — экран отметит ошибку.', hl: ['part_gd_img'], set: { version: 'color', logoPx: 16 } },
+      { t: 'Страница брендбука', d: 'Эти правила — первая страница брендбука: построение, охранное поле, версии, минимальный размер и недопустимые искажения.', hl: ['part_gd_screen'], cam: gdScreen, set: { logoPx: 64 } }
+    ]
+  });
+  const GD_GRID = Object.assign({}, GP, {
+    title: 'InDesign: модульная сетка и мастер-страницы',
+    init: gdInit('grid', { cols: 6, gutter: 5, margin: 15, baseline: false, master: false }),
+    readout: gdRo('Сетка полосы'),
+    controls: [rng('Колонок', 1, 12, 6, 'cols'), rng('Средник, мм', 0, 12, 5, 'gutter'), rng('Поля, мм', 5, 30, 15, 'margin'), tog('Сетка строк', false, 'baseline'), tog('Мастер-страница', false, 'master')],
+    steps: [
+      { t: 'Поля и колонки', d: 'Margins and Columns: поля (фиолетовая рамка) и колонки (розовые полосы). Средник — промежуток между колонками.', hl: ['part_gd_guides'] },
+      { t: 'Модули', d: 'Фото занимает все колонки, текст — по половине, врезка — треть. Блоки встают по колонкам, и полоса выглядит собранной.', hl: ['part_gd_img', 'part_gd_text'] },
+      { t: 'Средник', d: 'Без средника колонки текста слипаются в одну. Обычно 4–6 мм.', hl: ['part_gd_text'], set: { gutter: 1 } },
+      { t: 'Сетка строк', d: 'Базовая сетка (Baseline Grid): строки соседних колонок стоят на одной высоте.', hl: ['part_gd_guides', 'part_gd_text'], set: { gutter: 5, baseline: true } },
+      { t: 'Мастер-страница', d: 'Колонтитул и номер страницы кладут на мастер-шаблон A-Master. Поменяли мастер — изменились все 100 страниц журнала.', hl: ['part_gd_text', 'part_gd_img'], set: { master: true } },
+      { t: 'Проверка', d: 'Экран считает ширину колонки в миллиметрах. Уже 12 мм текст не набрать.', hl: ['part_gd_screen'], cam: gdScreen }
+    ]
+  });
+  const GD_RET = Object.assign({}, GP, {
+    title: 'Photoshop: неразрушающая ретушь и обтравка',
+    init: gdInit('retouch', { nd: true, mask: false, adj: 0, heal: false }),
+    readout: gdRo('Ретушь'),
+    controls: [rng('Яркость', -60, 60, 0, 'adj'), tog('Убрать пылинки', false, 'heal'), tog('Обтравка (маска)', false, 'mask'), seg('Способ', ['слой + маска', 'по пикселям'], [true, false], 'nd')],
+    steps: [
+      { t: 'Исходник', d: 'Предметная съёмка: на фоне и флаконе пылинки, кадр темноват.', hl: ['part_gd_bg', 'part_gd_img'] },
+      { t: 'Восстанавливающая кисть', d: 'Spot Healing Brush убирает пылинки, подбирая текстуру вокруг. Делают на отдельном пустом слое с опцией «Все слои» — исходник цел.', hl: ['part_gd_bg', 'part_gd_img'], set: { heal: true } },
+      { t: 'Корректирующий слой', d: 'Яркость меняют корректирующим слоем (Curves, Levels). Это отдельный слой — его можно выключить или изменить в любой момент.', hl: ['part_gd_text'], set: { adj: 30, nd: true } },
+      { t: 'По пикселям — нельзя вернуть', d: 'Та же правка через Image → Adjustments меняет сами пиксели. Через десять шагов исходник уже не восстановить.', hl: ['part_gd_guides'], set: { nd: false } },
+      { t: 'Обтравка маской', d: 'Флакон выделяют (Select Subject, Pen) и добавляют маску слоя: фон скрыт, но не удалён. Шахматка — прозрачность.', hl: ['part_gd_img', 'part_gd_guides'], set: { nd: true, mask: true } },
+      { t: 'Слои ретуши', d: 'Разберите макет: фон, объект, корректирующий слой и маска лежат отдельно.', hl: LAY, ex: 1, cam: gdSide }
+    ]
+  });
+  const GD_DIE = Object.assign({}, GK, {
+    title: 'Упаковка: штамп, вырубка и биговка',
+    init: webInit({ fold: 0, finish: 'matte', lines: true, light: 0, spin: false, hue: 152 }),
+    readout: packRo('Коробка'),
+    controls: [fold(), tog('Линии штампа', true, 'lines')],
+    steps: [
+      { t: 'Развёртка (dieline)', d: 'Коробка начинается с плоского листа. Красная линия — рез: здесь лист вырубит нож. Синий пунктир — биговка: продавленная линия сгиба.', hl: ['part_gp_die'], set: { fold: 0, lines: true }, cam: { dir: [0, 0.15, 1.25], focus: 'main', zoom: 1.0 } },
+      { t: 'Вылеты', d: 'Розовая полоса — вылеты 3 мм за линией реза. Фон тянут на них, чтобы при неточной вырубке не осталось белой каймы.', hl: ['part_gp_die'], set: { fold: 0 } },
+      { t: 'Стенки и клей-клапан', d: 'Боковины, задняя стенка и клей-клапан сгибаются по биговке. Клапан приклеивается изнутри к передней стенке.', hl: ['part_gp_box'], set: { fold: 0.45 } },
+      { t: 'Дно и крышка', d: 'Пылевые клапаны закрывают щели, крышка с язычком запирает коробку без клея.', hl: ['part_gp_box'], set: { fold: 1 } },
+      { t: 'Стыки рисунка', d: 'Соберите и разверните коробку ползунком: рисунок на соседних гранях должен совпасть по сгибам, а текст — не попасть на биговку.', hl: ['part_gp_box'], cam: gdSide, set: { fold: 1 } },
+      { t: 'Техкарта', d: 'В типографию передают макет с отдельным слоем штампа (спот-цвет Dieline), размеры, картон и покрытие.', hl: ['part_gp_screen'], cam: gdScreen }
+    ]
+  });
+  const GD_PRE = Object.assign({}, GP, {
+    title: 'Допечатная подготовка: 300 dpi, вылеты, PDF/X',
+    init: gdInit('prepress', { bleed: 0, dpi: 72, cmyk: false, outline: false, edgeText: true }),
+    readout: gdRo('Preflight'),
+    controls: [seg('Вылеты', ['0 мм', '3 мм'], [0, 3], 'bleed'), seg('Фото', ['72 dpi', '150 dpi', '300 dpi'], [72, 150, 300], 'dpi'), seg('Цвет', ['RGB', 'CMYK'], [false, true], 'cmyk'), tog('Шрифты в кривых', false, 'outline'), tog('Текст у края', true, 'edgeText')],
+    steps: [
+      { t: 'Файл с ошибками', d: 'Типичный «сырой» макет: нет вылетов, фото из интернета 72 dpi, RGB, шрифты не внедрены, заголовок у самого края. Экран Preflight весь красный.', hl: ['part_gd_screen'], cam: gdScreen },
+      { t: 'Вылеты 3 мм', d: 'Фон тянут за линию реза (красный пунктир) на 3 мм. Нож режет с допуском — без вылетов по краю останется белая полоса.', hl: ['part_gd_bg', 'part_gd_guides'], set: { bleed: 3 } },
+      { t: '300 dpi', d: 'Фото для печати — 300 пикселей на дюйм в реальном размере. При 72 dpi видны квадраты.', hl: ['part_gd_img'], set: { dpi: 300 } },
+      { t: 'CMYK и шрифты', d: 'Документ переводят в CMYK по профилю типографии, шрифты внедряют или переводят в кривые.', hl: ['part_gd_bg', 'part_gd_text'], set: { cmyk: true, outline: true } },
+      { t: 'Безопасная зона', d: 'Текст и логотип держат внутри зелёной рамки — 5 мм от реза, чтобы их не задел нож.', hl: ['part_gd_text', 'part_gd_guides'], set: { edgeText: false } },
+      { t: 'PDF/X-1a', d: 'Все пункты зелёные — экспорт в PDF/X-1a с метками реза. Этот стандарт принимает любая типография.', hl: ['part_gd_screen'], cam: gdScreen }
+    ]
+  });
+  const GD_ID = Object.assign({}, GK, {
+    title: 'Айдентика: стиль на носителях',
+    init: webInit({ fold: 1, finish: 'matte', lines: false, light: 0.6, spin: true, hue: 239 }),
+    readout: packRo('Носитель'),
+    controls: [{ type: 'range', label: 'Фирменный цвет', min: 0, max: 360, value: 239, on: (v, ctx) => { ctx.state.hue = v; } }, FIN, tog('Вращать', true, 'spin')],
+    steps: [
+      { t: 'Система, а не картинка', d: 'Айдентика — правила, по которым любой носитель узнаётся: знак, цвет, шрифт, композиция. Упаковка — один из главных носителей.', hl: ['part_gp_box'] },
+      { t: 'Фирменный цвет', d: 'Цвет задают в брендбуке в RGB, CMYK и Pantone. Двигайте оттенок: меняются все грани сразу — так работает система.', hl: ['part_gp_box'], set: { hue: 160 } },
+      { t: 'Логотип на гранях', d: 'Знак на лицевой стороне и крышке, вертикальная надпись на боковине, на задней стенке — малый знак. Везде соблюдено охранное поле.', hl: ['part_gp_box'], cam: gdSide, set: { hue: 239 } },
+      { t: 'Материал и покрытие', d: 'Крафт говорит «эко», фольга — «премиум». Покрытие — часть стиля, его тоже фиксируют.', hl: ['part_gp_box'], set: { finish: 'kraft' } },
+      { t: 'Пакет носителей', d: 'Для диплома собирают пакет: визитки, бланк, упаковку, сайт и соцсети в одном стиле.', hl: ['part_gp_screen'], cam: gdScreen, set: { finish: 'matte' } }
+    ]
+  });
+  const GD_SMM = Object.assign({}, GP, {
+    title: 'SMM: ресайз-система баннеров',
+    init: gdInit('smm', { adapt: 'scale', safe: true }),
+    readout: gdRo('Креативы'),
+    controls: [seg('Подход', ['масштаб', 'система'], ['scale', 'system'], 'adapt'), tog('Безопасные зоны', true, 'safe')],
+    steps: [
+      { t: 'Три формата', d: 'Пост 1:1, сторис 9:16 и баннер для ссылки 1,91:1. Один креатив нужен во всех трёх.', hl: ['part_gd_img'] },
+      { t: 'Просто растянуть', d: 'Квадратный пост растянули на весь кадр других форматов: края обрезались, в сторис кнопка ушла под поле ответа, в баннере её срезало.', hl: ['part_gd_img', 'part_gd_guides'], set: { adapt: 'scale' } },
+      { t: 'Безопасные зоны', d: 'Красные зоны сторис закрывает интерфейс: аватар сверху, поле ответа снизу. Важное там не размещают.', hl: ['part_gd_guides'], set: { safe: true } },
+      { t: 'Ресайз-система', d: 'Мастер-макет с правилами: заголовок — 16 % короткой стороны, кнопка — внизу безопасной зоны, отступы по сетке. Каждый формат перекомпонован.', hl: ['part_gd_img', 'part_gd_text'], set: { adapt: 'system' } },
+      { t: 'Проверка', d: 'Экран сравнивает подходы. В Figma такую систему делают компонентами и Auto Layout.', hl: ['part_gd_screen'], cam: gdScreen }
+    ]
+  });
+  const GD_MOCK = Object.assign({}, GK, {
+    title: 'Презентация: мокап упаковки',
+    init: webInit({ fold: 1, finish: 'gloss', lines: false, light: 0.8, spin: true, hue: 330 }),
+    readout: packRo('Мокап'),
+    controls: [FIN, { type: 'range', label: 'Студийный свет', min: 0, max: 100, value: 80, on: (v, ctx) => { ctx.state.light = v / 100; } }, tog('Вращать', true, 'spin')],
+    steps: [
+      { t: 'Мокап — продукт в жизни', d: 'Комиссия и заказчик оценивают не плоский макет, а то, как упаковка будет выглядеть в руках и на полке.', hl: ['part_gp_box'] },
+      { t: 'Покрытие', d: 'Глянец даёт яркий блик, мат — бархатистую поверхность, фольга отражает свет как металл.', hl: ['part_gp_box'], cam: gdSide, set: { finish: 'foil' } },
+      { t: 'Свет', d: 'Мягкий верхний свет и тень на столе делают мокап убедительным. Сравните без света.', hl: ['part_gp_box'], set: { finish: 'gloss', light: 0 } },
+      { t: 'Ракурс', d: 'Покажите три четверти: видны лицевая сторона, боковина и крышка. Вращайте мышью.', hl: ['part_gp_box'], set: { light: 0.8, spin: true } },
+      { t: 'Слайд защиты', d: 'На слайде: мокап, развёртка и техкарта. Специфика печати — картон, покрытие, тираж — показывает, что проект готов к производству.', hl: ['part_gp_screen'], cam: gdScreen }
+    ]
+  });
+  const GD_TOK = Object.assign({}, GP, {
+    title: 'Дизайн-токены и UI-кит',
+    init: gdInit('tokens', { ratio: 1.25, hue: 239, theme: 'light' }),
+    readout: gdRo('Токены'),
+    controls: [{ type: 'range', label: 'Primary', min: 0, max: 360, value: 239, on: (v, ctx) => { ctx.state.hue = v; } }, seg('Шкала', ['1.125', '1.25', '1.333', '1.618'], [1.125, 1.25, 1.333, 1.618], 'ratio', 1), seg('Тема', ['светлая', 'тёмная'], ['light', 'dark'], 'theme')],
+    steps: [
+      { t: 'Токены цвета', d: 'Цвет хранят не в каждой кнопке, а в переменной: primary, surface, text. Компоненты ссылаются на токены.', hl: ['part_gd_img'] },
+      { t: 'Меняем primary', d: 'Поменяли один токен — перекрасились образцы, шкала отступов и кнопка. Так бренд обновляют за минуту.', hl: ['part_gd_img'], set: { hue: 160 } },
+      { t: 'Типографическая шкала', d: 'Размеры заголовков — это базовый кегль 16 px, умноженный на коэффициент. 1,25 — спокойная шкала для интерфейсов, 1,618 — для промостраниц.', hl: ['part_gd_text'], set: { ratio: 1.333 } },
+      { t: 'Тёмная тема', d: 'Тема меняет токены surface и text, а компоненты остаются теми же.', hl: ['part_gd_bg', 'part_gd_text'], set: { theme: 'dark' } },
+      { t: 'Проверка контраста', d: 'Экран считает контраст белого текста на primary. Слишком светлый оттенок не пройдёт AA — подберите другой.', hl: ['part_gd_screen'], cam: gdScreen, set: { theme: 'light', hue: 50 } }
+    ]
+  });
+  const GD_CHART = Object.assign({}, GP, {
+    title: 'Инфографика: честная диаграмма',
+    init: gdInit('chart', { zero: true, story: false, focusBar: 4 }),
+    readout: gdRo('Диаграмма'),
+    controls: [tog('Ось с нуля', true, 'zero'), tog('Акцент', false, 'story')],
+    steps: [
+      { t: 'Данные', d: 'Пять месяцев заказов: 82, 85, 88, 91 и 113. Столбцы выдвинуты из плаката — их высота и есть значение.', hl: ['part_gd_bars'], cam: gdSide },
+      { t: 'Обрезанная ось', d: 'Ось начинается с 78: рост в мае кажется восьмикратным, хотя на деле он 38 %. Это частая манипуляция в рекламе.', hl: ['part_gd_bars', 'part_gd_guides'], set: { zero: false } },
+      { t: 'Честная ось', d: 'С нуля высоты пропорциональны числам. Рост виден и без преувеличения.', hl: ['part_gd_bars'], set: { zero: true } },
+      { t: 'Сторителлинг', d: 'Главный столбец — цветом, остальные приглушены. Крупное число +24 % и подпись объясняют причину роста.', hl: ['part_gd_bars', 'part_gd_text'], set: { story: true } },
+      { t: 'Проверка', d: 'Экран проверяет ось и акцент. Инфографика должна быть понятной за 5 секунд и не врать.', hl: ['part_gd_screen'], cam: gdScreen }
+    ]
+  });
+  const GD_MOTION = Object.assign({}, GP, {
+    title: 'Моушн: тайминг и easing-кривые',
+    init: gdInit('motion', { ease: 'linear', dur: 600 }),
+    readout: gdRo('Анимация'),
+    controls: [seg('Easing', ['linear', 'in', 'out', 'in-out', 'spring'], ['linear', 'ease-in', 'ease-out', 'ease-in-out', 'spring'], 'ease'), rng('Длительность, мс', 100, 1200, 600, 'dur')],
+    steps: [
+      { t: 'Linear', d: 'Скорость постоянная — прямая линия на графике. Так двигаются только механизмы: шар выглядит роботом.', hl: ['part_gd_ball', 'part_gd_guides'], set: { ease: 'linear' } },
+      { t: 'Ease-out — торможение', d: 'Быстрый старт и мягкая остановка. Так появляются элементы интерфейса: окно, подсказка, карточка.', hl: ['part_gd_ball', 'part_gd_guides'], set: { ease: 'ease-out' } },
+      { t: 'Ease-in — разгон', d: 'Медленный старт и резкий конец. Подходит для ухода элемента с экрана.', hl: ['part_gd_ball'], set: { ease: 'ease-in' } },
+      { t: 'Spring — упругость', d: 'Небольшой перелёт и возврат — элемент кажется живым. Так анимируют переключатели и лайки в Lottie.', hl: ['part_gd_ball', 'part_gd_guides'], set: { ease: 'spring' } },
+      { t: 'Тайминг', d: 'Микроанимации — 150–300 мс, переходы экранов — до 500 мс. Дольше интерфейс кажется медленным.', hl: ['part_gd_screen'], cam: gdScreen, set: { ease: 'ease-out', dur: 250 } }
+    ]
+  });
+  const GD_PBR = Object.assign({}, GR, {
+    title: '3D для дизайнера: PBR-материалы и свет',
+    init: webInit({ metal: 0, rough: 0.45, key: 1, fill: 1, rim: 1, env: true }),
+    readout: (ctx) => { const s = ctx.state; return `<div class="l3d-ro-title">Материал и свет</div>${row('metalness', s.metal.toFixed(2))}${row('roughness', s.rough.toFixed(2))}${row('HDRI', s.env ? 'вкл' : 'выкл', s.env ? OK : WARN)}`; },
+    controls: [{ type: 'range', label: 'metalness', min: 0, max: 100, value: 0, on: (v, ctx) => { ctx.state.metal = v / 100; } }, { type: 'range', label: 'roughness', min: 0, max: 100, value: 45, on: (v, ctx) => { ctx.state.rough = v / 100; } }, { type: 'range', label: 'Заполняющий', min: 0, max: 200, value: 100, on: (v, ctx) => { ctx.state.fill = v / 100; } }, tog('HDRI', true, 'env')],
+    steps: [
+      { t: 'PBR — физически корректно', d: 'Материал описывают физикой: базовый цвет, металличность и шероховатость. Тогда он правдоподобен при любом свете — в Blender, KeyShot и в браузере.', hl: ['part_pb_metal', 'part_pb_main', 'part_pb_matte'] },
+      { t: 'Металл', d: 'Металл отражает окружение и окрашивает отражение своим цветом. Rough 0,2 — полированный, 0,6 — шлифованный.', hl: ['part_pb_metal'], set: { metal: 0, rough: 0.45 } },
+      { t: 'Шероховатость', d: 'Средний шар — диэлектрик. Уменьшите roughness: блик станет маленьким и ярким, как у лака. Увеличьте — как у резины.', hl: ['part_pb_main'], set: { rough: 0.1 } },
+      { t: 'Свет «три точки»', d: 'Ключевой тёплый свет задаёт форму, заполняющий холодный смягчает тени, контровой сзади рисует кайму. Выключите заполняющий — тени станут чёрными.', hl: ['part_pb_lights'], set: { rough: 0.45, fill: 0 } },
+      { t: 'HDRI-окружение', d: 'Панорама студии даёт мягкий свет и отражения. Без неё металл становится тёмным — ему нечего отражать.', hl: ['part_pb_metal', 'part_pb_main'], set: { fill: 1, env: false } },
+      { t: 'Проверка', d: 'Экран следит за правдоподобием: металличность 0 или 1, свет с заполнением и контровым.', hl: ['part_pb_screen'], cam: gdScreen, set: { env: true } }
+    ]
+  });
+  const GD_PHOTO = Object.assign({}, GK, {
+    title: 'Фотореалистичный мокап продукта',
+    init: webInit({ fold: 1, finish: 'matte', lines: false, light: 0, spin: false, hue: 20 }),
+    readout: packRo('Сцена'),
+    controls: [{ type: 'range', label: 'Студийный свет', min: 0, max: 100, value: 0, on: (v, ctx) => { ctx.state.light = v / 100; } }, FIN, tog('Вращать', false, 'spin')],
+    steps: [
+      { t: 'Плоский свет', d: 'Только рассеянный свет: коробка выглядит как картинка, наклеенная на объём.', hl: ['part_gp_box'], set: { light: 0 } },
+      { t: 'Ключевой свет и тень', d: 'Направленный свет сверху-сбоку дал контактную тень и светотень на гранях. Мозг верит в объём.', hl: ['part_gp_box'], cam: gdSide, set: { light: 0.9 } },
+      { t: 'Покрытие и блик', d: 'Глянец даёт резкий блик, фольга — металлический. Блик — главный признак реального материала.', hl: ['part_gp_box'], set: { finish: 'gloss' } },
+      { t: 'Ракурс и среда', d: 'Мокап в среде: стол, мягкий фон, три четверти. Покрутите коробку.', hl: ['part_gp_box'], set: { spin: true } },
+      { t: 'Детали', d: 'Фотореализм — в мелочах: скругление граней, текстура картона, лёгкая неровность. Ровный идеал выдаёт 3D.', hl: ['part_gp_screen'], cam: gdScreen }
+    ]
+  });
+  const GD_UX = Object.assign({}, GP, {
+    title: 'UX: User Flow и прототип',
+    init: gdInit('ux', { uxStep: 0, uxFix: false }),
+    readout: gdRo('Сценарий'),
+    controls: [seg('Экран', ['1', '2', '3', '4'], [0, 1, 2, 3], 'uxStep'), tog('Упрощённая оплата', false, 'uxFix')],
+    steps: [
+      { t: 'Сценарий пользователя', d: 'User Flow — путь от входа до цели: Главная → Каталог → Корзина → Оплата. Стрелки — переходы прототипа.', hl: ['part_gd_img', 'part_gd_guides'], set: { uxStep: 0 } },
+      { t: 'Хотспоты', d: 'В прототипе Figma кнопка «Дальше» — хотспот: клик ведёт на следующий экран. Голубая рамка — текущий экран.', hl: ['part_gd_guides'], set: { uxStep: 1 } },
+      { t: 'Воронка', d: 'Под каждым экраном — доля дошедших. Больше всего людей уходит между корзиной и оплатой.', hl: ['part_gd_text'], set: { uxStep: 2 } },
+      { t: 'Исследование', d: 'На юзабилити-тесте 5 человек из 5 застряли на форме из 11 полей. Решение — оплата в один шаг.', hl: ['part_gd_img'], set: { uxStep: 3 } },
+      { t: 'Гипотеза проверена', d: 'После упрощения до оплаты доходит 26 % вместо 14 %. Решения в UX подтверждают данными.', hl: ['part_gd_screen'], cam: gdScreen, set: { uxFix: true } }
+    ]
+  });
+  const GD_A11Y = Object.assign({}, GP, {
+    title: 'Доступность WCAG: контраст и дальтонизм',
+    init: gdInit('a11y', { pairIdx: 0, fs: 18, sim: 'none', notOnlyColor: false }),
+    readout: gdRo('WCAG 2.1'),
+    controls: [seg('Цвета', ['серый', 'т.-серый', 'индиго', 'оранж.', 'кр./зел.'], [0, 1, 2, 3, 4], 'pairIdx'), seg('Зрение', ['норма', 'протан.', 'дейтер.', 'тритан.'], ['none', 'protan', 'deutan', 'tritan'], 'sim'), tog('Не только цветом', false, 'notOnlyColor'), rng('Кегль', 12, 32, 18, 'fs')],
+    steps: [
+      { t: 'Контраст 4,5 : 1', d: 'WCAG AA: обычный текст — не меньше 4,5 : 1 к фону, крупный — 3 : 1. Светло-серый на белом даёт 2,5 : 1 — многие не прочитают.', hl: ['part_gd_text', 'part_gd_img'], set: { pairIdx: 0 } },
+      { t: 'Исправленный цвет', d: 'Тёмно-серый на белом — 7,6 : 1. Контраст проверяют в Figma плагином или в DevTools.', hl: ['part_gd_text'], set: { pairIdx: 1 } },
+      { t: 'Как видит человек с дейтеранопией', d: 'Около 8 % мужчин плохо различают красный и зелёный. Включена симуляция: статусы «принята» и «отклонена» почти одинаковые.', hl: ['part_gd_img'], set: { sim: 'deutan' } },
+      { t: 'Не только цветом', d: 'Добавили значки ✓ ✕ … и подписи. Статус понятен любому, даже на чёрно-белой распечатке.', hl: ['part_gd_img', 'part_gd_text'], set: { notOnlyColor: true } },
+      { t: 'Инклюзивная типографика', d: 'Кегль от 16 px, интерлиньяж 1,5, строка до 70 знаков, без мелкого серого текста. Проверьте экраном.', hl: ['part_gd_screen'], cam: gdScreen, set: { sim: 'none', fs: 18 } }
+    ]
+  });
+  const GD_FINAL = Object.assign({}, GK, {
+    title: 'Диплом: брендбук и 3D-упаковка',
+    init: webInit({ fold: 0, finish: 'matte', lines: true, light: 0.7, spin: false, hue: 262 }),
+    readout: packRo('Проект'),
+    controls: [fold(), FIN, { type: 'range', label: 'Фирменный цвет', min: 0, max: 360, value: 262, on: (v, ctx) => { ctx.state.hue = v; } }, tog('Вращать', false, 'spin')],
+    steps: [
+      { t: 'Развёртка в брендбуке', d: 'Раздел «Упаковка»: развёртка со штампом, вылеты, расположение логотипа и обязательной информации.', hl: ['part_gp_die'], set: { fold: 0, lines: true, spin: false } },
+      { t: 'Сборка', d: 'Та же развёртка собирается в объём — проверка, что рисунок сходится на гранях.', hl: ['part_gp_box'], set: { fold: 1 } },
+      { t: 'Цвет и материал', d: 'Фирменный цвет и покрытие из брендбука. Варианты линейки — смена оттенка при той же системе.', hl: ['part_gp_box'], cam: gdSide, set: { finish: 'foil' } },
+      { t: '3D-презентация', d: 'Вращающийся мокап и интерактивный кейс показывают проект лучше десяти слайдов.', hl: ['part_gp_box'], set: { finish: 'matte', spin: true } },
+      { t: 'Защита', d: 'Структура: задача и аудитория, концепция, айдентика, носители, упаковка, специфика печати. Ответьте, почему выбраны именно эти цвет и шрифт.', hl: ['part_gp_screen'], cam: gdScreen }
+    ]
+  });
+
+  SCENES.graphic_design = {
+    1: GD_COMP, 2: GD_COLOR, 3: GD_TYPE, 4: GD_BEZ, 5: GD_LOGO,
+    6: GD_GRID, 7: GD_RET, 8: GD_DIE, 9: GD_PRE, 10: GD_ID,
+    11: GD_SMM, 12: GD_MOCK, 13: GD_TOK, 14: GD_CHART, 15: GD_MOTION,
+    16: GD_PBR, 17: GD_PHOTO, 18: GD_UX, 19: GD_A11Y, 20: GD_FINAL
   };
 
   // ───────────────────────── Вьюер ─────────────────────────
