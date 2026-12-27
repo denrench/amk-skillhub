@@ -387,20 +387,23 @@ class TestGroupBM1AuthAndOptionalOTP(M1TestBase):
         self.assertEqual(r_rst.status_code, 503)
         self.assertEqual(r_rst.get_json().get("code"), "MAIL_NOT_CONFIGURED")
 
-    def test_b03_frontend_auth_no_plaintext_localstorage_or_hardcoded_otp(self):
-        with open(os.path.join(REPO_ROOT, "js", "academy-auth.js"), "r", encoding="utf-8") as f:
-            auth_js = f.read()
-        with open(os.path.join(REPO_ROOT, "js", "app-logistics.js"), "r", encoding="utf-8") as f:
-            app_js = f.read()
-        with open(os.path.join(REPO_ROOT, "auth.html"), "r", encoding="utf-8") as f:
-            auth_html = f.read()
+    def test_b03_frontend_auth_no_secrets_or_plaintext_passwords(self):
+        """Новая страница аккаунта (Supabase): без service_role, без паролей в хранилище, без старых заглушек."""
+        read = lambda *p: open(os.path.join(REPO_ROOT, *p), "r", encoding="utf-8").read()
+        auth_js = read("js", "auth-supabase.js")
+        cfg_js = read("js", "supabase-config.js")
+        app_js = read("js", "app-logistics.js")
+        auth_html = read("auth.html")
 
+        for src in (auth_js, cfg_js, auth_html):
+            self.assertNotRegex(src, r"service_role\s*[:=]")
+        self.assertNotRegex(auth_js, r"localStorage\.setItem\([^)]*password")
         self.assertNotIn("amk.local_accounts.v1", auth_js)
-        self.assertNotIn("localAuthFallback", auth_js)
-        self.assertNotIn("123456", auth_js)
         self.assertNotIn("_RAW_TEACHER_CODES", app_js)
         self.assertNotIn("handleLocalApi", app_js)
-        self.assertNotRegex(auth_html, r'name="verification_code"[^>]*\brequired\b')
+        self.assertNotIn("student123", app_js)
+        self.assertNotIn("academy-auth.js", auth_html)
+        self.assertFalse(os.path.exists(os.path.join(REPO_ROOT, "js", "academy-auth.js")))
 
 
 class TestGroupCM1RateLimitCsrfCors(M1TestBase):
@@ -1241,9 +1244,9 @@ class TestGroupJM1SeleniumBrowser(M1TestBase):
         from selenium.webdriver.support.ui import WebDriverWait
         from selenium.webdriver.support import expected_conditions as EC
 
-        drv.get(f"{self.base_url}/auth.html")
+        # auth.html теперь работает через Supabase; серверную сессию тест открывает через API
+        drv.get(f"{self.base_url}/tasks.html")
         WebDriverWait(drv, 20).until(lambda d: d.execute_script("return document.readyState !== 'loading'"))
-        WebDriverWait(drv, 20).until(EC.presence_of_element_located((By.ID, "account-login")))
         WebDriverWait(drv, 15).until(
             lambda d: d.execute_script("return !!(window.EduSpace && window.EduSpace.setActiveUser);")
         )
@@ -1353,7 +1356,7 @@ class TestGroupJM1SeleniumBrowser(M1TestBase):
         svg_b = drv.find_element(By.CSS_SELECTOR, "#cert-qr-svg svg").get_attribute("outerHTML")
         self.assertNotEqual(svg_a, svg_b, "QR SVG must vary dynamically per certificate URL")
 
-    def test_j03_auth_gates_zero_guest_401_and_optional_otp_ui(self):
+    def test_j03_auth_gates_zero_guest_401(self):
         from selenium.webdriver.common.by import By
         from selenium.webdriver.support.ui import WebDriverWait
         from selenium.webdriver.support import expected_conditions as EC
@@ -1378,33 +1381,7 @@ class TestGroupJM1SeleniumBrowser(M1TestBase):
         drv.get(f"{self.base_url}/mission.html")
         WebDriverWait(drv, 15).until(lambda d: "hidden" not in d.find_element(By.ID, "mission-auth-gate").get_attribute("class"))
 
-        # Optional OTP registration via auth.html -> student.html + zero plaintext password in localStorage
-        drv.get(f"{self.base_url}/auth.html?mode=register")
-        WebDriverWait(drv, 15).until(EC.presence_of_element_located((By.ID, "account-register")))
-        time.sleep(0.4)
-        otp_req = drv.execute_script(
-            "var el = document.querySelector('#account-register input[name=\"verification_code\"]'); return el ? el.required : false;"
-        )
-        self.assertFalse(otp_req)
-
-        reg_email = self.unique_email("sel_reg")
-        drv.execute_script(
-            """
-            var f = document.getElementById('account-register');
-            f.elements.last_name.value = 'Тестов';
-            f.elements.first_name.value = 'Студент';
-            f.elements.email.value = arguments[0];
-            f.elements.password.value = 'ValidPass123';
-            f.elements.group_name.value = 'ИС-21';
-            """,
-            reg_email,
-        )
-        drv.find_element(By.CSS_SELECTOR, "#account-register button[type='submit']").click()
-        WebDriverWait(drv, 15).until(lambda d: "student.html" in d.current_url)
-
-        ls_dump = drv.execute_script("return JSON.stringify(localStorage);")
-        self.assertNotIn("ValidPass123", ls_dump)
-        self.assertNotIn("amk.local_accounts.v1", ls_dump)
+        # Регистрация теперь на Supabase (auth.html): её проверяет отдельный сценарий, не этот тест
 
     def test_j04_teacher_builder_stored_xss(self):
         from selenium.webdriver.common.by import By

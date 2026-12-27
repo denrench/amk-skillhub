@@ -557,8 +557,8 @@ body.workshop main [class*="bg-gradient-to-"]:not(.bg-clip-text) .bg-dark-850#cv
 #edu-modal-dialog .space-y-2\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 10px; }
 #edu-modal-dialog .space-y-3\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 14px; }
 #edu-modal-dialog .max-h-\[60vh\] { max-height: 60vh; }
-#edu-modal-dialog .text-\[10px\] { font-size: 11px; }
-#edu-modal-dialog .text-\[11px\] { font-size: 12px; }
+#edu-modal-dialog .text-\[10px\] { font-size: 0.7812rem; }
+#edu-modal-dialog .text-\[11px\] { font-size: 0.75rem; }
 
 @media (max-width: 700px) { .workshop-home { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) {

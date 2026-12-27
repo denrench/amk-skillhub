@@ -402,28 +402,28 @@
 .selection\:bg-neo-cyan{background-color:#00D9FF}
 .selection\:text-neo-bg{color:#080B16}
 @media (min-width:640px){.sm\:w-\[460px\]{width:460px}}
-.text-\[10px\]{font-size:10px}
-.text-\[11px\]{font-size:11px}
-.text-\[12px\]{font-size:12px}
-.text-\[13px\]{font-size:13px}
-.text-\[14px\]{font-size:14px}
-.text-\[15px\]{font-size:15px}
-.text-\[16px\]{font-size:16px}
-.text-\[17px\]{font-size:17px}
-.text-\[18px\]{font-size:18px}
-.text-\[19px\]{font-size:19px}
-.text-\[20px\]{font-size:20px}
-.text-\[22px\]{font-size:22px}
-.text-\[24px\]{font-size:24px}
-.text-\[26px\]{font-size:26px}
-.text-\[28px\]{font-size:28px}
-.text-\[30px\]{font-size:30px}
-.text-\[32px\]{font-size:32px}
-.text-\[34px\]{font-size:34px}
-.text-\[36px\]{font-size:36px}
-.text-\[42px\]{font-size:42px}
-.text-\[44px\]{font-size:44px}
-.text-\[9px\]{font-size:9px}
+.text-\[10px\]{font-size:0.7812rem}
+.text-\[11px\]{font-size:0.7812rem}
+.text-\[12px\]{font-size:0.75rem}
+.text-\[13px\]{font-size:0.8125rem}
+.text-\[14px\]{font-size:0.875rem}
+.text-\[15px\]{font-size:0.9375rem}
+.text-\[16px\]{font-size:1rem}
+.text-\[17px\]{font-size:1.0625rem}
+.text-\[18px\]{font-size:1.125rem}
+.text-\[19px\]{font-size:1.1875rem}
+.text-\[20px\]{font-size:1.25rem}
+.text-\[22px\]{font-size:1.375rem}
+.text-\[24px\]{font-size:1.5rem}
+.text-\[26px\]{font-size:1.625rem}
+.text-\[28px\]{font-size:1.75rem}
+.text-\[30px\]{font-size:1.875rem}
+.text-\[32px\]{font-size:2rem}
+.text-\[34px\]{font-size:2.125rem}
+.text-\[36px\]{font-size:2.25rem}
+.text-\[42px\]{font-size:2.625rem}
+.text-\[44px\]{font-size:2.75rem}
+.text-\[9px\]{font-size:0.7812rem}
 .text-amber-200{color:#fde68a}
 .text-amber-300{color:#fcd34d}
 .text-amber-400{color:#fbbf24}
@@ -1066,8 +1066,8 @@ body.workshop main [class*="bg-gradient-to-"]:not(.bg-clip-text) .bg-dark-850#cv
 #edu-modal-dialog .space-y-2\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 10px; }
 #edu-modal-dialog .space-y-3\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 14px; }
 #edu-modal-dialog .max-h-\[60vh\] { max-height: 60vh; }
-#edu-modal-dialog .text-\[10px\] { font-size: 11px; }
-#edu-modal-dialog .text-\[11px\] { font-size: 12px; }
+#edu-modal-dialog .text-\[10px\] { font-size: 0.7812rem; }
+#edu-modal-dialog .text-\[11px\] { font-size: 0.75rem; }
 
 @media (max-width: 700px) { .workshop-home { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) {
@@ -1771,7 +1771,7 @@ header .max-w-7xl.h-20 {
   background: transparent;
   color: var(--ink);
   font-family: var(--font-sans);
-  font-size: 11px;
+  font-size: 0.7812rem;
   font-weight: 700;
   cursor: pointer;
   transition: all 140ms ease;
@@ -1810,7 +1810,7 @@ header .max-w-7xl.h-20 {
   background: transparent;
   color: var(--ink);
   font-family: var(--font-sans);
-  font-size: 11px;
+  font-size: 0.7812rem;
   font-weight: 700;
   cursor: pointer;
   transition: all 140ms ease;
@@ -1915,7 +1915,7 @@ header .max-w-7xl.h-20 {
   }
   .lang-dot {
     padding: 2px 5px !important;
-    font-size: 10px !important;
+    font-size: 0.7812rem !important;
   }
   .theme-switch {
     padding: 2px 4px !important;
@@ -1967,14 +1967,14 @@ header .max-w-7xl.h-20 {
   box-shadow: var(--glow);
 }
 .pr-tab-course {
-  font-size: 10.5px;
+  font-size: 0.7812rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   opacity: 0.78;
 }
 .pr-tab-title {
-  font-size: 13.5px;
+  font-size: 0.8438rem;
   font-weight: 700;
 }
 
@@ -2011,13 +2011,13 @@ header .max-w-7xl.h-20 {
   border: 1px solid rgba(255, 255, 255, 0.14);
 }
 .pr-label b {
-  font-size: 10.5px;
+  font-size: 0.7812rem;
   text-transform: uppercase;
   letter-spacing: 0.07em;
   color: #C6FF3D;
 }
 .pr-label span {
-  font-size: 12.5px;
+  font-size: 0.7812rem;
   font-weight: 700;
 }
 
@@ -2040,7 +2040,7 @@ header .max-w-7xl.h-20 {
   border: none;
   background: transparent;
   color: #E5E7EB;
-  font-size: 11px;
+  font-size: 0.7812rem;
   font-weight: 700;
   cursor: pointer;
 }
@@ -2055,7 +2055,7 @@ header .max-w-7xl.h-20 {
   left: 12px;
   z-index: 2;
   pointer-events: none;
-  font-size: 11px;
+  font-size: 0.7812rem;
   color: var(--muted);
   background: rgba(18, 20, 26, 0.55);
   color: #E5E7EB;
@@ -2073,7 +2073,7 @@ header .max-w-7xl.h-20 {
   gap: 10px;
   background: rgba(18, 20, 26, 0.45);
   color: #FFFFFF;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
   backdrop-filter: blur(4px);
 }
@@ -2122,7 +2122,7 @@ header .max-w-7xl.h-20 {
 }
 .pr-info-meta {
   margin-top: auto;
-  font-size: 11.5px;
+  font-size: 0.7812rem;
   color: var(--muted);
 }
 .pr-info-meta a {
@@ -2191,7 +2191,7 @@ header .max-w-7xl.h-20 {
   color: var(--ink);
 }
 .tool-count {
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   color: var(--muted);
 }
@@ -2227,7 +2227,7 @@ header .max-w-7xl.h-20 {
   border: 1px solid var(--line);
   background: var(--bg);
   color: var(--ink);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   cursor: pointer;
 }
@@ -2245,7 +2245,7 @@ header .max-w-7xl.h-20 {
   background: var(--bg-elev);
   color: var(--ink);
   font-family: var(--font-sans);
-  font-size: 12.5px;
+  font-size: 0.7812rem;
   font-weight: 700;
   cursor: pointer;
   text-decoration: none;
@@ -2296,7 +2296,7 @@ header .max-w-7xl.h-20 {
 .kb-card-meta {
   display: flex;
   justify-content: space-between;
-  font-size: 11px;
+  font-size: 0.7812rem;
   color: var(--muted);
   font-weight: 700;
 }
@@ -2330,7 +2330,7 @@ header .max-w-7xl.h-20 {
   display: flex;
   flex-direction: column;
 }
-.gpa-stat span { font-size: 11px; color: var(--muted); font-weight: 700; }
+.gpa-stat span { font-size: 0.7812rem; color: var(--muted); font-weight: 700; }
 .gpa-stat strong { font-family: var(--font-display); font-size: 1.7rem; color: var(--ink); line-height: 1.1; }
 .gpa-meter-track, .task-bar-track {
   height: 8px;
@@ -2387,7 +2387,7 @@ header .max-w-7xl.h-20 {
 }
 .task-item.is-done .task-title { text-decoration: line-through; opacity: 0.6; }
 .task-check { display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 0.88rem; }
-.task-meta { display: inline-flex; gap: 6px; align-items: center; font-size: 11px; }
+.task-meta { display: inline-flex; gap: 6px; align-items: center; font-size: 0.7812rem; }
 .task-prio { padding: 2px 7px; border-radius: 999px; font-weight: 700; background: var(--bg-elev); color: var(--ink); }
 .task-prio--high { background: rgba(239, 68, 68, 0.16); color: #ef4444; }
 .task-due.is-overdue { color: #ef4444; font-weight: 700; }
@@ -2412,7 +2412,7 @@ header .max-w-7xl.h-20 {
 }
 .compact-extra > summary::after {
   content: 'Развернуть ▾';
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--muted);
 }
 .compact-extra[open] > summary::after { content: 'Свернуть ▴'; }
@@ -2430,7 +2430,7 @@ header .max-w-7xl.h-20 {
   border: 1px solid var(--line);
   background: transparent;
   color: var(--ink);
-  font-size: 12px;
+  font-size: 0.75rem;
   cursor: pointer;
   margin-left: 2px;
   transition: all 140ms ease;
@@ -2753,7 +2753,7 @@ body.amk-proctor-active textarea {
   border: 1px solid var(--line);
   background: var(--bg-elev);
   color: var(--ink);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 800;
   cursor: pointer;
   flex-shrink: 0;
@@ -2781,7 +2781,7 @@ body.amk-proctor-active textarea {
   border-radius: 10px;
   color: var(--ink) !important;
   text-decoration: none;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
   background: var(--bg-elev);
 }
@@ -2959,7 +2959,7 @@ html, body, main, aside, div, nav {
     display: none !important;
   }
   .lp-top-header #lp-course-badge {
-    font-size: 10px !important;
+    font-size: 0.7812rem !important;
   }
 }
 
@@ -3018,7 +3018,7 @@ html, body, main, aside, div, nav {
   gap: 9px;
   padding: 7px 14px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.02em;
   background: rgba(56, 189, 248, 0.1);
@@ -3089,7 +3089,7 @@ html, body, main, aside, div, nav {
   padding: 13px 24px;
   border-radius: 14px;
   font-weight: 800;
-  font-size: 14px;
+  font-size: 0.875rem;
   text-decoration: none;
   color: #ffffff !important;
   background: linear-gradient(135deg, #4f46e5 0%, #0ea5e9 55%, #10b981 100%);
@@ -3107,7 +3107,7 @@ html, body, main, aside, div, nav {
   padding: 13px 22px;
   border-radius: 14px;
   font-weight: 700;
-  font-size: 14px;
+  font-size: 0.875rem;
   text-decoration: none;
   color: var(--ink, #f8fafc) !important;
   background: rgba(255, 255, 255, 0.06);
@@ -3131,7 +3131,7 @@ html, body, main, aside, div, nav {
   padding: 12px 16px;
   border-radius: 12px;
   font-weight: 700;
-  font-size: 14px;
+  font-size: 0.875rem;
   text-decoration: none;
   color: var(--muted, #94a3b8) !important;
   transition: background 180ms ease;
@@ -3193,7 +3193,7 @@ html, body, main, aside, div, nav {
   line-height: 1.1;
 }
 .amk-kpi-label {
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.45;
   color: #cbd5e1;
 }
@@ -3265,7 +3265,7 @@ html, body, main, aside, div, nav {
   border: none;
   background: transparent;
   color: #cbd5e1;
-  font-size: 11px;
+  font-size: 0.7812rem;
   font-weight: 700;
   padding: 5px 10px;
   border-radius: 999px;
@@ -3487,7 +3487,7 @@ html, body, main, aside, div, nav {
   align-items: center;
   justify-content: center;
   font-family: var(--font-sans);
-  font-size: 11px;
+  font-size: 0.7812rem;
   font-weight: 800;
   color: #ffffff;
   background: linear-gradient(135deg, rgba(14, 165, 233, 0.95), rgba(79, 70, 229, 0.95));
@@ -3515,7 +3515,7 @@ html, body, main, aside, div, nav {
   background: rgba(7, 11, 22, 0.88);
   border: 1px solid rgba(125, 211, 252, 0.4);
   color: #f8fafc;
-  font-size: 11.5px;
+  font-size: 0.7812rem;
   font-weight: 700;
   pointer-events: none;
   opacity: 0;
@@ -3551,7 +3551,7 @@ html, body, main, aside, div, nav {
   border: none;
   background: transparent;
   color: #e2e8f0;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 800;
   min-width: 26px;
   height: 24px;
@@ -3565,7 +3565,7 @@ html, body, main, aside, div, nav {
   color: #ffffff;
 }
 .pr-zoom-val {
-  font-size: 10.5px;
+  font-size: 0.7812rem;
   min-width: 42px;
   color: #7dd3fc;
 }
@@ -3606,7 +3606,7 @@ html, body, main, aside, div, nav {
   margin-bottom: 6px;
 }
 .pr-hc-badge {
-  font-size: 10.5px;
+  font-size: 0.7812rem;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -3619,7 +3619,7 @@ html, body, main, aside, div, nav {
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1;
   cursor: pointer;
   display: inline-flex;
@@ -3632,14 +3632,14 @@ html, body, main, aside, div, nav {
 }
 .pr-hc-title {
   margin: 0 0 5px;
-  font-size: 14.5px;
+  font-size: 0.9062rem;
   font-weight: 800;
   color: #ffffff;
   line-height: 1.25;
 }
 .pr-hc-desc {
   margin: 0 0 10px;
-  font-size: 12.2px;
+  font-size: 0.7625rem;
   line-height: 1.48;
   color: #cbd5e1;
 }
@@ -3653,7 +3653,7 @@ html, body, main, aside, div, nav {
   border: 1px solid rgba(255, 255, 255, 0.16);
   background: rgba(255, 255, 255, 0.06);
   color: #e2e8f0;
-  font-size: 11.5px;
+  font-size: 0.7812rem;
   font-weight: 700;
   padding: 5px 11px;
   border-radius: 999px;
@@ -3684,7 +3684,7 @@ html, body, main, aside, div, nav {
   background: rgba(37, 99, 235, 0.04);
 }
 .pr-parts-label {
-  font-size: 10.5px;
+  font-size: 0.7812rem;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -3704,7 +3704,7 @@ html, body, main, aside, div, nav {
   border: 1px solid var(--line);
   background: var(--surface-solid);
   color: var(--ink);
-  font-size: 11.5px;
+  font-size: 0.7812rem;
   font-weight: 700;
   cursor: pointer;
   transition: all 150ms ease;
@@ -3716,7 +3716,7 @@ html, body, main, aside, div, nav {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 10px;
+  font-size: 0.7812rem;
   font-weight: 800;
   background: rgba(56, 189, 248, 0.18);
   color: var(--accent);
@@ -3769,7 +3769,7 @@ html, body, main, aside, div, nav {
   }
   .pr-mode {
     padding: 4px 7px;
-    font-size: 10px;
+    font-size: 0.7812rem;
   }
   .pr-zoom-bar {
     top: 50px;

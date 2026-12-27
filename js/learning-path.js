@@ -94,12 +94,100 @@
     return `learn.html?course=${encodeURIComponent(spec)}&lesson=${Number(num)}`;
   }
 
+  // Уроки, переписанные в формате v2 (lesson.html). Значение — версия файла урока для сброса кеша.
+  const V2 = {
+    'automechanic:1': 2,
+    'automechanic:2': 2,
+    'automechanic:3': 2,
+    'automechanic:4': 2,
+    'automechanic:5': 1,
+    'automechanic:6': 1,
+    'automechanic:7': 1,
+    'automechanic:8': 1,
+    'automechanic:9': 1,
+    'automechanic:10': 2,
+    'automechanic:11': 1,
+    'automechanic:12': 1,
+    'automechanic:13': 1,
+    'automechanic:14': 1,
+    'automechanic:15': 2,
+    'automechanic:16': 2,
+    'automechanic:17': 1,
+    'automechanic:18': 1,
+    'automechanic:19': 1,
+    'automechanic:20': 1,
+    'autoelectric:1': 1,
+    'autoelectric:2': 1,
+    'autoelectric:3': 1,
+    'autoelectric:4': 1,
+    'autoelectric:5': 1,
+    'autoelectric:6': 1,
+    'autoelectric:7': 1,
+    'autoelectric:8': 1,
+    'autoelectric:9': 1,
+    'autoelectric:10': 1,
+    'autoelectric:11': 1,
+    'autoelectric:12': 1,
+    'autoelectric:13': 1,
+    'autoelectric:14': 1,
+    'autoelectric:15': 1,
+    'autoelectric:16': 1,
+    'autoelectric:17': 1,
+    'autoelectric:18': 1,
+    'autoelectric:19': 1,
+    'autoelectric:20': 1,
+    'hvac:1': 1,
+    'hvac:2': 1,
+    'hvac:3': 1,
+    'hvac:4': 1,
+    'hvac:5': 1,
+    'hvac:6': 1,
+    'hvac:7': 1,
+    'hvac:8': 1,
+    'hvac:9': 1,
+    'hvac:10': 1,
+    'hvac:11': 1,
+    'hvac:12': 1,
+    'hvac:13': 1,
+    'hvac:14': 1,
+    'hvac:15': 1,
+    'hvac:16': 1,
+    'hvac:17': 1,
+    'hvac:18': 1,
+    'hvac:19': 1,
+    'hvac:20': 1,
+    'it:1': 1,
+    'it:2': 1,
+    'it:3': 1,
+    'it:4': 1,
+    'it:5': 1,
+    'it:6': 1,
+    'it:7': 1,
+    'it:8': 1,
+    'it:9': 1,
+    'it:10': 1,
+    'it:11': 1,
+    'it:12': 1,
+    'it:13': 1,
+    'it:14': 1,
+    'it:15': 1,
+    'it:16': 1,
+    'it:17': 1,
+    'it:18': 1,
+    'it:19': 1,
+    'it:20': 1
+  };
+  function hasV2(spec, num) { return !!V2[key(spec, num)]; }
+
   function lessonHref(spec, num) {
+    if (hasV2(spec, num)) return `lesson.html?spec=${encodeURIComponent(spec)}&n=${Number(num)}`;
     return `lesson_player.html?catalog=1&specialty=${encodeURIComponent(spec)}&task=${Number(num)}`;
   }
 
   /** Куда вести студента, который хочет «продолжить» урок num */
   function nextStepHref(spec, num) {
+    // В уроке v2 теория встроена — учебник не обязателен
+    if (hasV2(spec, num)) return lessonHref(spec, num);
     return stage(spec, num) === 'read' ? chapterHref(spec, num) : lessonHref(spec, num);
   }
 
@@ -133,7 +221,7 @@
     style.textContent = `
       .lpath-gate{max-width:640px;margin:48px auto;padding:28px;border-radius:24px;background:rgba(15,23,42,.92);border:1px solid rgba(99,102,241,.4);color:#e2e8f0;box-shadow:0 20px 60px rgba(0,0,0,.35);font-family:inherit}
       .lpath-gate h2{margin:6px 0 10px;font-size:1.35rem;line-height:1.3;color:#fff;font-weight:800}
-      .lpath-eyebrow{margin:0;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#67e8f9}
+      .lpath-eyebrow{margin:0;font-size:.79rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#67e8f9}
       .lpath-text{margin:0 0 18px;color:#94a3b8;line-height:1.6;font-size:.92rem}
       .lpath-steps{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:16px}
       .lpath-step{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-size:.78rem;font-weight:700;border:1px solid rgba(148,163,184,.3);color:#cbd5e1}
@@ -155,7 +243,7 @@
   else document.addEventListener('DOMContentLoaded', injectStyles);
 
   window.LearningPath = {
-    SPECS, t, isChapterRead, markChapterRead, lessonGrade, stage,
+    SPECS, V2, hasV2, t, isChapterRead, markChapterRead, lessonGrade, stage,
     chapterHref, lessonHref, nextStepHref, gateHtml,
   };
 })();

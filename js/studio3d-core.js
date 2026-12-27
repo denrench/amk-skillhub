@@ -429,6 +429,10 @@ window.AMKStudio3D = (function () {
       detached: false,
       isShell: !!partDef.isShell
     };
+    // Деталь «садится» на место: стартует чуть выше, существующий цикл плавно доводит её до basePos
+    if (!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+      g.position.y += 0.22;
+    }
     activeParts.push(entry);
     updatePartsCounter();
     return entry;

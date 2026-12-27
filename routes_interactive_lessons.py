@@ -4,8 +4,10 @@ Integrates modular 8-block lesson system, state persistence, teacher visual buil
 """
 from flask import Blueprint, request, jsonify, session, send_file
 import json
+import re
 import time
 import os
+from datetime import datetime, timezone
 
 from eduspace_ai import (
     generate_lesson_content,
@@ -836,25 +838,11 @@ def ai_student_tutor():
 
     user = _get_current_user()
     if not user:
-        # Check if user_id or user_email is passed from client session storage
-        req_user_id = data.get('user_id')
-        req_email = (data.get('user_email') or '').strip().lower()
-        if req_user_id or req_email:
-            try:
-                conn = _get_db()
-                c = conn.cursor()
-                if req_user_id:
-                    c.execute("SELECT id, email, full_name, role, specialty_slug FROM users WHERE id = ?", (int(req_user_id),))
-                else:
-                    c.execute("SELECT id, email, full_name, role, specialty_slug FROM users WHERE email = ?", (req_email,))
-                u_row = c.fetchone()
-                if u_row:
-                    user = dict(u_row)
-            except Exception:
-                pass
-
-        # If user opened the lesson player preview with lesson/context, allow Socratic assistance!
-        if not user and (data.get('lesson_id') or data.get('context') or data.get('course_slug')):
+        # Личность берём только из серверной сессии. Раньше здесь принимались user_id / user_email
+        # из тела запроса — любой мог писать в историю ИИ-диалогов чужого аккаунта и получать
+        # ответы с его именем и специальностью. Поля клиента теперь игнорируются.
+        # Гостю в уроке наставник по-прежнему доступен — анонимно (id 0), с лимитом запросов /api/ai/*.
+        if data.get('lesson_id') or data.get('context') or data.get('course_slug'):
             user = {"id": 0, "full_name": "Студент", "role": "student", "specialty_slug": data.get('course_slug') or "it"}
 
     if not user:
@@ -1096,18 +1084,10 @@ def ai_evaluate_student_lesson():
         provider=provider,
     )
 
-    # Best-effort persist to database for logged-in student
+    # Best-effort persist to database for logged-in student.
+    # Только пользователь серверной сессии: user_id из тела запроса больше не принимается —
+    # иначе без входа (путь освобождён от CSRF) можно было перезаписать оценку любому студенту.
     user = _get_current_user()
-    if not user and data.get('user_id'):
-        try:
-            conn = _get_db()
-            c = conn.cursor()
-            c.execute("SELECT id, email, full_name, role FROM users WHERE id = ?", (int(data.get('user_id')),))
-            row = c.fetchone()
-            if row:
-                user = dict(row)
-        except Exception:
-            pass
 
     if user and user.get('id'):
         try:

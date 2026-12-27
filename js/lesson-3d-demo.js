@@ -7,7 +7,13 @@
  * деталей, «рентген», разборка и живая анимация (такты, ГРМ, передачи, торможение, ход
  * подвески, руль, развал-схождение).
  *
- * API: window.AMKLesson3D = { has(spec, num), mount(container, spec, num) → dispose() }
+ * API: window.AMKLesson3D = { has(spec, num), hasWebGL(), mount(container, spec, num, opts) → dispose() }
+ *   opts.scene    — свой сценарий вместо SCENES[spec][num] (уроки v2)
+ *   opts.onPick   — (part {id,name,desc,spec,category}) клик по детали
+ *   opts.onReady  — (api) модель загружена: api.go(i), api.highlight(ids), api.setXray(v), api.setExplode(k),
+ *                   api.parts(), api.state, api.setPlaying(v), api.flash(id, ok)
+ *   opts.onStep   — (index) сменился шаг сценария
+ * Без WebGL показывается текстовый разбор шагов; при prefers-reduced-motion шаги не листаются сами.
  */
 (function () {
   'use strict';
@@ -19,8 +25,9 @@
     'js/studio3d-mech-real.js?v=23',
     'js/studio3d-elec.js?v=12',
     'js/studio3d-cold.js?v=2',
-    'js/studio3d-web.js?v=37',
-    'js/studio3d-gd.js?v=32'
+    'js/studio3d-web.js?v=1',
+    'js/studio3d-webit.js?v=1',
+    'js/studio3d-gd.js?v=33'
   ];
   let depsPromise = null;
   function loadDeps() {
@@ -40,8 +47,10 @@
     if (!window.AMKMechReal) need.push(VENDOR[3]);
     if (!window.AMKMechReal || !window.AMKMechReal.has('battery')) need.push(VENDOR[4]);
     if (!window.AMKMechReal || !window.AMKMechReal.has('cycle')) need.push(VENDOR[5]);
-    if (!window.AMKMechReal || !window.AMKMechReal.has('web_box')) need.push(VENDOR[6]);
-    if (!window.AMKMechReal || !window.AMKMechReal.has('gd_poster')) need.push(VENDOR[7]);
+    if (!window.AMKMechReal || !window.AMKMechReal.has('web')) need.push(VENDOR[6]);
+    // Стенды IT (web_box, web_flex, web_export) — до графдизайна: он берёт помощники из AMKWebKit
+    if (!window.AMKMechReal || !window.AMKMechReal.has('web_box')) need.push(VENDOR[7]);
+    if (!window.AMKMechReal || !window.AMKMechReal.has('gd_poster')) need.push(VENDOR[8]);
     depsPromise = need.reduce((p, src) => p.then(() => load(src)), Promise.resolve())
       .catch((e) => { depsPromise = null; throw e; });
     return depsPromise;
@@ -2343,6 +2352,14 @@
   .l3d-ctrl .l3d-seg{display:flex;gap:4px}
   .l3d-ctrl .l3d-seg button{min-width:30px}
   .l3d-spacer{flex:1}
+  .l3d-tip{position:absolute;z-index:3;max-width:220px;background:rgba(2,6,23,.92);border:1px solid rgba(148,163,184,.3);border-radius:10px;padding:7px 9px;font:600 11.5px/1.4 system-ui,sans-serif;color:#cbd5e1;pointer-events:none}
+  .l3d-tip b{display:block;color:#f8fafc;font-weight:800;margin-bottom:2px}
+  .l3d--nogl{padding:16px 18px;color:#cbd5e1;font:500 13.5px/1.55 system-ui,sans-serif}
+  .l3d-nogl-head b{display:block;color:#f8fafc;font-size:15px}
+  .l3d-nogl-head span{display:block;color:#94a3b8;font-size:12px;margin:2px 0 10px}
+  .l3d-nogl-steps{margin:0;padding-left:20px}
+  .l3d-nogl-steps li{margin:0 0 8px}
+  .l3d-nogl-steps p{margin:2px 0 0}
   @media (max-width:640px){
     .l3d-stage{height:400px}
     .l3d-ro{min-width:0;max-width:62%;font-size:10px;line-height:1.35;padding:5px 7px;right:6px;bottom:6px}
@@ -2361,9 +2378,32 @@
     document.head.appendChild(st);
   }
 
-  function mount(container, spec, num) {
-    const scene = SCENES[spec] && SCENES[spec][num];
+  function hasWebGL() {
+    try {
+      const c = document.createElement('canvas');
+      return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl')));
+    } catch (e) { return false; }
+  }
+  const reduceMotion = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const escT = (v) => String(v == null ? '' : v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  // Запасной вид без WebGL: те же шаги сценария текстом, чтобы урок не терял смысл
+  function mountFallback(container, scene) {
+    injectCss();
+    const wrap = document.createElement('div');
+    wrap.className = 'l3d l3d--nogl';
+    wrap.innerHTML = `<div class="l3d-nogl-head"><b>${escT(scene.title)}</b>
+      <span>3D недоступно в этом браузере (нет WebGL) — ниже те же шаги разбора.</span></div>
+      <ol class="l3d-nogl-steps">${(scene.steps || []).map((st) => `<li><b>${escT(st.t)}</b><p>${escT(st.d)}</p></li>`).join('')}</ol>`;
+    container.appendChild(wrap);
+    return () => wrap.remove();
+  }
+
+  function mount(container, spec, num, opts) {
+    opts = opts || {};
+    const scene = opts.scene || (SCENES[spec] && SCENES[spec][num]);
     if (!scene) return () => {};
+    if (!hasWebGL()) return mountFallback(container, scene);
     injectCss();
     const wrap = document.createElement('div');
     wrap.className = 'l3d';
@@ -2373,6 +2413,7 @@
         <div class="l3d-cap"><div class="l3d-tt"></div></div>
         <div class="l3d-ro"></div>
         <div class="l3d-credit"></div>
+        <div class="l3d-tip" hidden></div>
       </div>
       <div class="l3d-panel">
         <div class="l3d-step"><h4></h4><p></p></div>
@@ -2482,7 +2523,7 @@
 
       const parts = {};
       const api = {
-        THREE: T, root, scene: sc,
+        THREE: T, root, scene: sc, web: scene.web,
         loadGLB,
         registerPart: (p) => { p.basePos = p.group.position.clone(); parts[p.id] = p; }
       };
@@ -2514,7 +2555,7 @@
         if (renderer.forceContextLoss) renderer.forceContextLoss();
       });
 
-      window.AMKMechReal.mount(api, scene.model, () => disposed).then((ctl) => {
+      window.AMKMechReal.mount(api, scene.model || (scene.web && 'web'), () => disposed).then((ctl) => {
         if (disposed || !ctl) return;
         q('.l3d-load').remove();
         q('.l3d-credit').textContent = ctl.credit;
@@ -2630,7 +2671,7 @@
         // ── Шаги ──
         const steps = scene.steps;
         let idx = 0;
-        let playing = true;
+        let playing = !reduceMotion() && opts.autoplay !== false;
         let stepTime = 0;
         const STEP_DUR = 9;
         let xrayUser = null;
@@ -2665,6 +2706,7 @@
           // Камеру с focus наводим после кадра: стенд сначала применит новое состояние шага
           if (cam || !userCam) { if (cam && cam.focus) pendingAim = cam; else aimCamera(cam, false); }
           syncToggles();
+          if (opts.onStep) { try { opts.onStep(idx); } catch (e) {} }
         };
         const curXray = () => (xrayUser !== null ? xrayUser : !!steps[idx].xray);
         const curExplode = () => (explodeUser !== null ? explodeUser : (steps[idx].ex || 0));
@@ -2717,6 +2759,58 @@
 
         go(0);
         setPlayBtn();
+
+        // ── Выбор детали кликом: подпись + событие для заданий урока ──
+        const tipEl = q('.l3d-tip');
+        const ray = new T.Raycaster();
+        const ndc = new T.Vector2();
+        let downAt = null;
+        const partOf = (obj) => {
+          for (let o = obj; o; o = o.parent) {
+            const hit = Object.values(parts).find((p) => p.group === o);
+            if (hit) return hit;
+          }
+          return null;
+        };
+        const flashes = {};
+        const onDown = (e) => { downAt = { x: e.clientX, y: e.clientY }; };
+        const onUp = (e) => {
+          if (!downAt || Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) > 6) { downAt = null; return; }
+          downAt = null;
+          const r = renderer.domElement.getBoundingClientRect();
+          ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+          ray.setFromCamera(ndc, camera);
+          const hits = ray.intersectObjects(root.children, true).filter((h) => h.object.visible && h.object.isMesh && !/^stand_/.test(h.object.name));
+          // Полупрозрачные корпуса в «рентгене» не мешают выбрать деталь внутри
+          const pick = hits.map((h) => partOf(h.object)).find((p) => p && !(p.isShell && xrayK > 0.5));
+          if (!pick) { tipEl.hidden = true; return; }
+          tipEl.hidden = false;
+          tipEl.innerHTML = `<b>${escT(pick.name || pick.id)}</b>${pick.desc ? `<span>${escT(pick.desc)}</span>` : ''}`;
+          tipEl.style.left = Math.min(r.width - 220, Math.max(8, e.clientX - r.left + 12)) + 'px';
+          tipEl.style.top = Math.max(8, e.clientY - r.top - 12) + 'px';
+          if (opts.onPick) { try { opts.onPick({ id: pick.id, name: pick.name, desc: pick.desc, spec: pick.spec, category: pick.category }); } catch (err) {} }
+        };
+        renderer.domElement.addEventListener('pointerdown', onDown);
+        renderer.domElement.addEventListener('pointerup', onUp);
+        cleanups.push(() => {
+          renderer.domElement.removeEventListener('pointerdown', onDown);
+          renderer.domElement.removeEventListener('pointerup', onUp);
+        });
+        if (opts.onReady) {
+          try {
+            opts.onReady({
+              go: (i) => { playing = false; setPlayBtn(); go(i); },
+              highlight: (ids) => { ctx.hlOverride = ids && ids.length ? ids.slice() : null; },
+              setXray: (v) => { xrayUser = !!v; syncToggles(); },
+              setExplode: (k) => { explodeUser = Number(k) || 0; syncToggles(); },
+              setPlaying: (v) => { playing = !!v; setPlayBtn(); },
+              flash: (id, ok) => { flashes[id] = { c: ok ? 0x22c55e : 0xef4444, t: 1.2 }; },
+              parts: () => Object.values(parts).map((p) => ({ id: p.id, name: p.name, desc: p.desc, category: p.category })),
+              state: ctx.state,
+              ctx
+            });
+          } catch (e) {}
+        }
 
         // ── Кадр ──
         const roEl = q('.l3d-ro');
@@ -2782,7 +2876,7 @@
           }
 
           // Подсветка, прозрачность и положение деталей
-          const hl = s.hl || [];
+          const hl = ctx.hlOverride || s.hl || [];
           const pulse = scene.pulse ? 0.25 + 0.25 * Math.sin(now / 220) : 0.28;
           Object.values(parts).forEach((p) => {
             const isHl = hl.includes(p.id);
@@ -2802,6 +2896,13 @@
                 if (glow) { m.emissive.setHex(0x0ea5e9); m.emissiveIntensity = pulse; } else { m.emissive.copy(r.em); m.emissiveIntensity = r.ei; }
               }
             });
+            const fl = flashes[p.id];
+            if (fl) {
+              fl.t -= dt;
+              const k = fl.t > 0 ? 0.6 + 0.4 * Math.sin(now / 90) : 0;
+              mats[p.id].forEach((r) => { if (r.m.emissive) { r.m.emissive.setHex(k ? fl.c : 0); r.m.emissiveIntensity = k || r.ei; } });
+              if (fl.t <= 0) delete flashes[p.id];
+            }
             const g = p.group;
             const pos = tmp.copy(p.basePos).addScaledVector(new T.Vector3(...p.explodeVec), explode);
             const x = xfs[p.id];
@@ -2847,7 +2948,8 @@
 
   window.AMKLesson3D = {
     has: (spec, num) => !!(SCENES[spec] && SCENES[spec][Number(num)]),
-    mount: (container, spec, num) => mount(container, spec, Number(num)),
+    hasWebGL,
+    mount: (container, spec, num, opts) => mount(container, spec, Number(num), opts),
     _scenes: SCENES
   };
 })();

@@ -98,5 +98,5 @@
 .starter-video-status:not(:empty) { margin: .45rem 0; }
 @media (max-width: 650px) {
   .starter-grid { grid-template-columns: 1fr; }
-  .starter-lesson > header button > span:last-child { font-size: .65rem; }
+  .starter-lesson > header button > span:last-child { font-size: 0.7812rem; }
 }

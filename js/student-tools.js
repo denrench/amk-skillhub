@@ -231,7 +231,7 @@
           <div style="min-width:0;display:flex;flex-direction:column;gap:2px;">
             <input class="tool-input" type="text" value="${esc(r.name)}" data-gpa-field="name" aria-label="${isKk ? (i + 1) + '-сабақ' : 'Урок ' + (i + 1)}" placeholder="${isKk ? 'Сабақ және тақырып' : 'Урок и тема'}" style="padding:7px 10px;font-size:0.84rem;font-weight:600;">
           </div>
-          <span style="font-size:10px;font-weight:800;padding:3px 7px;border-radius:999px;background:var(--bg-elev);color:${r.source === 'real' ? '#34d399' : 'var(--muted)'};white-space:nowrap;">${r.source === 'real' ? '✓ Практикум' : (isKk ? 'Болжам' : 'Прогноз')}</span>
+          <span style="font-size:0.625rem;font-weight:800;padding:3px 7px;border-radius:999px;background:var(--bg-elev);color:${r.source === 'real' ? '#34d399' : 'var(--muted)'};white-space:nowrap;">${r.source === 'real' ? '✓ Практикум' : (isKk ? 'Болжам' : 'Прогноз')}</span>
           <select class="tool-input tool-input--num" data-gpa-field="grade" aria-label="${isKk ? (i + 1) + '-сабақ бағасы' : 'Оценка за урок ' + (i + 1)}" style="font-weight:900;color:${gradeColor(Number(r.grade))};">
             ${[5, 4, 3, 2].map((g) => `<option value="${g}"${g === Number(r.grade) ? ' selected' : ''}>${g}</option>`).join('')}
           </select>

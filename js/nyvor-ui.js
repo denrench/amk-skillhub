@@ -66,7 +66,7 @@
   /* ---------- 3. Появление блоков ---------- */
   function initReveal() {
     if (!root.classList.contains('nv-motion')) return;
-    var sel = '.section-head, .nv-index > li, .course-grid > .card, .tool-card, .cta-band, .nv-specs > div, [data-nv-reveal]';
+    var sel = '.section-head, .nv-index > li, .course-grid > .card, .tool-card, .cta-band, .nv-specs > div, .footer-grid > *, main section > .grid > *, main > section > div > .grid > *, [data-nv-reveal]';
     var nodes = document.querySelectorAll(sel);
     if (!nodes.length) return;
     var vh = window.innerHeight || 800;
@@ -160,6 +160,16 @@
     needle.appendChild(el('circle', { cx: 200, cy: 96, r: 3.5 }));
     svg.appendChild(needle);
     host.insertBefore(svg, host.firstChild);
+    // вступление: стрелка проходит шкалу и встаёт в ноль
+    if (!reduce) {
+      needle.style.transition = 'none';
+      needle.style.transform = 'rotate(-300deg)';
+      requestAnimationFrame(function () { requestAnimationFrame(function () {
+        needle.style.transition = 'transform 1400ms cubic-bezier(0.16, 1, 0.3, 1)';
+        needle.style.transform = 'rotate(0deg)';
+        setTimeout(function () { needle.style.transition = ''; }, 1500);
+      }); });
+    }
 
     var out = host.querySelector('.nv-dial__readout');
     var idxEl = out && out.querySelector('.nv-dial__idx');
@@ -216,12 +226,106 @@
     });
   }
 
+
+  /* ---------- 5. Hero: свет под курсором и лёгкий параллакс ---------- */
+  function initHeroMotion() {
+    var hero = document.querySelector('.nv-hero');
+    if (!hero || reduce) return;
+    var dial = hero.querySelector('.nv-dial');
+    var fine = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
+    var raf = 0, px = 0, py = 0;
+    if (fine) {
+      hero.addEventListener('pointermove', function (e) {
+        var r = hero.getBoundingClientRect();
+        px = e.clientX - r.left; py = e.clientY - r.top;
+        if (!raf) raf = requestAnimationFrame(function () {
+          raf = 0;
+          hero.style.setProperty('--nv-px', px + 'px');
+          hero.style.setProperty('--nv-py', py + 'px');
+        });
+      }, { passive: true });
+      hero.addEventListener('pointerenter', function () { hero.classList.add('is-lit'); });
+      hero.addEventListener('pointerleave', function () { hero.classList.remove('is-lit'); });
+    }
+    if (dial && window.innerWidth > 1024) {
+      var ticking = false;
+      window.addEventListener('scroll', function () {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(function () {
+          ticking = false;
+          var y = window.scrollY;
+          if (y > window.innerHeight * 1.2) return;
+          dial.style.setProperty('--nv-par', Math.round(y * 0.08) + 'px');
+        });
+      }, { passive: true });
+    }
+  }
+
+  /* ---------- 6. Полоса перехода между страницами ---------- */
+  function initNavProgress() {
+    if (reduce) return;
+    var bar = document.createElement('div');
+    bar.className = 'nv-progress';
+    bar.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(bar);
+    document.addEventListener('click', function (e) {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+      if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
+      var href = a.getAttribute('href') || '';
+      if (!href || href.charAt(0) === '#' || /^(mailto:|tel:|javascript:)/i.test(href)) return;
+      var u;
+      try { u = new URL(a.href, location.href); } catch (err) { return; }
+      if (u.origin !== location.origin || (u.pathname === location.pathname && u.search === location.search)) return;
+      bar.classList.remove('is-run'); void bar.offsetWidth; bar.classList.add('is-run');
+    });
+    window.addEventListener('pageshow', function () { bar.classList.remove('is-run'); });
+  }
+
+  /* ---------- 7. Награды: вспышка-риски при успехе ---------- */
+  function initRewards() {
+    var last = null;
+    document.addEventListener('pointerdown', function (e) { last = { x: e.clientX, y: e.clientY, t: Date.now() }; }, { passive: true });
+    document.addEventListener('amk:sfx', function (e) {
+      if (!e.detail || e.detail.kind !== 'success' || reduce) return;
+      var p = last && Date.now() - last.t < 5000 ? last : { x: window.innerWidth / 2, y: window.innerHeight * 0.45 };
+      var b = document.createElement('div');
+      b.className = 'nv-burst';
+      b.style.left = p.x + 'px';
+      b.style.top = p.y + 'px';
+      for (var i = 0; i < 12; i++) {
+        var t = document.createElement('i');
+        t.style.setProperty('--a', (i * 30) + 'deg');
+        b.appendChild(t);
+      }
+      document.body.appendChild(b);
+      setTimeout(function () { if (b.parentNode) b.parentNode.removeChild(b); }, 800);
+    });
+  }
+
+  /* ---------- 8. 3D-студия: мягкая перебивка при смене профессии ---------- */
+  function initStudioSwitch() {
+    var vp = document.getElementById('s3d-viewport');
+    if (!vp) return;
+    document.addEventListener('click', function (e) {
+      var tab = e.target && e.target.closest ? e.target.closest('.s3d-prof-tab') : null;
+      if (!tab || tab.classList.contains('is-active')) return;
+      vp.classList.add('nv-switching');
+      setTimeout(function () { vp.classList.remove('nv-switching'); }, 320);
+    }, true); // фаза перехвата: до того, как студия пометит вкладку активной
+  }
+
   function boot() {
     initNavInk(document.querySelector('.topbar nav'));
     initNavInk(document.querySelector('body > header nav.hidden'));
     initScrollState();
     initReveal();
     initDial(document.querySelector('[data-nv-dial]'));
+    initHeroMotion();
+    initNavProgress();
+    initRewards();
+    initStudioSwitch();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();

@@ -705,23 +705,6 @@
     }, 350);
   }
 
-  async function startIsolatedDemo(role = 'student') {
-    const email = role === 'teacher' ? 'teacher@amk.kz' : 'student@amk.kz';
-    const password = role === 'teacher' ? 'teacher123' : 'student123';
-    const res = await apiRequest('/api/auth/login', {
-      method: 'POST',
-      body: { email, password }
-    });
-
-    if (res.ok && res.data.success) {
-      setActiveUser(res.data.user);
-      showToast(`Запущен ознакомительный демо-режим (${res.data.user.full_name})`, 'success');
-      setTimeout(() => {
-        window.location.href = role === 'teacher' ? 'teacher.html' : 'student.html';
-      }, 300);
-    }
-  }
-
   async function resetDemoMode() {
     const active = getActiveUser();
     const msg = active && !active.is_demo
@@ -849,9 +832,9 @@
     modal.style.cssText = `border-radius:18px;width:100%;max-width:${maxW};max-height:88vh;display:flex;flex-direction:column;overflow:hidden;margin:auto;opacity:0;transform:scale(0.95) translateY(8px);transition:opacity 220ms cubic-bezier(0.22, 1, 0.36, 1), transform 220ms cubic-bezier(0.22, 1, 0.36, 1);`;
     modal.innerHTML = `
       <div class="edu-modal-header px-6 py-4 flex items-center justify-between shrink-0" style="padding:16px 22px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;gap:12px;">
-        <h3 id="edu-modal-title" class="edu-modal-title font-bold text-base flex items-center gap-2" style="margin:0;font-weight:800;font-size:16px;display:flex;align-items:center;gap:8px;">${escapeHtml(title)}</h3>
+        <h3 id="edu-modal-title" class="edu-modal-title font-bold text-base flex items-center gap-2" style="margin:0;font-weight:800;font-size:1rem;display:flex;align-items:center;gap:8px;">${escapeHtml(title)}</h3>
         <button type="button" onclick="closeModal()" aria-label="Закрыть окно" class="edu-modal-close rounded-xl flex items-center justify-center transition-colors" style="width:40px;height:40px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;">
-          <span class="material-symbols-outlined text-[20px]" style="font-size:20px;">close</span>
+          <span class="material-symbols-outlined text-[20px]" style="font-size:1.25rem;">close</span>
         </button>
       </div>
       <div class="edu-modal-body p-6 overflow-y-auto overscroll-contain space-y-4 text-sm flex-1" style="padding:22px;overflow-y:auto;flex:1;">
@@ -921,7 +904,7 @@
               <span class="font-bold text-sm text-white">${escapeHtml(c.title)}</span>
               ${isCurrent ? '<span class="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-indigo-500 to-purple-600 text-white text-[10px] font-bold shadow-glow-indigo">Активный курс</span>' : ''}
             </div>
-            <p class="text-xs text-slate-400">Куратор: ${escapeHtml(c.curator)} • ${total} практических уроков</p>
+            <p class="text-xs text-slate-400">${total} практических уроков • проверка работ ИИ</p>
             <div class="pt-1 flex items-center gap-3">
               <div class="flex-1 bg-dark-950/80 h-2 rounded-full overflow-hidden max-w-xs border border-white/5">
                 <div class="bg-gradient-to-r from-indigo-500 to-purple-600 h-full rounded-full" style="width:${Math.max(0, Math.min(100, pct))}%"></div>
@@ -1022,7 +1005,7 @@
               <th class="p-3">${escapeHtml(tr('modal.grades.colCourse', 'Курс'))}</th>
               <th class="p-3">${escapeHtml(tr('modal.grades.colScore', 'Балл'))}</th>
               <th class="p-3">${escapeHtml(tr('modal.grades.colStatus', 'Статус'))}</th>
-              <th class="p-3">${escapeHtml(tr('modal.grades.colComment', 'Комментарий куратора'))}</th>
+              <th class="p-3">${escapeHtml(tr('modal.grades.colComment', 'Комментарий проверки'))}</th>
             </tr>
           </thead>
           <tbody>${rowsHtml}</tbody>
@@ -1110,7 +1093,7 @@
     openModal(`📅 Расписание учебных занятий — ${grp}`, `
       <div class="flex items-center justify-between pb-3 border-b border-white/10 text-xs">
         <span class="font-bold text-indigo-300 bg-indigo-950/60 border border-indigo-500/30 px-3 py-1 rounded-full">${escapeHtml(course.short_title)} (${escapeHtml(grp)})</span>
-        <span class="text-slate-400 font-medium">Куратор: ${escapeHtml(course.curator)}</span>
+        <span class="text-slate-400 font-medium">Проверка работ: ИИ</span>
       </div>
       <div class="space-y-2.5 text-xs">
         <div class="p-3.5 rounded-xl bg-dark-900/60 border border-white/10">
@@ -1122,8 +1105,8 @@
           <p class="text-slate-300 mt-1">Выполнение практической задачи, отладка по логам автотестов и отправка работы.</p>
         </div>
         <div class="p-3.5 rounded-xl bg-dark-900/60 border border-white/10">
-          <div class="font-bold text-white flex justify-between"><span>Пятница • Код-ревью и разбор ошибок с куратором</span><span class="text-indigo-400 font-mono">15:00 – 16:30</span></div>
-          <p class="text-slate-300 mt-1">Персональная обратная связь преподавателя и выставление баллов в ведомость.</p>
+          <div class="font-bold text-white flex justify-between"><span>Пятница • Код-ревью и разбор ошибок с ИИ</span><span class="text-indigo-400 font-mono">15:00 – 16:30</span></div>
+          <p class="text-slate-300 mt-1">Персональная обратная связь от ИИ и баллы в вашей зачётке.</p>
         </div>
       </div>
       <div class="pt-2 flex justify-end gap-2">
@@ -1152,8 +1135,8 @@
         },
         {
           type: 'info',
-          title: tr('modal.notifications.curatorTitle', `Куратор курса: ${course.curator}`, { curator: course.curator }),
-          body: tr('modal.notifications.curatorBody', 'Ближайший дедлайн отправки первого практического задания — через 2 дня. Вопросы можно задать в чате.'),
+          title: tr('modal.notifications.aiCheckTitle', 'Работы проверяет ИИ'),
+          body: tr('modal.notifications.aiCheckBody', 'Ближайший дедлайн отправки первого практического задания — через 2 дня. Вопросы можно задать ИИ-тьютору.'),
           created_at: '09:15'
         }
       ];
@@ -1184,6 +1167,20 @@
     openModal(tr('modal.notifications.title', '🔔 Центр уведомлений'), `<div class="space-y-2.5">${listHtml}</div>`);
   }
 
+  // Клиент ИИ (js/lesson/ai-client.js) нужен только в этом окне — грузим по требованию
+  let aiClientP = null;
+  function loadAiClient() {
+    if (window.AMKAI) return Promise.resolve(window.AMKAI);
+    if (!aiClientP) aiClientP = new Promise((resolve, reject) => {
+      const el = document.createElement('script');
+      el.src = 'js/lesson/ai-client.js?v=2';
+      el.onload = () => resolve(window.AMKAI);
+      el.onerror = () => { aiClientP = null; reject(new Error('ai-client')); };
+      document.head.appendChild(el);
+    });
+    return aiClientP;
+  }
+
   async function openAiTutorModal() {
     const user = getActiveUser();
     const spec = window.currentSpec || (user && user.specialty_slug) || 'it';
@@ -1194,10 +1191,10 @@
         <div class="px-4 py-2.5 border-b border-white/10 flex items-center justify-between gap-2 bg-indigo-950/30">
           <div class="flex items-center gap-2 text-xs">
             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span class="font-bold text-slate-100">Gemini AI Наставник</span>
+            <span class="font-bold text-slate-100">ИИ-наставник</span>
             <span class="text-slate-400">· ${escapeHtml(locTitle)}</span>
           </div>
-          <span id="edu-ai-modal-status" class="text-[11px] text-emerald-300 font-semibold">Онлайн</span>
+          <span id="edu-ai-modal-status" class="text-[11px] text-emerald-300 font-semibold">Проверяем связь…</span>
         </div>
         <div id="edu-ai-chat-box" class="flex-1 p-4 overflow-y-auto space-y-3 text-sm" role="log" aria-label="Диалог с AI Тьютором">
           <article class="rounded-2xl border border-indigo-500/30 bg-indigo-950/40 p-3.5 max-w-[90%]">
@@ -1233,7 +1230,7 @@
       }
       const label = document.createElement('div');
       label.className = role === 'user' ? 'text-[10px] font-bold text-indigo-100 mb-1' : 'text-[11px] font-bold text-cyan-300 mb-1';
-      label.textContent = role === 'user' ? 'Вы' : 'AI Тьютор · Gemini';
+      label.textContent = role === 'user' ? 'Вы' : 'ИИ-наставник';
       const p = document.createElement('p');
       p.className = 'text-xs sm:text-sm whitespace-pre-wrap break-words leading-relaxed m-0';
       p.textContent = text;
@@ -1242,6 +1239,11 @@
       box.scrollTop = box.scrollHeight;
       return item;
     }
+
+    const history = [];
+    loadAiClient().then((AI) => AI.status()).then((st) => {
+      if (statusEl) statusEl.textContent = st.ok ? 'На связи' : window.AMKAI.reasonText(st.reason);
+    }).catch(() => { if (statusEl) statusEl.textContent = 'Недоступен'; });
 
     async function askAi(question) {
       if (!question || (sendBtn && sendBtn.disabled)) return;
@@ -1252,26 +1254,15 @@
       const thinking = appendBubble('ai', 'Анализирую вопрос и контекст курса...');
 
       try {
-        const base = typeof apiBase === 'function' ? apiBase() : '';
-        const res = await fetch(base + '/api/ai/tutor', {
-          method: 'POST',
-          credentials: 'include',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            question,
-            specialty: spec,
-            lesson_id: 1,
-            course_title: locTitle,
-            user_id: user ? user.id : undefined,
-            user_email: user ? user.email : undefined,
-            block_context: `Курс: ${locTitle} (${spec}). Режим наставника AMK SkillHub.`
-          })
+        const AI = await loadAiClient();
+        const r = await AI.mentor({
+          mode: 'chat', message: question, history: history.slice(-6),
+          lesson: { spec, title: locTitle }, block: { type: 'course', title: 'Общие вопросы по курсу' }
         });
-        const data = await res.json().catch(() => ({}));
         thinking.remove();
-        const reply = data.answer || data.reply || data.message || data.error || 'Не удалось получить ответ от AI. Попробуйте уточнить вопрос.';
-        appendBubble('ai', reply);
-        if (statusEl) statusEl.textContent = data.provider ? `Онлайн (${data.provider})` : 'Онлайн';
+        appendBubble('ai', r.ok ? r.reply : r.reasonText);
+        if (r.ok) history.push({ role: 'user', content: question }, { role: 'assistant', content: r.reply });
+        if (statusEl) statusEl.textContent = r.ok ? 'На связи' : 'Недоступен';
       } catch (err) {
         thinking.remove();
         appendBubble('ai', 'Не удалось связаться с сервером AI. Проверьте подключение и попробуйте ещё раз.');
@@ -1352,7 +1343,7 @@
       viewer = -1;
       appendMessage({
         sender_id: 999,
-        sender_name: tr('modal.chat.curatorRole', `Куратор курса · ${course.curator}`, { curator: course.curator }),
+        sender_name: tr('modal.chat.aiRole', 'ИИ-тьютор AMK SkillHub'),
         body: tr('modal.chat.welcomeMessage', `Здравствуйте! Добро пожаловать на курс «${locTitle}». Здесь вы можете задать вопрос по текущему уроку, разбору ошибок или дедлайнам.`, { course: locTitle })
       });
       status.textContent = tr('modal.chat.guestStatus', 'AI Тьютор AMK SkillHub (Онлайн)');
@@ -1363,7 +1354,7 @@
         if (!body) return;
         appendMessage({ sender_id: -1, sender_name: tr('modal.chat.youLabel', 'Вы (Студент)'), body });
         input.value = '';
-        status.textContent = tr('modal.chat.sentStatus', 'Сообщение доставлено куратору.');
+        status.textContent = tr('modal.chat.sentStatus', 'Сообщение отправлено.');
       });
       return;
     }
@@ -1545,16 +1536,13 @@
     const user = getActiveUser();
     let rows = [];
 
-    if (user && user.role === 'teacher') {
-      const res = await apiRequest('/api/teacher/journal');
-      rows = (res.data && res.data.journal) || [];
-    } else if (user) {
+    if (user) {
       const res = await apiRequest(`/api/user/profile/${user.id}`);
       rows = ((res.data && res.data.submissions) || []).map(s => Object.assign({ student_name: user.full_name, group_name: user.group_name }, s));
     }
 
     const bom = '\uFEFF';
-    let csv = bom + '№;ФИО Студента;Группа;Курс;Урок;Название модуля;Балл;Оценка;Статус;Комментарий преподавателя\n';
+    let csv = bom + '№;ФИО Студента;Группа;Курс;Урок;Название модуля;Балл;Оценка;Статус;Комментарий проверки\n';
 
     if (rows.length === 0) {
       csv += `1;${user ? user.full_name : 'Нет данных'};${user ? user.group_name : '—'};${user ? user.specialty_slug : '—'};—;Нет сданных работ;0;—;Старт с нуля;—\n`;
@@ -1660,7 +1648,7 @@
           <a href="auth.html?mode=login" class="academy-action w-full justify-center">
             Войти в аккаунт
           </a>
-          <a href="auth.html?mode=register${targetRole === 'teacher' ? '&role=teacher' : ''}" class="w-full py-2.5 px-4 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-slate-200 font-bold text-xs transition-colors block">
+          <a href="auth.html?mode=register" class="w-full py-2.5 px-4 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-slate-200 font-bold text-xs transition-colors block">
             Создать аккаунт
           </a>
           <a href="learn.html" class="w-full py-2 px-4 rounded-xl text-slate-400 hover:text-white font-semibold text-xs transition-colors block">Открыть учебник без аккаунта</a>
@@ -1717,7 +1705,7 @@
       path.endsWith('tasks.html') || path.endsWith('/tasks') ||
       path.endsWith('simulator.html') || path.endsWith('/simulator') ||
       path.endsWith('profile.html') || path.endsWith('/profile');
-    const isProtectedTeacher = path.endsWith('teacher.html') || path.endsWith('/teacher') || path.endsWith('gradebook.html') || path.endsWith('/gradebook');
+    const isProtectedTeacher = path.endsWith('gradebook.html') || path.endsWith('/gradebook'); // журнал оценок — только своих
 
     const isPublicCatalog = path.endsWith('tasks.html') || path.endsWith('/tasks') || path.endsWith('simulator.html') || path.endsWith('/simulator');
     if (isProtectedStudent && !isPublicCatalog && !user) {
@@ -1746,7 +1734,7 @@
       const isPublicPage = !isProtectedStudent && !isProtectedTeacher && !path.endsWith('auth.html');
 
       if (isPublicPage) {
-        const cabHref = user.role === 'teacher' ? 'teacher.html' : 'student.html';
+        const cabHref = 'student.html';
         document.querySelectorAll('header a').forEach(a => {
           const txt = (a.textContent || '').trim().toLowerCase();
 
@@ -1791,7 +1779,6 @@
     setActiveUser,
     syncSession,
     logoutUser,
-    startIsolatedDemo,
     switchActiveCourse,
     showIncomingMailCard,
     hydratePageIdentity
@@ -1994,7 +1981,7 @@
         { id: 'first_step', title: 'Первый шаг в AMK SkillHub', desc: 'Сдано первое практическое задание курса', xp: 50, icon: 'school', color: '#06b6d4' },
         { id: 'quiz_master', title: 'Эрудит AMK SkillHub', desc: 'Сдан проверочный тест на 3/3 баллов', xp: 50, icon: 'psychology', color: '#818cf8' },
         { id: 'high_five', title: 'Твёрдая пятёрка', desc: 'Успешно сдано 5 заданий специализации', xp: 150, icon: 'stars', color: '#10b981' },
-        { id: 'perfect_score', title: 'Высший балл (100/100)', desc: 'Идеальная оценка от куратора курса', xp: 100, icon: 'military_tech', color: '#f59e0b' },
+        { id: 'perfect_score', title: 'Высший балл (100/100)', desc: 'Идеальная оценка за практическую работу', xp: 100, icon: 'military_tech', color: '#f59e0b' },
         { id: 'streak_master', title: 'Хранитель серии', desc: 'Серия непрерывного обучения 3+ дня', xp: 100, icon: 'local_fire_department', color: '#ef4444' },
         { id: 'color_architect', title: 'Архитектор цвета', desc: 'Завершена интерактивная миссия колористики', xp: 200, icon: 'palette', color: '#ec4899' },
         { id: 'course_champion', title: 'Покоритель курса', desc: 'Успешно сданы все 20 уроков курса', xp: 300, icon: 'workspace_premium', color: '#a855f7' }
@@ -2119,7 +2106,6 @@
     { title: 'Автоэлектрика и диагностика (20 модулей)', desc: 'Мультиметр, осциллограф, CAN-шина, OBD-II, BCM', url: 'tasks.html?specialty=autoelectric', icon: 'electric_meter', category: 'Специальность' },
     { title: 'Холодильное оборудование и HVAC (20 модулей)', desc: 'Фреоны, вакуумирование, перегрев, инверторы, ПНР', url: 'tasks.html?specialty=hvac', icon: 'ac_unit', category: 'Специальность' },
     { title: 'Автомеханика и ТО (20 модулей)', desc: 'ДВС, ГРМ, подвеска, ШРУС, регламентное ТО', url: 'tasks.html?specialty=automechanic', icon: 'build', category: 'Специальность' },
-    { title: 'Электронная ведомость оценок', desc: 'Сводный академический журнал всех студентов', url: 'teacher.html?tab=matrix', icon: 'grid_on', category: 'Учебная часть' },
     { title: 'Реестр проверки сертификатов', desc: 'Государственная проверка подлинности с QR-кодом', url: 'verify.html', icon: 'verified_user', category: 'Сертификация' },
     { title: 'Тарифные планы и подписка Pro', desc: 'Kaspi QR, оплата картой, доступ к модулям 4–20', url: 'pricing.html', icon: 'diamond', category: 'Финансы' },
     { title: 'Личный кабинет слушателя', desc: 'Профиль, статистика, зачётная книжка', url: 'profile.html', icon: 'person', category: 'Профиль' }
@@ -2331,7 +2317,7 @@
     }).join('');
     openModal(trRm('modal.roadmap.title', '🚀 Дорожная карта курса: ' + locCourseShort, { course: locCourseShort }), `
       <div class="space-y-4 text-xs">
-        <p class="text-slate-300">${escRm(trRm('modal.roadmap.subtitle', 'Персональная траектория из 20 интерактивных уроков AMK SkillHub с лабораторными симуляторами и проверкой решений через Gemini AI.'))}</p>
+        <p class="text-slate-300">${escRm(trRm('modal.roadmap.subtitle', 'Персональная траектория из 20 интерактивных уроков AMK SkillHub с лабораторными симуляторами и проверкой решений через ИИ.'))}</p>
         <div class="space-y-2.5 max-h-[60vh] overflow-y-auto pr-1">
           ${nodesHtml}
         </div>
@@ -2411,7 +2397,7 @@
     if (!document.body || document.querySelector('footer')) return;
     const f = document.createElement('footer');
     f.className = 'amk-unified-footer';
-    f.style.cssText = 'margin-top:auto;padding:18px 20px;border-top:1px solid rgba(255,255,255,0.08);background:rgba(6,11,24,0.85);color:#94a3b8;font-size:12px;';
+    f.style.cssText = 'margin-top:auto;padding:18px 20px;border-top:1px solid rgba(255,255,255,0.08);background:rgba(6,11,24,0.85);color:#94a3b8;font-size:0.75rem;';
     f.innerHTML = '<div style="max-width:1280px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">'
       + '<span><strong style="color:#f8fafc;">AMK SkillHub × NyVor</strong> · Алматинский многопрофильный колледж · Данилов Данил (ПО25-2Б) · Алматы, 2026</span>'
       + '<span style="display:flex;gap:14px;flex-wrap:wrap;">'

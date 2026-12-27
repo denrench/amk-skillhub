@@ -182,14 +182,14 @@
         <div id="academy-course-3d-hub"></div>
         <div class="academy-search-bar" style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0 10px;">
           <div style="position:relative;flex:1 1 240px;min-width:0;">
-            <span aria-hidden="true" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);opacity:0.65;pointer-events:none;font-size:14px;">🔍</span>
-            <input type="search" id="academy-lesson-search" placeholder="Поиск темы или номера главы..." aria-label="Поиск по главам курса" style="width:100%;padding:10px 14px 10px 36px;border-radius:12px;border:1px solid var(--line, rgba(148,163,184,0.28));background:var(--bg-elev, rgba(15,23,42,0.55));color:var(--ink, #f8fafc);font-size:14px;font-weight:600;outline:none;">
+            <span aria-hidden="true" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);opacity:0.65;pointer-events:none;font-size:0.875rem;">🔍</span>
+            <input type="search" id="academy-lesson-search" placeholder="Поиск темы или номера главы..." aria-label="Поиск по главам курса" style="width:100%;padding:10px 14px 10px 36px;border-radius:12px;border:1px solid var(--line, rgba(148,163,184,0.28));background:var(--bg-elev, rgba(15,23,42,0.55));color:var(--ink, #f8fafc);font-size:0.875rem;font-weight:600;outline:none;">
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;" role="group" aria-label="Фильтр глав">
-            <button type="button" class="button academy-filter-btn" data-filter="all" aria-pressed="true" style="min-height:38px;padding:6px 12px;font-size:12px;">Все (${list.length})</button>
-            <button type="button" class="button academy-filter-btn" data-filter="todo" aria-pressed="false" style="min-height:38px;padding:6px 12px;font-size:12px;">К изучению</button>
-            <button type="button" class="button academy-filter-btn" data-filter="done" aria-pressed="false" style="min-height:38px;padding:6px 12px;font-size:12px;">Пройдены (${doneCount})</button>
-            <button type="button" class="button academy-filter-btn" data-filter="bookmarked" aria-pressed="false" style="min-height:38px;padding:6px 12px;font-size:12px;">★ Закладки</button>
+            <button type="button" class="button academy-filter-btn" data-filter="all" aria-pressed="true" style="min-height:38px;padding:6px 12px;font-size:0.75rem;">Все (${list.length})</button>
+            <button type="button" class="button academy-filter-btn" data-filter="todo" aria-pressed="false" style="min-height:38px;padding:6px 12px;font-size:0.75rem;">К изучению</button>
+            <button type="button" class="button academy-filter-btn" data-filter="done" aria-pressed="false" style="min-height:38px;padding:6px 12px;font-size:0.75rem;">Пройдены (${doneCount})</button>
+            <button type="button" class="button academy-filter-btn" data-filter="bookmarked" aria-pressed="false" style="min-height:38px;padding:6px 12px;font-size:0.75rem;">★ Закладки</button>
           </div>
         </div>
         <div id="academy-lessons-list">${rows}</div>
@@ -281,7 +281,7 @@
             <p class="eyebrow">Шаг 2 — интерактивный урок</p>
             <h2 data-cta-title>${passed ? 'Учебник прочитан — урок открыт' : 'Дочитайте текст, чтобы открыть урок'}</h2>
             <p class="muted" data-cta-text>${passed
-              ? 'В уроке: игра по теме, 3D-модель, практическое задание с проверкой Gemini AI и итоговый тест. Оценка попадёт в калькулятор среднего балла.'
+              ? 'В уроке: игра по теме, 3D-модель, практическое задание с проверкой ИИ и итоговый тест. Оценка попадёт в калькулятор среднего балла.'
               : 'Урок практикума опирается на этот текст. Прочитайте его до конца в спокойном темпе — прогресс засчитывается сам. Можно также прослушать главу целиком.'}</p>
             <div class="reading-meter" ${passed ? 'hidden' : ''} style="margin-top:0.85rem;">
               <div style="display:flex;justify-content:space-between;font-size:0.84rem;font-weight:700;">
@@ -399,9 +399,10 @@
       const titleEl = root.querySelector('[data-cta-title]');
       if (titleEl) titleEl.textContent = 'Учебник прочитан — урок открыт';
       const textEl = root.querySelector('[data-cta-text]');
-      if (textEl) textEl.textContent = 'В уроке: игра по теме, 3D-модель, практическое задание с проверкой Gemini AI и итоговый тест. Оценка попадёт в калькулятор среднего балла.';
+      if (textEl) textEl.textContent = 'В уроке: игра по теме, 3D-модель, практическое задание с проверкой ИИ и итоговый тест. Оценка попадёт в калькулятор среднего балла.';
       const syncEl = root.querySelector('[data-sync]');
       if (syncEl) syncEl.textContent = '✓ Учебник прочитан. Урок практикума открыт.';
+      root.querySelector('#practice-cta')?.classList.add('nv-success');
       window.AMKTheme?.playSfx?.('success');
     }
 

@@ -111,7 +111,7 @@
     "mobileBtn": "Жалғастыру · {num}-сабақ"
   },
   "course": {
-    "curatorLine": "{code} · Куратор: {curator}",
+    "curatorLine": "{code} · Жұмыстарды ЖИ тексереді",
     "switchCourseBtn": "Курсты ауыстыру",
     "switchCourseAria": "Оқу курсын ауыстыру",
     "primaryCtaStart": "{num}-сабақты бастау",

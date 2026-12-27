@@ -144,7 +144,7 @@
     + '.skl--ai .skl-spark{transform-box:fill-box;transform-origin:center;animation:sklTwinkle 1.6s ease-in-out infinite}'
     + '.skl--ai .skl-arm--r{transform-origin:97.5px 62px;animation:sklPoint 1.8s ease-in-out infinite}'
     + '.skl-say{position:absolute;left:50%;bottom:100%;transform:translate(-50%,-6px) scale(.9);opacity:0;pointer-events:none;'
-    + 'background:#fff;color:#1B2B4D;font:600 14px/1.35 Inter,system-ui,sans-serif;padding:8px 12px;border-radius:14px;white-space:nowrap;'
+    + 'background:#fff;color:#1B2B4D;font:600 0.875rem/1.35 Inter,system-ui,sans-serif;padding:8px 12px;border-radius:14px;white-space:nowrap;'
     + 'box-shadow:0 8px 24px rgba(0,0,0,.25);transition:opacity .2s,transform .25s cubic-bezier(.3,1.5,.5,1)}'
     + '.skl-say:after{content:"";position:absolute;left:50%;top:100%;margin-left:-7px;border:7px solid transparent;border-top-color:#fff}'
     + '.skl-say.is-on{opacity:1;transform:translate(-50%,-10px) scale(1)}'

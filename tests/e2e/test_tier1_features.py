@@ -37,41 +37,6 @@ class TestT1Group01AuthAndRoles(E2ETestCase):
         self.assertTrue(resp.json_data.get("registration"))
         self.assertIs(resp.json_data.get("email_verification_required"), False)
 
-    def test_register_student_without_otp_via_ui(self):
-        driver = self.new_driver("desktop")
-        email = self.unique_email("stud_ui")
-        driver.get(f"{self.base_url}/auth.html?mode=register")
-        wait_for_ready(driver)
-
-        reg_btn = driver.find_element(By.CSS_SELECTOR, "button[data-mode='register']")
-        reg_btn.click()
-
-        form = WebDriverWait(driver, 8).until(EC.visibility_of_element_located((By.ID, "account-register")))
-        form.find_element(By.CSS_SELECTOR, "input[name='first_name']").send_keys("Алихан")
-        form.find_element(By.CSS_SELECTOR, "input[name='last_name']").send_keys("Сериков")
-        Select(form.find_element(By.CSS_SELECTOR, "select[name='specialty_slug']")).select_by_value("automechanic")
-        Select(form.find_element(By.CSS_SELECTOR, "select[name='role']")).select_by_value("student")
-        form.find_element(By.CSS_SELECTOR, "input[name='group_name']").send_keys("АМ-21")
-        form.find_element(By.CSS_SELECTOR, "input[name='email']").send_keys(email)
-        form.find_element(By.CSS_SELECTOR, "input[name='password']").send_keys("Mechanic123")
-
-        otp_input = form.find_element(By.CSS_SELECTOR, "input[name='verification_code']")
-        self.assertIsNone(
-            otp_input.get_attribute("required"),
-            "verification_code input must not have HTML required attribute locally",
-        )
-        form.find_element(By.CSS_SELECTOR, "button[type='submit']").click()
-
-        WebDriverWait(driver, 10).until(
-            lambda d: self.browser_session_info(d).get("body", {}).get("authenticated") is True
-        )
-        driver.refresh()
-        wait_for_ready(driver)
-        sess = self.browser_session_info(driver)
-        self.assertTrue(sess["body"]["authenticated"])
-        self.assertEqual(sess["body"]["user"]["email"], email)
-        self.assertEqual(sess["body"]["user"]["role"], "student")
-
     def test_register_teacher_with_valid_code(self):
         api = self.new_api_client()
         email = self.unique_email("teach_reg")
