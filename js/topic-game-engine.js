@@ -1444,7 +1444,7 @@ window.TopicGameEngine = (function () {
     if (rSt.solved || !cur) {
       return `
         <div class="tge-card-dark" style="background:rgba(16,185,129,0.14);border-color:rgba(16,185,129,0.36);text-align:center;">
-          <div style="color:#6ee7b7;font-weight:800;font-size:14px;">Все ${cards.length} образца волны рассортированы!</div>
+          <div style="color:#6ee7b7;font-weight:800;font-size:14px;">Все карточки рассортированы (${cards.length} из ${cards.length})!</div>
         </div>
       `;
     }
