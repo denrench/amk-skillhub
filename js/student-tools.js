@@ -124,7 +124,6 @@
   // 2. PRACTICUM GRADEBOOK & GPA CALCULATOR (AUTO-SYNCED WITH PASSED TESTS)
   // =====================================================================
   const PRACTICUM_GRADES_KEY = 'amk_practicum_grades_v1';
-  const GPA_SIM_KEY = 'amk.gpa.sim.v1';
   const GRADE_TO_4 = { 5: 4.0, 4: 3.0, 3: 2.0, 2: 0.0 };
   const SPEC_SHORT = {
     it: 'IT / Web',
@@ -167,13 +166,8 @@
     }
 
     let rows = loadRealGrades();
-    const simSaved = store.get(GPA_SIM_KEY, []);
-    if (!rows.length && Array.isArray(simSaved) && simSaved.length) {
-      rows = simSaved;
-    }
-
     // Best-effort sync real graded submissions from backend API
-    (async function syncFromBackend() {
+    async function syncFromBackend() {
       try {
         const base = (window.location && window.location.hostname && window.location.hostname.endsWith('github.io'))
           ? 'https://amk-skillhub.onrender.com'
@@ -201,7 +195,7 @@
           draw();
         }
       } catch (e) {}
-    })();
+    }
 
     function gradeColor(g) {
       if (g >= 5) return '#34d399';
@@ -227,15 +221,10 @@
       }
 
       rowsEl.innerHTML = rows.map((r, i) => `
-        <div class="gpa-row" data-gpa-row="${i}" style="grid-template-columns:minmax(0,1fr) auto 64px 32px;">
-          <div style="min-width:0;display:flex;flex-direction:column;gap:2px;">
-            <input class="tool-input" type="text" value="${esc(r.name)}" data-gpa-field="name" aria-label="${isKk ? (i + 1) + '-сабақ' : 'Урок ' + (i + 1)}" placeholder="${isKk ? 'Сабақ және тақырып' : 'Урок и тема'}" style="padding:7px 10px;font-size:0.84rem;font-weight:600;">
-          </div>
-          <span style="font-size:0.625rem;font-weight:800;padding:3px 7px;border-radius:999px;background:var(--bg-elev);color:${r.source === 'real' ? '#34d399' : 'var(--muted)'};white-space:nowrap;">${r.source === 'real' ? '✓ Практикум' : (isKk ? 'Болжам' : 'Прогноз')}</span>
-          <select class="tool-input tool-input--num" data-gpa-field="grade" aria-label="${isKk ? (i + 1) + '-сабақ бағасы' : 'Оценка за урок ' + (i + 1)}" style="font-weight:900;color:${gradeColor(Number(r.grade))};">
-            ${[5, 4, 3, 2].map((g) => `<option value="${g}"${g === Number(r.grade) ? ' selected' : ''}>${g}</option>`).join('')}
-          </select>
-          <button type="button" class="tool-icon-btn" data-gpa-del="${i}" aria-label="${isKk ? (i + 1) + '-жолды өшіру' : 'Удалить строку ' + (i + 1)}">✕</button>
+        <div class="gpa-row" data-gpa-row="${i}" style="grid-template-columns:minmax(0,1fr) auto 40px;">
+          <span style="min-width:0;padding:7px 0;font-size:0.84rem;font-weight:600;overflow-wrap:anywhere;">${esc(r.name)}</span>
+          <span style="font-size:0.625rem;font-weight:800;padding:3px 7px;border-radius:999px;background:var(--bg-elev);color:#34d399;white-space:nowrap;">✓ Практикум</span>
+          <strong data-gpa-grade style="text-align:center;font-size:1.05rem;font-weight:900;color:${gradeColor(Number(r.grade))};">${Number(r.grade)}</strong>
         </div>`).join('');
       calc();
     }
@@ -270,44 +259,16 @@
           : 'Внимание — стоит пересдать тесты и практику');
       verdict.textContent = level;
       root.dataset.gpaLevel = !count ? 'none' : g5 >= 4.6 ? 'high' : g5 >= 3.8 ? 'good' : g5 >= 3.0 ? 'mid' : 'low';
-      if (rows.every(r => r.source !== 'real')) {
-        store.set(GPA_SIM_KEY, rows);
-      }
     }
 
-    rowsEl.addEventListener('input', (e) => {
-      const row = e.target.closest('[data-gpa-row]');
-      const field = e.target.dataset.gpaField;
-      if (!row || !field) return;
-      const r = rows[Number(row.dataset.gpaRow)];
-      r[field] = field === 'name' ? e.target.value : Number(e.target.value);
-      calc();
-    });
-    rowsEl.addEventListener('change', (e) => {
-      if (e.target.dataset.gpaField === 'grade') {
-        const idx = Number(e.target.closest('[data-gpa-row]').dataset.gpaRow);
-        rows[idx].grade = Number(e.target.value);
-        draw();
-      }
-    });
-    rowsEl.addEventListener('click', (e) => {
-      const b = e.target.closest('[data-gpa-del]');
-      if (!b) return;
-      rows.splice(Number(b.dataset.gpaDel), 1);
-      draw();
-    });
-    root.querySelector('[data-gpa-add]').addEventListener('click', () => {
-      rows.push({ id: `sim:${Date.now()}`, name: `Урок ${rows.length + 1}. Прогноз по теме`, spec: 'Прогноз', grade: 5, source: 'sim' });
-      draw();
-      const last = rowsEl.querySelector('.gpa-row:last-child input');
-      if (last) last.focus();
-    });
+    // Оценки ставит ИИ-проверка: здесь их можно только посмотреть и обновить.
     root.querySelector('[data-gpa-reset]').addEventListener('click', () => {
       rows = loadRealGrades();
-      if (!rows.length) store.set(GPA_SIM_KEY, []);
       draw();
+      syncFromBackend();
     });
     draw();
+    syncFromBackend();
     window.addEventListener('eduspace:localeChanged', draw);
   }
 
