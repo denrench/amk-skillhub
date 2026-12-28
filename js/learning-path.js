@@ -227,7 +227,7 @@
       .lpath-step{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-size:.78rem;font-weight:700;border:1px solid rgba(148,163,184,.3);color:#cbd5e1}
       .lpath-step.is-current{border-color:rgba(34,211,238,.6);background:rgba(34,211,238,.12);color:#a5f3fc}
       .lpath-step.is-done{border-color:rgba(16,185,129,.55);background:rgba(16,185,129,.12);color:#6ee7b7}
-      .lpath-step.is-locked{opacity:.6}
+      .lpath-step.is-locked{border-style:dashed}
       .lpath-arrow{color:#64748b}
       .lpath-actions{display:flex;flex-wrap:wrap;gap:10px}
       .lpath-btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:8px 16px;border-radius:12px;font-weight:700;font-size:.85rem;text-decoration:none;border:1px solid rgba(148,163,184,.35);color:#e2e8f0;background:rgba(255,255,255,.04)}

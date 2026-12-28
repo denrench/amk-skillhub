@@ -2389,7 +2389,8 @@ header .max-w-7xl.h-20 {
 .task-check { display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 0.88rem; }
 .task-meta { display: inline-flex; gap: 6px; align-items: center; font-size: 0.7812rem; }
 .task-prio { padding: 2px 7px; border-radius: 999px; font-weight: 700; background: var(--bg-elev); color: var(--ink); }
-.task-prio--high { background: rgba(239, 68, 68, 0.16); color: #ef4444; }
+.task-prio--high { background: rgba(239, 68, 68, 0.16); color: #b91c1c; }
+:root.dark .task-prio--high { color: #f87171; }
 .task-due.is-overdue { color: #ef4444; font-weight: 700; }
 .task-empty { color: var(--muted); font-size: 0.85rem; padding: 6px 0; }
 
