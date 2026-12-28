@@ -224,7 +224,7 @@
         <div class="gpa-row" data-gpa-row="${i}" style="grid-template-columns:minmax(0,1fr) auto 40px;">
           <span style="min-width:0;padding:7px 0;font-size:0.84rem;font-weight:600;overflow-wrap:anywhere;">${esc(r.name)}</span>
           <span style="font-size:0.625rem;font-weight:800;padding:3px 7px;border-radius:999px;background:var(--bg-elev);color:#34d399;white-space:nowrap;">✓ Практикум</span>
-          <strong data-gpa-grade aria-label="${isKk ? 'Баға' : 'Оценка'}: ${Number(r.grade)}" style="text-align:center;font-size:1.05rem;font-weight:900;color:${gradeColor(Number(r.grade))};">${Number(r.grade)}</strong>
+          <strong data-gpa-grade style="text-align:center;font-size:1.05rem;font-weight:900;color:${gradeColor(Number(r.grade))};">${Number(r.grade)}</strong>
         </div>`).join('');
       calc();
     }
