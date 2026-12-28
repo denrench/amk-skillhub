@@ -304,7 +304,8 @@
     const deepEl = root.querySelector('[data-deep-theory]');
     if (deepEl) {
       if (rawTheoryHtml) {
-        deepEl.innerHTML = rawTheoryHtml;
+        // подзаголовки главы идут сразу после h1 — уровень h2, без пропуска
+        deepEl.innerHTML = rawTheoryHtml.replace(/<(\/?)h[34](?=[\s>])/gi, '<$1h2');
       } else {
         deepEl.textContent = 'Понимание базовых физических и программных закономерностей позволяет находить причины ошибок системно, не прибегая к методу проб и ошибок.';
       }

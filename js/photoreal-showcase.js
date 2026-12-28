@@ -133,7 +133,7 @@ window.PhotorealShowcase = (function () {
 
     // Stage
     const stage = el('div', { class: 'pr-stage pr-stage--3d' });
-    const canvasHost = el('div', { class: 'pr-canvas', 'aria-label': 'Интерактивная 3D-сцена WebGL' });
+    const canvasHost = el('div', { class: 'pr-canvas', role: 'group', 'aria-label': 'Интерактивная 3D-сцена WebGL' });
     const hotspotsLayer = el('div', { class: 'pr-hotspots pr-hotspots--3d' });
 
     const label = el('div', { class: 'pr-label' });

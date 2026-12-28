@@ -301,17 +301,17 @@
     const app = document.getElementById('lv-app');
     const v = window.LearningPath && window.LearningPath.V2 && window.LearningPath.V2[`${spec}:${num}`];
     if (!spec || !num || !v) {
-      app.innerHTML = `<div class="lv-empty"><h1>Урок не найден</h1><p>Этого урока нет в новом формате.</p><a class="lv-nav lv-nav--primary" href="lesson_player.html?catalog=1&specialty=${encodeURIComponent(spec || 'it')}&task=${num || 1}&legacy=1">Открыть урок в прежнем плеере</a></div>`;
+      app.innerHTML = `<main class="lv-empty"><h1>Урок не найден</h1><p>Этого урока нет в новом формате.</p><a class="lv-nav lv-nav--primary" href="lesson_player.html?catalog=1&specialty=${encodeURIComponent(spec || 'it')}&task=${num || 1}&legacy=1">Открыть урок в прежнем плеере</a></main>`;
       return;
     }
     try {
       await loadScript(`js/lessons/${spec}/${String(num).padStart(2, '0')}.js?v=${v}`);
     } catch (e) {
-      app.innerHTML = `<div class="lv-empty"><h1>Не удалось загрузить урок</h1><p>${esc(e.message)}. Проверьте соединение и обновите страницу.</p></div>`;
+      app.innerHTML = `<main class="lv-empty"><h1>Не удалось загрузить урок</h1><p>${esc(e.message)}. Проверьте соединение и обновите страницу.</p></main>`;
       return;
     }
     L = registry[`${spec}:${num}`];
-    if (!L) { app.innerHTML = '<div class="lv-empty"><h1>Урок повреждён</h1></div>'; return; }
+    if (!L) { app.innerHTML = '<main class="lv-empty"><h1>Урок повреждён</h1></main>'; return; }
     document.title = `${L.title} · Урок ${num} · AMK SkillHub`;
     loadState();
     shell();
